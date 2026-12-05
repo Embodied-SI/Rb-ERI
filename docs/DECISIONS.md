@@ -3404,3 +3404,50 @@
   `README.md` was uploaded to each repository from `ops/vsmt/hf_cards/` at 90d8e39: T0 commit `f23c78103d43`, T1
   `98da174a10c6`, T2 `651e45b62380`, T3 `1c7417da6aca`; each live card equals its source. Data files, manifests, the
   licence file and the revisions cited by the paper are unchanged.
+
+## D-225: Second paper, first stage: identity revision (2026-12-05; append-only section)
+
+- **Approval.** After the exploratory ARKitScenes check below, the user chose the recommended scope for a second paper
+  with 「批准先做身份修订」, i.e. identity revision first, composition later, and only steps 1 and 2 before a
+  further decision. Nothing is implemented, downloaded or run under this decision yet.
+- **Relation to the first paper.** D-224 ruling B removed SPLIT, RELINK, relation edges and learned MERGE from the
+  first paper and kept MERGE as a deterministic periodic deduplication. D-225 does not change the first paper: no
+  number, claim, contract, configuration, released artifact or tag `paper-v1` changes.
+- **Motivating observations (exploratory, no ground truth; not evidence for any claim).** The memory plug-in with
+  SAM 2.1 on ARKitScenes scan 47333462 (130 frames; outputs under
+  `outputs/data-source-review/arkitscenes_47333462_process/`, not versioned):
+  1. admission dropped 389 masks below 196 px; labelled by eye: 91 standalone small objects, 111 parts of larger
+     objects, 39 texture pieces, 134 slivers or frame-edge strips, 14 unclear;
+  2. the frozen full-frame patch pooling gives a sub-patch mask the descriptor of its surroundings (median cosine
+     with a 4-px ring 0.976), crop re-encoding (3x box crop resized to 224, second DINOv2 pass) gives 0.786;
+  3. admitting the 200 non-border small masks with crop descriptors produced clean small-object entities (drawer
+     handles, poster details, balls) but also conflations (balls with balloons) and fragmentation (55 ball masks in
+     11 entities, an estimated 4-7 balls);
+  4. after the deterministic deduplication, 36 of 131 final entities hold two masks of one frame (21 of 67 under the
+     frozen admission), which indicates wrong merges unless the two masks are part and whole;
+  5. SAM 2.1 mask containment is shallow (146 of 1,521 masks have a containing mask, at most two levels).
+- **Scope.** Identity revision: (a) a multi-scale ReID (re-identification) head whose small fragments use crop
+  re-encoding; (b) learned retrospective SPLIT/MERGE over entity histories, executed under the version rules of
+  D-021 (SPLIT closes the conflated entity and partitions its evidence among successors; MERGE closes the sources and
+  keeps aliases). Composition (part-of relations, hierarchy from mask containment) is deferred.
+- **Steps.** Pass thresholds of every step are registered before it runs (ruling 88).
+  1. **P2-01 ReID separability by fragment size (authorized to be designed).** On ProcTHOR train and validation
+     episodes (released T3 and T1), cosine distributions of same-instance and different-instance fragment pairs, by
+     fragment size, for full-frame pooling and crop re-encoding.
+  2. **P2-02 Error budget and oracle bound (authorized to be designed).** Run the frozen per-frame memory on train
+     and validation episodes; count conflations (an entity holding two or more instances) and fragmentations (an
+     instance spread over two or more entities); compute node F1 and identity continuity with oracle SPLIT/MERGE
+     applied. A small bound stops the track.
+  3. Planned, not authorized: candidates from entity histories by rule (SPLIT: two descriptor clusters, a spatial
+     jump, two masks in one frame; MERGE: similar descriptors, overlapping positions, never in one frame); teacher
+     labels from private instance truth on existing candidates only; a small scoring head; controls without
+     revision, with deterministic deduplication only, and with rule-based SPLIT/MERGE.
+- **Data boundary.** The first paper's test split (opened once in S3-05) is not used by any step of the second
+  paper. A second-paper test set from unused ProcTHOR-10K houses is frozen before any second-paper test (planned).
+- **Execution choices (approved the same day with 「按推荐执行」).** Compute: AutoDL, one RTX 4080 or 5080
+  instance, with CPU-only instances added when a step needs cores; Modal is not used for now (its GPUs cost several
+  times more per hour and AI2-THOR CloudRendering on it is unverified; it stays an option for large GPU batch jobs).
+  P2-01 uses the instance-mask front end first, which needs no SAM 2.1 run.
+- **Open, not decided here.** Pass thresholds of P2-01 and P2-02; the SAM 2.1 front end (whether the released SAM 2.1
+  cache keeps masks below 196 px or SAM 2.1 must be re-run); render resolution of new data (frames are 224 x 224,
+  which limits crop detail); whether ARKitScenes is used beyond illustration.

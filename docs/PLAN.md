@@ -19,6 +19,10 @@ for readers (LOG-315): the tag `paper-v1` marks the state that produced the pape
 from it; on `main` the earlier-direction code was removed and comments translated. Reproduction entry points (`reproduce/`), the memory plug-in (`vsmt_memory/`, docs/PLUGIN.md) and the code licence were added (LOG-316); the instance-mask ReID head and the ruling-37 salt were released in a T0 addendum (LOG-317). Every "current execution point"
 below is dated history, superseded by later entries.
 
+Status (2026-12-05): a second paper started under decision D-225 (identity revision: multi-scale ReID head,
+learned SPLIT/MERGE); its steps are in [section 10](#10-second-paper-d-225-identity-revision). P2-01 and P2-02
+are planned; nothing is implemented or run. The first paper's plan above is unchanged.
+
 ## 1. Final goal and overall chain
 
 Under the same frozen public RGB-D front end, the same recall rule, the same executor and the same evaluation protocol, compare Rb-ERI, TAF, ELU-P, RAC and LOW to answer whether reversible lifecycle revision trained with hindsight supervision can reduce stale entities and false deletions while preserving the identity of moved objects (2026-10-01, ruling 99-2: the primary hypothesis is Rb-ERI against AssocOnly trained with the same recipe; 2026-10-08, ruling 113: claims are limited to METHOD section 2, and the gain over AssocOnly is not attributed to hindsight supervision itself).
@@ -663,3 +667,13 @@ On failure, first pause and report the evidence as it is; no alternative route m
 | S3-03 | Training does not converge, or DAgger round 1 is worse than round 0 | Report both rounds and take the main-table round by the registered rule; the round may not be switched because of the results |
 | S3-05 | The primary gate fails | Report no-go as it is, without changing data or reducing controls; which contributions can be kept is audited item by item in S3-06 |
 | S3-07 | The external data source's licence does not permit use, or its ground truth cannot be converted into this project's tables | Report as it is and write into the limitations; do not change the main tables or retroactively change frozen bytes; switching the data source requires a separate ruling |
+
+## 10. Second paper (D-225): identity revision
+
+Planned. The first paper's sections above are unchanged; its test split is not used here.
+
+| Step | Content | Inputs | Output | Status |
+|---|---|---|---|---|
+| P2-01 | ReID separability by fragment size: cosine of same-instance and different-instance fragment pairs, full-frame pooling vs crop re-encoding | ProcTHOR train and validation episodes (HF T3, T1), private instance masks; instance-mask front end first; AutoDL RTX 4080/5080 | Separation per size bin; pass threshold registered before the run | Planned |
+| P2-02 | Error budget and oracle bound: conflations and fragmentations of the frozen per-frame memory; node F1 and identity continuity with oracle SPLIT/MERGE | Same episodes; frozen Rb-ERI weights (HF T0) | Error counts per episode; upper bound; stop if small | Planned |
+| P2-03 and later | Candidate rules, teacher labels on existing candidates, scoring head, controls, a new test set from unused ProcTHOR-10K houses | Results of P2-01 and P2-02 | — | Not authorized; needs a decision after P2-02 |
