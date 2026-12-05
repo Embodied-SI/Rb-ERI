@@ -1,0 +1,97 @@
+{
+  "schema_version": "p2-02-replay-v1",
+  "decision": "D-225-P (approved 2026-12-05), section P2-02",
+  "frozen": {
+    "commit": "dea8c20f58144882752f2bc3936b87fd6568ef45",
+    "commit_role": "S3-04 freeze commit; the runner, teacher and node audit run from a detached worktree of it",
+    "node_audit": "ops/vsmt/lean_s2_05_node_audit.py",
+    "arm": "VSMT-lean",
+    "descriptor": "reid_projection:vitb14",
+    "heads_file": "weights_grouped.json",
+    "heads_rule": "lean_s3_03.training_settings('VSMT-lean', 1)['uses'] == 'grouped' at the freeze commit",
+    "dedup": {"period_ticks": 10, "descriptor_cosine_min": 0.6, "centroid_distance_max_m": 0.5, "aabb_iou_min": 0.05},
+    "front_ends": {
+      "instance": {"mask_source": "simulator_instance_masks", "config_index": 8, "config": {"tau_r": 0.8},
+                   "selection_record": "results/vsmt_lean_s3_04_selection_instance_dea8c20.json"},
+      "sam2": {"mask_source": "sam2", "config_index": 2, "config": {"tau_r": 0.25},
+               "selection_record": "results/vsmt_lean_s3_04_selection_sam2_dea8c20.json",
+               "note": "the SAM 2.1 column's own S3-04 frozen configuration; D-225-P item 1 names the instance one"}
+    }
+  },
+  "seeds": [7, 19, 31, 43, 59],
+  "variants": ["frozen", "O", "OS", "OM", "OG", "OL"],
+  "replayed_variants": ["frozen", "O", "OS", "OM", "OG"],
+  "open_loop_rule": "OL needs no replay: the frozen job of the same (episode, seed) relabels its own memory frame by frame",
+  "readings": [
+    {"set": "validation", "front_end": "instance", "primary": true, "seeds": [7, 19, 31, 43, 59],
+     "variants": ["frozen", "O", "OS", "OM", "OG"], "open_loop": true, "check_e2": true, "role": "primary; the stop rule and check K"},
+    {"set": "validation", "front_end": "sam2", "primary": false, "seeds": [7], "variants": ["frozen", "O", "OG"],
+     "open_loop": false, "check_e2": true, "role": "descriptive (Q5)"},
+    {"set": "p2_dev", "front_end": "instance", "primary": false, "seeds": [7], "variants": ["frozen"],
+     "open_loop": false, "check_e2": false, "role": "in-sample counts (item 2)"}
+  ],
+  "stages": {
+    "frozen": "P2-02c: the frozen jobs of the primary reading, then check E2",
+    "oracle": "P2-02d: every other job of the three readings (needs E2 passed)"
+  },
+  "check_e2": {
+    "rule": "node_audit.comparable_metrics of the replayed frozen audit equals that of the S3-03 audit, final_memory_digest included",
+    "reference": "<s3-03 root>/<front end>/audit/VSMT-lean-c<config index:02d>-s<seed>/<episode>/VSMT-lean/node_audit.json"
+  },
+  "trial": {"set": "validation", "front_end": "instance", "episode": "procthor10k-0.1.2-train-00269", "seed": 7,
+            "variants": ["frozen", "O"]},
+  "workers": {"reserve_vcpu": 2, "reserve_gib": 8.0, "per_worker_gib": 2.5,
+              "rule": "min(vCPU - 2, floor((cgroup memory.max - 8 GiB) / per worker)); per worker = max(2.5 GiB, the trial's peak)",
+              "order": "largest episode first, then seed, then variant"},
+  "merge_order": ["episode_id", "seed", "variant"],
+  "bootstrap": {"iterations": 10000, "seed": 20261205, "confidence_one_sided": 0.95, "cluster": "house"},
+  "stop_rule": {
+    "reading": {"set": "validation", "front_end": "instance"}, "variant": "O", "control": "frozen",
+    "criteria": [{"name": "G1", "metric": "idf1", "min_bound": 0.05},
+                 {"name": "G2", "metric": "node_f1", "min_bound": 0.02},
+                 {"name": "G3", "metric": "hc10", "min_bound": 0.10}],
+    "lower_bound_must_exceed": 0.0,
+    "check_k": {"variant": "OG", "keep_share_min": 0.5},
+    "bound": "oracle - frozen per house (one validation episode), paired by seed and averaged over seeds; mean over houses",
+    "rule": "continue to a P2-03 decision if any criterion holds (bound >= min_bound and one-sided 95 % lower bound > 0); otherwise stop the SPLIT/MERGE part",
+    "check_k_rule": "a ruling-88 mechanism check, not a stop: on every criterion that passed, the OG bound is at least 50 % of the O bound (point estimates); otherwise a ruling is needed",
+    "undefined": "a house whose metric is None in any seed or variant of the reading is excluded for that metric and listed"
+  },
+  "inputs": {
+    "episodes": {
+      "validation": "results/vsmt_lean_s3_03_inputs_10f7013.json",
+      "p2_dev": {"train_manifest": "configs/vsmt/lean_s3_01_manifests.json",
+                 "raw_report": "results/vsmt_lean_s3_02_raw_train_3f6ef1d.json", "episodes": 60}
+    },
+    "restore": {
+      "validation": {"raw": "vsmt_outputs/s3-02-3f6ef1d/validation",
+                     "geometry": "vsmt_private/s3-02-geometry-3f6ef1d/validation",
+                     "cache": {"instance": "vsmt_caches/s3-02-instance-3f6ef1d/validation",
+                               "sam2": "vsmt_caches/s3-02-sam2-3f6ef1d/validation"}},
+      "p2_dev": {"raw": "vsmt_outputs/s3-02-3f6ef1d/train",
+                 "geometry": "vsmt_private/s3-02-geometry-3f6ef1d/train",
+                 "cache": {"instance": "vsmt_caches/s3-02-instance-3f6ef1d/train"}},
+      "heads": {"instance": "vsmt_private/s3-03-run/instance/training/round1/VSMT-lean",
+                "sam2": "vsmt_private/s3-03-run/sam2/training/round1/VSMT-lean"},
+      "reid": {"instance": "vsmt_private/lean-s1-04-diagnostics-oracle-caa50c7/reid_head_vitb14.json",
+               "sam2": "vsmt_private/exports/reid_head_vitb14_154776d.json"},
+      "s3_03_run": "vsmt_private/s3-03-run"
+    },
+    "fetch": {
+      "T1": {"repo": "Embodied-SI/Rb-ERI-s3-eval", "repo_type": "dataset",
+             "revision": "1bb81d27554d3795439172c418dc1416bff0c56e",
+             "selects": {"instance": ["validation/raw/", "validation/instance_cache/", "validation/geometry/"],
+                         "sam2": ["validation/sam2_cache/"]}},
+      "T0": {"repo": "Embodied-SI/Rb-ERI", "repo_type": "model",
+             "revision": "0b2ce7f8bb5de862fd500f10b23e55ba4eebf372",
+             "selects": {"instance": ["weights/instance/VSMT-lean.tar"],
+                         "sam2": ["weights/sam2/VSMT-lean.tar", "reid/reid_head_vitb14_154776d.json"]}},
+      "T0_addendum": "python reproduce/fetch_extras.py --dest <data root> --only reid",
+      "T2": {"repo": "Embodied-SI/Rb-ERI-s3-records", "repo_type": "dataset",
+             "revision": "1d45b57add4a89f4586a4b128a0cc7d1a81721c8",
+             "selects": {"instance": ["s3-03-run/instance.tar"], "sam2": ["s3-03-run/sam2.tar"]},
+             "own_destination": "T2 shares restore paths with T0 weights, so it is restored under its own --dest"},
+      "P2_dev": "the P2-01a fetch list (T3 train raw, instance cache and geometry of the 60 P2-dev episodes)"
+    }
+  }
+}
