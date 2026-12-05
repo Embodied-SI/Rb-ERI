@@ -3451,3 +3451,212 @@
 - **Open, not decided here.** Pass thresholds of P2-01 and P2-02; the SAM 2.1 front end (whether the released SAM 2.1
   cache keeps masks below 196 px or SAM 2.1 must be re-run); render resolution of new data (frames are 224 x 224,
   which limits crop detail); whether ARKitScenes is used beyond illustration.
+
+## D-225-P: Protocol of P2-01 and P2-02 (approved 2026-12-05; append-only)
+
+- **Status.** Approved; nothing is implemented, downloaded or run yet. Samples, seeds, metrics and thresholds below
+  are frozen (ruling 88: registered before any run). D-225 and the first paper (numbers, contracts, released
+  artifacts, tag `paper-v1`) are unchanged.
+- **Approval (2026-12-05).** The user approved Q1 to Q6 (end of this section) as recommended with 「按推荐批准」.
+  Effect on D-225: step 1 (P2-01) reads only train episodes (P2-dev); validation is read by P2-02 only. The next step
+  is P2-00 (code: new files only, delivered as single-responsibility commits for the user's review, D-059); no fetch
+  or server run starts before that review.
+- **Link to the main question.** P2-01 decides whether D-225 scope item (a), a multi-scale ReID (re-identification)
+  head with crop re-encoding, is kept and which admission floor a later P2-03 may propose. P2-02 decides whether scope
+  item (b), retrospective SPLIT/MERGE, has enough repairable identity error to continue.
+
+### Facts checked on 2026-12-05 (release manifests in `results/` and the Hugging Face tree API; no data file downloaded)
+
+| Item | Fact | Basis |
+|---|---|---|
+| T1/T3 raw episodes hold the private instance images | Each raw tar is one episode directory: `public/NNNN.{rgb.png,depth.npy,frame.json}`, `private/NNNN.{instance.png,frame.json}` and `provenance/`. In all 252 succeeded train tars the file count is exactly 5 x frames + 7 (frames taken from the instance cache tar of the same episode). The generator writes every instance label the simulator returns into the uint16 label image, with no pixel floor | `ops/vsmt/lean_s1_02a_pilot.py` (frame writer); `tree.files` in `results/vsmt_lean_hf_release_T3_2d179b9.json`; the tree API lists 300 tars (70.41 GiB) under `train/raw` at T3 `d0396685…`, equal to the manifest |
+| The SAM 2.1 cache keeps no mask below 196 px | `NNNN.masks.npz` stores only the admitted masks (≥196 px, ≤64 per frame) in cache fragment order (ruling 51); `admit_proposals` discards smaller proposals before anything is written. A SAM 2.1 small-mask study needs a SAM 2.1 re-run | `write_masks_file` in `ops/vsmt/lean_s1_03_cache.py`; `admit_proposals` in `src/vsmt/lean_frontend_cache.py` |
+| Sizes | T3: raw 70.41 GiB, instance cache 58.55 GiB, SAM 2.1 cache 60.39 GiB (252 episodes, 279,720 frames, median 910 per episode). T1 validation: raw 11.14 GiB, instance cache 9.52 GiB, SAM 2.1 cache 9.86 GiB (43 episodes, 45,869 frames, 147 to 3,873 per episode). T2 `s3-03-run/instance.tar` 10.06 GiB, `s3-03-run/sam2.tar` 13.92 GiB. T0 `weights/instance/VSMT-lean.tar` 64 MiB | release manifests |
+| Which houses the frozen heads saw | The instance-mask ReID head (T0 addendum) was trained on development houses (train-block positions 0 to 49, rulings 47 and 73); T3 holds positions 100 to 399, so P2-01 on T3 is out of sample for the head. The Rb-ERI cost heads were trained on T3 train, so P2-02 on T3 is in sample and on T1 validation out of sample | METHOD Section 5; `configs/vsmt/lean_s3_01_manifests.json` |
+| Where 196 px comes from | `pool_dinov2_region_descriptor` refuses a mask with less than one patch of pixels (`minimum_total_patch_weight` 1.0, i.e. 14² = 196 px); the frozen depth rule (≥ max(32, 25 % of the pixels) valid depth points) makes a mask below 32 px unable to become a fragment at all | `src/vsmt/l1_entities.py`; DATA Section 10 |
+
+### Data-use boundary of both steps
+
+- Read only T3 train, T1 validation, T0 weights and ReID heads, and T2 `s3-03-run/instance.tar` (plus
+  `s3-03-run/sam2.tar` under Q5 (a)) for the replay check. Never read T1 `test/*`, T2 `s3-05-run/*` or any S3-05
+  export as input. Fetch lists name prefixes explicitly; the P2 readers refuse any path containing `/test/` or
+  `s3-05-run`.
+- **P2-dev subset**: the first 60 succeeded episodes of the frozen S3-01 train list in manifest order (train-block
+  positions 100 to 170; 69,673 frames). It is chosen by order only, never by content.
+- Private surfaces (instance images, `object_geometry.json`, private frame records) are read only by the P2 analysis
+  and the oracle, as the S1-04 diagnostics and the evaluator read them; no deployment reader changes.
+
+### P2-01: ReID separability by fragment size
+
+1. **Sample.** P2-dev only; validation is not read (Q1).
+2. **Fragments.** Instance-mask front end: one mask per instance label per frame, the whole visible label region
+   (disconnected pieces are not split, as in the frozen front end; the component count is recorded). Structural types
+   (wall, room or floor, door, window, ceiling: the node-scope exclusions of rulings 56 and 69) are neither anchors nor
+   negatives. An anchor must pass the frozen depth rule. Below 196 px the primary population is non-border masks;
+   border masks form a reported stratum. Anchors of 196 px and more are taken as the frozen front end admits them.
+3. **Size bins (pixels).** S0 [32, 64), S1 [64, 128), S2 [128, 196); reference bins R1 [196, 392), R2 [392, 784),
+   R3 ≥ 784. Masks below 32 px are only counted.
+4. **Descriptors (four per fragment).**
+   - **F**, frozen full-frame pooling: occupancy-weighted mean of the patch tokens of one DINOv2 ViT-B/14 pass over the
+     224 x 224 frame, L2-normalised, without the one-patch floor. For admitted fragments it must equal the cached
+     `descriptor_vitb14` (check E1: cosine ≥ 0.9999 on every admitted fragment of the first episode, since a different
+     GPU need not reproduce bits).
+   - **C**, crop re-encoding: tight box of the mask with longer side L; square side s = clamp(3L, 28, 224), rounded up
+     to an integer, centred on the box centre and shifted to lie inside the frame (always possible because s ≤ 224);
+     RGB crop resized to 224 x 224 with PIL BICUBIC, mask crop resized by nearest neighbour; a second ViT-B/14 pass
+     with the frozen preprocessing; frozen pooling under the resized mask (floor kept; a failure is counted as
+     `crop_support_insufficient`). For L ≥ 75 px the crop is the whole frame, so C equals F.
+   - **F·P** and **C·P**: F and C through the frozen instance-mask ReID projection (128 dimensions). The head never saw
+     crop descriptors, so C·P is out of distribution; the pass rule uses the raw descriptors.
+   - One scheme is applied to every fragment of a comparison (anchor, positive and negatives); a mixed column (C
+     anchors against F references, as a multi-scale memory would hold) is reported.
+5. **Pairs: the S1-04 cross-view separation (`separation_statistics`), extended.** For an anchor a of object o in
+   frame t, up to 8 other frames u with |u − t| ≥ 10 in which o has an admitted fragment (≥ 196 px) are sampled; at most
+   64 anchors per object and bin; sampling seed 20261205. Separation s = cos(a, o_u) − max cos(a, n_u) over the
+   negatives n_u; rank-1 success means s > 0. Negatives are the admitted fragments of other in-scope objects in the same
+   frame u, so positive and negatives share lighting, viewpoint and time. Confound controls:
+   - same frame: u = t never enters a primary pair; a same-frame stratum (anchor against the other fragments of frame
+     t) is reported because the deduplication merges entities seen in one frame;
+   - twins: negatives with the same `asset_id` as o (identical meshes, inseparable by appearance) are left out of the
+     primary maximum and reported as a stratum;
+   - same place: stratum N keeps only negatives whose private world centroid lies within 0.5 m of o's, so they share
+     o's background inside a crop; stratum M takes moved objects with t after the move and u before it, so the
+     background differs;
+   - context leakage: cosine between a fragment's descriptor and the descriptor of its 4-px outer ring, per scheme
+     (the ARKitScenes diagnostic of D-225);
+   - near-duplicate views: the 10-frame gap; the pose difference of every pair is recorded;
+   - small to small (secondary): positives and negatives drawn from the anchor's own bin, for objects that are only
+     ever seen small.
+6. **Statistics.** House-cluster bootstrap (one episode per house), 10,000 draws, seed 20261205, one-sided 95 %
+   bounds. Per bin and scheme: rank-1 rate, median separation, area under the ROC curve of positive against strongest
+   negative.
+7. **Pass rule (Q2).** Reference r = rank-1 rate of F on R1 anchors (the smallest size the frozen pooling admits). Bin
+   S1 or S2 passes if (i) rank-1 of C ≥ r − 0.05; (ii) rank-1 of C minus rank-1 of F ≥ +0.10 with one-sided 95 % lower
+   bound > 0; (iii) the gain of (ii) is positive in strata N and M (point estimates; a stratum with fewer than 200
+   anchors is reported as not evaluable and does not block). A bin with fewer than 1,000 anchors from 30 houses is not
+   evaluable; the sample is then extended once by the next 60 succeeded train episodes in manifest order. S0 is
+   reported only.
+8. **What the result decides.** The lowest passing bin gives the floor P2-03 may propose for a multi-scale head
+   (planned). No passing bin: scope item (a) is dropped, the admission floor stays at 196 px, and identity revision
+   continues only through P2-02. Descriptive outputs: small masks per bin; the share of in-scope objects whose largest
+   view in the episode is below 196 px (never admitted by the frozen front end); C against F on R1 to R3.
+9. **Not covered.** Part-level fragments (SAM 2.1; needs a SAM 2.1 re-run, decided separately). Frames are
+   224 x 224, so a 64-px mask is upsampled about 7 times and crop detail is limited (D-225 open item on render
+   resolution).
+
+### P2-02: error budget and oracle bound
+
+1. **Memory.** Rb-ERI instance column with the S3-04 frozen configuration (config 8, τ_r = 0.8;
+   `results/vsmt_lean_s3_04_selection_instance_dea8c20.json`), round-1 weights of seeds 7, 19, 31, 43 and 59 (T0
+   `weights/instance/VSMT-lean.tar`), the instance-mask ReID head (T0 addendum) and the frozen deduplication (every
+   10 frames; θ_m 0.6, d_m 0.5 m, i_m 0.05). The frozen runner and evaluator run in a detached worktree of the S3-04
+   freeze commit `dea8c20`; a P2 observer is attached from outside, and no byte of `src/vsmt/`, `ops/vsmt/` or
+   `configs/vsmt/` changes.
+2. **Episodes.** Primary: T1 validation (43 episodes, out of sample for the cost heads). Secondary: P2-dev with seed 7
+   and the frozen memory only, as in-sample counts that size the label pool of a later P2-03.
+3. **Check E2 (before any reading).** The replayed frozen memory must reproduce the S3-03 validation audits of config
+   8 field by field, `final_memory_digest` included, for 5 seeds x 43 episodes (T2 `s3-03-run/instance.tar`, restored
+   into its own destination). A mismatch stops P2-02 and is reported.
+4. **Labels.** Instance front end: a fragment is exactly one label region, so its instance is that label (purity 1;
+   matched by recomputed mask digest). SAM 2.1 (Q5): the dominant instance by overlap share over all fragment pixels
+   (D-224-LQ); a fragment with share below 0.5 is `ambiguous`, stays where it is and is counted. Structural instances
+   are outside the primary counts and reported.
+5. **Errors**, on entity histories after following the deduplication folds (`canonical_of`):
+   - **conflated entity**: its evidence covers two or more in-scope instances. Subtypes by the transaction that
+     brought the foreign evidence: C1 same-frame double (two fragments of one frame, possible only through
+     deduplication; on the instance front end always two instances; on SAM 2.1 two fragments with the same dominant
+     instance are a part-and-whole double, not a conflation), C2 wrong BIND or REACTIVATE, C3 deduplication fold of
+     entities with different majority instances. Reported as entity counts, entity-frames and minority evidence share;
+   - **fragmented instance**: its fragments lie in two or more lineages. Subtypes by the BIRTH that opened the extra
+     lineage: F1 a carrier was in memory but not recalled (`recall_miss`), F2 a carrier was recalled and BIRTH won, F3
+     the deduplication did not fold two lineages of one instance. Reported as counts and entities per instance;
+   - **identity-continuity failures** (the events of ruling 102-0), attributed to: no prior carrier (split into "the
+     object had only fragments below 196 px before the move", read from the instance images, which links P2-01 to the
+     identity metric, and "never visible"); reappearance born new with a carrier recalled or not recalled;
+     reappearance bound to another object's entity; carrier conflated.
+6. **Oracle** (upper bound; reads private labels). Closed loop at every deduplication tick (every 10 frames, after the
+   deterministic deduplication) on the committed memory; the frozen runner continues from the repaired memory.
+   - **Oracle SPLIT** (D-021 rules 1 to 4): the conflated entity is closed (state `retracted`, version closed, record
+     and evidence kept); one successor per instance with a new ID and `split_of` pointing to it; evidence partitioned
+     exactly once by instance (SAM 2.1 ambiguous fragments go with their dominant instance); each successor's
+     descriptor mean, count and best view are recomputed from its own evidence with the frozen executor's functions,
+     and its centroid and box from its own fragments of its last evidence frame (ruling 56). Successors inherit the
+     closed entity's state with a missed count of 0, because Rb-ERI has no `candidate` state (a deviation from D-021
+     rule 2).
+   - **Oracle MERGE** (D-021 rules 5 to 7): all lineages of one instance merge, retracted ones included (the
+     deduplication excludes them); canonical = earliest BIRTH, then entity ID; sources closed and kept as aliases
+     (`canonical_of`); merged fields by ruling 76 (2)(a) (geometry from the later-seen source); active if any source is
+     active, else dormant if any is dormant, else retracted.
+   - Order: SPLIT, then MERGE.
+   - **Variants**: O (SPLIT and MERGE), OS (SPLIT only), OM (MERGE only), OG (symptom-gated: only errors that show a
+     registered public symptom are repaired) and OL (open loop, no replay: the frozen run's per-frame memory relabelled
+     by the oracle partition of its own history; O − OL is the feedback effect, the open-loop/closed-loop check of
+     ruling 88).
+   - **Public symptoms of OG** (frozen first-paper constants, no tuning): SPLIT if the entity holds two fragments of
+     one frame, or two consecutive pieces of evidence bound without an intervening RETRACT or REACTIVATE lie more than
+     1.0 m apart, or 2-means over its projected evidence descriptors gives cluster means with cosine < 0.6 and at least
+     2 fragments each; MERGE for a pair never observed in one frame whose projected descriptor means have cosine ≥ 0.6
+     and whose centroids lie within 1.0 m, or for a retracted or dormant entity and an entity born after it with
+     cosine ≥ 0.6 at any distance.
+7. **Metrics**, computed alike for the frozen and the oracle runs:
+   - first-paper evaluator, definitions unchanged: node P/R/F1 (primary column), identity continuity (IdC, ruling
+     102-0), Missing residual rate (MRR) and false-retract rate (FRR) as guards. Under 102-0 a later MERGE earns no
+     credit (folding is not recognised and the event is judged at the first reappearance), so the oracle can move IdC
+     only through repairs made before the reappearance;
+   - P2 diagnostic metrics (registered here, second paper only; Q3): **IDF1**, the share of in-scope fragments of the
+     episode whose final lineage maps to their instance under the optimal one-to-one lineage–instance matching (here
+     IDF1 = IDP = IDR, since every fragment is both assigned and labelled); **B³ precision** (falls with conflation)
+     and **B³ recall** (falls with fragmentation); **history continuity HC@10 and HC@end** on the 102-0 events: kept
+     if, 10 frames after the reappearance (one revision tick) or at the end of the episode, the reappearance fragment
+     and the object's pre-move evidence lie in one record (aliases and SPLIT successors followed) whose majority
+     instance is the object;
+   - bound = oracle − frozen, per house, paired by seed, averaged over seeds; house-cluster bootstrap with 10,000
+     draws, seed 20261205.
+8. **Stop rule (Q4)**, judged on validation, instance front end, variant O. Continue to a P2-03 decision if any of
+   G1 IDF1 bound ≥ +0.05, G2 node-F1 bound ≥ +0.02, G3 HC@10 bound ≥ +0.10 holds, each with one-sided 95 % lower bound
+   > 0. Stop the SPLIT/MERGE part if none holds. **Check K** (a ruling-88 mechanism check that triggers a ruling, not a
+   stop): OG keeps at least 50 % of the O bound on every criterion that passed; if not, the errors exist but do not
+   show the registered symptoms, and P2-03 would need another candidate design. Basis of the numbers: validation node
+   F1 is 0.858 with a seed range of 0.012, and the first paper's Rb-ERI − AssocOnly node-F1 interval was
+   (+0.003, +0.009), so +0.02 is about three times its largest effect; validation IdC rests on 50 events and varies
+   from 0.10 to 0.24 across seeds, and the first paper's test IdC gain over AssocOnly was +0.107 (one-sided lower
+   bound 0.049), so +0.10 on HC is the size of that headline effect; +0.05 IDF1 leaves room for a learned module that
+   recovers half of the bound. G3 is expected to pass under an oracle that merges by
+   truth whenever pre-move evidence exists; G1, G2 and K carry the information.
+9. **Front ends (Q5).** P2-02 on SAM 2.1 needs no SAM run (admitted masks are cached). Proposed: seed 7, variants
+   frozen, O and OG, descriptive only and never part of the stop rule.
+
+### Compute and data plan (AutoDL)
+
+| Step | Host | Fetch (`ops/vsmt/hf_fetch.py --select`, pinned revisions) | Disk | Work estimate | Workers |
+|---|---|---|---|---|---|
+| P2-01 | one RTX 4080 or 5080 instance | T3 `d0396685…`: `train/raw/<episode>.tar`, `train/instance_cache/<episode>.tar`, `train/geometry/<episode>.tar` for the 60 P2-dev episodes (16.7 GiB, 14.6 GiB, 5 MiB); T0 addendum `1fc9efe8…`: `reid/reid_head_vitb14_oracle_caa50c7.json`; DINOv2 ViT-B/14 checkpoint by its registered digest | about 40 GB with outputs | 69,673 full-frame passes plus at most about 1 M crop passes (one per needed fragment, cached): about 1 to 2 GPU-hours in fp32, to be measured on one episode; about 0.5 CPU-hour of decoding and cropping | one GPU process (a second would compete for GPU memory); data-loader workers = vCPU − 2 |
+| P2-02 | the same instance's vCPUs, or CPU-only instances when the trial predicts more than 24 h | T1 `1bb81d27…`: `validation/raw/`, `validation/instance_cache/`, `validation/geometry/` (and `validation/sam2_cache/` under Q5 (a)); T0 `0b2ce7f8…`: `weights/instance/VSMT-lean.tar` (and `weights/sam2/VSMT-lean.tar`, `reid/reid_head_vitb14_154776d.json`); T2 `1d45b57a…`: `s3-03-run/instance.tar` (and `s3-03-run/sam2.tar`), restored into its own destination | about 65 GB | At the lower measured replay rate (0.57 CPU-s per frame on the instance front end, 0.98 on SAM 2.1; timing of the frozen-memory replay on the 39 development episodes, 2026-12-03) plus about 20 % for the oracle: instance validation, 5 seeds x 5 replayed variants, about 211 CPU-hours; SAM 2.1 seed 7 x 3 variants about 43; P2-dev seed 7 about 11; total about 265 CPU-hours. The S3-03 validation audits (4,558 jobs = 106 runs x 43 episodes, 4,210 CPU-hours, both front ends, inside the S3-03 pool; `results/vsmt_lean_s3_03_jobs_10f7013.json`) took 3.1 CPU-s per frame, so the range is about 265 to 1,450 CPU-hours until the trial | min(vCPU − 2, ⌊(cgroup `memory.max` − 8 GB) / 2.5 GB⌋), from the S3-03 audit peak of 2.2 GB per process; one job = (episode, seed, variant), largest episode first |
+
+- Data disk ≥ 150 GB for both steps (about 105 GB of inputs and outputs; `hf_fetch.py` deletes each tar after
+  unpacking, so the transient extra is one tar, at most 13.9 GiB).
+- P2-01 and P2-02 do not depend on each other's results and may run at the same time on one instance (GPU for
+  P2-01, CPUs for P2-02).
+- Before launch, timing trials: P2-01 on one P2-dev episode (crop-pass rate); P2-02 frozen and O on the largest
+  validation episode (`procthor10k-0.1.2-train-00269`, 3,873 frames), seed 7. The entry points record requested and
+  actual workers, the resource basis, the sharding and the merge order (episode ID, then seed, then variant).
+- Both steps run in the background with per-job receipts and resume, without a wall-clock limit, keeping RAM, disk
+  and runaway-process guards. Expected wall time: P2-01 about 2 to 3 hours including downloads; P2-02 at the lower
+  rate about 19 hours on 14 workers or about 5 hours on 60, and up to about five times longer at the S3-03 rate.
+- Implementation (planned, reviewed before any run, D-059): new files only, under `src/identity_revision/`,
+  `ops/p2/`, `configs/p2/` and `tests/test_p2_*.py`; frozen modules are imported and never edited.
+
+### Items Q1 to Q6 (each approved as proposed on 2026-12-05; alternatives kept for the record)
+
+- **Q1 P2-01 sample.** Proposed: P2-dev only, validation unread, so a later multi-scale head can still be selected on
+  validation without a P2-01 reading on it. Alternatives: P2-dev plus the 43 validation episodes as a replication
+  (the D-225 wording); 120 train episodes.
+- **Q2 P2-01 pass rule.** Proposed: item 7 on raw descriptors, bins S1 and S2. Alternatives: the rule on projected
+  descriptors; also requiring the small-to-small design.
+- **Q3 P2-02 metrics.** Proposed: first-paper metrics plus the P2 diagnostic metrics IDF1, B³ and HC. Alternative:
+  first-paper metrics only, under which retrospective MERGE cannot show in IdC.
+- **Q4 Oracle variants and stop rule.** Proposed: O, OS, OM, OG and OL with G1 to G3 and check K. Alternative: O only
+  with G1 to G3 (about 60 % less CPU, no decomposition and no detectability reading).
+- **Q5 SAM 2.1 in P2-02.** Proposed: seed 7, descriptive. Alternatives: 5 seeds (about 170 more CPU-hours); deferred.
+- **Q6 Compute and the replay check.** Proposed: as in the table, with the 10 GiB T2 download for check E2.
+  Alternative: no E2, saving the download but leaving the replay unverified against the S3-03 audits.

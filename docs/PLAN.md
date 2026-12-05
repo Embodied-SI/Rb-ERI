@@ -20,8 +20,9 @@ from it; on `main` the earlier-direction code was removed and comments translate
 below is dated history, superseded by later entries.
 
 Status (2026-12-05): a second paper started under decision D-225 (identity revision: multi-scale ReID head,
-learned SPLIT/MERGE); its steps are in [section 10](#10-second-paper-d-225-identity-revision). P2-01 and P2-02
-are planned; nothing is implemented or run. The first paper's plan above is unchanged.
+learned SPLIT/MERGE); its steps are in [section 10](#10-second-paper-d-225-identity-revision). The protocol of
+P2-01 and P2-02 was approved the same day (D-225-P); nothing is implemented or run. **Current execution point:
+P2-00, the code of both steps, for the user's review.** The first paper's plan above is unchanged.
 
 ## 1. Final goal and overall chain
 
@@ -674,6 +675,22 @@ Planned. The first paper's sections above are unchanged; its test split is not u
 
 | Step | Content | Inputs | Output | Status |
 |---|---|---|---|---|
-| P2-01 | ReID separability by fragment size: cosine of same-instance and different-instance fragment pairs, full-frame pooling vs crop re-encoding | ProcTHOR train and validation episodes (HF T3, T1), private instance masks; instance-mask front end first; AutoDL RTX 4080/5080 | Separation per size bin; pass threshold registered before the run | Planned |
-| P2-02 | Error budget and oracle bound: conflations and fragmentations of the frozen per-frame memory; node F1 and identity continuity with oracle SPLIT/MERGE | Same episodes; frozen Rb-ERI weights (HF T0) | Error counts per episode; upper bound; stop if small | Planned |
+| P2-01 | ReID separability by fragment size: the S1-04 cross-view separation per size bin (32 to 196 px against the admitted range), with frame-matched negatives and twin, same-place, moved-object and same-frame strata; full-frame pooling vs crop re-encoding, raw and through the frozen ReID head | P2-dev, the first 60 succeeded T3 train episodes in S3-01 manifest order (validation not read, Q1); private instance images; instance-mask front end; AutoDL RTX 4080/5080 | Rank-1 rate and separation per bin and scheme; pass rule of D-225-P item 7; admission floor a later P2-03 may propose | Protocol approved 2026-12-05 (D-225-P); code P2-00 next |
+| P2-02 | Error budget and oracle bound: conflated entities and fragmented instances of the frozen Rb-ERI instance memory (config 8, 5 seeds), by mechanism; closed-loop oracle SPLIT/MERGE at the deduplication tick (variants O, OS, OM, OG, OL) | T1 validation (primary); P2-dev with seed 7 (in-sample counts); T0 weights and ReID head; T2 S3-03 audits for replay check E2 | Error counts per episode; bounds on node F1, IdC, IDF1, B³ and HC; stop rule G1 to G3 and check K of D-225-P item 8 | Protocol approved 2026-12-05 (D-225-P); code P2-00 next |
 | P2-03 and later | Candidate rules, teacher labels on existing candidates, scoring head, controls, a new test set from unused ProcTHOR-10K houses | Results of P2-01 and P2-02 | — | Not authorized; needs a decision after P2-02 |
+
+Execution steps after approval (planned; each step checks the markers of the steps it depends on and resumes from
+per-job receipts; nothing reads T1 `test/*` or T2 `s3-05-run/*`):
+
+| Step ID | Preconditions | Writes | Success marker |
+|---|---|---|---|
+| P2-00 code | Q1 to Q6 approved (done 2026-12-05); new files only under `src/identity_revision/`, `ops/p2/`, `configs/p2/`, `tests/test_p2_*.py` | single-responsibility commits for the user's review (D-059) | review approved by the user |
+| P2-01a fetch | P2-00 reviewed; data disk ≥ 150 GB | P2-dev raw, instance cache and geometry (T3 `d0396685…`); ReID head; DINOv2 checkpoint | `hf_fetch.py` exit 0 and digest receipts |
+| P2-01b trial | P2-01a | one P2-dev episode; check E1 (F equals the cached descriptor, cosine ≥ 0.9999) | timing receipt with crop-pass rate and the derived worker count |
+| P2-01c run | P2-01b, E1 passed | per-anchor separations and descriptors of the used fragments (per episode) | 60 episode receipts and a merge receipt |
+| P2-01d report | P2-01c | `results/p2_01_*_<commit>.json` | pass rule evaluated as registered |
+| P2-02a fetch | P2-00 reviewed | T1 validation raw, caches and geometry; T0 weights; T2 `s3-03-run/instance.tar` (own destination) | digest receipts |
+| P2-02b trial | P2-02a | frozen and O on `procthor10k-0.1.2-train-00269`, seed 7 | timing receipt and derived worker count |
+| P2-02c frozen replay, check E2 | P2-02b | frozen variant, 5 seeds x 43 episodes, with history logs (reused as the baseline of every bound) | every audit field and `final_memory_digest` equal to S3-03; a mismatch stops P2-02 |
+| P2-02d oracle runs | P2-02c | O, OS, OM, OG per (episode, seed); OL from the frozen logs; SAM 2.1 and P2-dev readings per Q5 | all job receipts |
+| P2-02e report | P2-02d | `results/p2_02_*_<commit>.json` | stop rule and check K evaluated as registered; then a user decision on P2-03 |
