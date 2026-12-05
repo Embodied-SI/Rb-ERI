@@ -13,7 +13,9 @@ Step IDs (docs/PLAN.md section 10) and their subcommands:
                          mismatch, which stops P2-02
   P2-02d  run --stage oracle   every other registered job (O, OS, OM, OG; SAM 2.1 seed 7 frozen/O/OG; P2-dev seed 7
                          frozen); refused unless e2.json passed at this commit
-  P2-02e  report         merge the job outputs in the registered order into --export (results/p2_02_*_<commit>.json)
+  P2-02e  report         merge the job outputs in the registered order, then the stop rule G1-G3 and check K on the
+                         primary reading (descriptive bounds for the others), into --export
+                         (results/p2_02_*_<commit>.json); prints the decision
 
 One job = (reading, episode, seed, variant), run by ``p2_02_job.py`` in its own process on the frozen code of the
 ``dea8c20`` worktree; its directory is <out>/jobs/<set>/<front end>/<episode>/s<seed>/<variant>/.  Workers =
@@ -48,6 +50,7 @@ import p2_common as common  # noqa: E402  (puts src/ and ops/vsmt/ on sys.path)
 from identity_revision import boundary  # noqa: E402
 from identity_revision import p2_02_merge as merge  # noqa: E402
 from identity_revision import p2_02_oracle as oracle  # noqa: E402
+from identity_revision import p2_02_stop_rule as stop  # noqa: E402
 
 PROTOCOL_PATH = common.ROOT / "configs" / "p2" / "p2_02_protocol.json"
 JOB_SCRIPT = HERE.parent / "p2_02_job.py"
@@ -65,6 +68,7 @@ REGISTERED = {
     "workers": {"reserve_vcpu": 2, "reserve_gib": 8.0, "per_worker_gib": 2.5},
     "merge_order": ["episode_id", "seed", "variant"],
     "bootstrap": {"iterations": 10000, "seed": 20261205, "confidence_one_sided": 0.95},
+    "stop_rule": stop.registered_block(),
 }
 VALIDATION_EPISODES = 43
 #: D-225-P compute plan: measured replay rates (CPU-s per frame) of the two front ends, used only to scale the
@@ -91,6 +95,7 @@ def check_protocol(protocol: dict[str, Any]) -> None:
         "workers": {name: protocol["workers"][name] for name in ("reserve_vcpu", "reserve_gib", "per_worker_gib")},
         "merge_order": protocol["merge_order"],
         "bootstrap": {name: protocol["bootstrap"][name] for name in ("iterations", "seed", "confidence_one_sided")},
+        "stop_rule": {name: protocol["stop_rule"][name] for name in REGISTERED["stop_rule"]},
     }
     differing = sorted(name for name in REGISTERED if found[name] != REGISTERED[name])
     if differing:
@@ -495,17 +500,29 @@ def cmd_report(args: argparse.Namespace) -> int:
     if len(commits) != 1:
         raise common.EntryRefusal(f"jobs were produced at {len(commits)} commits: {sorted(map(str, commits))}")
     rows = merge.merge_rows(payloads)
+    merged = []
+    for reading in protocol["readings"]:
+        if reading_name(reading) in complete:
+            variants = list(reading["variants"]) + (["OL"] if reading["open_loop"] else [])
+            merged.append({"set": reading["set"], "front_end": reading["front_end"], "seeds": reading["seeds"],
+                           "variants": variants, "primary": reading["primary"]})
+    judged = stop.evaluate(rows, merged, bootstrap=protocol["bootstrap"])
     report = {
         "schema_version": merge.SCHEMA_VERSION, "step": "P2-02e", "decision_record": "D-225-P section P2-02",
         "code": state, "run_commit": sorted(map(str, commits))[0], "frozen_commit": protocol["frozen"]["commit"],
         "written_utc": common.utc_now(), "protocol_sha256": common.file_sha256(PROTOCOL_PATH),
         "merge_order": protocol["merge_order"], "readings_merged": complete, "readings_not_merged": incomplete,
         "e2": {name: e2[name] for name in ("jobs", "compared", "identical", "passed", "code_commit")},
-        "summary": merge.summarise(rows), "rows": rows,
+        "stop_rule_schema": stop.SCHEMA_VERSION, "stop_rule": judged["stop_rule"], "bounds": judged["readings"], "summary": merge.summarise(rows), "rows": rows,
         "status": {"implemented": True, "verified_by": "unit tests on synthetic fixtures; the run itself is the reading"},
     }
     common.write_json(args.export, report)
     say(f"merged {len(rows)} rows from {complete}; wrote {args.export}")
+    rule = judged["stop_rule"]
+    for criterion in rule["criteria"]:
+        say(f"{criterion['name']} {criterion['metric']}: bound {criterion['bound']} (min {criterion['min_bound']}), "
+            f"one-sided 95 % lower bound {criterion['lower_bound_one_sided']}, passed {criterion['passed']}")
+    say(f"stop rule: {rule['decision']}; check K: {rule['check_k']['status']} (a user decision on P2-03 follows)")
     return 0
 
 

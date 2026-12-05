@@ -12,4 +12,5 @@ call them.  Frozen first-paper modules (``vsmt.*``) are imported, never copied o
 - ``p2_02_oracle``: P2-02 oracle SPLIT and MERGE, variants O, OS, OM, OG (public symptoms) and OL.
 - ``p2_02_observer``: P2-02 per-frame observer attached to the frozen runner; oracle repair and the OL evaluation.
 - ``p2_02_merge``: P2-02 rows per (reading, episode, seed, variant) in the registered merge order.
+- ``p2_02_stop_rule``: P2-02 bounds, the stop rule G1-G3 and check K (D-225-P item 8).
 """

@@ -45,6 +45,18 @@
               "order": "largest episode first, then seed, then variant"},
   "merge_order": ["episode_id", "seed", "variant"],
   "bootstrap": {"iterations": 10000, "seed": 20261205, "confidence_one_sided": 0.95, "cluster": "house"},
+  "stop_rule": {
+    "reading": {"set": "validation", "front_end": "instance"}, "variant": "O", "control": "frozen",
+    "criteria": [{"name": "G1", "metric": "idf1", "min_bound": 0.05},
+                 {"name": "G2", "metric": "node_f1", "min_bound": 0.02},
+                 {"name": "G3", "metric": "hc10", "min_bound": 0.10}],
+    "lower_bound_must_exceed": 0.0,
+    "check_k": {"variant": "OG", "keep_share_min": 0.5},
+    "bound": "oracle - frozen per house (one validation episode), paired by seed and averaged over seeds; mean over houses",
+    "rule": "continue to a P2-03 decision if any criterion holds (bound >= min_bound and one-sided 95 % lower bound > 0); otherwise stop the SPLIT/MERGE part",
+    "check_k_rule": "a ruling-88 mechanism check, not a stop: on every criterion that passed, the OG bound is at least 50 % of the O bound (point estimates); otherwise a ruling is needed",
+    "undefined": "a house whose metric is None in any seed or variant of the reading is excluded for that metric and listed"
+  },
   "inputs": {
     "episodes": {
       "validation": "results/vsmt_lean_s3_03_inputs_10f7013.json",
