@@ -8,4 +8,5 @@ call them.  Frozen first-paper modules (``vsmt.*``) are imported, never copied o
 - ``p2_01_core``: ReID separability by fragment size (P2-01).
 - ``p2_01_episode``: P2-01 region rows, crop inputs, pooling plans and per-anchor summaries.
 - ``p2_01_columns``: P2-01 scored pairs as columns and the item-6 tables computed from them.
+- ``p2_02_errors``: P2-02 identity ledger, error subtypes C1-C3 and F1-F3, IdC attribution, IDF1, B-cubed, HC.
 """
