@@ -242,7 +242,9 @@ class IdentityLedger:
         for key in sorted(folded.keys):
             canonical.keys.add(key)
             self.owner_of[key] = canonical.entity_id
-        canonical.shadow |= folded.shadow
+        # A shadow key that is now the canonical's own evidence leaves the shadow: folding a revived record into its
+        # split successor (or the reverse) brings back evidence that successor owns.
+        canonical.shadow = (canonical.shadow | folded.shadow) - canonical.keys
         for label, count in folded.counts.items():
             canonical.counts[label] = canonical.counts.get(label, 0) + count
         for digest, labels in folded.frames.items():
@@ -429,8 +431,10 @@ class IdentityLedger:
                 _require(keys == self.closed[entity_id], f"ledger_closed_evidence_differs:{entity_id}")
                 continue
             record = self.records[entity_id]
-            _require(not (record.keys & record.shadow) and keys == record.keys | record.shadow,
-                     f"ledger_evidence_differs:{entity_id}")
+            held = record.keys | record.shadow
+            _require(not (record.keys & record.shadow) and keys == held,
+                     f"ledger_evidence_differs:{entity_id}:overlap={len(record.keys & record.shadow)}"
+                     f":memory_only={len(keys - held)}:ledger_only={len(held - keys)}")
 
     # -- reports ------------------------------------------------------------
 

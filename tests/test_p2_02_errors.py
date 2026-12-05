@@ -296,6 +296,17 @@ class OracleEdits(unittest.TestCase):
             ledger.check_against(memory_of({"e1": [key("f3", "c")], "s-mug": [key("f1", "a")],
                                             "s-bowl": [key("f2", "b")]}))
 
+    def test_merge_of_a_revived_record_with_its_successor(self) -> None:
+        # e1 revived with c; its shadow {a, b} includes s-mug's own a.  Folding e1 into s-mug brings e1's whole memory
+        # evidence {a, b, c}; a is then s-mug's own evidence, so only b stays in the shadow.
+        ledger = self.ledger
+        ledger.apply_log_record(record(3, [op("REACTIVATE", "e1", "c")]), recall={})
+        ledger.apply_merge(3, "s-mug", ["e1"])
+        self.assertEqual((ledger.records["s-mug"].keys, ledger.records["s-mug"].shadow),
+                         ({key("f1", "a"), key("f3", "c")}, {key("f2", "b")}))
+        ledger.check_against(memory_of({"s-mug": [key("f1", "a"), key("f2", "b"), key("f3", "c")],
+                                        "s-bowl": [key("f2", "b")]}))
+
     def test_merge_same_instance_is_not_a_conflation_event(self) -> None:
         ledger = self.ledger
         ledger.apply_log_record(record(4, [op("BIRTH", "e4", "d")]), recall={"d": []})
