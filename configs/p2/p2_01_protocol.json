@@ -1,0 +1,152 @@
+{
+  "schema_version": "p2-01-separability-v1",
+  "size_bins_px": [
+    [
+      "S0",
+      32,
+      64
+    ],
+    [
+      "S1",
+      64,
+      128
+    ],
+    [
+      "S2",
+      128,
+      196
+    ],
+    [
+      "R1",
+      196,
+      392
+    ],
+    [
+      "R2",
+      392,
+      784
+    ],
+    [
+      "R3",
+      784,
+      null
+    ]
+  ],
+  "count_only_below_px": 32,
+  "pass_bins": [
+    "S1",
+    "S2"
+  ],
+  "crop": {
+    "scale": 3,
+    "min_px": 28,
+    "max_px": 224,
+    "rgb_resample": "PIL.BICUBIC",
+    "mask_resample": "PIL.NEAREST",
+    "full_frame_when_side_is_frame": true
+  },
+  "floor_free_minimum_patch_weight": 1e-09,
+  "pairs": {
+    "frames_per_anchor_cap": 8,
+    "anchors_per_object_bin_cap": 64,
+    "minimum_frame_gap": 10,
+    "sampling_seed": 20261205,
+    "same_place_radius_m": 0.5,
+    "ring_width_px": 4
+  },
+  "schemes": {
+    "F": [
+      "F",
+      "F"
+    ],
+    "C": [
+      "C",
+      "C"
+    ],
+    "FP": [
+      "FP",
+      "FP"
+    ],
+    "CP": [
+      "CP",
+      "CP"
+    ],
+    "CF": [
+      "C",
+      "F"
+    ]
+  },
+  "bootstrap": {
+    "iterations": 10000,
+    "seed": 20261205,
+    "confidence_one_sided": 0.95,
+    "cluster": "house_one_episode_per_house"
+  },
+  "pass_rule": {
+    "reference_bin": "R1",
+    "margin_below_reference": 0.05,
+    "minimum_gain": 0.1,
+    "stratum_minimum_anchors": 200,
+    "bin_minimum_anchors": 1000,
+    "bin_minimum_houses": 30,
+    "extension_episodes": 60,
+    "raw_descriptors_only": true
+  },
+  "decision": "D-225-P (approved 2026-12-05), section P2-01",
+  "inputs": {
+    "description": "Fetch and restore layout (hf_fetch.py restores each tar at its manifest restore_path under --dest).",
+    "release_manifests": {
+      "T3": "results/vsmt_lean_hf_release_T3_2d179b9.json",
+      "T0_addendum": "results/vsmt_lean_hf_release_T0_addendum_1fc9efe.json"
+    },
+    "T3": {
+      "repo": "Embodied-SI/Rb-ERI-s3-train",
+      "repo_type": "dataset",
+      "revision": "d0396685929460b65496883b6007df5f6f23c0c9",
+      "split": "train",
+      "kinds": [
+        "raw",
+        "instance_cache",
+        "geometry"
+      ]
+    },
+    "T0_addendum": {
+      "repo": "Embodied-SI/Rb-ERI",
+      "repo_type": "model",
+      "revision": "1fc9efe87f990ce0e9cacced7187eda5d97e139b",
+      "fetch_command": "python reproduce/fetch_extras.py --dest <data root> --only reid"
+    },
+    "restore": {
+      "raw": "vsmt_outputs/s3-02-3f6ef1d/train",
+      "instance_cache": "vsmt_caches/s3-02-instance-3f6ef1d/train",
+      "geometry": "vsmt_private/s3-02-geometry-3f6ef1d/train",
+      "reid_head": "vsmt_private/lean-s1-04-diagnostics-oracle-caa50c7/reid_head_vitb14.json"
+    },
+    "dinov2": {
+      "repository_asset_id": "dinov2_repository",
+      "repository_commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+      "checkpoint_asset_id": "dinov2_vit_b14_checkpoint",
+      "checkpoint_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+      "checkpoint_bytes": 346378731,
+      "checkpoint_url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitb14/dinov2_vitb14_pretrain.pth",
+      "registry": "configs/vsmt/lean_s1_assets_capacity_v2.json"
+    },
+    "sample": {
+      "train_manifest": "configs/vsmt/lean_s3_01_manifests.json",
+      "raw_report": "results/vsmt_lean_s3_02_raw_train_3f6ef1d.json",
+      "episodes": 60,
+      "extension_episodes": 60,
+      "expected_frames": 69673,
+      "rule": "first succeeded train episodes in manifest order"
+    }
+  },
+  "check_e1": {
+    "minimum_cosine": 0.9999,
+    "episode": "the first P2-dev episode, every admitted fragment"
+  },
+  "workers": {
+    "gpu_processes": 1,
+    "data_loader_workers": "vCPU - 2",
+    "region_pass_workers": "vCPU - 2"
+  }
+}

@@ -4,5 +4,8 @@ P2-01 and P2-02 as registered in docs/DECISIONS.md "D-225-P" (approved 2026-12-0
 they read no file, load no model and run no simulator.  The entry points under ``ops/p2/`` read the released data and
 call them.  Frozen first-paper modules (``vsmt.*``) are imported, never copied or edited.
 
+- ``boundary``: the read boundary (``/test/``, ``s3-05-run``) and the P2-dev episode list.
 - ``p2_01_core``: ReID separability by fragment size (P2-01).
+- ``p2_01_episode``: P2-01 region rows, crop inputs, pooling plans and per-anchor summaries.
+- ``p2_01_columns``: P2-01 scored pairs as columns and the item-6 tables computed from them.
 """
