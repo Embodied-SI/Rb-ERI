@@ -136,7 +136,7 @@
       "raw_report": "results/vsmt_lean_s3_02_raw_train_3f6ef1d.json",
       "episodes": 60,
       "extension_episodes": 60,
-      "expected_frames": 69673,
+      "expected_frames": 69613,
       "rule": "first succeeded train episodes in manifest order"
     }
   },

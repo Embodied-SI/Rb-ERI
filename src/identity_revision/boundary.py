@@ -24,8 +24,9 @@ from typing import Any, Iterable, Mapping, Sequence
 FORBIDDEN_PATH_MARKERS = ("/test/", "s3-05-run")
 P2_DEV_EPISODES = 60
 EXTENSION_EPISODES = 60
-#: A raw episode of S1-02/S3-02 writes one frame per observation plus the initial frame.
-FRAMES_PER_OBSERVATION_OFFSET = 1
+#: A raw S3-02 episode writes exactly one public frame per reported observation (checked on all 60 P2-dev
+#: episodes on 2026-12-06: the files and the sealed cache both hold `observations` frames).
+FRAMES_PER_OBSERVATION_OFFSET = 0
 
 
 class P2BoundaryError(ValueError):
@@ -85,7 +86,7 @@ def p2_dev_episodes(train_manifest: Sequence[str], raw_houses: Sequence[Mapping[
 
 
 def expected_frames(raw_houses: Sequence[Mapping[str, Any]], episodes: Sequence[str]) -> dict[str, int]:
-    """Frames per episode as the raw report implies them (observations + 1); readers compare it with the files."""
+    """Frames per episode as the raw report implies them (one frame per observation); readers compare it with the files."""
 
     by_id = {str(row["house_id"]): row for row in raw_houses}
     return {episode: int(by_id[episode]["observations"]) + FRAMES_PER_OBSERVATION_OFFSET for episode in episodes}

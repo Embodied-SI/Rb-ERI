@@ -3482,7 +3482,7 @@
   export as input. Fetch lists name prefixes explicitly; the P2 readers refuse any path containing `/test/` or
   `s3-05-run`.
 - **P2-dev subset**: the first 60 succeeded episodes of the frozen S3-01 train list in manifest order (train-block
-  positions 100 to 170; 69,673 frames). It is chosen by order only, never by content.
+  positions 100 to 170; 69,613 frames). It is chosen by order only, never by content.
 - Private surfaces (instance images, `object_geometry.json`, private frame records) are read only by the P2 analysis
   and the oracle, as the S1-04 diagnostics and the evaluator read them; no deployment reader changes.
 
@@ -3660,3 +3660,12 @@
 - **Q5 SAM 2.1 in P2-02.** Proposed: seed 7, descriptive. Alternatives: 5 seeds (about 170 more CPU-hours); deferred.
 - **Q6 Compute and the replay check.** Proposed: as in the table, with the 10 GiB T2 download for check E2.
   Alternative: no E2, saving the download but leaving the replay unverified against the S3-03 audits.
+
+### Correction on 2026-12-06: P2-dev frame count
+
+- The P2-dev count above was registered as 69,673 frames, computed as `observations + 1` per episode from the S3-02
+  raw train report. The P2-01b trial refused episode `procthor10k-0.1.2-train-06630` (808 public frames and 808 sealed
+  cache frames, 809 expected). A count over all 60 P2-dev episodes on the AutoDL copy found the same one-frame gap in
+  each: a raw S3-02 episode holds exactly `observations` frames. The count is corrected in place to 69,613
+  (`FRAMES_PER_OBSERVATION_OFFSET = 0`, `configs/p2/p2_01_protocol.json`). The check guards the input files only; the
+  sample, episodes, bins, metrics and pass and stop rules are unchanged, and no result had been produced.

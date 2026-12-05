@@ -59,7 +59,7 @@ class Boundary(unittest.TestCase):
         raw = common.load_json(PROJECT_ROOT / "results/vsmt_lean_s3_02_raw_train_3f6ef1d.json")["houses"]
         episodes = boundary.p2_dev_episodes(manifest, raw)
         self.assertEqual(len(episodes), 60)
-        self.assertEqual(sum(boundary.expected_frames(raw, episodes).values()), 69673)
+        self.assertEqual(sum(boundary.expected_frames(raw, episodes).values()), 69613)
         self.assertEqual((episodes[0], manifest.index(episodes[-1])), ("procthor10k-0.1.2-train-06630", 70))
         extended = boundary.p2_dev_episodes(manifest, raw, extended=True)
         self.assertEqual((len(extended), extended[:60]), (120, episodes))
@@ -78,7 +78,7 @@ class Boundary(unittest.TestCase):
 class Protocol(unittest.TestCase):
     def test_committed_protocol_restates_the_registered_constants(self):
         protocol = sep.load_protocol()
-        self.assertEqual(protocol["inputs"]["sample"]["expected_frames"], 69673)
+        self.assertEqual(protocol["inputs"]["sample"]["expected_frames"], 69613)
         changed = json.loads(json.dumps(protocol))
         changed["pairs"]["minimum_frame_gap"] = 5
         with self.assertRaises(core.P2SeparabilityError):
