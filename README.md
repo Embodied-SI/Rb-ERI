@@ -177,7 +177,8 @@ the statistics and the recomputation of all statistics from `results/`; `matplot
 (3.10.8 wrote the committed ones byte for byte), `huggingface_hub` for downloads and `pillow` for the memory plug-in. Run the commands below with `uv run` or inside the activated `.venv`. Data
 generation runs AI2-THOR in a separate Python 3.9 simulator environment on the servers
 (`$AUTODL/vsmt-envs/simulator-py39`, see [docs/REPRODUCE.md, section 11](docs/REPRODUCE.md#11-full-pipeline-from-procthor-10k)).
-Building the paper needs MiKTeX or TeX Live.
+Building the paper needs MiKTeX or TeX Live. The second-paper code additionally needs scipy
+(`uv sync --extra identity-revision`).
 
 Run the test suite from the repository root:
 
@@ -257,6 +258,7 @@ same commit and thread count, verified on Intel AVX-512 with MKL).
 | `results/` | committed result exports with manifests and digests (the source of every number in the paper) |
 | `reproduce/` | one-command reproduction entry points (L0, L1) and the environment check |
 | `vsmt_memory/` | the memory as a plug-in for an RGB-D stream, with examples and tests ([docs/PLUGIN.md](docs/PLUGIN.md)) |
+| `src/identity_revision/`, `ops/p2/`, `configs/p2/` | second paper (D-225, identity revision), steps P2-01 and P2-02 of [docs/PLAN.md, section 10](docs/PLAN.md#10-second-paper-d-225-identity-revision); implemented, not yet run; not part of the first paper |
 | `paper/` | LaTeX source of the paper and the scripts that generate its tables and figures |
 | `docs/` | method, data, reproduction guide, plan and decisions |
 | `data/`, `outputs/` | local data and large server outputs (not tracked) |
@@ -271,7 +273,9 @@ the code of earlier project directions (the CPMT executor, the unified graph, pl
 their contracts, tests and fixtures) and six one-off development scripts were removed; they remain at their original
 paths under the tag. The retained code behaves identically, and the `lean_*` contracts and all results are unchanged.
 The S3-07 code (3RScan check) was merged into `main` afterwards (`21e0d6e`) as it ran; it is not in `paper-v1`, and its
-docstrings were then translated in the same way (syntax trees unchanged).
+docstrings were then translated in the same way (syntax trees unchanged). The second-paper code (D-225) was merged
+into `main` at `b4a7c5e` as new files only; it changes no file of the first paper, which still reproduces from
+`paper-v1`.
 
 ## Documentation
 

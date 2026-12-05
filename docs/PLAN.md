@@ -21,8 +21,9 @@ below is dated history, superseded by later entries.
 
 Status (2026-12-05): a second paper started under decision D-225 (identity revision: multi-scale ReID head,
 learned SPLIT/MERGE); its steps are in [section 10](#10-second-paper-d-225-identity-revision). The protocol of
-P2-01 and P2-02 was approved the same day (D-225-P); nothing is implemented or run. **Current execution point:
-P2-00, the code of both steps, for the user's review.** The first paper's plan above is unchanged.
+P2-01 and P2-02 was approved the same day (D-225-P); its code (P2-00) was reviewed by the user and merged into
+`main` at `b4a7c5e`; nothing has been fetched or run. **Current execution point: P2-01a and P2-02a, the data
+fetches on AutoDL.** The first paper's plan above is unchanged.
 
 ## 1. Final goal and overall chain
 
@@ -675,8 +676,8 @@ Planned. The first paper's sections above are unchanged; its test split is not u
 
 | Step | Content | Inputs | Output | Status |
 |---|---|---|---|---|
-| P2-01 | ReID separability by fragment size: the S1-04 cross-view separation per size bin (32 to 196 px against the admitted range), with frame-matched negatives and twin, same-place, moved-object and same-frame strata; full-frame pooling vs crop re-encoding, raw and through the frozen ReID head | P2-dev, the first 60 succeeded T3 train episodes in S3-01 manifest order (validation not read, Q1); private instance images; instance-mask front end; AutoDL RTX 4080/5080 | Rank-1 rate and separation per bin and scheme; pass rule of D-225-P item 7; admission floor a later P2-03 may propose | Protocol approved 2026-12-05 (D-225-P); code P2-00 next |
-| P2-02 | Error budget and oracle bound: conflated entities and fragmented instances of the frozen Rb-ERI instance memory (config 8, 5 seeds), by mechanism; closed-loop oracle SPLIT/MERGE at the deduplication tick (variants O, OS, OM, OG, OL) | T1 validation (primary); P2-dev with seed 7 (in-sample counts); T0 weights and ReID head; T2 S3-03 audits for replay check E2 | Error counts per episode; bounds on node F1, IdC, IDF1, B³ and HC; stop rule G1 to G3 and check K of D-225-P item 8 | Protocol approved 2026-12-05 (D-225-P); code P2-00 next |
+| P2-01 | ReID separability by fragment size: the S1-04 cross-view separation per size bin (32 to 196 px against the admitted range), with frame-matched negatives and twin, same-place, moved-object and same-frame strata; full-frame pooling vs crop re-encoding, raw and through the frozen ReID head | P2-dev, the first 60 succeeded T3 train episodes in S3-01 manifest order (validation not read, Q1); private instance images; instance-mask front end; AutoDL RTX 4080/5080 | Rank-1 rate and separation per bin and scheme; pass rule of D-225-P item 7; admission floor a later P2-03 may propose | Protocol approved 2026-12-05 (D-225-P); code merged (`b4a7c5e`); not run |
+| P2-02 | Error budget and oracle bound: conflated entities and fragmented instances of the frozen Rb-ERI instance memory (config 8, 5 seeds), by mechanism; closed-loop oracle SPLIT/MERGE at the deduplication tick (variants O, OS, OM, OG, OL) | T1 validation (primary); P2-dev with seed 7 (in-sample counts); T0 weights and ReID head; T2 S3-03 audits for replay check E2 | Error counts per episode; bounds on node F1, IdC, IDF1, B³ and HC; stop rule G1 to G3 and check K of D-225-P item 8 | Protocol approved 2026-12-05 (D-225-P); code merged (`b4a7c5e`); not run |
 | P2-03 and later | Candidate rules, teacher labels on existing candidates, scoring head, controls, a new test set from unused ProcTHOR-10K houses | Results of P2-01 and P2-02 | — | Not authorized; needs a decision after P2-02 |
 
 Execution steps after approval (planned; each step checks the markers of the steps it depends on and resumes from
@@ -684,7 +685,7 @@ per-job receipts; nothing reads T1 `test/*` or T2 `s3-05-run/*`):
 
 | Step ID | Preconditions | Writes | Success marker |
 |---|---|---|---|
-| P2-00 code | Q1 to Q6 approved (done 2026-12-05); new files only under `src/identity_revision/`, `ops/p2/`, `configs/p2/`, `tests/test_p2_*.py` | single-responsibility commits for the user's review (D-059) | review approved by the user |
+| P2-00 code | Q1 to Q6 approved (done 2026-12-05); new files only under `src/identity_revision/`, `ops/p2/`, `configs/p2/`, `tests/test_p2_*.py` | single-responsibility commits for the user's review (D-059) | review approved by the user (done 2026-12-05; merged into `main` at `b4a7c5e`; needs the `identity-revision` extra, scipy) |
 | P2-01a fetch | P2-00 reviewed; data disk ≥ 150 GB | P2-dev raw, instance cache and geometry (T3 `d0396685…`); ReID head; DINOv2 checkpoint | `hf_fetch.py` exit 0 and digest receipts |
 | P2-01b trial | P2-01a | one P2-dev episode; check E1 (F equals the cached descriptor, cosine ≥ 0.9999) | timing receipt with crop-pass rate and the derived worker count |
 | P2-01c run | P2-01b, E1 passed | per-anchor separations and descriptors of the used fragments (per episode) | 60 episode receipts and a merge receipt |
