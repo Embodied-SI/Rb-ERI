@@ -289,6 +289,7 @@ def run_pool(jobs: list[dict[str, Any]], *, workers: int, retry_failed: bool, mi
         plan.append(job)
     say(f"{len(plan)} jobs to run on {workers} workers ({len(kept)} kept, {len(blocked)} failed and blocked, "
         f"{len(moved)} directories set aside)")
+    out.mkdir(parents=True, exist_ok=True)  # the free-disk check reads this directory before any job creates it
     stop = threading.Event()
     results = []
     if plan:
