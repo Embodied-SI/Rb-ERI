@@ -7,7 +7,8 @@ Order of work:
 1. sys.path: the frozen worktree's ``src`` and ``ops/vsmt`` first, then this checkout's ``src`` (for
    ``identity_revision`` only).  Every ``vsmt``/``cpmt`` module and every frozen ops module the run loads must come
    from the worktree; the receipt fails otherwise.
-2. The worktree must be clean at the registered commit; the read paths pass the D-225-P boundary.
+2. The four BLAS/OpenMP thread variables must be 1 (as in the S3-03 audits); the worktree must be clean at the
+   registered commit; the read paths pass the D-225-P boundary.
 3. The frozen node audit's ``main()`` runs with the S3-03 audit arguments (metrics only).  The only change is
    ``lean_evaluation.EpisodeTeacher``, replaced by ``p2_02_observer.observed_teacher_class`` around it.
 4. After the run:
@@ -33,6 +34,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import sys
 import time
 import traceback
@@ -46,6 +48,8 @@ AUDIT_FILE = "node_audit.json"
 JOB_FILE = "p2_job.json"
 HISTORY_FILE = "history.json.gz"
 RECEIPT_FILE = "receipt.json"
+#: One thread per process, as in the S3-03 audits; ``p2_02_replay.launch`` sets it before the process starts.
+THREAD_VARIABLES = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS")
 
 
 def frozen_paths(frozen_root: Path) -> None:
@@ -115,6 +119,9 @@ def run_job(spec: dict[str, Any]) -> dict[str, Any]:
     frozen_paths(frozen_root)
     import p2_common as common  # noqa: E402  (paths are already listed, so it inserts nothing)
 
+    threads = {name: os.environ.get(name) for name in THREAD_VARIABLES}
+    if any(value != "1" for value in threads.values()):
+        raise common.EntryRefusal(f"the job must run one thread per process, as the S3-03 audits did: {threads}")
     head = common.code_state(frozen_root)
     if head["commit"] != spec["frozen_commit"] or head["dirty"]:
         raise common.EntryRefusal(f"the frozen worktree is at {head['commit']} (dirty {head['dirty']}), "

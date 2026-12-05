@@ -54,6 +54,10 @@ from identity_revision import p2_02_stop_rule as stop  # noqa: E402
 
 PROTOCOL_PATH = common.ROOT / "configs" / "p2" / "p2_02_protocol.json"
 JOB_SCRIPT = HERE.parent / "p2_02_job.py"
+#: The S3-03 audits ran one thread per process (``ops/vsmt/remote_hosts.py`` at dea8c20); a multi-threaded BLAS
+#: reduction changes the last bits of the cost heads and flips a few decisions, so check E2 needs the same setting.
+JOB_THREAD_ENV = {name: "1" for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+                                         "NUMEXPR_NUM_THREADS")}
 READER = "p2_02_replay"
 RECEIPT = "receipt.json"
 JOB_FILE = "p2_job.json"
@@ -260,7 +264,8 @@ def launch(job: dict[str, Any], *, stop: threading.Event, min_free_gib: float, d
     started = time.time()
     with (out / "job.log").open("w", encoding="utf-8") as log:
         process = subprocess.run([sys.executable, "-X", "utf8", str(JOB_SCRIPT), "--spec", str(spec)],
-                                 stdout=log, stderr=subprocess.STDOUT, cwd=str(common.ROOT))
+                                 stdout=log, stderr=subprocess.STDOUT, cwd=str(common.ROOT),
+                                 env={**os.environ, **JOB_THREAD_ENV})
     receipt = out / RECEIPT
     if not receipt.is_file():
         common.write_json(receipt, {"job_id": job["job_id"], "status": "failed", "code_commit": job["our_commit"],

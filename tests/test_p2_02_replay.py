@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import textwrap
@@ -290,6 +291,15 @@ class JobPlumbing(unittest.TestCase):
         finally:
             sys.path[:] = saved
 
+    def test_a_job_refuses_more_than_one_thread(self) -> None:
+        saved = list(sys.path)
+        try:
+            with tempfile.TemporaryDirectory() as tmp,                     mock.patch.dict(os.environ, {**replay.JOB_THREAD_ENV, "MKL_NUM_THREADS": "4"}):
+                with self.assertRaisesRegex(replay.common.EntryRefusal, "one thread per process"):
+                    job_module.run_job({"frozen_root": tmp})
+        finally:
+            sys.path[:] = saved
+
     def test_foreign_frozen_modules_are_named(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -328,7 +338,7 @@ class JobPlumbing(unittest.TestCase):
 
 
 STAND_IN_JOB = textwrap.dedent('''
-    import hashlib, json, sys
+    import hashlib, json, os, sys
     from pathlib import Path
     spec = json.loads(Path(sys.argv[sys.argv.index("--spec") + 1]).read_text(encoding="utf-8"))
     out = Path(spec["out"])
@@ -336,7 +346,9 @@ STAND_IN_JOB = textwrap.dedent('''
         log.write(spec["job_id"] + "\\n")
     if spec["fake"] == "die":
         sys.exit(5)
-    (out / "p2_job.json").write_text(json.dumps({"e2": spec.get("e2")}), encoding="utf-8")
+    threads = {name: os.environ.get(name) for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+                                                       "NUMEXPR_NUM_THREADS")}
+    (out / "p2_job.json").write_text(json.dumps({"e2": spec.get("e2"), "threads": threads}), encoding="utf-8")
     digest = hashlib.sha256((out / "p2_job.json").read_bytes()).hexdigest()
     status = "succeeded" if spec["fake"] == "ok" else "failed"
     (out / "receipt.json").write_text(json.dumps({"status": status, "code_commit": "c", "outputs": {"p2_job.json": digest},
@@ -420,6 +432,8 @@ class EntryPoint(unittest.TestCase):
                 died = json.loads((Path(jobs[3]["out"]) / "receipt.json").read_text(encoding="utf-8"))
                 self.assertEqual(died["returncode"], 5)  # a process that dies gets a failure receipt
                 self.assertEqual(first["planned"], 4)
+                written = json.loads((Path(jobs[1]["out"]) / "p2_job.json").read_text(encoding="utf-8"))
+                self.assertEqual(written["threads"], replay.JOB_THREAD_ENV)  # one thread per job, as in S3-03
                 # second pass: done kept, failed blocked; an interrupted directory is set aside and run
                 (Path(jobs[0]["out"]) / "receipt.json").unlink()
                 second = replay.run_pool(jobs, workers=2, retry_failed=False, min_free_gib=0.0, out=root)
