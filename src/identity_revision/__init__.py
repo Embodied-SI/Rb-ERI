@@ -10,4 +10,6 @@ call them.  Frozen first-paper modules (``vsmt.*``) are imported, never copied o
 - ``p2_01_columns``: P2-01 scored pairs as columns and the item-6 tables computed from them.
 - ``p2_02_errors``: P2-02 identity ledger, error subtypes C1-C3 and F1-F3, IdC attribution, IDF1, B-cubed, HC.
 - ``p2_02_oracle``: P2-02 oracle SPLIT and MERGE, variants O, OS, OM, OG (public symptoms) and OL.
+- ``p2_02_observer``: P2-02 per-frame observer attached to the frozen runner; oracle repair and the OL evaluation.
+- ``p2_02_merge``: P2-02 rows per (reading, episode, seed, variant) in the registered merge order.
 """
