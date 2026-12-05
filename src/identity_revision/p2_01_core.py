@@ -278,20 +278,35 @@ def cosine(left: Sequence[float], right: Sequence[float]) -> float:
     return float(np.dot(unit(left), unit(right)))
 
 
+#: Check E1 as amended on 2026-12-06 (D-225-P correction, the user's approval): every cosine >= 0.999 and at least
+#: 99.5 % of the fragments >= 0.9999.  The registered rule was every cosine >= 0.9999.
+E1_MINIMUM_COSINE = 0.999
+E1_TIGHT_COSINE = 0.9999
+E1_MINIMUM_TIGHT_SHARE = 0.995
+
+
 def check_e1(recomputed: Mapping[str, Sequence[float]], cached: Mapping[str, Sequence[float]], *,
-             minimum_cosine: float = 0.9999) -> dict[str, Any]:
+             minimum_cosine: float = E1_MINIMUM_COSINE, tight_cosine: float = E1_TIGHT_COSINE,
+             minimum_tight_share: float = E1_MINIMUM_TIGHT_SHARE) -> dict[str, Any]:
     """Check E1: floor-free full-frame pooling must reproduce the cached ``descriptor_vitb14`` of every admitted fragment.
 
-    Keys are fragment references; every cached key must be recomputed.  Pass when the smallest cosine is >= 0.9999 (a
-    different GPU need not reproduce bits).
+    Keys are fragment references; every cached key must be recomputed.  ``passed`` needs the smallest cosine
+    >= ``minimum_cosine`` and a share >= ``minimum_tight_share`` of fragments >= ``tight_cosine`` (a different GPU need
+    not reproduce bits); ``passed_minimum`` is the first condition alone.
     """
 
     _require(set(cached) <= set(recomputed), "e1_fragment_not_recomputed")
     _require(len(cached) > 0, "e1_no_admitted_fragment")
     values = {key: cosine(recomputed[key], cached[key]) for key in sorted(cached)}
     worst = min(values, key=lambda key: (values[key], key))
+    below = sum(1 for value in values.values() if value < tight_cosine)
+    share = 1.0 - below / len(values)
+    passed_minimum = bool(values[worst] >= minimum_cosine)
     return {"fragments": len(values), "minimum_cosine": values[worst], "worst_fragment": worst,
-            "threshold": minimum_cosine, "passed": bool(values[worst] >= minimum_cosine)}
+            "below_tight": below, "tight_share": share,
+            "thresholds": {"minimum_cosine": minimum_cosine, "tight_cosine": tight_cosine,
+                           "minimum_tight_share": minimum_tight_share},
+            "passed_minimum": passed_minimum, "passed": bool(passed_minimum and share >= minimum_tight_share)}
 
 
 # --------------------------------------------------------------------------

@@ -687,7 +687,7 @@ per-job receipts; nothing reads T1 `test/*` or T2 `s3-05-run/*`):
 |---|---|---|---|
 | P2-00 code | Q1 to Q6 approved (done 2026-12-05); new files only under `src/identity_revision/`, `ops/p2/`, `configs/p2/`, `tests/test_p2_*.py` | single-responsibility commits for the user's review (D-059) | review approved by the user (done 2026-12-05; merged into `main` at `b4a7c5e`; needs the `identity-revision` extra, scipy) |
 | P2-01a fetch | P2-00 reviewed; data disk ≥ 150 GB | P2-dev raw, instance cache and geometry (T3 `d0396685…`); ReID head; DINOv2 checkpoint | `hf_fetch.py` exit 0 and digest receipts |
-| P2-01b trial | P2-01a | one P2-dev episode; check E1 (F equals the cached descriptor, cosine ≥ 0.9999) | timing receipt with crop-pass rate and the derived worker count |
+| P2-01b trial | P2-01a | one P2-dev episode; check E1 (F equals the cached descriptor: every cosine ≥ 0.999 and ≥ 99.5 % of fragments ≥ 0.9999, amended 2026-12-06) | timing receipt with crop-pass rate and the derived worker count |
 | P2-01c run | P2-01b, E1 passed | per-anchor separations and descriptors of the used fragments (per episode) | 60 episode receipts and a merge receipt |
 | P2-01d report | P2-01c | `results/p2_01_*_<commit>.json` | pass rule evaluated as registered |
 | P2-02a fetch | P2-00 reviewed | T1 validation raw, caches and geometry; T0 weights; T2 `s3-03-run/instance.tar` (own destination) | digest receipts |

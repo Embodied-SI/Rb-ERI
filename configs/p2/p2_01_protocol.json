@@ -141,8 +141,12 @@
     }
   },
   "check_e1": {
-    "minimum_cosine": 0.9999,
-    "episode": "the first P2-dev episode, every admitted fragment"
+    "minimum_cosine": 0.999,
+    "tight_cosine": 0.9999,
+    "minimum_tight_share": 0.995,
+    "episode": "the first P2-dev episode, every admitted fragment",
+    "running_guard": "later episodes stop the run only below minimum_cosine; their tight share is reported",
+    "amended": "2026-12-06, D-225-P correction; registered rule was every cosine >= 0.9999"
   },
   "workers": {
     "gpu_processes": 1,

@@ -375,8 +375,10 @@ def encode_phase(task: dict[str, Any], encoder: Encoder, *, loader_workers: int,
             cached.update(item["cached"])
             pool_seconds += time.time() - mark
         e1 = core.check_e1({ref: descriptors["F"][ref] for ref in cached}, cached) if cached else None
-        if e1 is not None and not e1["passed"]:
-            raise ValueError(f"E1 running check failed: minimum cosine {e1['minimum_cosine']:.6f} at {e1['worst_fragment']}")
+        # The trial (all_admitted) applies the full amended E1; later episodes stop only below the minimum cosine.
+        if e1 is not None and not (e1["passed"] if all_admitted else e1["passed_minimum"]):
+            raise ValueError(f"E1 running check failed: minimum cosine {e1['minimum_cosine']:.6f} at {e1['worst_fragment']}, "
+                             f"share >= {e1['thresholds']['tight_cosine']} {e1['tight_share']:.4f}")
         leakage = {ref: core.context_leakage(ref, {"F": descriptors["F"], "C": {k: v for k, v in descriptors["C"].items() if v is not None}},
                                              {"F": descriptors["ring_F"], "C": descriptors["ring_C"]})
                    for ref in sorted(needed["ring"])}
@@ -556,7 +558,8 @@ def cmd_trial(args: argparse.Namespace) -> int:
     }
     common.write_json(Path(args.out) / "trial.json", report)
     passed = bool(detail["e1"] and detail["e1"]["passed"])
-    e1_text = (f"minimum cosine {detail['e1']['minimum_cosine']:.6f} over {detail['e1']['fragments']} admitted fragments"
+    e1_text = (f"minimum cosine {detail['e1']['minimum_cosine']:.6f}, share >= 0.9999 {detail['e1']['tight_share']:.4f} "
+               f"over {detail['e1']['fragments']} admitted fragments"
                if detail["e1"] else "no admitted fragment")
     say(f"E1 {'passed' if passed else 'FAILED'}: {e1_text}; crop passes per frame "
         f"{report['timing']['crop_passes_per_frame']:.1f}; predicted encode {report['prediction_for_p2_dev']['encode_wall_h']} h")
@@ -668,7 +671,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         for name, value in summary["crop_support_insufficient"]["per_bin"].items():
             crop_failures[name] = crop_failures.get(name, 0) + int(value)
         if summary["e1"] is not None:
-            e1.append({"episode_id": episode, "minimum_cosine": summary["e1"]["minimum_cosine"], "fragments": summary["e1"]["fragments"]})
+            e1.append({"episode_id": episode, "minimum_cosine": summary["e1"]["minimum_cosine"], "fragments": summary["e1"]["fragments"],
+                       "below_tight": summary["e1"]["below_tight"]})
         for phase in PHASES:
             commits.add(common.load_json(out / episode / f"{phase}_receipt.json")["code_commit"])
     if len(commits) != 1:
@@ -687,7 +691,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         "context_leakage": ep.leakage_summary(cols.anchor_groups(columns_by_house, anchors_by_house), leakage),
         "pose_difference": cols.pose_summary(columns_by_house),
         "descriptive": descriptive, "crop_support_insufficient_per_bin": dict(sorted(crop_failures.items())),
-        "e1_running": {"episodes": len(e1), "minimum_cosine": min((row["minimum_cosine"] for row in e1), default=None)},
+        "e1_running": {"episodes": len(e1), "minimum_cosine": min((row["minimum_cosine"] for row in e1), default=None),
+                       "fragments": sum(row["fragments"] for row in e1), "below_tight": sum(row["below_tight"] for row in e1)},
         "status": {"implemented": True, "verified_by": "unit tests on synthetic fixtures; the run itself is the reading"},
     }
     common.write_json(args.export, report)

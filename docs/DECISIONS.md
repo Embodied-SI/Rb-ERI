@@ -3669,3 +3669,23 @@
   each: a raw S3-02 episode holds exactly `observations` frames. The count is corrected in place to 69,613
   (`FRAMES_PER_OBSERVATION_OFFSET = 0`, `configs/p2/p2_01_protocol.json`). The check guards the input files only; the
   sample, episodes, bins, metrics and pass and stop rules are unchanged, and no result had been produced.
+
+### Amendment on 2026-12-06: check E1 (approved by the user)
+
+- **Reading that prompted it.** The P2-01b trial (code `1f89b55`, RTX 4080 SUPER) recomputed F for all 8,260 admitted
+  fragments of `procthor10k-0.1.2-train-06630`. Median cosine to the cached `descriptor_vitb14` 0.9999997; 10
+  fragments below 0.9999, 17 below 0.99995; minimum 0.999424 (`0720:18`, a 3,173 px wall). The low values are large
+  low-texture regions (walls, a room, a television), and repeated views give identical values, so the gap is a
+  deterministic kernel difference between this GPU and the cache GPU, not a reading or alignment error. The
+  registered rule (every cosine ≥ 0.9999) failed; P2-01c was not started.
+- **Amended rule.** E1 passes when every cosine is ≥ 0.999 and at least 99.5 % of the admitted fragments of the first
+  P2-dev episode are ≥ 0.9999. On the trial reading: minimum 0.999424, share 0.99879. The P2-01c running guard on the
+  other episodes stops the run only below 0.999; their count below 0.9999 is reported in the P2-01d export
+  (`e1_running`).
+- **Disclosure.** The new thresholds were set after the trial reading was seen. They concern only the check that the
+  recomputation matches the cache. All F descriptors that P2-01 compares are recomputed on one GPU, and a cosine
+  difference of 6e-4 is small next to the same- versus different-instance separations P2-01 measures. The sample,
+  bins, descriptors, strata, metrics and the pass rule are unchanged.
+- **Approval.** The user, 2026-12-06: 「批准 E1 按 A 修改：最低余弦 ≥ 0.999 且至少 99.5% 的片段 ≥ 0.9999，记入
+  DECISIONS，然后跑 P2-01。」 Alternatives offered: renting an RTX 5090 to retry the registered rule; recording P2-01
+  as not passed.

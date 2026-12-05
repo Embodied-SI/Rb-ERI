@@ -4,6 +4,7 @@ AUC, the house-cluster bootstrap and the item-7 pass rule.  CPU only, about a se
 """
 from __future__ import annotations
 
+import json
 import random
 import sys
 import unittest
@@ -124,6 +125,24 @@ class Pooling(unittest.TestCase):
         self.assertEqual(bad["worst_fragment"], "0:1")
         with self.assertRaises(core.P2SeparabilityError):
             core.check_e1({"0:1": [1.0, 0.0]}, cached)
+
+    def test_check_e1_amended_rule(self):
+        # cosine of [1, t] with [1, 0] is 1/sqrt(1 + t^2): t = 0.03 -> 0.99955 (between 0.999 and 0.9999), t = 0.05 -> 0.99875.
+        cached = {f"0:{i}": [1.0, 0.0] for i in range(400)}
+        one_soft = {**cached, "0:0": [1.0, 0.03]}
+        result = core.check_e1(one_soft, cached)
+        self.assertEqual((result["below_tight"], result["passed_minimum"], result["passed"]), (1, True, True))
+        three_soft = {**one_soft, "0:1": [1.0, 0.03], "0:2": [1.0, 0.03]}  # share 397/400 = 0.9925 < 0.995
+        result = core.check_e1(three_soft, cached)
+        self.assertEqual((result["below_tight"], result["passed_minimum"], result["passed"]), (3, True, False))
+        one_hard = {**cached, "0:0": [1.0, 0.05]}
+        result = core.check_e1(one_hard, cached)
+        self.assertEqual((result["worst_fragment"], result["passed_minimum"], result["passed"]), ("0:0", False, False))
+
+    def test_protocol_restates_the_e1_constants(self):
+        protocol = json.loads((PROJECT_ROOT / "configs/p2/p2_01_protocol.json").read_text(encoding="utf-8"))["check_e1"]
+        self.assertEqual((protocol["minimum_cosine"], protocol["tight_cosine"], protocol["minimum_tight_share"]),
+                         (core.E1_MINIMUM_COSINE, core.E1_TIGHT_COSINE, core.E1_MINIMUM_TIGHT_SHARE))
 
 
 def frozen_fixture(objects: int = 4, frames: int = 30, seed: int = 3):
