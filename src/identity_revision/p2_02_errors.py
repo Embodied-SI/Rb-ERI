@@ -160,8 +160,10 @@ class _Record:
 class IdentityLedger:
     """Replays committed atoms, folds and oracle edits; answers who holds what at the end of every tick."""
 
-    def __init__(self, labels: Mapping[str, str | None]) -> None:
+    def __init__(self, labels: Mapping[str, str | None], *, open_loop: bool = False) -> None:
         self.labels = labels
+        self.open_loop = open_loop                      # OL: the frozen log may name records the oracle closed or merged
+        self.alias: dict[str, str] = {}                 # folded record -> the record it was folded into
         self.records: dict[str, _Record] = {}
         self.closed: dict[str, set[str]] = {}           # split-closed entity -> its shadow (all evidence it holds)
         self.ever: set[str] = set()
@@ -201,6 +203,23 @@ class IdentityLedger:
         _require(entity_id not in self.ever, f"record_id_reused:{entity_id}")
         self.ever.add(entity_id)
         record = self.records[entity_id] = _Record(entity_id)
+        return record
+
+    def _resolve(self, entity_id: str) -> str:
+        seen = set()
+        while entity_id in self.alias:
+            _require(entity_id not in seen, f"alias_cycle:{entity_id}")
+            seen.add(entity_id)
+            entity_id = self.alias[entity_id]
+        return entity_id
+
+    def _revive(self, entity_id: str) -> _Record:
+        """A split-closed entity named again by the frozen run reopens as a new lineage (its old evidence stays with
+        the successors, as its shadow)."""
+
+        record = self.records[entity_id] = _Record(entity_id)
+        record.shadow = self.closed.pop(entity_id)
+        self.revivals += 1
         return record
 
     def _drop(self, entity_id: str) -> _Record:
@@ -300,11 +319,8 @@ class IdentityLedger:
                     target.births.append({"tick": tick, "instance": label, "subtype": births[fragment]})
                     self.births_by_subtype[births[fragment]] += 1
                     self.f3_held_without_majority += int(fragment in held_elsewhere)
-            elif entity_id in self.closed:  # the frozen runner reopened a split-closed entity: a new lineage
-                shadow = self.closed.pop(entity_id)
-                target = self.records[entity_id] = _Record(entity_id)
-                target.shadow = shadow
-                self.revivals += 1
+            elif (entity_id := self._resolve(entity_id) if self.open_loop else entity_id) in self.closed:
+                target = self._revive(entity_id)  # the frozen runner bound a split-closed entity: a new lineage
                 if in_scope_instance(label):
                     target.births.append({"tick": tick, "instance": label, "subtype": "revived"})
             else:
@@ -317,7 +333,18 @@ class IdentityLedger:
             self.key_tick[key] = tick
             self._refresh(target)
         for fold in record["post_maintenance"]["dedup"]:
-            self._fold(str(fold["canonical_entity_id"]), str(fold["folded_entity_id"]), tick)
+            canonical_id, folded_id = str(fold["canonical_entity_id"]), str(fold["folded_entity_id"])
+            if self.open_loop:  # the frozen memory never saw the oracle's edits
+                canonical_id, folded_id = self._resolve(canonical_id), self._resolve(folded_id)
+                if canonical_id == folded_id:
+                    continue
+                if folded_id in self.closed:  # a split-closed record holds no evidence of its own here
+                    self.closed.pop(folded_id)
+                    self.alias[folded_id] = canonical_id
+                    continue
+                if canonical_id in self.closed:
+                    self._revive(canonical_id)
+            self._fold(canonical_id, folded_id, tick)
         self.last_tick = tick
         return births
 
@@ -338,6 +365,7 @@ class IdentityLedger:
             and (different or plurality(left) != plurality(right))
         self._drop(folded_id)
         self._absorb(canonical, folded)
+        self.alias[folded_id] = canonical_id
         if event:
             kind = subtype or ("C1" if different else "C3")
             canonical.events = sorted([*canonical.events, (tick, kind)])
@@ -595,16 +623,19 @@ def analyse_run(log_records: Sequence[Mapping[str, Any]], *, labels: Mapping[str
                 totals: Mapping[str, int], recall_by_tick: Mapping[int, Mapping[str, Sequence[str]]],
                 oracle_edits_by_tick: Mapping[int, Sequence[Mapping[str, Any]]],
                 continuity_events: Sequence[Mapping[str, Any]], pre_move_keys: Mapping[str, Sequence[str]],
-                max_pre_move_pixels: Mapping[str, int], final_memory: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                max_pre_move_pixels: Mapping[str, int], final_memory: Mapping[str, Any] | None = None,
+                open_loop: bool = False) -> dict[str, Any]:
     """Errors and P2 metrics of one run: its log replayed tick by tick, the oracle edits applied after each tick's folds.
 
     ``continuity_events``: one per 102-0 event, ``{"object", "tick", "reappearance_key", "carriers", "assigned",
     "recall"}`` with ``tick`` the reappearance frame's tick.  ``oracle_edits_by_tick[t]``: ``{"kind": "split",
     "closed", "successors"}`` or ``{"kind": "merge", "canonical", "sources"}`` in application order.  With
-    ``final_memory`` the ledger is checked against the memory at the end.
+    ``final_memory`` the ledger is checked against the memory at the end.  ``open_loop`` (variant OL): the log is the
+    frozen run's, so it may name records the oracle closed or merged; they are followed through their aliases.
     """
 
-    ledger = IdentityLedger(labels)
+    _require(not (open_loop and final_memory is not None), "open_loop_has_no_memory_to_check")
+    ledger = IdentityLedger(labels, open_loop=open_loop)
     events = sorted(continuity_events, key=lambda e: (int(e["tick"]), str(e["object"])))
     _require(len({(str(e["object"]), int(e["tick"])) for e in events}) == len(events), "continuity_event_duplicate")
     by_tick: dict[int, list[int]] = {}
