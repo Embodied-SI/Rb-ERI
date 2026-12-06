@@ -1,0 +1,83 @@
+{
+  "schema_version": "p2-03b-protocol-v1",
+  "decision": "DECISIONS, section P2-03b-P (approved 2026-12-07 with amendments); read with D-225, D-225-P and D-225-P3",
+  "status": "planned: code delivered in P2-03b-0, reviewed by the user before any run (D-059)",
+  "frozen": {
+    "commit": "dea8c20f58144882752f2bc3936b87fd6568ef45",
+    "commit_role": "S3-04 freeze commit; cache reader, runner, teacher and node audit run from a clean detached worktree of it",
+    "node_audit": "ops/vsmt/lean_s2_05_node_audit.py",
+    "arm": "VSMT-lean",
+    "descriptor": "reid_projection:vitb14",
+    "heads_file": "weights_grouped.json",
+    "dedup_period_ticks": 10,
+    "front_ends": {
+      "instance": {"mask_source": "simulator_instance_masks", "config_index": 8, "config": {"tau_r": 0.8}},
+      "sam2": {"mask_source": "sam2", "config_index": 2, "config": {"tau_r": 0.25}}
+    }
+  },
+  "memory": {
+    "rule": "instance: MS if P2-03a passes, else frozen (D-225-P3); SAM 2.1: always the frozen memory of configuration 2 (item 3)",
+    "kinds": ["frozen", "MS"],
+    "ms_needs": "the P2-03a report export with passed true, the MS caches and the P2-03a MS round-1 heads of the seed"
+  },
+  "candidates": {
+    "schema_version": "p2-03b-candidates-v1",
+    "types": ["split", "merge", "hc_m", "hc_s"],
+    "symptoms": ["s1", "s2", "s3"],
+    "s1_modes": ["all_pairs", "apart_only", "off"],
+    "s1_mode": {"instance": "all_pairs", "sam2": "apart_only", "sam2_rule": "apart_only unless P2-02i (b) drops s1, then off"},
+    "jump_m": 1.0,
+    "two_means_cosine_max": 0.6,
+    "two_means_min_fragments": 2,
+    "merge_cosine_min": 0.6,
+    "merge_centroid_max_m": 1.0,
+    "hc_young_max_age_ticks": 10,
+    "hc_active_radius_m": 1.0,
+    "hc_reactivation_window_ticks": 10,
+    "runaway_candidates": 10000,
+    "nested_min_containment": 0.9,
+    "cells": ["FP-R0", "FP-R1", "FP-R2", "CP-R0", "CP-R1", "CP-R2"],
+    "features": {
+      "split": ["is_hc_s", "sym_s1", "sym_s2", "sym_s3", "part_small", "part_large", "f_part_cosine", "cp_part_cosine",
+                "largest_jump_m", "pairs_nested", "pairs_overlapping", "pairs_touching", "pairs_apart", "interleaving",
+                "evidence_count", "age_ticks", "ticks_since_last_seen", "missed_count", "state_active", "state_dormant",
+                "state_retracted", "f_r0", "carried"],
+      "merge": ["is_hc_m", "sym_never_together", "sym_reborn",
+                "older_evidence_count", "older_age_ticks", "older_ticks_since_last_seen", "older_missed_count",
+                "older_state_active", "older_state_dormant", "older_state_retracted",
+                "younger_evidence_count", "younger_age_ticks", "younger_ticks_since_last_seen", "younger_missed_count",
+                "younger_state_active", "younger_state_dormant", "younger_state_retracted",
+                "centroid_distance_m", "f_mean_cosine", "cp_r0", "carried", "younger_is_young", "competitors_at_tau",
+                "rank_of_older"]
+    },
+    "head_sets": {
+      "B1": {"types": ["split", "merge"],
+             "split": ["sym_s1", "sym_s2", "sym_s3", "part_small", "part_large", "f_part_cosine", "largest_jump_m",
+                       "pairs_nested", "pairs_overlapping", "pairs_touching", "pairs_apart", "interleaving", "evidence_count",
+                       "age_ticks", "ticks_since_last_seen", "missed_count", "state_active", "state_dormant",
+                       "state_retracted", "f_r0"],
+             "merge": ["sym_never_together", "sym_reborn",
+                       "older_evidence_count", "older_age_ticks", "older_ticks_since_last_seen", "older_missed_count",
+                       "older_state_active", "older_state_dormant", "older_state_retracted",
+                       "younger_evidence_count", "younger_age_ticks", "younger_ticks_since_last_seen", "younger_missed_count",
+                       "younger_state_active", "younger_state_dormant", "younger_state_retracted",
+                       "centroid_distance_m", "f_mean_cosine"]},
+      "HC": {"types": ["split", "merge", "hc_m", "hc_s"],
+             "split": ["is_hc_s", "sym_s1", "sym_s2", "sym_s3", "part_small", "part_large", "f_part_cosine", "cp_part_cosine",
+                       "largest_jump_m", "pairs_nested", "pairs_overlapping", "pairs_touching", "pairs_apart", "interleaving",
+                       "evidence_count", "age_ticks", "ticks_since_last_seen", "missed_count", "state_active", "state_dormant",
+                       "state_retracted", "f_r0", "carried"],
+             "merge": ["is_hc_m", "sym_never_together", "sym_reborn",
+                       "older_evidence_count", "older_age_ticks", "older_ticks_since_last_seen", "older_missed_count",
+                       "older_state_active", "older_state_dormant", "older_state_retracted",
+                       "younger_evidence_count", "younger_age_ticks", "younger_ticks_since_last_seen", "younger_missed_count",
+                       "younger_state_active", "younger_state_dormant", "younger_state_retracted",
+                       "centroid_distance_m", "f_mean_cosine", "cp_r0", "carried", "younger_is_young", "competitors_at_tau",
+                       "rank_of_older"]}
+    },
+    "head_set_rule": "item 7 names two heads per front end (SPLIT with HC-S, MERGE with HC-M); item 10 gives B1 F features only, so each front end trains the pair twice: set B1 on split and merge rows with the F columns, set HC on all rows with every column",
+    "feature_decimals": 6,
+    "closed_rule": "a record a P2-03b repair closed is never a candidate again, even if the frozen runner reactivates it; a record sharing an evidence key with another memory entity gets no split-type candidate",
+    "seal": "per repair tick, sha256 over (previous seal, tick, sha256 of the canonical rows), written before the teacher labels the rows"
+  }
+}
