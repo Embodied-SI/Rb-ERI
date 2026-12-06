@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-06: P2-02g attributes OG's history-continuity misses (LOG-321)** — of the 164 events O keeps and OG misses at 10 frames, 96 fail the MERGE cosine gate (0.6) and 46 leave the reappearance in a record of another majority; the extra RETRACTs under SPLIT target split successors (75 % of OG's). Descriptive; all 93 probed replays equal their released jobs.
+
 **2026-12-06: P2-02 passes G1 to G3; check K fails on G3 (LOG-320)** — on validation the oracle SPLIT/MERGE bound is +0.108 IDF1, +0.085 node F1 and +0.760 HC@10 (lower bounds +0.094, +0.075, +0.665); repairs gated by the registered public symptoms keep 93 % and 64 % of the first two but 23 % of HC@10, so P2-03b's branch waits for the user's ruling (registered text: B2).
 
 **2026-12-06: P2-01 passes in S1 and S2 (LOG-319)** — crop re-encoding raises rank-1 cross-view success over full-frame pooling by 0.23 (S1) and 0.15 (S2), lower bounds 0.22 and 0.14, 59 houses; decision `floor_proposal` (64 px); `train-06346` excluded after check E1 by ruling. P2-02 running.
@@ -6397,3 +6399,72 @@ setting the four thread variables to 1, after a diagnostic rerun reproduced S3-0
 **Status.** Implemented and run; the stop rule and check K are evaluated once as registered. P2-03b waits for the
 user's ruling on check K. The host powers off after this export is pulled; P2-03a and P2-02f run on a clone with a
 450 GiB data disk.
+
+### LOG-321: P2-02g on AutoDL; OG's history-continuity misses attributed, extra RETRACTs located (2026-12-06)
+
+**Run.** P2-02g (ruling of 2026-12-06 on check K) on the host of LOG-320, whose data disk was expanded to 450 GiB in
+place (no clone). `plan` and `retracts` (read only), the 93 probed OG replays (14 workers, largest episode first)
+and `report`, all at `7eed636` on the frozen `dea8c20` worktree; replays 20:18 to 21:13 CST, 12.6 CPU-h (plan 12.3,
+the released OG run time), peak 1.1 GiB per job. The replays ran from a detached worktree at `7eed636`
+(`/root/Rb-ERI-p202g`) because `/root/Rb-ERI` was serving the P2-03a-1 fetch. Mechanism checks pass: all 93 probed
+replays equal their released OG jobs (final memory digest, trajectory, per-event history continuity, oracle journal);
+2,916 SPLIT and 4,805 MERGE symptom reads were re-derived from their inputs with no inconsistency; every selected
+event has a probed tick. Export `results/p2_02g_7eed636.json` (sha256 `8e1574f85edb…`).
+
+**Events.** Validation, instance front end, 5 seeds, 250 history-continuity (HC) events of ruling 102-0. At 10
+frames after the reappearance O keeps 244 and OG 81 (80 both, 1 OG only); 164 events are kept by O and missed by OG.
+At the end of the episode OG keeps 135; 110 events are still missed (all among the 164).
+
+**Attribution.** First match in the registered order on the last probed deduplication tick up to the horizon; X is
+the moved object, a lineage the records whose strict majority is X.
+
+| Category | 10 frames | End |
+|---|---|---|
+| Reappearance key not committed | 0 | 0 |
+| Reappearance record not in X's lineage | 46 | 26 |
+| No pre-move record in X's lineage | 7 | 6 |
+| Every (reappearance, pre-move) pair below MERGE cosine 0.6 | 96 | 73 |
+| Cosine >= 0.6 on a pair, but neither `never_together` nor `reborn` | 15 | 5 |
+| Other, or no probed tick | 0 | 0 |
+| Events | 164 | 110 |
+
+- The cosine gate accounts for 59 % of the misses at 10 frames and 66 % at the end. Over the 111 events with a
+  candidate pair at 10 frames, the best pair's descriptor-mean cosine has median 0.53 (quartiles 0.39, 0.56) and its
+  centroids lie a median 5.2 m apart (quartiles 3.1, 7.5 m).
+- In all 46 `reappearance_not_in_lineage` events at 10 frames (26 at the end) the reappearance record was conflated
+  and OG examined it, but found no SPLIT symptom, so the reappearance key stayed in a record whose majority is not X.
+- In the 15 geometry-or-state events the best pair was more than 1.0 m apart in 15 (`never_together` fails) and
+  neither record was retracted or dormant in 14 (`reborn` fails).
+- 54 of the 164 events missed at 10 frames are kept by the end (late repair, as LOG-320 noted).
+
+**RETRACT atoms by target origin** (215 runs per variant; first-paper FRR counts summed over the runs):
+
+| Variant | RETRACT atoms | SPLIT successor | Split-closed | MERGE canonical | Untouched | False / judged |
+|---|---|---|---|---|---|---|
+| frozen | 577 | 0 | 0 | 0 | 577 | 186 / 570 |
+| O | 1,336 | 889 | 24 | 14 | 409 | 915 / 1,305 |
+| OS | 5,305 | 4,779 | 39 | 0 | 487 | 4,454 / 5,120 |
+| OM | 532 | 0 | 0 | 18 | 514 | 182 / 524 |
+| OG | 2,137 | 1,605 | 15 | 2 | 515 | 1,604 / 2,060 |
+
+The extra RETRACT decisions under SPLIT target SPLIT successors (67 % of O's atoms, 75 % of OG's, 90 % of OS's);
+RETRACTs of records the oracle never touched stay at 409 to 515, below frozen's 577. A retracted successor is a
+median 38 ticks old in O (34 in OG, 19 in OS). The FRR rise of LOG-320 therefore comes from the runner retracting
+oracle-split successors; the export does not split the false retracts by origin.
+
+**Reading limits.** Descriptive input to the P2-03b design under branch B1; validation only. The symptom constants
+are the frozen first-paper ones (not tuned); each event is charged to its first matching category on one tick, so a
+second cause that also holds is not counted. No threshold was set from these numbers. Nothing under T1 `test/*` or
+T2 `s3-05-run/*` was read.
+
+**Events, all kept.** The first run at `6b80173` (20:11 CST) failed all 93 probed jobs within seconds: the replay
+passed the released spec's audit arguments unchanged, so the frozen node audit tried to write into the released
+job's `audit/` directory and refused ("audit exists"). Nothing in the released P2-02 outputs changed (`plan` at
+`7eed636` re-checked every released O and OG receipt against its digests). Fixed in `7eed636`: `replay_spec_of`
+points the audit at the probe's own job directory and refuses any argument still naming the released one. The rerun
+set the 93 failed job directories aside (`OG.failed-1`); the first run's log and record are kept as
+`run.failed-6b80173-audit-root.{log,json}`. `plan` and `retracts` were redone at `7eed636`; they equal the `6b80173`
+files (kept as `*.6b80173.*`) except for the code commit, the write time and the worker snapshot.
+
+**Status.** Implemented and run once as registered. P2-03b waits for P2-03a, whose inputs are being completed on
+the same host.
