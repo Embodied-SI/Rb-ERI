@@ -6312,8 +6312,10 @@ and C·P are higher than F and C in every bin. Context leakage (median cosine to
 F 0.97, C 0.74, so F of a small fragment is mostly its surroundings. `crop_support_insufficient`: S0 682, S1 494,
 S2 167 fragments. 18.9 % of in-scope objects were never admitted at 196 px.
 
-**Reading limits.** P2-dev is train data seen by the frozen ReID head (D-225-P Q1), so the projected columns are
-in-sample; the raw columns carry the rule. A crop covers 3L around the mask and is re-encoded at 224 px, so part of
+**Reading limits.** The frozen ReID head was trained on development houses (positions 0 to 49), so the projected
+columns on P2-dev (positions 100 onward) are out of sample for the head; the head never saw crop descriptors, so
+C·P is out of its training distribution. The rule uses the raw columns (D-225-P Q2). (Corrected the same day: the
+first version of this entry called the projected columns in-sample.) A crop covers 3L around the mask and is re-encoded at 224 px, so part of
 its gain may come from the closer view of nearby context rather than the object alone; strata N and M bound this
 but do not remove it. Whether a 64 px floor improves identity metrics is P2-03's question, not shown here.
 
