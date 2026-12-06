@@ -3709,3 +3709,97 @@
 - **Approval.** The user, 2026-12-06: 「排除 06346（推荐）」. Alternatives offered: lowering the running floor to 0.998 for
   all 60 episodes (a full P2-01 rerun at a new commit, about 3 to 4 hours); stopping P2-01 without a report as the
   rule was written.
+
+## D-225-P3: Protocol of P2-03 (approved 2026-12-06; append-only)
+
+- **Approval (2026-12-06).** The user approved Q1 to Q5 (end of this section) as proposed with 「全按推荐批准」, after
+  asking for the draft with 「现在起草 P2-03 协议，按推荐来」. Effect: P2-03a starts with P2-03a-0 (code, new files
+  only, reviewed before any run); P2-03b's branch is fixed by the P2-02e export.
+- **Status.** Approved; nothing is implemented or run.
+  P2-03a (multi-scale admission) depends only on P2-01, which passed (LOG-319). P2-03b (learned SPLIT/MERGE) depends on
+  the P2-02 stop rule and check K; its branches are written below and the branch is chosen by the P2-02e export.
+  Thresholds are registered here before any run (ruling 88). The first paper is unchanged.
+- **Link to the main question.** P2-03a asks whether admitting 64 to 196 px fragments with crop descriptors makes the
+  memory cover more objects without losing what the 196 px memory already gets right. P2-03b asks whether a learned
+  revision recovers part of the oracle bound that P2-02 measures.
+
+### P2-03a: multi-scale admission (instance front end)
+
+1. **Facts it rests on (checked 2026-12-06 on the 60 P2-dev episodes).** At a 64 px floor with the frozen depth rule,
+   a frame holds at most 38 fragments (median 12, 99th percentile 27), below the frozen cap of 64; the admitted
+   (≥ 196 px) count is at most 27 (median 10). 164,641 masks fall in [64, 196), 34,713 of them touching the border.
+   6,770 objects have an admitted fragment; 520 more reach 64 px but never 196 px (+7.7 %). The frozen evaluator puts
+   an object in the node-metric scope once it was visible with ≥ 196 px (`OBSERVABLE_MIN_PIXELS`); the frozen SAM 2.1
+   cache holds no mask below 196 px.
+2. **Arm MS (Rb-ERI-MS).** The front end admits every instance-label region of ≥ 64 px that passes the frozen depth
+   rule. Fragments of ≥ 196 px are byte-identical to the frozen cache (descriptor F). A fragment below 196 px gets the
+   crop descriptor C of D-225-P item 4 (ViT-B/14, frozen preprocessing and pooling, floor kept); a crop failure
+   (`crop_support_insufficient`) drops the fragment and is counted. All fragments pass the frozen ReID head
+   unchanged (Q2). Recall, assignment, executor, dormancy, deduplication and τ_r = 0.8 (configuration 8, S3-04) are
+   unchanged. The three cost heads are retrained with the frozen recipe (ruling 99-1, rounds r0 and r1, seeds 7, 19,
+   31, 43, 59) on the T3 train episodes with the new cache.
+3. **Comparators.** Frozen: the released Rb-ERI weights on the frozen cache (its validation audits reproduce S3-03
+   bitwise, check E2). Ablation MS-F (Q4): the same admission but F for the small fragments, retrained the same way,
+   to separate "admitting small masks" from "describing them by crop".
+4. **Mechanism checks before the full run (ruling 88).** M1 cache: on every episode the ≥ 196 px fragments of the MS
+   cache equal the frozen cache byte for byte. M2 replay: the MS runner fed the MS cache with all small fragments
+   removed reproduces the frozen validation audit of one episode and seed field by field (as E2). M3 labels: every
+   small fragment carries exactly one instance (purity 1, as D-225-P item 4). M4 trial: one train episode end to end,
+   timings and peak memory. A failed check stops the step and is reported.
+5. **Scopes (Q3).** Expanded scope: objects visible with ≥ 64 px at least once (the frozen scope rule with 64 for
+   196); frozen scope: the frozen rule. Both arms are scored on both scopes with the frozen evaluator otherwise
+   unchanged; on the frozen scope an entity whose majority identity is outside the scope counts as unmatched, which
+   penalises MS.
+6. **Metrics.** First-paper metrics (node P/R/F1 primary column, IdC, MRR, FRR, retrieval success) and the P2
+   diagnostics (IDF1, B³, HC@10, HC@end), per scope; counts of entities whose evidence is only small fragments.
+7. **Rule (validation, 43 episodes, 5 seeds; two-level house × seed bootstrap with 82-1, 10,000 draws, seed
+   20261205, one-sided 95 %).** P2-03a passes if A1 and A2 hold:
+   - A1: expanded-scope node F1, MS − frozen, lower bound > 0;
+   - A2: frozen-scope node F1, MS − frozen, lower bound > −0.02 (about twice the validation seed range of 0.012);
+   - reported, not gating: IDF1, IdC, HC, MRR, FRR per scope, MS − MS-F on A1 and A2, and the small-only entities.
+   A pass lets P2-03b and the second-paper test build on MS; a fail keeps the 196 px front end for P2-03b and is
+   reported as a negative reading of D-225 scope item (a).
+8. **Data and compute (estimates).** Fetch all T3 train episodes (252 succeeded; raw, instance cache, geometry; about
+   129 GiB, of which the 60 P2-dev episodes are already on disk), keep T1 validation. Disk: about 100 GB more
+   (data disk to 300 GB, or free P2-02 outputs after export). GPU: crop passes for about 2.4 small fragments per frame
+   over 325,589 frames, about 0.8 M passes, 4 to 6 GPU-hours at the P2-01 rate. CPU: region extraction about 25
+   CPU-hours; per arm, from S3-03 per-arm job times scaled by 1.25 for the extra fragments: r0 about 65, t0 about 5,
+   r1 about 60, t1 (5 seeds) about 65, validation audits about 50; MS and MS-F together about 550 CPU-hours (about
+   1.5 days on 16 cores; a CPU-only instance halves it).
+9. **Code (P2-03a-0, new files only, reviewed by the user before any run, D-059).** Small-fragment cache builder and
+   merger with a new seal; runner and training wrappers on the frozen `dea8c20` worktree reading the MS cache; scope
+   switch for the evaluator through the P2 observer; tests for M1 to M3.
+
+### P2-03b: learned SPLIT/MERGE (branch chosen by the P2-02e export)
+
+- **Branch B1 (some of G1 to G3 pass and check K passes).** Candidates by rule from the registered OG symptoms (D-225-P
+  item 6) at every deduplication tick; teacher labels from the oracle partition on existing candidates only (a
+  repair the oracle needs but no candidate offers is a `recall_miss`); a small scoring head on public history
+  features (cluster cosine, spatial jump, same-frame co-occurrence, evidence counts, ages) trained on T3 train;
+  controls: frozen (deduplication only), rule SPLIT/MERGE (the symptoms with their frozen thresholds), learned.
+  Memory: MS if P2-03a passes, else frozen; a P2-02 O and OG replay on that memory first re-measures the bound.
+  Rule (registered with the branch): learned − frozen IDF1 lower bound > 0 and point ≥ half of the OG bound on the
+  same memory; node F1 non-inferior by −0.02.
+- **Branch B2 (some of G1 to G3 pass, check K fails).** The repairable errors do not show the registered symptoms; the
+  rule candidates would miss them. A new candidate design (for example learned proposals over history embeddings)
+  needs its own ruling before design.
+- **Branch B3 (none of G1 to G3 passes).** The SPLIT/MERGE part stops (D-225 step 2); the second paper continues with
+  P2-03a and composition.
+
+### Second-paper test set (planned, not part of this approval)
+
+Unused ProcTHOR-10K houses, generated with the S3-02 generator, frozen (list, seeds, digests) before any P2 test;
+opened once after P2-03a and P2-03b are frozen.
+
+### Items Q1 to Q5 (each approved as proposed on 2026-12-06; alternatives kept for the record)
+
+- **Q1 Order.** Proposed: P2-03a now; P2-03b's branch fixed when P2-02e is exported. Alternative: wait and approve both
+  together (about half a day later).
+- **Q2 ReID head.** Proposed: the frozen head on C (P2-01 out-of-sample C·P rank-1 0.920 in S1, 0.951 in S2; no new
+  training). Alternative: retrain a multi-scale head on mixed F and C descriptors (needs the development houses from
+  B1 or T3 houses; more training, a new frozen artifact).
+- **Q3 Scope.** Proposed: A1 on the expanded scope and A2 on the frozen scope, as above. Alternatives: frozen scope
+  only (MS can only lose precision there); expanded scope only (no guard for what the 196 px memory gets right).
+- **Q4 MS-F ablation.** Proposed: include (about 250 CPU-hours, no GPU). Alternative: drop it; then a gain cannot be
+  attributed to crop re-encoding.
+- **Q5 Floor.** Proposed: 64 px, the lowest passing bin. Alternative: 128 px (fewer fragments, smaller expected gain).
