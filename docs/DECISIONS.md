@@ -3967,3 +3967,19 @@ opened once after P2-03a and P2-03b are frozen.
     tests; new files only, reviewed before any run.
 11. **Not covered.** The memory's records (the galleries here are truth-clean); SAM 2.1 fragments; fragments below
     196 px; the location belief.
+
+### Review on 2026-12-07: P2-02h code (approved by the user)
+
+- **Code.** Branch `claude/p2-02h`, commits `11710d7` (scoring module `src/identity_revision/p2_02h_gallery.py`,
+  protocol `configs/p2/p2_02h_protocol.json`, 18 tests) and `5c65878` (stage entry `ops/p2/p2_02h.py` with `trial`,
+  `run` and `report`, 7 tests), merged into `main` at `73430b3`. New files only; all P2 test modules pass.
+- **Approved as proposed.** The P2-02h section above (items 1 to 11) holds as written, including the choice put to
+  the user: τ* is constrained by cross-type false acceptance only; same-type false acceptance is reported and does not
+  enter the rule. Alternative offered: all three classes in the constraint.
+- **Implementation choices the section did not pin.** Only ticks up to the last event plus 10 are read. The trial
+  takes the first P2-dev episode in manifest order whose history holds an event (`train-06630`, the first, has none).
+  An event failing K1 is not scored and the report then applies no rule (exit 3).
+- **Engineering smoke test before the review** (CPU only, not the registered trial, scores not read): on
+  `train-02969` the plan phase found 5 events, no K1 or K2 failure, 18,724 views of which 8,533 need a crop pass, and
+  took 170 s on one worker.
+- **Approval.** The user, 2026-12-07: "Approve as is".
