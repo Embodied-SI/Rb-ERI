@@ -4077,3 +4077,24 @@ opened once after P2-03a and P2-03b are frozen.
    training on the pilot rows, audits on the train split, report), `configs/p2/p2_03p_protocol.json` and tests;
    `ops/p2/p2_03a.py`, `ops/p2/p2_03_job.py` and every frozen file stay unchanged.
 10. **Not covered.** MS-F, five seeds, validation, SAM 2.1, and the history-continuity repair.
+
+### Review on 2026-12-07: P2-03a-P code (approved by the user)
+
+- **Code.** Branch `claude/p2-03a-p`, commits `007b08a` (pilot module `src/identity_revision/p2_03p_pilot.py`,
+  protocol `configs/p2/p2_03p_protocol.json` with the explicit house lists, 11 tests) and `77b2afd` (entry
+  `ops/p2/p2_03p.py` with `cache`, `train`, `audit` and `report`, job wrapper `ops/p2/p2_03p_job.py`, 17 tests), merged
+  into `main` at `49f522a`. New files only; all 235 P2 tests pass. Not run on data before the review.
+- **Implementation choices the P2-03a-P section did not pin.**
+  1. Item 5 lists the share of small-only entities that are matched; the frozen outputs do not carry it, so the
+     report gives small-only entities by state (counts) only. Alternative offered: new code reading the node audit's
+     matching, with a second review.
+  2. Bounds: `lean_teacher.gate_metric` with the single seed 7 (a house bootstrap); the upper bound is minus the lower
+     bound of control minus arm on the same draws. One exclusion list per metric and scope over the three runs.
+  3. The evaluation houses are train-split episodes: the frozen run context carries them in its validation slot with
+     the train roots, and `p2_03p_job.py` changes only `--manifest-split validation` to `train` in the command
+     `RunContext.audit` builds.
+  4. The pilot cache is written to the P2-03a work and cache roots, so a later full P2-03a reuses the 70 episodes.
+  5. Pilot jobs run through the P2-03a pool with `p2_03a.JOB_SCRIPT` swapped to `p2_03p_job.py` for the pool run only.
+  6. An added mechanism check: the round-0 and round-1 pass roots of both arms hold exactly the 50 training and
+     selection episodes (the frozen trainer reads every episode under them).
+- **Approval.** The user, 2026-12-07: 「批准合并推送」 (the recommended option, counts by state).

@@ -25,8 +25,9 @@ learned SPLIT/MERGE); its steps are in [section 10](#10-second-paper-d-225-ident
 CP-R1 at τ 0.60 is the cosine-side candidate for history continuity). P2-03a (D-225-P3, code merged at `3439985`)
 is staged behind the pilot P2-03a-P by the ruling of 2026-12-07; the full P2-03a-2 cache was stopped in its plan
 phase. P2-03b and the history-continuity design proposal wait for the P2-03a report. **Current execution point:
-P2-03a-P code (new files only, for the user's review, D-059).** The pilot run then also needs the cache of the two
-trial episodes and the registered trial (M2, M4), which continued on the server when the full cache was stopped.
+the P2-03a-P run (code reviewed and merged at `49f522a` on 2026-12-07; `ops/p2/p2_03p.py` cache, train, audit,
+report).** Its train step also needs the registered P2-03a trial (M2, M4), which continued on the server when the
+full cache was stopped.
 The first paper's plan above is unchanged.
 
 ## 1. Final goal and overall chain
@@ -706,7 +707,7 @@ per-job receipts; nothing reads T1 `test/*` or T2 `s3-05-run/*`):
 | P2-02h view-gallery and crop re-identification check (ruling of 2026-12-07; P2-dev; descriptive with a registered selection rule) | P2-02d (P2-dev frozen seed-7 jobs); code reviewed and merged 2026-12-07 (`73430b3`; `ops/p2/p2_02h.py` trial, run, report); GPU free beside or after P2-03a-2 | per 102-0 event of P2-dev (91 events in 39 of the 60 houses): the object's views in the reappearance frame and the next 10 frames scored against every object's pre-reappearance view gallery with F and C under rules R0 to R2 (DECISIONS, P2-02h); validation not read | `results/p2_02h_3ec4e2b.json`; CP-R0, CP-R1 and CP-R2 carried, τ* = 0.60 frozen for each; input to the history-continuity ruling (done 2026-12-07, LOG-323) |
 | P2-03a-0 code | D-225-P3 approved (done 2026-12-06); new files only | small-fragment cache builder and merger with a new seal; runner and training wrappers on the `dea8c20` worktree; evaluator scope switch through the P2 observer; tests for M1 to M3 | review approved by the user (D-059) (done 2026-12-06; merged into `main` at `3439985`) |
 | P2-03a-1 fetch | P2-03a-0 reviewed; P2-02 ended; data disk 450 GiB (peak use about 400 GiB, D-225-P3 disk amendment) | the remaining T3 train episodes (raw, instance cache, geometry) | digest receipts |
-| P2-03a-P pilot (ruling of 2026-12-07; proposed, reviewed with the code) | P2-03a-1; trial episodes cached; code reviewed (D-059) | MS cache of 70 T3 train episodes; MS-P and F-P heads trained on P2-dev 1 to 40 plus 10 selection houses (seed 7); audits on P2-dev 41 to 60, both scopes, with the released heads as reference (DECISIONS, P2-03a-P) | `results/p2_03a_pilot_<commit>.json`; go, undecided or stop by the frozen pilot rule; the user rules before any full cache |
+| P2-03a-P pilot (ruling of 2026-12-07; proposed, reviewed with the code) | P2-03a-1; trial episodes cached; code reviewed and merged 2026-12-07 (`49f522a`; `ops/p2/p2_03p.py` cache, train, audit, report) | MS cache of 70 T3 train episodes; MS-P and F-P heads trained on P2-dev 1 to 40 plus 10 selection houses (seed 7); audits on P2-dev 41 to 60, both scopes, with the released heads as reference (DECISIONS, P2-03a-P) | `results/p2_03a_pilot_<commit>.json`; go, undecided or stop by the frozen pilot rule; the user rules before any full cache |
 | P2-03a-2 cache | P2-03a-1; the user's ruling on the pilot (full cache started 2026-12-07 and stopped in its plan phase for the pilot) | MS cache for T3 train and T1 validation (GPU crop passes); MS-F cache only after MS passes | M1 and M3 pass on every episode |
 | P2-03a-3 trial | P2-03a-2 | M2 replay on one validation episode; M4 one train episode end to end | M2 identical; timing receipt |
 | P2-03a-4 train | P2-03a-3 | MS and MS-F cost heads, rounds r0 and r1, 5 seeds | training receipts with per-epoch loss terms |
