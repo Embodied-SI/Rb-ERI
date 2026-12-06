@@ -8,8 +8,9 @@ Order of work:
    matching output digests).
 2. Put the frozen worktree first on ``sys.path`` exactly as ``p2_02_job`` does, then install the read-only probe of
    ``identity_revision.p2_02g_probe`` (``Observer._repair`` and the three OG functions of ``p2_02_oracle``).
-3. Run ``p2_02_job.run_job`` on the released spec with only ``out`` and ``our_commit`` replaced: the same frozen node
-   audit, arguments, heads, caches and thread settings (one BLAS thread per process).
+3. Run ``p2_02_job.run_job`` on the released spec with only ``out``, ``our_commit`` and the audit's output root
+   (``replay_spec_of``) replaced: the same frozen node audit, arguments, heads, caches and thread settings (one BLAS
+   thread per process).
 4. Identity check: the replay's ``p2_job.json`` equals the released one in the final memory digest, the trajectory
    digest, the history-continuity totals, every per-event row and the oracle journal summary.  A difference fails the
    job (its outputs are kept), because a probe that changed the run would make its records meaningless.
@@ -59,6 +60,29 @@ def identity(released: dict[str, Any], replay: dict[str, Any]) -> dict[str, Any]
                                     "released": released["first_paper"]["final_memory_digest"]}}
 
 
+def replay_spec_of(released_spec: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
+    """The released spec with ``out``, ``our_commit``, ``frozen_root`` and the audit's output root replaced.
+
+    The frozen node audit writes under the ``output_root`` of each ``--configs`` entry (``<released out>/audit`` in a
+    P2-02 spec) and refuses to overwrite an existing audit, so the replay points it at its own job directory.  Every
+    other audit argument stays as released; an argument that still names the released job directory is refused.
+    """
+
+    released_out, out = Path(released_spec["out"]), Path(spec["out"])
+    argv = list(released_spec["audit_argv"])
+    at = argv.index("--configs") + 1
+    entries = json.loads(argv[at])
+    for entry in entries:
+        if Path(entry["output_root"]) != released_out / "audit":
+            raise ValueError(f"the released audit writes to {entry['output_root']}, not {released_out / 'audit'}")
+        entry["output_root"] = str(out / "audit")
+    argv[at] = json.dumps(entries)
+    if any(str(released_out) in str(item) for item in argv):
+        raise ValueError(f"an audit argument still names the released job directory {released_out}")
+    return {**released_spec, "audit_argv": argv, "out": str(out), "our_commit": spec["our_commit"],
+            "frozen_root": spec.get("frozen_root") or released_spec["frozen_root"]}
+
+
 def run_probe(spec: dict[str, Any]) -> dict[str, Any]:
     """Steps 1 to 5 of the module docstring; returns the receipt body (without status bookkeeping)."""
 
@@ -66,8 +90,7 @@ def run_probe(spec: dict[str, Any]) -> dict[str, Any]:
     released_spec = json.loads((released_dir / "job_spec.json").read_text(encoding="utf-8"))
     if released_spec["variant"] != "OG" or spec["variant"] != "OG":
         raise ValueError("P2-02g probes OG jobs only")
-    replay_spec = {**released_spec, "out": spec["out"], "our_commit": spec["our_commit"],
-                   "frozen_root": spec.get("frozen_root") or released_spec["frozen_root"]}
+    replay_spec = replay_spec_of(released_spec, spec)
     frozen_root = Path(replay_spec["frozen_root"]).resolve()
     p2_02_job.frozen_paths(frozen_root)  # before any vsmt import, as in p2_02_job.run_job
     import p2_common as common  # noqa: E402

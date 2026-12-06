@@ -110,8 +110,7 @@ class Entry(unittest.TestCase):
                                         "frames": 4},
                         "analysis": {"per_event": [], "history_continuity": {}}, "oracle": {}})
         (released / "p2_job.json").write_text(json.dumps(payload), encoding="utf-8")
-        (released / "job_spec.json").write_text(json.dumps({"variant": "OG", "episode_id": "ep", "seed": 7,
-                                                            "frozen_root": "/frozen"}), encoding="utf-8")
+        (released / "job_spec.json").write_text(json.dumps(self.released_spec(released)), encoding="utf-8")
         out = self.root / "probe-job"
         seen = {}
 
@@ -134,6 +133,8 @@ class Entry(unittest.TestCase):
             self.assertIn(p2_02g_job.PROBE_FILE, receipt["outputs"])
             self.assertEqual(seen["spec"]["out"], str(out))
             self.assertEqual(seen["spec"]["variant"], "OG")
+            configs = json.loads(seen["spec"]["audit_argv"][seen["spec"]["audit_argv"].index("--configs") + 1])
+            self.assertEqual(configs[0]["output_root"], str(out / "audit"))
             with gzip.open(out / p2_02g_job.PROBE_FILE, "rt", encoding="utf-8") as handle:
                 written = json.load(handle)
             self.assertEqual([t["tick"] for t in written["ticks"]], [4])
@@ -142,6 +143,40 @@ class Entry(unittest.TestCase):
             self.assertEqual(p2_02g_job.main(["--spec", str(self.root / "spec.json")]), 1)
             receipt = json.loads((out / "receipt.json").read_text(encoding="utf-8"))
             self.assertEqual(receipt["identity"]["differing"], ["oracle"])
+
+    @staticmethod
+    def released_spec(released: Path) -> dict:
+        """A released OG ``job_spec.json`` in the shape ``p2_02_replay.build_jobs`` writes (audit output under it)."""
+
+        entries = [{"config": {"tau_r": 0.8}, "output_root": str(released / "audit")}]
+        return {"job_id": "validation/instance/ep/s7/OG", "variant": "OG", "episode_id": "ep", "seed": 7,
+                "frozen_root": "/frozen", "out": str(released), "our_commit": "5d5da89",
+                "audit_argv": ["--cache-root", "/data/cache", "--episode-id", "ep", "--metrics-only",
+                               "--configs", json.dumps(entries), "--heads", "/data/heads.json"]}
+
+    def test_replay_spec_points_the_audit_at_the_probe_directory(self) -> None:
+        """The frozen node audit refuses an existing audit, so the replay must not write under the released job."""
+
+        released = self.root / "p2-02-out" / "jobs" / "OG"
+        out = self.root / "p2-02g-out" / "jobs" / "OG"
+        spec = {"out": str(out), "our_commit": "abc", "frozen_root": "/frozen"}
+        base = self.released_spec(released)
+        replay_spec = p2_02g_job.replay_spec_of(base, spec)
+        argv = replay_spec["audit_argv"]
+        at = argv.index("--configs") + 1
+        self.assertEqual(json.loads(argv[at]), [{"config": {"tau_r": 0.8}, "output_root": str(out / "audit")}])
+        self.assertEqual(argv[:at] + argv[at + 1:], base["audit_argv"][:at] + base["audit_argv"][at + 1:])
+        self.assertEqual((replay_spec["out"], replay_spec["our_commit"]), (str(out), "abc"))
+        self.assertNotIn(str(released), json.dumps(replay_spec["audit_argv"]))
+        self.assertEqual(base["audit_argv"][at], json.dumps([{"config": {"tau_r": 0.8},
+                                                               "output_root": str(released / "audit")}]))  # not mutated
+        elsewhere = {**base, "audit_argv": [*base["audit_argv"][:at],
+                                            json.dumps([{"config": {}, "output_root": "/other/audit"}])]}
+        with self.assertRaises(ValueError):
+            p2_02g_job.replay_spec_of(elsewhere, spec)
+        named = {**base, "audit_argv": [*base["audit_argv"], "--log", str(released / "x.log")]}
+        with self.assertRaises(ValueError):
+            p2_02g_job.replay_spec_of(named, spec)
 
     def test_job_identity(self) -> None:
         released = {"first_paper": {"final_memory_digest": "d", "trajectory_sha256": "t"},
