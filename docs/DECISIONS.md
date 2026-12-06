@@ -3803,3 +3803,26 @@ opened once after P2-03a and P2-03b are frozen.
 - **Q4 MS-F ablation.** Proposed: include (about 250 CPU-hours, no GPU). Alternative: drop it; then a gain cannot be
   attributed to crop re-encoding.
 - **Q5 Floor.** Proposed: 64 px, the lowest passing bin. Alternative: 128 px (fewer fragments, smaller expected gain).
+
+### Review on 2026-12-06: P2-03a-0 code (approved by the user)
+
+- **Code.** Branch `claude/p2-03a-0-e18836`, six commits `e594fcc`..`12bd298`, merged into `main` at `3439985`; new
+  files only (`src/identity_revision/p2_03_*.py`, `ops/p2/p2_03*.py`, `configs/p2/p2_03a_protocol.json`,
+  `tests/test_p2_03a_*.py`); no byte under `src/vsmt`, `ops/vsmt` or `configs/vsmt` changes. 163 P2 tests pass. The
+  frozen cache reader (`verify_cache_episode`) checks seals but no admission floor, so MS frames built with the frozen
+  `build_frame` are read unchanged; 196 px appears only as `lean_runner.OBSERVABLE_MIN_PIXELS`, which the scope switch
+  overrides for the expanded-scope audits only.
+- **Implementation choices the protocol text did not pin, accepted with the review.**
+  1. Encoder guard in the cache step: floor-free pooling must reproduce every frozen fragment's cached descriptor with
+     minimum cosine ≥ 0.99 per episode, else the episode fails; the full E1 reading is recorded.
+  2. Validation audits run once per scope (3 arms x 2 scopes x 5 seeds x 43 episodes = 1,290 jobs), so a
+     scope-consistency check can confirm that the scope changes scores only (equal `final_memory_digest` and
+     `trajectory_sha256`).
+  3. Training reuses the registered ELU-P values (the S3-03 refit at `dea8c20`) with no calibration on the MS caches;
+     S3-03's control gates are not rerun; training threads fixed at 1; round 0 keeps the frozen heuristic-label flag.
+  4. MS-F uses MS's admitted set, so the two variants differ only in the small-fragment descriptor.
+  5. ViT-S/14 descriptors are filled by the same scheme because the frame format carries both sets (the runner reads
+     ViT-B/14 only); the ViT-S/14 checkpoint (88,283,115 bytes) is fetched in P2-03a-1.
+  6. The frozen arm is re-audited on the frozen cache with the released heads, for the expanded scope and the P2
+     diagnostics.
+- **Approval.** The user, 2026-12-06: 「审核通过，合入」.
