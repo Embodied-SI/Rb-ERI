@@ -4012,3 +4012,68 @@ opened once after P2-03a and P2-03b are frozen.
 - **Points the proposal must settle.** Where C of the larger fragments is stored; how the events with a competitor at
   0.60 or above are resolved (17 cross type and 18 same type under CP-R1: rank among candidates, geometry, or the
   look-alike group of PLAN section 10.1); how the repair relates to branch B1 of P2-03b.
+
+### Ruling on 2026-12-07: stage P2-03a behind a pilot (approved by the user)
+
+- **The user's question (2026-12-07).** 「那不是重复了好多无用功嘛，非得全部评测嘛，你批判性地看一下，我的想法是先不要猴急地建全部的，一开始这个修改了几何的目前在建立CACHE，得看效果吧，先在一些小数据上面试试，如果这个不如CP-R1的小数据那就用CP-R1啊」
+- **Review.**
+  1. D-225-P3 item 4 registers engineering checks only (M1 to M4). No effect is read before the full MS and MS-F
+     caches (about one day, about 180 GiB) and the trainings and audits (about 550 CPU-hours), against the rule of
+     2026-09-23 that the pilot is the cheap checkpoint. This was missed when D-225-P3 was drafted.
+  2. A1 is weak by construction: on P2-dev, 520 objects reach 64 px but never 196 px (item 1), and the frozen arm
+     cannot detect them, so a gain on the expanded scope is nearly automatic. A2 and the precision of entities built
+     from small fragments only carry the risk.
+  3. MS-F only attributes a gain of MS; it has no use if MS does not pass.
+  4. MS and CP-R1 are not alternatives. MS covers objects the 196 px memory never admits (node F1); CP-R1 re-identifies
+     a moved object whose fragments the memory already holds (history continuity), and it is not yet a memory method.
+     P2-03a changes the admission floor, not the geometry or the depth rule.
+- **Options put to the user.** (1) Stop the full cache; a pilot on P2-dev first, MS-F deferred until MS passes.
+  (2) Continue, MS only (MS-F deferred). (3) Continue as registered.
+- **Ruling.** The user, 2026-12-07: 「停下改 pilot」 (option 1).
+  1. The full P2-03a-2 cache (293 episodes, started 00:19 CST) was stopped by hand at 00:37 CST in its plan phase.
+     The finished plan receipts (32 train episodes) are kept; the log is kept as `cache_full.log.stopped-pilot-1`;
+     nothing was deleted. The cache of the two trial episodes (`train-06630`, `train-00269`) and the registered
+     trial (M2, M4) continue, since the pilot needs them too.
+  2. P2-03a-P (below) runs before any full cache. Its code is reviewed by the user before any run (D-059).
+  3. The full P2-03a (D-225-P3 items 1 to 9, rule A1 and A2 unchanged) runs only after the user has ruled on the
+     pilot report; MS-F runs only after MS passes A1 and A2.
+- **Correction.** The recommendation estimated the pilot at about half a day. With the trainings on the pilot houses
+  and three audited arms it is about 15 hours of host time (item 8 below).
+- **Effects.** No threshold, rule, arm or claim of D-225-P3 changes; the order of work does. P2-03b and the
+  history-continuity design wait for the pilot report and, after a go, for the full P2-03a report.
+
+### P2-03a-P: pilot of multi-scale admission on P2-dev (proposed 2026-12-07; reviewed with the code)
+
+1. **Question.** With cost heads retrained on the same houses by the frozen recipe, does MS keep the node F1 of the
+   196 px memory on the frozen scope and raise it on the expanded scope? A direction check that decides whether the
+   full P2-03a runs; not evidence for D-225.
+2. **Houses (S3 train manifest order, fixed before any reading).** Training: P2-dev episodes 1 to 40 (training houses
+   of ruling 104-1 1a). Checkpoint selection: the first 10 succeeded selection-house episodes (manifest positions 240
+   and later; the frozen trainer's best-so-far rule needs selection houses, and P2-dev holds none). Evaluation:
+   P2-dev episodes 41 to 60. Validation and test are not read.
+3. **Arms.** MS-P (MS cache) and F-P (frozen cache), each trained by the frozen S3-03 commands (setup, r0, t0, r1, t1)
+   on the 50 training and selection episodes, seed 7 for t0 and t1. Reference, reported only: the released S3-03
+   seed-7 heads on the frozen cache (trained on all 240 training houses, so in-sample on the evaluation houses).
+4. **Audits.** Evaluation episodes x {MS-P, F-P, released} x {frozen, expanded} scope, seed 7, configuration 8, the
+   frozen evaluator through the P2-03a scope switch. The audit reads the train manifest split (`--manifest-split
+   train`, which the frozen node audit accepts); its command is otherwise the S3-03 one.
+5. **Readings.** Node F1 (primary column) per scope: ΔA1 = expanded-scope MS-P − F-P, ΔA2 = frozen-scope MS-P − F-P;
+   node precision and recall; entities built from small fragments only (count, share matched); IDF1 and HC@10 per
+   scope; house bootstrap over the 20 evaluation houses (10,000 draws, seed 20261205, one-sided 95 %), reported.
+6. **Pilot rule (frozen here; a recommendation for the user's ruling).**
+   - Go: ΔA2 ≥ −0.01 and ΔA1 > 0 (points). Recommend the full P2-03a with MS only; MS-F after MS passes.
+   - Undecided: ΔA2 in [−0.03, −0.01) with ΔA1 > 0. Reported with the bootstrap and the small-only entities; the
+     user rules. One seed cannot show training variation (82-1), and the A2 margin of −0.02 lies in this band.
+   - Stop: ΔA2 < −0.03, or ΔA1 ≤ 0. Recommend no full run; P2-03b keeps the 196 px front end; reported as a negative
+     pilot reading of D-225 scope item (a).
+7. **Mechanism checks (frozen here).** M1 and M3 on every pilot cache episode; M2 and M4 from the registered trial;
+   no training diverged; scope consistency (the two scope audits of one arm and episode have equal final memory and
+   trajectory digests). A failed check stops the pilot and is reported.
+8. **Compute (estimate; the trial's rates replace it).** 70 episodes, about 78,000 frames (24 % of the full cache):
+   plan partly done; encode about 1 GPU-hour; write and check MS about 2.5 hours; passes r0 and r1 for two arms
+   about 50 CPU-hours; trainings t0 and t1 for two arms, one thread each, about 4 hours wall; 120 audits about 28
+   CPU-hours. About 15 hours of host time on 16 vCPU; about 25 GiB of disk. No MS-F cache.
+9. **Code (new files only, reviewed before any run).** A pilot entry `ops/p2/p2_03p.py` (cache of the pilot episodes,
+   training on the pilot rows, audits on the train split, report), `configs/p2/p2_03p_protocol.json` and tests;
+   `ops/p2/p2_03a.py`, `ops/p2/p2_03_job.py` and every frozen file stay unchanged.
+10. **Not covered.** MS-F, five seeds, validation, SAM 2.1, and the history-continuity repair.
