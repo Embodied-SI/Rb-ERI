@@ -1,0 +1,3894 @@
+{
+ "schema_version": "p2-01-separability-v1",
+ "step": "P2-01d",
+ "decision_record": "D-225-P section P2-01",
+ "code": {
+  "commit": "a3701a83868f37b1c69cdd9dcc44fd722cee5800",
+  "dirty": false
+ },
+ "run_commit": "d7840c314e735a80864ed3877f9925428fc5fbca",
+ "written_utc": "2026-12-06T03:23:34Z",
+ "protocol_sha256": "7248c0a8f613a85b7c10e020906c1cdf41078d3f7d1a9ef5c294800a6fbd5992",
+ "extended": false,
+ "episodes": [
+  "procthor10k-0.1.2-train-00086",
+  "procthor10k-0.1.2-train-00107",
+  "procthor10k-0.1.2-train-00118",
+  "procthor10k-0.1.2-train-00343",
+  "procthor10k-0.1.2-train-00536",
+  "procthor10k-0.1.2-train-00586",
+  "procthor10k-0.1.2-train-00624",
+  "procthor10k-0.1.2-train-00749",
+  "procthor10k-0.1.2-train-00968",
+  "procthor10k-0.1.2-train-00987",
+  "procthor10k-0.1.2-train-01025",
+  "procthor10k-0.1.2-train-01698",
+  "procthor10k-0.1.2-train-01871",
+  "procthor10k-0.1.2-train-02038",
+  "procthor10k-0.1.2-train-02151",
+  "procthor10k-0.1.2-train-02450",
+  "procthor10k-0.1.2-train-02500",
+  "procthor10k-0.1.2-train-02593",
+  "procthor10k-0.1.2-train-02859",
+  "procthor10k-0.1.2-train-02969",
+  "procthor10k-0.1.2-train-03642",
+  "procthor10k-0.1.2-train-03700",
+  "procthor10k-0.1.2-train-04274",
+  "procthor10k-0.1.2-train-04466",
+  "procthor10k-0.1.2-train-04521",
+  "procthor10k-0.1.2-train-04755",
+  "procthor10k-0.1.2-train-04982",
+  "procthor10k-0.1.2-train-05044",
+  "procthor10k-0.1.2-train-05051",
+  "procthor10k-0.1.2-train-05093",
+  "procthor10k-0.1.2-train-05095",
+  "procthor10k-0.1.2-train-05231",
+  "procthor10k-0.1.2-train-05519",
+  "procthor10k-0.1.2-train-05947",
+  "procthor10k-0.1.2-train-06308",
+  "procthor10k-0.1.2-train-06415",
+  "procthor10k-0.1.2-train-06630",
+  "procthor10k-0.1.2-train-06672",
+  "procthor10k-0.1.2-train-06756",
+  "procthor10k-0.1.2-train-06760",
+  "procthor10k-0.1.2-train-06797",
+  "procthor10k-0.1.2-train-06806",
+  "procthor10k-0.1.2-train-07200",
+  "procthor10k-0.1.2-train-07228",
+  "procthor10k-0.1.2-train-07236",
+  "procthor10k-0.1.2-train-07306",
+  "procthor10k-0.1.2-train-07383",
+  "procthor10k-0.1.2-train-07592",
+  "procthor10k-0.1.2-train-07605",
+  "procthor10k-0.1.2-train-08733",
+  "procthor10k-0.1.2-train-09095",
+  "procthor10k-0.1.2-train-09185",
+  "procthor10k-0.1.2-train-09193",
+  "procthor10k-0.1.2-train-09199",
+  "procthor10k-0.1.2-train-09408",
+  "procthor10k-0.1.2-train-09621",
+  "procthor10k-0.1.2-train-09716",
+  "procthor10k-0.1.2-train-09801",
+  "procthor10k-0.1.2-train-09879"
+ ],
+ "frames": 68473,
+ "merge_order": "episode ID",
+ "sampled_episodes": 60,
+ "excluded_episodes": [
+  {
+   "episode_id": "procthor10k-0.1.2-train-06346",
+   "check": "check E1 running floor (minimum cosine 0.999)",
+   "minimum_cosine": 0.998606,
+   "worst_fragment": "0027:3",
+   "reading": "2 of 12,058 admitted fragments below 0.999, both in R3; tight share 0.9990; the same value at batch sizes 64 and 1",
+   "replacement": "none",
+   "approved": "2026-12-06, user: \u300c\u6392\u9664 06346\uff08\u63a8\u8350\uff09\u300d (option A); D-225-P amendment",
+   "encode_receipt": {
+    "code_commit": "d7840c314e735a80864ed3877f9925428fc5fbca",
+    "detail": "E1 running check failed: minimum cosine 0.998606 at 0027:3, share >= 0.9999 0.9994"
+   }
+  }
+ ],
+ "pass_rule": {
+  "reference_rank1_f_r1": 0.827067207587904,
+  "bins": {
+   "S1": {
+    "anchors": 67436,
+    "houses": 59,
+    "evaluable": true,
+    "reference_rank1_f_r1": 0.827067207587904,
+    "rank1_c": 0.8813587112195411,
+    "gain": 0.23024406625643254,
+    "gain_lower_bound": 0.22180928333463168,
+    "strata": {
+     "N": {
+      "anchors": 38347,
+      "evaluable": true,
+      "gain": 0.247235376908499
+     },
+     "M": {
+      "anchors": 742,
+      "evaluable": true,
+      "gain": 0.2851422550052687
+     }
+    },
+    "conditions": {
+     "i": true,
+     "ii": true,
+     "iii": true
+    },
+    "passed": true
+   },
+   "S2": {
+    "anchors": 42749,
+    "houses": 59,
+    "evaluable": true,
+    "reference_rank1_f_r1": 0.827067207587904,
+    "rank1_c": 0.9114379973310928,
+    "gain": 0.14928890920772994,
+    "gain_lower_bound": 0.14144196400100817,
+    "strata": {
+     "N": {
+      "anchors": 21928,
+      "evaluable": true,
+      "gain": 0.16334127794801953
+     },
+     "M": {
+      "anchors": 328,
+      "evaluable": true,
+      "gain": 0.196977084349098
+     }
+    },
+    "conditions": {
+     "i": true,
+     "ii": true,
+     "iii": true
+    },
+    "passed": true
+   }
+  },
+  "passing_bins": [
+   "S1",
+   "S2"
+  ],
+  "decision": {
+   "outcome": "floor_proposal",
+   "lowest_passing_bin": "S1",
+   "floor_px": 64,
+   "text": "P2-03 may propose an admission floor of 64 px for a multi-scale head"
+  },
+  "extended": false,
+  "s0_reported_only": true
+ },
+ "tables": {
+  "moved": {
+   "border": {
+    "S0": {
+     "schemes": {
+      "F": {
+       "pairs": 454,
+       "anchors": 73,
+       "houses": 25,
+       "rank1": 0.4713656387665198,
+       "median_separation": -0.006728009736623061,
+       "auc": 0.4377680529410623
+      },
+      "C": {
+       "pairs": 454,
+       "anchors": 73,
+       "houses": 25,
+       "rank1": 0.7048458149779736,
+       "median_separation": 0.06267002239081701,
+       "auc": 0.6680704069553067
+      },
+      "FP": {
+       "pairs": 454,
+       "anchors": 73,
+       "houses": 25,
+       "rank1": 0.566079295154185,
+       "median_separation": 0.03149180150788192,
+       "auc": 0.5433881891750276
+      },
+      "CP": {
+       "pairs": 454,
+       "anchors": 73,
+       "houses": 25,
+       "rank1": 0.7202643171806168,
+       "median_separation": 0.09735931163945695,
+       "auc": 0.699319800500689
+      },
+      "CF": {
+       "pairs": 454,
+       "anchors": 73,
+       "houses": 25,
+       "rank1": 0.711453744493392,
+       "median_separation": 0.05562739329401406,
+       "auc": 0.649789438956704
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 25,
+      "pairs": 454,
+      "anchors": 73,
+      "bootstrap": {
+       "houses": 25,
+       "pairs": 454,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7048458149779736,
+        "lower_bound_one_sided": 0.607981220657277,
+        "upper_bound_one_sided": 0.784688995215311
+       },
+       "b": {
+        "point": 0.4713656387665198,
+        "lower_bound_one_sided": 0.36043956043956044,
+        "upper_bound_one_sided": 0.5756929637526652
+       },
+       "difference": {
+        "point": 0.23348017621145375,
+        "lower_bound_one_sided": 0.10888888888888892,
+        "upper_bound_one_sided": 0.3586387434554974
+       }
+      },
+      "a": 0.7048458149779736,
+      "b": 0.4713656387665198,
+      "gain": 0.23348017621145375
+     },
+     "gain_cp_minus_fp": {
+      "houses": 25,
+      "pairs": 454,
+      "anchors": 73,
+      "bootstrap": {
+       "houses": 25,
+       "pairs": 454,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7202643171806168,
+        "lower_bound_one_sided": 0.6374695863746959,
+        "upper_bound_one_sided": 0.7926829268292683
+       },
+       "b": {
+        "point": 0.566079295154185,
+        "lower_bound_one_sided": 0.4792079207920792,
+        "upper_bound_one_sided": 0.6550925925925926
+       },
+       "difference": {
+        "point": 0.15418502202643172,
+        "lower_bound_one_sided": 0.04863221884498481,
+        "upper_bound_one_sided": 0.25630252100840334
+       }
+      },
+      "a": 0.7202643171806168,
+      "b": 0.566079295154185,
+      "gain": 0.15418502202643172
+     }
+    },
+    "S1": {
+     "schemes": {
+      "F": {
+       "pairs": 557,
+       "anchors": 89,
+       "houses": 26,
+       "rank1": 0.4865350089766607,
+       "median_separation": -0.0027983881929765086,
+       "auc": 0.4655712024857453
+      },
+      "C": {
+       "pairs": 557,
+       "anchors": 89,
+       "houses": 26,
+       "rank1": 0.7091561938958707,
+       "median_separation": 0.06977860913625594,
+       "auc": 0.6628192194011907
+      },
+      "FP": {
+       "pairs": 557,
+       "anchors": 89,
+       "houses": 26,
+       "rank1": 0.6247755834829444,
+       "median_separation": 0.0589925954410995,
+       "auc": 0.6143710374570104
+      },
+      "CP": {
+       "pairs": 557,
+       "anchors": 89,
+       "houses": 26,
+       "rank1": 0.7899461400359067,
+       "median_separation": 0.12867688697146956,
+       "auc": 0.7356413719302882
+      },
+      "CF": {
+       "pairs": 557,
+       "anchors": 89,
+       "houses": 26,
+       "rank1": 0.7127468581687613,
+       "median_separation": 0.06432138536204723,
+       "auc": 0.6354573262121715
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 26,
+      "pairs": 557,
+      "anchors": 89,
+      "bootstrap": {
+       "houses": 26,
+       "pairs": 557,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7091561938958707,
+        "lower_bound_one_sided": 0.6235294117647059,
+        "upper_bound_one_sided": 0.7921686746987951
+       },
+       "b": {
+        "point": 0.4865350089766607,
+        "lower_bound_one_sided": 0.37632776934749623,
+        "upper_bound_one_sided": 0.5923460898502496
+       },
+       "difference": {
+        "point": 0.22262118491921004,
+        "lower_bound_one_sided": 0.13962264150943393,
+        "upper_bound_one_sided": 0.31336405529953915
+       }
+      },
+      "a": 0.7091561938958707,
+      "b": 0.4865350089766607,
+      "gain": 0.22262118491921004
+     },
+     "gain_cp_minus_fp": {
+      "houses": 26,
+      "pairs": 557,
+      "anchors": 89,
+      "bootstrap": {
+       "houses": 26,
+       "pairs": 557,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7899461400359067,
+        "lower_bound_one_sided": 0.719626168224299,
+        "upper_bound_one_sided": 0.8561797752808988
+       },
+       "b": {
+        "point": 0.6247755834829444,
+        "lower_bound_one_sided": 0.5009174311926605,
+        "upper_bound_one_sided": 0.7367387033398821
+       },
+       "difference": {
+        "point": 0.1651705565529623,
+        "lower_bound_one_sided": 0.07922912205567445,
+        "upper_bound_one_sided": 0.2538975501113586
+       }
+      },
+      "a": 0.7899461400359067,
+      "b": 0.6247755834829444,
+      "gain": 0.1651705565529623
+     }
+    },
+    "S2": {
+     "schemes": {
+      "F": {
+       "pairs": 381,
+       "anchors": 58,
+       "houses": 22,
+       "rank1": 0.5748031496062992,
+       "median_separation": 0.016503404460430027,
+       "auc": 0.5515324363982061
+      },
+      "C": {
+       "pairs": 381,
+       "anchors": 58,
+       "houses": 22,
+       "rank1": 0.8162729658792651,
+       "median_separation": 0.12035305081190723,
+       "auc": 0.7261661189989047
+      },
+      "FP": {
+       "pairs": 381,
+       "anchors": 58,
+       "houses": 22,
+       "rank1": 0.7664041994750657,
+       "median_separation": 0.11498395022717806,
+       "auc": 0.727330343549576
+      },
+      "CP": {
+       "pairs": 381,
+       "anchors": 58,
+       "houses": 22,
+       "rank1": 0.8766404199475065,
+       "median_separation": 0.2258329105168828,
+       "auc": 0.8694484055634778
+      },
+      "CF": {
+       "pairs": 381,
+       "anchors": 58,
+       "houses": 22,
+       "rank1": 0.7506561679790026,
+       "median_separation": 0.08839175225389331,
+       "auc": 0.6736795695813614
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 22,
+      "pairs": 381,
+      "anchors": 58,
+      "bootstrap": {
+       "houses": 22,
+       "pairs": 381,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8162729658792651,
+        "lower_bound_one_sided": 0.7168674698795181,
+        "upper_bound_one_sided": 0.8992443324937027
+       },
+       "b": {
+        "point": 0.5748031496062992,
+        "lower_bound_one_sided": 0.4730392156862745,
+        "upper_bound_one_sided": 0.6676056338028169
+       },
+       "difference": {
+        "point": 0.24146981627296588,
+        "lower_bound_one_sided": 0.14393939393939392,
+        "upper_bound_one_sided": 0.34643734643734647
+       }
+      },
+      "a": 0.8162729658792651,
+      "b": 0.5748031496062992,
+      "gain": 0.24146981627296588
+     },
+     "gain_cp_minus_fp": {
+      "houses": 22,
+      "pairs": 381,
+      "anchors": 58,
+      "bootstrap": {
+       "houses": 22,
+       "pairs": 381,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8766404199475065,
+        "lower_bound_one_sided": 0.7931034482758621,
+        "upper_bound_one_sided": 0.9472049689440993
+       },
+       "b": {
+        "point": 0.7664041994750657,
+        "lower_bound_one_sided": 0.7023498694516971,
+        "upper_bound_one_sided": 0.832089552238806
+       },
+       "difference": {
+        "point": 0.11023622047244094,
+        "lower_bound_one_sided": 0.014198782961460377,
+        "upper_bound_one_sided": 0.20380434782608703
+       }
+      },
+      "a": 0.8766404199475065,
+      "b": 0.7664041994750657,
+      "gain": 0.11023622047244094
+     }
+    }
+   },
+   "primary": {
+    "R1": {
+     "schemes": {
+      "F": {
+       "pairs": 2950,
+       "anchors": 465,
+       "houses": 38,
+       "rank1": 0.7054237288135593,
+       "median_separation": 0.0642181441586093,
+       "auc": 0.6353411088767595
+      },
+      "C": {
+       "pairs": 2950,
+       "anchors": 465,
+       "houses": 38,
+       "rank1": 0.8684745762711864,
+       "median_separation": 0.17280233289307934,
+       "auc": 0.8395926457914392
+      },
+      "FP": {
+       "pairs": 2950,
+       "anchors": 465,
+       "houses": 38,
+       "rank1": 0.8088135593220339,
+       "median_separation": 0.15026836019874373,
+       "auc": 0.7708486067222062
+      },
+      "CP": {
+       "pairs": 2950,
+       "anchors": 465,
+       "houses": 38,
+       "rank1": 0.9040677966101694,
+       "median_separation": 0.2439217961817115,
+       "auc": 0.8839304797471991
+      },
+      "CF": {
+       "pairs": 2950,
+       "anchors": 465,
+       "houses": 38,
+       "rank1": 0.8406779661016949,
+       "median_separation": 0.10972130812732611,
+       "auc": 0.7593536340132145
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 38,
+      "pairs": 2950,
+      "anchors": 465,
+      "bootstrap": {
+       "houses": 38,
+       "pairs": 2950,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8684745762711864,
+        "lower_bound_one_sided": 0.8153846153846154,
+        "upper_bound_one_sided": 0.922962962962963
+       },
+       "b": {
+        "point": 0.7054237288135593,
+        "lower_bound_one_sided": 0.6283724978241949,
+        "upper_bound_one_sided": 0.7842565597667639
+       },
+       "difference": {
+        "point": 0.16305084745762713,
+        "lower_bound_one_sided": 0.11388053287494626,
+        "upper_bound_one_sided": 0.21783363255535615
+       }
+      },
+      "a": 0.8684745762711864,
+      "b": 0.7054237288135593,
+      "gain": 0.16305084745762713
+     },
+     "gain_cp_minus_fp": {
+      "houses": 38,
+      "pairs": 2950,
+      "anchors": 465,
+      "bootstrap": {
+       "houses": 38,
+       "pairs": 2950,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9040677966101694,
+        "lower_bound_one_sided": 0.8443995381062356,
+        "upper_bound_one_sided": 0.9525423728813559
+       },
+       "b": {
+        "point": 0.8088135593220339,
+        "lower_bound_one_sided": 0.7689486552567237,
+        "upper_bound_one_sided": 0.8512644663523361
+       },
+       "difference": {
+        "point": 0.09525423728813559,
+        "lower_bound_one_sided": 0.03601930932046038,
+        "upper_bound_one_sided": 0.14643696162881759
+       }
+      },
+      "a": 0.9040677966101694,
+      "b": 0.8088135593220339,
+      "gain": 0.09525423728813559
+     }
+    },
+    "R2": {
+     "schemes": {
+      "F": {
+       "pairs": 1628,
+       "anchors": 253,
+       "houses": 32,
+       "rank1": 0.7530712530712531,
+       "median_separation": 0.0922181205714449,
+       "auc": 0.6965764206243322
+      },
+      "C": {
+       "pairs": 1628,
+       "anchors": 253,
+       "houses": 32,
+       "rank1": 0.8759213759213759,
+       "median_separation": 0.1795698550329303,
+       "auc": 0.8521252014802383
+      },
+      "FP": {
+       "pairs": 1628,
+       "anchors": 253,
+       "houses": 32,
+       "rank1": 0.8507371007371007,
+       "median_separation": 0.18488799863285543,
+       "auc": 0.8097890720740843
+      },
+      "CP": {
+       "pairs": 1628,
+       "anchors": 253,
+       "houses": 32,
+       "rank1": 0.9035626535626535,
+       "median_separation": 0.2594342358777473,
+       "auc": 0.8872951994880742
+      },
+      "CF": {
+       "pairs": 1628,
+       "anchors": 253,
+       "houses": 32,
+       "rank1": 0.8194103194103194,
+       "median_separation": 0.11341710193789734,
+       "auc": 0.7548460902269256
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 32,
+      "pairs": 1628,
+      "anchors": 253,
+      "bootstrap": {
+       "houses": 32,
+       "pairs": 1628,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8759213759213759,
+        "lower_bound_one_sided": 0.8250883392226148,
+        "upper_bound_one_sided": 0.9213006597549481
+       },
+       "b": {
+        "point": 0.7530712530712531,
+        "lower_bound_one_sided": 0.6760219646125687,
+        "upper_bound_one_sided": 0.8214285714285714
+       },
+       "difference": {
+        "point": 0.12285012285012285,
+        "lower_bound_one_sided": 0.07772795216741413,
+        "upper_bound_one_sided": 0.17427772600186386
+       }
+      },
+      "a": 0.8759213759213759,
+      "b": 0.7530712530712531,
+      "gain": 0.12285012285012285
+     },
+     "gain_cp_minus_fp": {
+      "houses": 32,
+      "pairs": 1628,
+      "anchors": 253,
+      "bootstrap": {
+       "houses": 32,
+       "pairs": 1628,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9035626535626535,
+        "lower_bound_one_sided": 0.8699582753824756,
+        "upper_bound_one_sided": 0.9362279511533242
+       },
+       "b": {
+        "point": 0.8507371007371007,
+        "lower_bound_one_sided": 0.8060159607120934,
+        "upper_bound_one_sided": 0.8915795266923501
+       },
+       "difference": {
+        "point": 0.052825552825552825,
+        "lower_bound_one_sided": 0.016676961087090825,
+        "upper_bound_one_sided": 0.09009009009009017
+       }
+      },
+      "a": 0.9035626535626535,
+      "b": 0.8507371007371007,
+      "gain": 0.052825552825552825
+     }
+    },
+    "R3": {
+     "schemes": {
+      "F": {
+       "pairs": 831,
+       "anchors": 133,
+       "houses": 21,
+       "rank1": 0.717208182912154,
+       "median_separation": 0.06993634101128299,
+       "auc": 0.7003595627323292
+      },
+      "C": {
+       "pairs": 831,
+       "anchors": 133,
+       "houses": 21,
+       "rank1": 0.8435619735258725,
+       "median_separation": 0.12431043363796912,
+       "auc": 0.8260848788159192
+      },
+      "FP": {
+       "pairs": 831,
+       "anchors": 133,
+       "houses": 21,
+       "rank1": 0.8868832731648616,
+       "median_separation": 0.19479784835201397,
+       "auc": 0.8262890606333112
+      },
+      "CP": {
+       "pairs": 831,
+       "anchors": 133,
+       "houses": 21,
+       "rank1": 0.937424789410349,
+       "median_separation": 0.23971019078605155,
+       "auc": 0.891349207383562
+      },
+      "CF": {
+       "pairs": 831,
+       "anchors": 133,
+       "houses": 21,
+       "rank1": 0.7689530685920578,
+       "median_separation": 0.08419949230901869,
+       "auc": 0.7333240655061609
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 21,
+      "pairs": 831,
+      "anchors": 133,
+      "bootstrap": {
+       "houses": 21,
+       "pairs": 831,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8435619735258725,
+        "lower_bound_one_sided": 0.7483617300131061,
+        "upper_bound_one_sided": 0.921505376344086
+       },
+       "b": {
+        "point": 0.717208182912154,
+        "lower_bound_one_sided": 0.5900900900900901,
+        "upper_bound_one_sided": 0.8352826510721247
+       },
+       "difference": {
+        "point": 0.1263537906137184,
+        "lower_bound_one_sided": 0.07440476190476186,
+        "upper_bound_one_sided": 0.18158890290037832
+       }
+      },
+      "a": 0.8435619735258725,
+      "b": 0.717208182912154,
+      "gain": 0.1263537906137184
+     },
+     "gain_cp_minus_fp": {
+      "houses": 21,
+      "pairs": 831,
+      "anchors": 133,
+      "bootstrap": {
+       "houses": 21,
+       "pairs": 831,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.937424789410349,
+        "lower_bound_one_sided": 0.8810623556581986,
+        "upper_bound_one_sided": 0.9797687861271677
+       },
+       "b": {
+        "point": 0.8868832731648616,
+        "lower_bound_one_sided": 0.7684210526315789,
+        "upper_bound_one_sided": 0.9659763313609467
+       },
+       "difference": {
+        "point": 0.05054151624548736,
+        "lower_bound_one_sided": 0.007288629737609353,
+        "upper_bound_one_sided": 0.1143250688705234
+       }
+      },
+      "a": 0.937424789410349,
+      "b": 0.8868832731648616,
+      "gain": 0.05054151624548736
+     }
+    },
+    "S0": {
+     "schemes": {
+      "F": {
+       "pairs": 6437,
+       "anchors": 1011,
+       "houses": 38,
+       "rank1": 0.4124592201336026,
+       "median_separation": -0.026313942587460837,
+       "auc": 0.41273649800486156
+      },
+      "C": {
+       "pairs": 6437,
+       "anchors": 1011,
+       "houses": 38,
+       "rank1": 0.7581171353114805,
+       "median_separation": 0.08710608121542512,
+       "auc": 0.6988698121144968
+      },
+      "FP": {
+       "pairs": 6437,
+       "anchors": 1011,
+       "houses": 38,
+       "rank1": 0.5062917508155973,
+       "median_separation": 0.0050669501666867275,
+       "auc": 0.4930656759994197
+      },
+      "CP": {
+       "pairs": 6437,
+       "anchors": 1011,
+       "houses": 38,
+       "rank1": 0.7792449899021283,
+       "median_separation": 0.15475104340041063,
+       "auc": 0.7560372978678951
+      },
+      "CF": {
+       "pairs": 6437,
+       "anchors": 1011,
+       "houses": 38,
+       "rank1": 0.754233338511729,
+       "median_separation": 0.06943827764322602,
+       "auc": 0.6596245070196626
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 38,
+      "pairs": 6437,
+      "anchors": 1011,
+      "bootstrap": {
+       "houses": 38,
+       "pairs": 6437,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7581171353114805,
+        "lower_bound_one_sided": 0.7185425351242859,
+        "upper_bound_one_sided": 0.7972837741243746
+       },
+       "b": {
+        "point": 0.4124592201336026,
+        "lower_bound_one_sided": 0.35236427320490366,
+        "upper_bound_one_sided": 0.47977764999041594
+       },
+       "difference": {
+        "point": 0.3456579151778779,
+        "lower_bound_one_sided": 0.2807384186694532,
+        "upper_bound_one_sided": 0.40675589547482477
+       }
+      },
+      "a": 0.7581171353114805,
+      "b": 0.4124592201336026,
+      "gain": 0.3456579151778779
+     },
+     "gain_cp_minus_fp": {
+      "houses": 38,
+      "pairs": 6437,
+      "anchors": 1011,
+      "bootstrap": {
+       "houses": 38,
+       "pairs": 6437,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7792449899021283,
+        "lower_bound_one_sided": 0.7190175438596491,
+        "upper_bound_one_sided": 0.8383995037220844
+       },
+       "b": {
+        "point": 0.5062917508155973,
+        "lower_bound_one_sided": 0.4281949934123847,
+        "upper_bound_one_sided": 0.5854820167515191
+       },
+       "difference": {
+        "point": 0.272953239086531,
+        "lower_bound_one_sided": 0.19824534400492533,
+        "upper_bound_one_sided": 0.3459522422830518
+       }
+      },
+      "a": 0.7792449899021283,
+      "b": 0.5062917508155973,
+      "gain": 0.272953239086531
+     }
+    },
+    "S1": {
+     "schemes": {
+      "F": {
+       "pairs": 4745,
+       "anchors": 742,
+       "houses": 38,
+       "rank1": 0.5591148577449947,
+       "median_separation": 0.01825346617871998,
+       "auc": 0.5238537376707332
+      },
+      "C": {
+       "pairs": 4745,
+       "anchors": 742,
+       "houses": 38,
+       "rank1": 0.8442571127502634,
+       "median_separation": 0.12902624666800697,
+       "auc": 0.7914399384411077
+      },
+      "FP": {
+       "pairs": 4745,
+       "anchors": 742,
+       "houses": 38,
+       "rank1": 0.6712328767123288,
+       "median_separation": 0.0754761682322081,
+       "auc": 0.6247273987037545
+      },
+      "CP": {
+       "pairs": 4745,
+       "anchors": 742,
+       "houses": 38,
+       "rank1": 0.8562697576396207,
+       "median_separation": 0.19453339623408428,
+       "auc": 0.8259088764058667
+      },
+      "CF": {
+       "pairs": 4745,
+       "anchors": 742,
+       "houses": 38,
+       "rank1": 0.8335089567966281,
+       "median_separation": 0.10058401231518599,
+       "auc": 0.7369054220459449
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 38,
+      "pairs": 4745,
+      "anchors": 742,
+      "bootstrap": {
+       "houses": 38,
+       "pairs": 4745,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8442571127502634,
+        "lower_bound_one_sided": 0.8112707182320442,
+        "upper_bound_one_sided": 0.8756493506493507
+       },
+       "b": {
+        "point": 0.5591148577449947,
+        "lower_bound_one_sided": 0.48657474600870826,
+        "upper_bound_one_sided": 0.634917555771096
+       },
+       "difference": {
+        "point": 0.2851422550052687,
+        "lower_bound_one_sided": 0.21951764180437694,
+        "upper_bound_one_sided": 0.3467492260061919
+       }
+      },
+      "a": 0.8442571127502634,
+      "b": 0.5591148577449947,
+      "gain": 0.2851422550052687
+     },
+     "gain_cp_minus_fp": {
+      "houses": 38,
+      "pairs": 4745,
+      "anchors": 742,
+      "bootstrap": {
+       "houses": 38,
+       "pairs": 4745,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8562697576396207,
+        "lower_bound_one_sided": 0.825,
+        "upper_bound_one_sided": 0.8898106402164112
+       },
+       "b": {
+        "point": 0.6712328767123288,
+        "lower_bound_one_sided": 0.5930971843778383,
+        "upper_bound_one_sided": 0.7491827097711588
+       },
+       "difference": {
+        "point": 0.1850368809272919,
+        "lower_bound_one_sided": 0.12850877192982457,
+        "upper_bound_one_sided": 0.2425606401600401
+       }
+      },
+      "a": 0.8562697576396207,
+      "b": 0.6712328767123288,
+      "gain": 0.1850368809272919
+     }
+    },
+    "S2": {
+     "schemes": {
+      "F": {
+       "pairs": 2051,
+       "anchors": 328,
+       "houses": 38,
+       "rank1": 0.6786933203315456,
+       "median_separation": 0.04977498191367824,
+       "auc": 0.6208986780538491
+      },
+      "C": {
+       "pairs": 2051,
+       "anchors": 328,
+       "houses": 38,
+       "rank1": 0.8756704046806436,
+       "median_separation": 0.16739765221639724,
+       "auc": 0.8357015557215909
+      },
+      "FP": {
+       "pairs": 2051,
+       "anchors": 328,
+       "houses": 38,
+       "rank1": 0.7591418820087762,
+       "median_separation": 0.11054149427060542,
+       "auc": 0.7115309961653126
+      },
+      "CP": {
+       "pairs": 2051,
+       "anchors": 328,
+       "houses": 38,
+       "rank1": 0.8868844466114091,
+       "median_separation": 0.21666035891790666,
+       "auc": 0.8590415397134171
+      },
+      "CF": {
+       "pairs": 2051,
+       "anchors": 328,
+       "houses": 38,
+       "rank1": 0.863481228668942,
+       "median_separation": 0.11814391103076693,
+       "auc": 0.7708289899612537
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 38,
+      "pairs": 2051,
+      "anchors": 328,
+      "bootstrap": {
+       "houses": 38,
+       "pairs": 2051,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8756704046806436,
+        "lower_bound_one_sided": 0.8387213948419906,
+        "upper_bound_one_sided": 0.9121338912133892
+       },
+       "b": {
+        "point": 0.6786933203315456,
+        "lower_bound_one_sided": 0.6121994657168299,
+        "upper_bound_one_sided": 0.7445848375451264
+       },
+       "difference": {
+        "point": 0.196977084349098,
+        "lower_bound_one_sided": 0.14392991239048814,
+        "upper_bound_one_sided": 0.252865329512894
+       }
+      },
+      "a": 0.8756704046806436,
+      "b": 0.6786933203315456,
+      "gain": 0.196977084349098
+     },
+     "gain_cp_minus_fp": {
+      "houses": 38,
+      "pairs": 2051,
+      "anchors": 328,
+      "bootstrap": {
+       "houses": 38,
+       "pairs": 2051,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8868844466114091,
+        "lower_bound_one_sided": 0.8520900321543409,
+        "upper_bound_one_sided": 0.925625
+       },
+       "b": {
+        "point": 0.7591418820087762,
+        "lower_bound_one_sided": 0.6968278731149246,
+        "upper_bound_one_sided": 0.8207547169811321
+       },
+       "difference": {
+        "point": 0.12774256460263286,
+        "lower_bound_one_sided": 0.07135287884139885,
+        "upper_bound_one_sided": 0.18666666666666676
+       }
+      },
+      "a": 0.8868844466114091,
+      "b": 0.7591418820087762,
+      "gain": 0.12774256460263286
+     }
+    }
+   }
+  },
+  "primary": {
+   "border": {
+    "S0": {
+     "schemes": {
+      "F": {
+       "pairs": 60500,
+       "anchors": 8106,
+       "houses": 58,
+       "rank1": 0.4976694214876033,
+       "median_separation": -0.0005831958820807642,
+       "auc": 0.5088598694078273
+      },
+      "C": {
+       "pairs": 60500,
+       "anchors": 8106,
+       "houses": 58,
+       "rank1": 0.6568595041322314,
+       "median_separation": 0.04622512613296148,
+       "auc": 0.6045857026159416
+      },
+      "FP": {
+       "pairs": 60500,
+       "anchors": 8106,
+       "houses": 58,
+       "rank1": 0.6340330578512396,
+       "median_separation": 0.05950315369346117,
+       "auc": 0.6237239158527423
+      },
+      "CP": {
+       "pairs": 60500,
+       "anchors": 8106,
+       "houses": 58,
+       "rank1": 0.7617520661157025,
+       "median_separation": 0.12275911585357682,
+       "auc": 0.7188880183047606
+      },
+      "CF": {
+       "pairs": 60500,
+       "anchors": 8106,
+       "houses": 58,
+       "rank1": 0.6116859504132232,
+       "median_separation": 0.024067815538364748,
+       "auc": 0.566294660200806
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 58,
+      "pairs": 60500,
+      "anchors": 8106,
+      "bootstrap": {
+       "houses": 58,
+       "pairs": 60500,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.6568595041322314,
+        "lower_bound_one_sided": 0.6445257324979174,
+        "upper_bound_one_sided": 0.6691437308868502
+       },
+       "b": {
+        "point": 0.4976694214876033,
+        "lower_bound_one_sided": 0.48274071686897985,
+        "upper_bound_one_sided": 0.512061751093641
+       },
+       "difference": {
+        "point": 0.1591900826446281,
+        "lower_bound_one_sided": 0.14547351755900972,
+        "upper_bound_one_sided": 0.17286038199915454
+       }
+      },
+      "a": 0.6568595041322314,
+      "b": 0.4976694214876033,
+      "gain": 0.1591900826446281
+     },
+     "gain_cp_minus_fp": {
+      "houses": 58,
+      "pairs": 60500,
+      "anchors": 8106,
+      "bootstrap": {
+       "houses": 58,
+       "pairs": 60500,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7617520661157025,
+        "lower_bound_one_sided": 0.7512676417287522,
+        "upper_bound_one_sided": 0.7717914506240605
+       },
+       "b": {
+        "point": 0.6340330578512396,
+        "lower_bound_one_sided": 0.6208857574232511,
+        "upper_bound_one_sided": 0.6465703272662331
+       },
+       "difference": {
+        "point": 0.1277190082644628,
+        "lower_bound_one_sided": 0.11763060353870902,
+        "upper_bound_one_sided": 0.137675390586128
+       }
+      },
+      "a": 0.7617520661157025,
+      "b": 0.6340330578512396,
+      "gain": 0.1277190082644628
+     },
+     "gain_c_minus_f_near": {
+      "houses": 57,
+      "pairs": 25953,
+      "anchors": 4463,
+      "bootstrap": {
+       "houses": 57,
+       "pairs": 25953,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7682348861403306,
+        "lower_bound_one_sided": 0.752993759487266,
+        "upper_bound_one_sided": 0.7827624851159207
+       },
+       "b": {
+        "point": 0.5597040804531268,
+        "lower_bound_one_sided": 0.5393359797906893,
+        "upper_bound_one_sided": 0.5785034240855186
+       },
+       "difference": {
+        "point": 0.20853080568720378,
+        "lower_bound_one_sided": 0.18897349538731878,
+        "upper_bound_one_sided": 0.22815102271808552
+       }
+      },
+      "a": 0.7682348861403306,
+      "b": 0.5597040804531268,
+      "gain": 0.20853080568720378
+     },
+     "gain_c_minus_f_twin": {
+      "houses": 54,
+      "pairs": 19344,
+      "anchors": 2734,
+      "bootstrap": {
+       "houses": 54,
+       "pairs": 19344,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.3772746071133168,
+        "lower_bound_one_sided": 0.35670115716647277,
+        "upper_bound_one_sided": 0.39975393174280516
+       },
+       "b": {
+        "point": 0.37892886683209265,
+        "lower_bound_one_sided": 0.35783337381588537,
+        "upper_bound_one_sided": 0.40160600688288667
+       },
+       "difference": {
+        "point": -0.0016542597187758478,
+        "lower_bound_one_sided": -0.014922258165501412,
+        "upper_bound_one_sided": 0.011344019728729948
+       }
+      },
+      "a": 0.3772746071133168,
+      "b": 0.37892886683209265,
+      "gain": -0.0016542597187758478
+     },
+     "gain_c_minus_f_same_frame": {
+      "houses": 58,
+      "pairs": 59219,
+      "anchors": 7925,
+      "bootstrap": {
+       "houses": 58,
+       "pairs": 59219,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.5033181917965518,
+        "lower_bound_one_sided": 0.48460083377715746,
+        "upper_bound_one_sided": 0.5218432334007197
+       },
+       "b": {
+        "point": 0.21743021665343892,
+        "lower_bound_one_sided": 0.20449718218119,
+        "upper_bound_one_sided": 0.2307374586963052
+       },
+       "difference": {
+        "point": 0.28588797514311287,
+        "lower_bound_one_sided": 0.27238908370178383,
+        "upper_bound_one_sided": 0.2992456809149161
+       }
+      },
+      "a": 0.5033181917965518,
+      "b": 0.21743021665343892,
+      "gain": 0.28588797514311287
+     }
+    },
+    "S1": {
+     "schemes": {
+      "F": {
+       "pairs": 88002,
+       "anchors": 11631,
+       "houses": 59,
+       "rank1": 0.5766118951842003,
+       "median_separation": 0.0223175472346,
+       "auc": 0.5653598300721042
+      },
+      "C": {
+       "pairs": 88002,
+       "anchors": 11631,
+       "houses": 59,
+       "rank1": 0.7374946023954001,
+       "median_separation": 0.08081655060349852,
+       "auc": 0.6641736810701923
+      },
+      "FP": {
+       "pairs": 88002,
+       "anchors": 11631,
+       "houses": 59,
+       "rank1": 0.7344833071975637,
+       "median_separation": 0.1160750116007174,
+       "auc": 0.7078316371942641
+      },
+      "CP": {
+       "pairs": 88002,
+       "anchors": 11631,
+       "houses": 59,
+       "rank1": 0.8340946796663712,
+       "median_separation": 0.18257690918719785,
+       "auc": 0.7898844902505028
+      },
+      "CF": {
+       "pairs": 88002,
+       "anchors": 11631,
+       "houses": 59,
+       "rank1": 0.6960978159587282,
+       "median_separation": 0.04899203522413079,
+       "auc": 0.6170242215916714
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 59,
+      "pairs": 88002,
+      "anchors": 11631,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 88002,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7374946023954001,
+        "lower_bound_one_sided": 0.7269929007413617,
+        "upper_bound_one_sided": 0.7476700870103148
+       },
+       "b": {
+        "point": 0.5766118951842003,
+        "lower_bound_one_sided": 0.562949576556465,
+        "upper_bound_one_sided": 0.5907669270990569
+       },
+       "difference": {
+        "point": 0.16088270721119974,
+        "lower_bound_one_sided": 0.15090012613232429,
+        "upper_bound_one_sided": 0.170485285679154
+       }
+      },
+      "a": 0.7374946023954001,
+      "b": 0.5766118951842003,
+      "gain": 0.16088270721119974
+     },
+     "gain_cp_minus_fp": {
+      "houses": 59,
+      "pairs": 88002,
+      "anchors": 11631,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 88002,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8340946796663712,
+        "lower_bound_one_sided": 0.8246866551978373,
+        "upper_bound_one_sided": 0.8430022288573952
+       },
+       "b": {
+        "point": 0.7344833071975637,
+        "lower_bound_one_sided": 0.7225824278848526,
+        "upper_bound_one_sided": 0.7468677302410165
+       },
+       "difference": {
+        "point": 0.09961137246880752,
+        "lower_bound_one_sided": 0.09062711776051713,
+        "upper_bound_one_sided": 0.10754922954192381
+       }
+      },
+      "a": 0.8340946796663712,
+      "b": 0.7344833071975637,
+      "gain": 0.09961137246880752
+     },
+     "gain_c_minus_f_near": {
+      "houses": 57,
+      "pairs": 35681,
+      "anchors": 6078,
+      "bootstrap": {
+       "houses": 57,
+       "pairs": 35681,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.808581598049382,
+        "lower_bound_one_sided": 0.7940718496274052,
+        "upper_bound_one_sided": 0.8236019061182013
+       },
+       "b": {
+        "point": 0.6323813794456433,
+        "lower_bound_one_sided": 0.6104664031620554,
+        "upper_bound_one_sided": 0.6542766339643499
+       },
+       "difference": {
+        "point": 0.1762002186037387,
+        "lower_bound_one_sided": 0.1578453024649049,
+        "upper_bound_one_sided": 0.19479118923728134
+       }
+      },
+      "a": 0.808581598049382,
+      "b": 0.6323813794456433,
+      "gain": 0.1762002186037387
+     },
+     "gain_c_minus_f_twin": {
+      "houses": 54,
+      "pairs": 28125,
+      "anchors": 4012,
+      "bootstrap": {
+       "houses": 54,
+       "pairs": 28125,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.39683555555555555,
+        "lower_bound_one_sided": 0.3752541184717841,
+        "upper_bound_one_sided": 0.42151411462788707
+       },
+       "b": {
+        "point": 0.39772444444444444,
+        "lower_bound_one_sided": 0.37688240027589376,
+        "upper_bound_one_sided": 0.42042187662360153
+       },
+       "difference": {
+        "point": -0.0008888888888888889,
+        "lower_bound_one_sided": -0.01306359430282139,
+        "upper_bound_one_sided": 0.011360927941526933
+       }
+      },
+      "a": 0.39683555555555555,
+      "b": 0.39772444444444444,
+      "gain": -0.0008888888888888889
+     },
+     "gain_c_minus_f_same_frame": {
+      "houses": 59,
+      "pairs": 85937,
+      "anchors": 11342,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 85937,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.5170997358530086,
+        "lower_bound_one_sided": 0.4967924006807966,
+        "upper_bound_one_sided": 0.537649807793774
+       },
+       "b": {
+        "point": 0.2667535520206663,
+        "lower_bound_one_sided": 0.24980145073330862,
+        "upper_bound_one_sided": 0.2836996358719503
+       },
+       "difference": {
+        "point": 0.2503461838323423,
+        "lower_bound_one_sided": 0.23922599989835847,
+        "upper_bound_one_sided": 0.2618817969183285
+       }
+      },
+      "a": 0.5170997358530086,
+      "b": 0.2667535520206663,
+      "gain": 0.2503461838323423
+     }
+    },
+    "S2": {
+     "schemes": {
+      "F": {
+       "pairs": 69612,
+       "anchors": 9122,
+       "houses": 58,
+       "rank1": 0.6754007929667298,
+       "median_separation": 0.05403814920040473,
+       "auc": 0.6304672132587887
+      },
+      "C": {
+       "pairs": 69612,
+       "anchors": 9122,
+       "houses": 58,
+       "rank1": 0.8081508935241051,
+       "median_separation": 0.11742139178771599,
+       "auc": 0.7236278147080002
+      },
+      "FP": {
+       "pairs": 69612,
+       "anchors": 9122,
+       "houses": 58,
+       "rank1": 0.8272280641268747,
+       "median_separation": 0.17586303608540108,
+       "auc": 0.7832256412059959
+      },
+      "CP": {
+       "pairs": 69612,
+       "anchors": 9122,
+       "houses": 58,
+       "rank1": 0.896038039418491,
+       "median_separation": 0.23853995164435488,
+       "auc": 0.849043634448642
+      },
+      "CF": {
+       "pairs": 69612,
+       "anchors": 9122,
+       "houses": 58,
+       "rank1": 0.7624547491811756,
+       "median_separation": 0.07466420618540368,
+       "auc": 0.668396088264039
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 58,
+      "pairs": 69612,
+      "anchors": 9122,
+      "bootstrap": {
+       "houses": 58,
+       "pairs": 69612,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8081508935241051,
+        "lower_bound_one_sided": 0.798858222088681,
+        "upper_bound_one_sided": 0.8170932208034197
+       },
+       "b": {
+        "point": 0.6754007929667298,
+        "lower_bound_one_sided": 0.6625179199791477,
+        "upper_bound_one_sided": 0.6881267474370922
+       },
+       "difference": {
+        "point": 0.13275010055737516,
+        "lower_bound_one_sided": 0.12296082400571562,
+        "upper_bound_one_sided": 0.14277313395219893
+       }
+      },
+      "a": 0.8081508935241051,
+      "b": 0.6754007929667298,
+      "gain": 0.13275010055737516
+     },
+     "gain_cp_minus_fp": {
+      "houses": 58,
+      "pairs": 69612,
+      "anchors": 9122,
+      "bootstrap": {
+       "houses": 58,
+       "pairs": 69612,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.896038039418491,
+        "lower_bound_one_sided": 0.8881403425096508,
+        "upper_bound_one_sided": 0.9036345090460085
+       },
+       "b": {
+        "point": 0.8272280641268747,
+        "lower_bound_one_sided": 0.8165997520221999,
+        "upper_bound_one_sided": 0.8380838394136856
+       },
+       "difference": {
+        "point": 0.0688099752916164,
+        "lower_bound_one_sided": 0.06054571646470641,
+        "upper_bound_one_sided": 0.0770384530549224
+       }
+      },
+      "a": 0.896038039418491,
+      "b": 0.8272280641268747,
+      "gain": 0.0688099752916164
+     },
+     "gain_c_minus_f_near": {
+      "houses": 56,
+      "pairs": 26978,
+      "anchors": 4555,
+      "bootstrap": {
+       "houses": 56,
+       "pairs": 26978,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8506190229075543,
+        "lower_bound_one_sided": 0.837662841191067,
+        "upper_bound_one_sided": 0.8635202164437096
+       },
+       "b": {
+        "point": 0.7176588331232856,
+        "lower_bound_one_sided": 0.6965108857527835,
+        "upper_bound_one_sided": 0.7388572915505
+       },
+       "difference": {
+        "point": 0.13296018978426866,
+        "lower_bound_one_sided": 0.11564947074332044,
+        "upper_bound_one_sided": 0.15107711739527052
+       }
+      },
+      "a": 0.8506190229075543,
+      "b": 0.7176588331232856,
+      "gain": 0.13296018978426866
+     },
+     "gain_c_minus_f_twin": {
+      "houses": 54,
+      "pairs": 22798,
+      "anchors": 3214,
+      "bootstrap": {
+       "houses": 54,
+       "pairs": 22798,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.431616808491973,
+        "lower_bound_one_sided": 0.410803186193163,
+        "upper_bound_one_sided": 0.45589565382967584
+       },
+       "b": {
+        "point": 0.4438108606018072,
+        "lower_bound_one_sided": 0.42445047906952915,
+        "upper_bound_one_sided": 0.4653004777470455
+       },
+       "difference": {
+        "point": -0.012194052109834196,
+        "lower_bound_one_sided": -0.023831590096650312,
+        "upper_bound_one_sided": 0.00020643385515223267
+       }
+      },
+      "a": 0.431616808491973,
+      "b": 0.4438108606018072,
+      "gain": -0.012194052109834196
+     },
+     "gain_c_minus_f_same_frame": {
+      "houses": 58,
+      "pairs": 68321,
+      "anchors": 8933,
+      "bootstrap": {
+       "houses": 58,
+       "pairs": 68321,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.515229578021399,
+        "lower_bound_one_sided": 0.4942482868701324,
+        "upper_bound_one_sided": 0.5366683823407329
+       },
+       "b": {
+        "point": 0.3011519152237233,
+        "lower_bound_one_sided": 0.28386115180885835,
+        "upper_bound_one_sided": 0.3186639950496508
+       },
+       "difference": {
+        "point": 0.21407766279767568,
+        "lower_bound_one_sided": 0.20257680585847787,
+        "upper_bound_one_sided": 0.2254725277893917
+       }
+      },
+      "a": 0.515229578021399,
+      "b": 0.3011519152237233,
+      "gain": 0.21407766279767568
+     }
+    }
+   },
+   "primary": {
+    "R1": {
+     "schemes": {
+      "F": {
+       "pairs": 586407,
+       "anchors": 76939,
+       "houses": 59,
+       "rank1": 0.827067207587904,
+       "median_separation": 0.1355901798372955,
+       "auc": 0.7456115050287571
+      },
+      "C": {
+       "pairs": 586407,
+       "anchors": 76939,
+       "houses": 59,
+       "rank1": 0.9059390491586902,
+       "median_separation": 0.22611981361430433,
+       "auc": 0.8399334554970271
+      },
+      "FP": {
+       "pairs": 586407,
+       "anchors": 76939,
+       "houses": 59,
+       "rank1": 0.9198218984425492,
+       "median_separation": 0.28278515762425405,
+       "auc": 0.8721364302022164
+      },
+      "CP": {
+       "pairs": 586407,
+       "anchors": 76939,
+       "houses": 59,
+       "rank1": 0.9545827386098733,
+       "median_separation": 0.35699398670352456,
+       "auc": 0.9226351227542554
+      },
+      "CF": {
+       "pairs": 586407,
+       "anchors": 76939,
+       "houses": 59,
+       "rank1": 0.8884256156560205,
+       "median_separation": 0.1620197325619277,
+       "auc": 0.7908575352900925
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 59,
+      "pairs": 586407,
+      "anchors": 76939,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 586407,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9059390491586902,
+        "lower_bound_one_sided": 0.9017066209201556,
+        "upper_bound_one_sided": 0.9098398584300998
+       },
+       "b": {
+        "point": 0.827067207587904,
+        "lower_bound_one_sided": 0.8210058075295766,
+        "upper_bound_one_sided": 0.8330839559079858
+       },
+       "difference": {
+        "point": 0.07887184157078617,
+        "lower_bound_one_sided": 0.07468919241118566,
+        "upper_bound_one_sided": 0.08304618200290115
+       }
+      },
+      "a": 0.9059390491586902,
+      "b": 0.827067207587904,
+      "gain": 0.07887184157078617
+     },
+     "gain_cp_minus_fp": {
+      "houses": 59,
+      "pairs": 586407,
+      "anchors": 76939,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 586407,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9545827386098733,
+        "lower_bound_one_sided": 0.9515543443255494,
+        "upper_bound_one_sided": 0.9574385678013513
+       },
+       "b": {
+        "point": 0.9198218984425492,
+        "lower_bound_one_sided": 0.9160655212890834,
+        "upper_bound_one_sided": 0.9234398834323703
+       },
+       "difference": {
+        "point": 0.03476084016732406,
+        "lower_bound_one_sided": 0.03220275612415546,
+        "upper_bound_one_sided": 0.03733724959595763
+       }
+      },
+      "a": 0.9545827386098733,
+      "b": 0.9198218984425492,
+      "gain": 0.03476084016732406
+     },
+     "gain_c_minus_f_near": {
+      "houses": 57,
+      "pairs": 209173,
+      "anchors": 35512,
+      "bootstrap": {
+       "houses": 57,
+       "pairs": 209173,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9027551357010704,
+        "lower_bound_one_sided": 0.8941887598751722,
+        "upper_bound_one_sided": 0.9107369061846764
+       },
+       "b": {
+        "point": 0.8347014193992532,
+        "lower_bound_one_sided": 0.824018892824894,
+        "upper_bound_one_sided": 0.8450511516977343
+       },
+       "difference": {
+        "point": 0.06805371630181715,
+        "lower_bound_one_sided": 0.06272552509154805,
+        "upper_bound_one_sided": 0.0735195641944475
+       }
+      },
+      "a": 0.9027551357010704,
+      "b": 0.8347014193992532,
+      "gain": 0.06805371630181715
+     },
+     "gain_c_minus_f_twin": {
+      "houses": 55,
+      "pairs": 172773,
+      "anchors": 24500,
+      "bootstrap": {
+       "houses": 55,
+       "pairs": 172773,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.5176561152494892,
+        "lower_bound_one_sided": 0.497479812420281,
+        "upper_bound_one_sided": 0.5405036929561786
+       },
+       "b": {
+        "point": 0.5029605320275737,
+        "lower_bound_one_sided": 0.48489437508437666,
+        "upper_bound_one_sided": 0.5235734162601517
+       },
+       "difference": {
+        "point": 0.014695583221915462,
+        "lower_bound_one_sided": 0.009464183348882216,
+        "upper_bound_one_sided": 0.020810772635246444
+       }
+      },
+      "a": 0.5176561152494892,
+      "b": 0.5029605320275737,
+      "gain": 0.014695583221915462
+     },
+     "gain_c_minus_f_same_frame": {
+      "houses": 59,
+      "pairs": 576345,
+      "anchors": 75312,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 576345,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.6121125367618354,
+        "lower_bound_one_sided": 0.5924362805413956,
+        "upper_bound_one_sided": 0.6323866451932606
+       },
+       "b": {
+        "point": 0.44369257996512507,
+        "lower_bound_one_sided": 0.4278187751741981,
+        "upper_bound_one_sided": 0.46084036402067546
+       },
+       "difference": {
+        "point": 0.1684199567967103,
+        "lower_bound_one_sided": 0.16005639645665787,
+        "upper_bound_one_sided": 0.1770363072643505
+       }
+      },
+      "a": 0.6121125367618354,
+      "b": 0.44369257996512507,
+      "gain": 0.1684199567967103
+     }
+    },
+    "R2": {
+     "schemes": {
+      "F": {
+       "pairs": 491759,
+       "anchors": 64147,
+       "houses": 59,
+       "rank1": 0.875144125476097,
+       "median_separation": 0.17721857794857832,
+       "auc": 0.7955474111188495
+      },
+      "C": {
+       "pairs": 491759,
+       "anchors": 64147,
+       "houses": 59,
+       "rank1": 0.9143442214580719,
+       "median_separation": 0.24798076149851223,
+       "auc": 0.859719610462228
+      },
+      "FP": {
+       "pairs": 491759,
+       "anchors": 64147,
+       "houses": 59,
+       "rank1": 0.9543841597205135,
+       "median_separation": 0.33576538298876846,
+       "auc": 0.9122165961399584
+      },
+      "CP": {
+       "pairs": 491759,
+       "anchors": 64147,
+       "houses": 59,
+       "rank1": 0.9651760313486891,
+       "median_separation": 0.38705684427848497,
+       "auc": 0.9397055716589257
+      },
+      "CF": {
+       "pairs": 491759,
+       "anchors": 64147,
+       "houses": 59,
+       "rank1": 0.89821436923371,
+       "median_separation": 0.18825312934023553,
+       "auc": 0.8145089550083113
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 59,
+      "pairs": 491759,
+      "anchors": 64147,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 491759,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9143442214580719,
+        "lower_bound_one_sided": 0.9101980936291973,
+        "upper_bound_one_sided": 0.9183326600599929
+       },
+       "b": {
+        "point": 0.875144125476097,
+        "lower_bound_one_sided": 0.8700148309856012,
+        "upper_bound_one_sided": 0.8802006028100784
+       },
+       "difference": {
+        "point": 0.03920009598197491,
+        "lower_bound_one_sided": 0.0367172933499067,
+        "upper_bound_one_sided": 0.04177659228708808
+       }
+      },
+      "a": 0.9143442214580719,
+      "b": 0.875144125476097,
+      "gain": 0.03920009598197491
+     },
+     "gain_cp_minus_fp": {
+      "houses": 59,
+      "pairs": 491759,
+      "anchors": 64147,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 491759,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9651760313486891,
+        "lower_bound_one_sided": 0.9624891697670863,
+        "upper_bound_one_sided": 0.9676171654432524
+       },
+       "b": {
+        "point": 0.9543841597205135,
+        "lower_bound_one_sided": 0.9514195980618182,
+        "upper_bound_one_sided": 0.9571165233385501
+       },
+       "difference": {
+        "point": 0.01079187162817559,
+        "lower_bound_one_sided": 0.009437220892649978,
+        "upper_bound_one_sided": 0.01212704889468974
+       }
+      },
+      "a": 0.9651760313486891,
+      "b": 0.9543841597205135,
+      "gain": 0.01079187162817559
+     },
+     "gain_c_minus_f_near": {
+      "houses": 58,
+      "pairs": 142494,
+      "anchors": 25461,
+      "bootstrap": {
+       "houses": 58,
+       "pairs": 142494,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9042836891377882,
+        "lower_bound_one_sided": 0.8951126885536823,
+        "upper_bound_one_sided": 0.9126675825477285
+       },
+       "b": {
+        "point": 0.888465479248249,
+        "lower_bound_one_sided": 0.8798993425722131,
+        "upper_bound_one_sided": 0.8964431512203596
+       },
+       "difference": {
+        "point": 0.01581820988953921,
+        "lower_bound_one_sided": 0.011747133569526724,
+        "upper_bound_one_sided": 0.020052110841167536
+       }
+      },
+      "a": 0.9042836891377882,
+      "b": 0.888465479248249,
+      "gain": 0.01581820988953921
+     },
+     "gain_c_minus_f_twin": {
+      "houses": 55,
+      "pairs": 114344,
+      "anchors": 16407,
+      "bootstrap": {
+       "houses": 55,
+       "pairs": 114344,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.5175348072483034,
+        "lower_bound_one_sided": 0.4957894581600448,
+        "upper_bound_one_sided": 0.5419859609310832
+       },
+       "b": {
+        "point": 0.519878611907927,
+        "lower_bound_one_sided": 0.49920598579542685,
+        "upper_bound_one_sided": 0.5429267844002943
+       },
+       "difference": {
+        "point": -0.002343804659623592,
+        "lower_bound_one_sided": -0.007099699059853637,
+        "upper_bound_one_sided": 0.0028576651817070475
+       }
+      },
+      "a": 0.5175348072483034,
+      "b": 0.519878611907927,
+      "gain": -0.002343804659623592
+     },
+     "gain_c_minus_f_same_frame": {
+      "houses": 59,
+      "pairs": 481511,
+      "anchors": 62456,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 481511,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.6447599327948894,
+        "lower_bound_one_sided": 0.6255511878311399,
+        "upper_bound_one_sided": 0.6641856274680382
+       },
+       "b": {
+        "point": 0.513381833436827,
+        "lower_bound_one_sided": 0.49670818592526533,
+        "upper_bound_one_sided": 0.5305472083303793
+       },
+       "difference": {
+        "point": 0.13137809935806244,
+        "lower_bound_one_sided": 0.12428845005095046,
+        "upper_bound_one_sided": 0.13873955104724334
+       }
+      },
+      "a": 0.6447599327948894,
+      "b": 0.513381833436827,
+      "gain": 0.13137809935806244
+     }
+    },
+    "R3": {
+     "schemes": {
+      "F": {
+       "pairs": 632572,
+       "anchors": 82666,
+       "houses": 59,
+       "rank1": 0.8874009598907318,
+       "median_separation": 0.2085624460785586,
+       "auc": 0.823845889190821
+      },
+      "C": {
+       "pairs": 632572,
+       "anchors": 82666,
+       "houses": 59,
+       "rank1": 0.9138406379036694,
+       "median_separation": 0.2624265680788711,
+       "auc": 0.8725119149561693
+      },
+      "FP": {
+       "pairs": 632572,
+       "anchors": 82666,
+       "houses": 59,
+       "rank1": 0.9663358479350967,
+       "median_separation": 0.36158968171443606,
+       "auc": 0.9283543848772172
+      },
+      "CP": {
+       "pairs": 632572,
+       "anchors": 82666,
+       "houses": 59,
+       "rank1": 0.9707653832291028,
+       "median_separation": 0.40054505594245643,
+       "auc": 0.9477941780934411
+      },
+      "CF": {
+       "pairs": 632572,
+       "anchors": 82666,
+       "houses": 59,
+       "rank1": 0.8902670367958114,
+       "median_separation": 0.20912644867505725,
+       "auc": 0.8264090712985523
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 59,
+      "pairs": 632572,
+      "anchors": 82666,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 632572,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9138406379036694,
+        "lower_bound_one_sided": 0.9097595328861013,
+        "upper_bound_one_sided": 0.9179489308554714
+       },
+       "b": {
+        "point": 0.8874009598907318,
+        "lower_bound_one_sided": 0.8827891620678037,
+        "upper_bound_one_sided": 0.8920033740255647
+       },
+       "difference": {
+        "point": 0.02643967801293766,
+        "lower_bound_one_sided": 0.024466955849397842,
+        "upper_bound_one_sided": 0.028561144697517582
+       }
+      },
+      "a": 0.9138406379036694,
+      "b": 0.8874009598907318,
+      "gain": 0.02643967801293766
+     },
+     "gain_cp_minus_fp": {
+      "houses": 59,
+      "pairs": 632572,
+      "anchors": 82666,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 632572,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9707653832291028,
+        "lower_bound_one_sided": 0.968064187279465,
+        "upper_bound_one_sided": 0.9733453268339143
+       },
+       "b": {
+        "point": 0.9663358479350967,
+        "lower_bound_one_sided": 0.9636967898639839,
+        "upper_bound_one_sided": 0.9688398081422711
+       },
+       "difference": {
+        "point": 0.004429535294006057,
+        "lower_bound_one_sided": 0.003450223485748305,
+        "upper_bound_one_sided": 0.005447761941821505
+       }
+      },
+      "a": 0.9707653832291028,
+      "b": 0.9663358479350967,
+      "gain": 0.004429535294006057
+     },
+     "gain_c_minus_f_near": {
+      "houses": 58,
+      "pairs": 119531,
+      "anchors": 25148,
+      "bootstrap": {
+       "houses": 58,
+       "pairs": 119531,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8950983426893442,
+        "lower_bound_one_sided": 0.8851795918006871,
+        "upper_bound_one_sided": 0.9048384434269628
+       },
+       "b": {
+        "point": 0.8993650182797768,
+        "lower_bound_one_sided": 0.8891709839705455,
+        "upper_bound_one_sided": 0.9092758113852143
+       },
+       "difference": {
+        "point": -0.0042666755904326075,
+        "lower_bound_one_sided": -0.007778803390114941,
+        "upper_bound_one_sided": -0.0006340741704197184
+       }
+      },
+      "a": 0.8950983426893442,
+      "b": 0.8993650182797768,
+      "gain": -0.0042666755904326075
+     },
+     "gain_c_minus_f_twin": {
+      "houses": 55,
+      "pairs": 78368,
+      "anchors": 11801,
+      "bootstrap": {
+       "houses": 55,
+       "pairs": 78368,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.5214373213556553,
+        "lower_bound_one_sided": 0.4999315230518308,
+        "upper_bound_one_sided": 0.5443459390143155
+       },
+       "b": {
+        "point": 0.4963250306247448,
+        "lower_bound_one_sided": 0.4732073457928746,
+        "upper_bound_one_sided": 0.5200214323986426
+       },
+       "difference": {
+        "point": 0.025112290730910574,
+        "lower_bound_one_sided": 0.017278003069386427,
+        "upper_bound_one_sided": 0.03360739694931214
+       }
+      },
+      "a": 0.5214373213556553,
+      "b": 0.4963250306247448,
+      "gain": 0.025112290730910574
+     },
+     "gain_c_minus_f_same_frame": {
+      "houses": 59,
+      "pairs": 607929,
+      "anchors": 78739,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 607929,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7101733919586004,
+        "lower_bound_one_sided": 0.6944979859233114,
+        "upper_bound_one_sided": 0.72538103717536
+       },
+       "b": {
+        "point": 0.6060181369863915,
+        "lower_bound_one_sided": 0.590830126149241,
+        "upper_bound_one_sided": 0.620885847013611
+       },
+       "difference": {
+        "point": 0.10415525497220893,
+        "lower_bound_one_sided": 0.09954766333986431,
+        "upper_bound_one_sided": 0.10867844699595652
+       }
+      },
+      "a": 0.7101733919586004,
+      "b": 0.6060181369863915,
+      "gain": 0.10415525497220893
+     }
+    },
+    "S0": {
+     "schemes": {
+      "F": {
+       "pairs": 435853,
+       "anchors": 59187,
+       "houses": 59,
+       "rank1": 0.4876529472092655,
+       "median_separation": -0.003645122847211968,
+       "auc": 0.5181378275205295
+      },
+      "C": {
+       "pairs": 435853,
+       "anchors": 59187,
+       "houses": 59,
+       "rank1": 0.8141644086423634,
+       "median_separation": 0.12145179639417997,
+       "auc": 0.74459558645994
+      },
+      "FP": {
+       "pairs": 435853,
+       "anchors": 59187,
+       "houses": 59,
+       "rank1": 0.5462277419221618,
+       "median_separation": 0.021377378954303694,
+       "auc": 0.5576443608130074
+      },
+      "CP": {
+       "pairs": 435853,
+       "anchors": 59187,
+       "houses": 59,
+       "rank1": 0.8490890277226496,
+       "median_separation": 0.19578692752892818,
+       "auc": 0.8162293510291235
+      },
+      "CF": {
+       "pairs": 435853,
+       "anchors": 59187,
+       "houses": 59,
+       "rank1": 0.7845213867978424,
+       "median_separation": 0.08983884993126257,
+       "auc": 0.7035661246726109
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 59,
+      "pairs": 435853,
+      "anchors": 59187,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 435853,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8141644086423634,
+        "lower_bound_one_sided": 0.805522597120051,
+        "upper_bound_one_sided": 0.8229535713739315
+       },
+       "b": {
+        "point": 0.4876529472092655,
+        "lower_bound_one_sided": 0.47483610883263705,
+        "upper_bound_one_sided": 0.5014194004095026
+       },
+       "difference": {
+        "point": 0.32651146143309784,
+        "lower_bound_one_sided": 0.3155920837386395,
+        "upper_bound_one_sided": 0.3374938840157175
+       }
+      },
+      "a": 0.8141644086423634,
+      "b": 0.4876529472092655,
+      "gain": 0.32651146143309784
+     },
+     "gain_cp_minus_fp": {
+      "houses": 59,
+      "pairs": 435853,
+      "anchors": 59187,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 435853,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8490890277226496,
+        "lower_bound_one_sided": 0.8364964230009584,
+        "upper_bound_one_sided": 0.8607617902277699
+       },
+       "b": {
+        "point": 0.5462277419221618,
+        "lower_bound_one_sided": 0.5343418911288983,
+        "upper_bound_one_sided": 0.5593784501186253
+       },
+       "difference": {
+        "point": 0.30286128580048777,
+        "lower_bound_one_sided": 0.2922716114938353,
+        "upper_bound_one_sided": 0.31354268240729344
+       }
+      },
+      "a": 0.8490890277226496,
+      "b": 0.5462277419221618,
+      "gain": 0.30286128580048777
+     },
+     "gain_c_minus_f_near": {
+      "houses": 59,
+      "pairs": 227651,
+      "anchors": 37768,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 227651,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8317292698033393,
+        "lower_bound_one_sided": 0.8147980379194111,
+        "upper_bound_one_sided": 0.8472260846707987
+       },
+       "b": {
+        "point": 0.5139401979345577,
+        "lower_bound_one_sided": 0.49580788037221146,
+        "upper_bound_one_sided": 0.5331100323296611
+       },
+       "difference": {
+        "point": 0.3177890718687816,
+        "lower_bound_one_sided": 0.3031437046172165,
+        "upper_bound_one_sided": 0.3320056699669611
+       }
+      },
+      "a": 0.8317292698033393,
+      "b": 0.5139401979345577,
+      "gain": 0.3177890718687816
+     },
+     "gain_c_minus_f_twin": {
+      "houses": 55,
+      "pairs": 142486,
+      "anchors": 20095,
+      "bootstrap": {
+       "houses": 55,
+       "pairs": 142486,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.4330881630475977,
+        "lower_bound_one_sided": 0.4178141599442174,
+        "upper_bound_one_sided": 0.45089223745700757
+       },
+       "b": {
+        "point": 0.36136181800317224,
+        "lower_bound_one_sided": 0.3467095572307426,
+        "upper_bound_one_sided": 0.37850532861647995
+       },
+       "difference": {
+        "point": 0.07172634504442542,
+        "lower_bound_one_sided": 0.06113147802294927,
+        "upper_bound_one_sided": 0.08208882294933412
+       }
+      },
+      "a": 0.4330881630475977,
+      "b": 0.36136181800317224,
+      "gain": 0.07172634504442542
+     },
+     "gain_c_minus_f_same_frame": {
+      "houses": 59,
+      "pairs": 427335,
+      "anchors": 58024,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 427335,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7429674611253466,
+        "lower_bound_one_sided": 0.7310183295775148,
+        "upper_bound_one_sided": 0.7539272806944772
+       },
+       "b": {
+        "point": 0.24521043209659868,
+        "lower_bound_one_sided": 0.23080598165238625,
+        "upper_bound_one_sided": 0.2588363383896825
+       },
+       "difference": {
+        "point": 0.4977570290287479,
+        "lower_bound_one_sided": 0.4843902428920873,
+        "upper_bound_one_sided": 0.5104813535221124
+       }
+      },
+      "a": 0.7429674611253466,
+      "b": 0.24521043209659868,
+      "gain": 0.4977570290287479
+     }
+    },
+    "S1": {
+     "schemes": {
+      "F": {
+       "pairs": 506215,
+       "anchors": 67436,
+       "houses": 59,
+       "rank1": 0.6511146449631086,
+       "median_separation": 0.04774501424980265,
+       "auc": 0.6276951276223838
+      },
+      "C": {
+       "pairs": 506215,
+       "anchors": 67436,
+       "houses": 59,
+       "rank1": 0.8813587112195411,
+       "median_separation": 0.17308362502221186,
+       "auc": 0.8038501564506007
+      },
+      "FP": {
+       "pairs": 506215,
+       "anchors": 67436,
+       "houses": 59,
+       "rank1": 0.7373606076469484,
+       "median_separation": 0.1232065280628047,
+       "auc": 0.7158696961655064
+      },
+      "CP": {
+       "pairs": 506215,
+       "anchors": 67436,
+       "houses": 59,
+       "rank1": 0.92017818515848,
+       "median_separation": 0.26824846267376423,
+       "auc": 0.8809292816398661
+      },
+      "CF": {
+       "pairs": 506215,
+       "anchors": 67436,
+       "houses": 59,
+       "rank1": 0.8586509684620172,
+       "median_separation": 0.12367380932100619,
+       "auc": 0.7540175675225218
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 59,
+      "pairs": 506215,
+      "anchors": 67436,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 506215,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8813587112195411,
+        "lower_bound_one_sided": 0.8754655615590411,
+        "upper_bound_one_sided": 0.8872116452307941
+       },
+       "b": {
+        "point": 0.6511146449631086,
+        "lower_bound_one_sided": 0.6413744275459083,
+        "upper_bound_one_sided": 0.6607848176480988
+       },
+       "difference": {
+        "point": 0.23024406625643254,
+        "lower_bound_one_sided": 0.22180928333463168,
+        "upper_bound_one_sided": 0.2386857684024235
+       }
+      },
+      "a": 0.8813587112195411,
+      "b": 0.6511146449631086,
+      "gain": 0.23024406625643254
+     },
+     "gain_cp_minus_fp": {
+      "houses": 59,
+      "pairs": 506215,
+      "anchors": 67436,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 506215,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.92017818515848,
+        "lower_bound_one_sided": 0.9140581361996347,
+        "upper_bound_one_sided": 0.9259557140873492
+       },
+       "b": {
+        "point": 0.7373606076469484,
+        "lower_bound_one_sided": 0.7278796240727107,
+        "upper_bound_one_sided": 0.7463283590057446
+       },
+       "difference": {
+        "point": 0.18281757751153166,
+        "lower_bound_one_sided": 0.1757627463672482,
+        "upper_bound_one_sided": 0.18977608345406294
+       }
+      },
+      "a": 0.92017818515848,
+      "b": 0.7373606076469484,
+      "gain": 0.18281757751153166
+     },
+     "gain_c_minus_f_near": {
+      "houses": 59,
+      "pairs": 233757,
+      "anchors": 38347,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 233757,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.8865017945986644,
+        "lower_bound_one_sided": 0.8755540553252948,
+        "upper_bound_one_sided": 0.8964495914363536
+       },
+       "b": {
+        "point": 0.6392664176901655,
+        "lower_bound_one_sided": 0.6224170833304834,
+        "upper_bound_one_sided": 0.6551675755563247
+       },
+       "difference": {
+        "point": 0.247235376908499,
+        "lower_bound_one_sided": 0.2346941574158513,
+        "upper_bound_one_sided": 0.26026694045174537
+       }
+      },
+      "a": 0.8865017945986644,
+      "b": 0.6392664176901655,
+      "gain": 0.247235376908499
+     },
+     "gain_c_minus_f_twin": {
+      "houses": 55,
+      "pairs": 178742,
+      "anchors": 25261,
+      "bootstrap": {
+       "houses": 55,
+       "pairs": 178742,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.46763491512906874,
+        "lower_bound_one_sided": 0.4505604560687185,
+        "upper_bound_one_sided": 0.48816976561860076
+       },
+       "b": {
+        "point": 0.3930973134461962,
+        "lower_bound_one_sided": 0.3767107338293976,
+        "upper_bound_one_sided": 0.4132953262658687
+       },
+       "difference": {
+        "point": 0.07453760168287252,
+        "lower_bound_one_sided": 0.06501631330153229,
+        "upper_bound_one_sided": 0.08353116100904717
+       }
+      },
+      "a": 0.46763491512906874,
+      "b": 0.3930973134461962,
+      "gain": 0.07453760168287252
+     },
+     "gain_c_minus_f_same_frame": {
+      "houses": 59,
+      "pairs": 497787,
+      "anchors": 66252,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 497787,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.7378959273745598,
+        "lower_bound_one_sided": 0.724179481861191,
+        "upper_bound_one_sided": 0.7511444790331441
+       },
+       "b": {
+        "point": 0.3435043502542252,
+        "lower_bound_one_sided": 0.32574776931092875,
+        "upper_bound_one_sided": 0.36083297680320087
+       },
+       "difference": {
+        "point": 0.3943915771203346,
+        "lower_bound_one_sided": 0.3824074423341695,
+        "upper_bound_one_sided": 0.4060425907861074
+       }
+      },
+      "a": 0.7378959273745598,
+      "b": 0.3435043502542252,
+      "gain": 0.3943915771203346
+     }
+    },
+    "S2": {
+     "schemes": {
+      "F": {
+       "pairs": 323728,
+       "anchors": 42749,
+       "houses": 59,
+       "rank1": 0.7621490881233628,
+       "median_separation": 0.09699819544088384,
+       "auc": 0.7036959296079993
+      },
+      "C": {
+       "pairs": 323728,
+       "anchors": 42749,
+       "houses": 59,
+       "rank1": 0.9114379973310928,
+       "median_separation": 0.21363312686375352,
+       "auc": 0.8432369200726264
+      },
+      "FP": {
+       "pairs": 323728,
+       "anchors": 42749,
+       "houses": 59,
+       "rank1": 0.8523451786685118,
+       "median_separation": 0.2132533588837836,
+       "auc": 0.8169115243126719
+      },
+      "CP": {
+       "pairs": 323728,
+       "anchors": 42749,
+       "houses": 59,
+       "rank1": 0.951351134285573,
+       "median_separation": 0.3280130785534739,
+       "auc": 0.9178774492498264
+      },
+      "CF": {
+       "pairs": 323728,
+       "anchors": 42749,
+       "houses": 59,
+       "rank1": 0.8978278060594079,
+       "median_separation": 0.15352988711488313,
+       "auc": 0.7920567267556983
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 59,
+      "pairs": 323728,
+      "anchors": 42749,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 323728,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9114379973310928,
+        "lower_bound_one_sided": 0.9070067359794212,
+        "upper_bound_one_sided": 0.9158119721919492
+       },
+       "b": {
+        "point": 0.7621490881233628,
+        "lower_bound_one_sided": 0.7534472675673349,
+        "upper_bound_one_sided": 0.7712364334530406
+       },
+       "difference": {
+        "point": 0.14928890920772994,
+        "lower_bound_one_sided": 0.14144196400100817,
+        "upper_bound_one_sided": 0.1567383059418458
+       }
+      },
+      "a": 0.9114379973310928,
+      "b": 0.7621490881233628,
+      "gain": 0.14928890920772994
+     },
+     "gain_cp_minus_fp": {
+      "houses": 59,
+      "pairs": 323728,
+      "anchors": 42749,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 323728,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.951351134285573,
+        "lower_bound_one_sided": 0.9478501879512928,
+        "upper_bound_one_sided": 0.9546583358442093
+       },
+       "b": {
+        "point": 0.8523451786685118,
+        "lower_bound_one_sided": 0.8450910969624216,
+        "upper_bound_one_sided": 0.8591497205480749
+       },
+       "difference": {
+        "point": 0.09900595561706124,
+        "lower_bound_one_sided": 0.09335503912447662,
+        "upper_bound_one_sided": 0.10494622833703826
+       }
+      },
+      "a": 0.951351134285573,
+      "b": 0.8523451786685118,
+      "gain": 0.09900595561706124
+     },
+     "gain_c_minus_f_near": {
+      "houses": 57,
+      "pairs": 132165,
+      "anchors": 21928,
+      "bootstrap": {
+       "houses": 57,
+       "pairs": 132165,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9128891915408769,
+        "lower_bound_one_sided": 0.9049115448128819,
+        "upper_bound_one_sided": 0.9199552157368499
+       },
+       "b": {
+        "point": 0.7495479135928574,
+        "lower_bound_one_sided": 0.7361705189603205,
+        "upper_bound_one_sided": 0.7627717298570112
+       },
+       "difference": {
+        "point": 0.16334127794801953,
+        "lower_bound_one_sided": 0.15212527964205813,
+        "upper_bound_one_sided": 0.17423836176559304
+       }
+      },
+      "a": 0.9128891915408769,
+      "b": 0.7495479135928574,
+      "gain": 0.16334127794801953
+     },
+     "gain_c_minus_f_twin": {
+      "houses": 55,
+      "pairs": 108411,
+      "anchors": 15330,
+      "bootstrap": {
+       "houses": 55,
+       "pairs": 108411,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.49055907610851296,
+        "lower_bound_one_sided": 0.4732332574101533,
+        "upper_bound_one_sided": 0.5108898905066096
+       },
+       "b": {
+        "point": 0.43611810609624485,
+        "lower_bound_one_sided": 0.41963685272360457,
+        "upper_bound_one_sided": 0.45606506770588173
+       },
+       "difference": {
+        "point": 0.05444097001226813,
+        "lower_bound_one_sided": 0.04681350494894565,
+        "upper_bound_one_sided": 0.06170687360587823
+       }
+      },
+      "a": 0.49055907610851296,
+      "b": 0.43611810609624485,
+      "gain": 0.05444097001226813
+     },
+     "gain_c_minus_f_same_frame": {
+      "houses": 59,
+      "pairs": 319263,
+      "anchors": 42053,
+      "bootstrap": {
+       "houses": 59,
+       "pairs": 319263,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.6830638063289514,
+        "lower_bound_one_sided": 0.6658104117878079,
+        "upper_bound_one_sided": 0.6989733027304442
+       },
+       "b": {
+        "point": 0.40248008695025733,
+        "lower_bound_one_sided": 0.3840561909440947,
+        "upper_bound_one_sided": 0.41963644595679656
+       },
+       "difference": {
+        "point": 0.28058371937869403,
+        "lower_bound_one_sided": 0.2712023814903521,
+        "upper_bound_one_sided": 0.2896869735864467
+       }
+      },
+      "a": 0.6830638063289514,
+      "b": 0.40248008695025733,
+      "gain": 0.28058371937869403
+     }
+    }
+   }
+  },
+  "small_to_small": {
+   "border": {
+    "S0": {
+     "schemes": {
+      "F": {
+       "pairs": 2763,
+       "anchors": 628,
+       "houses": 48,
+       "rank1": 0.8555917480998915,
+       "median_separation": 0.17775629376784352,
+       "auc": 0.794118980074976
+      },
+      "C": {
+       "pairs": 2763,
+       "anchors": 628,
+       "houses": 48,
+       "rank1": 0.9276149113282663,
+       "median_separation": 0.24787931074690994,
+       "auc": 0.9008467064326189
+      },
+      "FP": {
+       "pairs": 2763,
+       "anchors": 628,
+       "houses": 48,
+       "rank1": 0.8729641693811075,
+       "median_separation": 0.2772757754699958,
+       "auc": 0.8324475787737997
+      },
+      "CP": {
+       "pairs": 2763,
+       "anchors": 628,
+       "houses": 48,
+       "rank1": 0.9341295693087224,
+       "median_separation": 0.37063680464706616,
+       "auc": 0.9175267144334898
+      },
+      "CF": {
+       "pairs": 2763,
+       "anchors": 628,
+       "houses": 48,
+       "rank1": 0.824466159971046,
+       "median_separation": 0.10021748860828406,
+       "auc": 0.7477237535611276
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 48,
+      "pairs": 2763,
+      "anchors": 628,
+      "bootstrap": {
+       "houses": 48,
+       "pairs": 2763,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9276149113282663,
+        "lower_bound_one_sided": 0.9058493589743589,
+        "upper_bound_one_sided": 0.9476082004555809
+       },
+       "b": {
+        "point": 0.8555917480998915,
+        "lower_bound_one_sided": 0.8328820116054159,
+        "upper_bound_one_sided": 0.8795091111937523
+       },
+       "difference": {
+        "point": 0.07202316322837496,
+        "lower_bound_one_sided": 0.05093378607809851,
+        "upper_bound_one_sided": 0.09221598877980364
+       }
+      },
+      "a": 0.9276149113282663,
+      "b": 0.8555917480998915,
+      "gain": 0.07202316322837496
+     },
+     "gain_cp_minus_fp": {
+      "houses": 48,
+      "pairs": 2763,
+      "anchors": 628,
+      "bootstrap": {
+       "houses": 48,
+       "pairs": 2763,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9341295693087224,
+        "lower_bound_one_sided": 0.9129881154499151,
+        "upper_bound_one_sided": 0.9522915101427498
+       },
+       "b": {
+        "point": 0.8729641693811075,
+        "lower_bound_one_sided": 0.8495278708498325,
+        "upper_bound_one_sided": 0.8949065119277885
+       },
+       "difference": {
+        "point": 0.06116539992761491,
+        "lower_bound_one_sided": 0.04069988588817042,
+        "upper_bound_one_sided": 0.08010770784247723
+       }
+      },
+      "a": 0.9341295693087224,
+      "b": 0.8729641693811075,
+      "gain": 0.06116539992761491
+     }
+    },
+    "S1": {
+     "schemes": {
+      "F": {
+       "pairs": 2016,
+       "anchors": 448,
+       "houses": 42,
+       "rank1": 0.8715277777777778,
+       "median_separation": 0.19677501976858505,
+       "auc": 0.8067875153533636
+      },
+      "C": {
+       "pairs": 2016,
+       "anchors": 448,
+       "houses": 42,
+       "rank1": 0.9593253968253969,
+       "median_separation": 0.3170756303339526,
+       "auc": 0.9177815078577728
+      },
+      "FP": {
+       "pairs": 2016,
+       "anchors": 448,
+       "houses": 42,
+       "rank1": 0.9181547619047619,
+       "median_separation": 0.31254561445337753,
+       "auc": 0.8566069657029478
+      },
+      "CP": {
+       "pairs": 2016,
+       "anchors": 448,
+       "houses": 42,
+       "rank1": 0.9722222222222222,
+       "median_separation": 0.4154303243890707,
+       "auc": 0.9414512766912321
+      },
+      "CF": {
+       "pairs": 2016,
+       "anchors": 448,
+       "houses": 42,
+       "rank1": 0.8690476190476191,
+       "median_separation": 0.14169073447410385,
+       "auc": 0.7823825566106072
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 42,
+      "pairs": 2016,
+      "anchors": 448,
+      "bootstrap": {
+       "houses": 42,
+       "pairs": 2016,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9593253968253969,
+        "lower_bound_one_sided": 0.9367469879518072,
+        "upper_bound_one_sided": 0.9754601226993865
+       },
+       "b": {
+        "point": 0.8715277777777778,
+        "lower_bound_one_sided": 0.8375607123583378,
+        "upper_bound_one_sided": 0.9021207177814029
+       },
+       "difference": {
+        "point": 0.08779761904761904,
+        "lower_bound_one_sided": 0.06289614822038025,
+        "upper_bound_one_sided": 0.11250000000000004
+       }
+      },
+      "a": 0.9593253968253969,
+      "b": 0.8715277777777778,
+      "gain": 0.08779761904761904
+     },
+     "gain_cp_minus_fp": {
+      "houses": 42,
+      "pairs": 2016,
+      "anchors": 448,
+      "bootstrap": {
+       "houses": 42,
+       "pairs": 2016,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9722222222222222,
+        "lower_bound_one_sided": 0.9526551503518874,
+        "upper_bound_one_sided": 0.9855282199710564
+       },
+       "b": {
+        "point": 0.9181547619047619,
+        "lower_bound_one_sided": 0.8870292887029289,
+        "upper_bound_one_sided": 0.9442488262910798
+       },
+       "difference": {
+        "point": 0.05406746031746032,
+        "lower_bound_one_sided": 0.027272727272727226,
+        "upper_bound_one_sided": 0.08152173913043481
+       }
+      },
+      "a": 0.9722222222222222,
+      "b": 0.9181547619047619,
+      "gain": 0.05406746031746032
+     }
+    },
+    "S2": {
+     "schemes": {
+      "F": {
+       "pairs": 374,
+       "anchors": 132,
+       "houses": 26,
+       "rank1": 0.9946524064171123,
+       "median_separation": 0.4289209580442573,
+       "auc": 0.9520861334324687
+      },
+      "C": {
+       "pairs": 374,
+       "anchors": 132,
+       "houses": 26,
+       "rank1": 0.9893048128342246,
+       "median_separation": 0.5508350675426433,
+       "auc": 0.9906274128513827
+      },
+      "FP": {
+       "pairs": 374,
+       "anchors": 132,
+       "houses": 26,
+       "rank1": 0.9705882352941176,
+       "median_separation": 0.5498208012321889,
+       "auc": 0.9642826503474506
+      },
+      "CP": {
+       "pairs": 374,
+       "anchors": 132,
+       "houses": 26,
+       "rank1": 0.9946524064171123,
+       "median_separation": 0.6855927046757476,
+       "auc": 0.9940661728959936
+      },
+      "CF": {
+       "pairs": 374,
+       "anchors": 132,
+       "houses": 26,
+       "rank1": 0.9893048128342246,
+       "median_separation": 0.24637310874065982,
+       "auc": 0.9440361463010095
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 26,
+      "pairs": 374,
+      "anchors": 132,
+      "bootstrap": {
+       "houses": 26,
+       "pairs": 374,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9893048128342246,
+        "lower_bound_one_sided": 0.967479674796748,
+        "upper_bound_one_sided": 1.0
+       },
+       "b": {
+        "point": 0.9946524064171123,
+        "lower_bound_one_sided": 0.9867549668874173,
+        "upper_bound_one_sided": 1.0
+       },
+       "difference": {
+        "point": -0.0053475935828877,
+        "lower_bound_one_sided": -0.02717391304347827,
+        "upper_bound_one_sided": 0.010204081632653073
+       }
+      },
+      "a": 0.9893048128342246,
+      "b": 0.9946524064171123,
+      "gain": -0.0053475935828877
+     },
+     "gain_cp_minus_fp": {
+      "houses": 26,
+      "pairs": 374,
+      "anchors": 132,
+      "bootstrap": {
+       "houses": 26,
+       "pairs": 374,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9946524064171123,
+        "lower_bound_one_sided": 0.983739837398374,
+        "upper_bound_one_sided": 1.0
+       },
+       "b": {
+        "point": 0.9705882352941176,
+        "lower_bound_one_sided": 0.9304556354916067,
+        "upper_bound_one_sided": 0.997737556561086
+       },
+       "difference": {
+        "point": 0.02406417112299465,
+        "lower_bound_one_sided": -0.007633587786259555,
+        "upper_bound_one_sided": 0.06511627906976747
+       }
+      },
+      "a": 0.9946524064171123,
+      "b": 0.9705882352941176,
+      "gain": 0.02406417112299465
+     }
+    }
+   },
+   "primary": {
+    "S0": {
+     "schemes": {
+      "F": {
+       "pairs": 23548,
+       "anchors": 5066,
+       "houses": 53,
+       "rank1": 0.8410056055715984,
+       "median_separation": 0.16954424204152818,
+       "auc": 0.7806147263756757
+      },
+      "C": {
+       "pairs": 23548,
+       "anchors": 5066,
+       "houses": 53,
+       "rank1": 0.9568116188211313,
+       "median_separation": 0.3140808059524013,
+       "auc": 0.9227072783386125
+      },
+      "FP": {
+       "pairs": 23548,
+       "anchors": 5066,
+       "houses": 53,
+       "rank1": 0.8616867674537115,
+       "median_separation": 0.26061683469836666,
+       "auc": 0.8214564330491974
+      },
+      "CP": {
+       "pairs": 23548,
+       "anchors": 5066,
+       "houses": 53,
+       "rank1": 0.9575335484966876,
+       "median_separation": 0.38964655981675217,
+       "auc": 0.932890151993107
+      },
+      "CF": {
+       "pairs": 23548,
+       "anchors": 5066,
+       "houses": 53,
+       "rank1": 0.8235094275522338,
+       "median_separation": 0.11218332528551564,
+       "auc": 0.7523738309967671
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 53,
+      "pairs": 23548,
+      "anchors": 5066,
+      "bootstrap": {
+       "houses": 53,
+       "pairs": 23548,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9568116188211313,
+        "lower_bound_one_sided": 0.9482266769468003,
+        "upper_bound_one_sided": 0.9649827323106578
+       },
+       "b": {
+        "point": 0.8410056055715984,
+        "lower_bound_one_sided": 0.8165909598629831,
+        "upper_bound_one_sided": 0.8649173570097903
+       },
+       "difference": {
+        "point": 0.11580601324953287,
+        "lower_bound_one_sided": 0.0929623963282068,
+        "upper_bound_one_sided": 0.1399429235810169
+       }
+      },
+      "a": 0.9568116188211313,
+      "b": 0.8410056055715984,
+      "gain": 0.11580601324953287
+     },
+     "gain_cp_minus_fp": {
+      "houses": 53,
+      "pairs": 23548,
+      "anchors": 5066,
+      "bootstrap": {
+       "houses": 53,
+       "pairs": 23548,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9575335484966876,
+        "lower_bound_one_sided": 0.9466458362921933,
+        "upper_bound_one_sided": 0.9670341547773454
+       },
+       "b": {
+        "point": 0.8616867674537115,
+        "lower_bound_one_sided": 0.8393077411879042,
+        "upper_bound_one_sided": 0.8829862798609294
+       },
+       "difference": {
+        "point": 0.09584678104297605,
+        "lower_bound_one_sided": 0.07536543422184006,
+        "upper_bound_one_sided": 0.11774799424940874
+       }
+      },
+      "a": 0.9575335484966876,
+      "b": 0.8616867674537115,
+      "gain": 0.09584678104297605
+     }
+    },
+    "S1": {
+     "schemes": {
+      "F": {
+       "pairs": 10012,
+       "anchors": 2309,
+       "houses": 47,
+       "rank1": 0.8905313623651618,
+       "median_separation": 0.20087158478300982,
+       "auc": 0.8150215346857442
+      },
+      "C": {
+       "pairs": 10012,
+       "anchors": 2309,
+       "houses": 47,
+       "rank1": 0.9637435077906512,
+       "median_separation": 0.38005265677476097,
+       "auc": 0.9425470198845683
+      },
+      "FP": {
+       "pairs": 10012,
+       "anchors": 2309,
+       "houses": 47,
+       "rank1": 0.9156012784658409,
+       "median_separation": 0.3145828826442434,
+       "auc": 0.8688799369641768
+      },
+      "CP": {
+       "pairs": 10012,
+       "anchors": 2309,
+       "houses": 47,
+       "rank1": 0.9763284059129045,
+       "median_separation": 0.4419876716198241,
+       "auc": 0.9539415865164759
+      },
+      "CF": {
+       "pairs": 10012,
+       "anchors": 2309,
+       "houses": 47,
+       "rank1": 0.9066120655213743,
+       "median_separation": 0.15380056349871338,
+       "auc": 0.8078071795267971
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 47,
+      "pairs": 10012,
+      "anchors": 2309,
+      "bootstrap": {
+       "houses": 47,
+       "pairs": 10012,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9637435077906512,
+        "lower_bound_one_sided": 0.9492475932330124,
+        "upper_bound_one_sided": 0.9764084053113317
+       },
+       "b": {
+        "point": 0.8905313623651618,
+        "lower_bound_one_sided": 0.8680569894693372,
+        "upper_bound_one_sided": 0.9120952486925559
+       },
+       "difference": {
+        "point": 0.07321214542548941,
+        "lower_bound_one_sided": 0.05658763138596923,
+        "upper_bound_one_sided": 0.09102338446064873
+       }
+      },
+      "a": 0.9637435077906512,
+      "b": 0.8905313623651618,
+      "gain": 0.07321214542548941
+     },
+     "gain_cp_minus_fp": {
+      "houses": 47,
+      "pairs": 10012,
+      "anchors": 2309,
+      "bootstrap": {
+       "houses": 47,
+       "pairs": 10012,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9763284059129045,
+        "lower_bound_one_sided": 0.9636832491672934,
+        "upper_bound_one_sided": 0.9858998556678139
+       },
+       "b": {
+        "point": 0.9156012784658409,
+        "lower_bound_one_sided": 0.8923515856468781,
+        "upper_bound_one_sided": 0.9361914257228315
+       },
+       "difference": {
+        "point": 0.060727127447063524,
+        "lower_bound_one_sided": 0.04459035672285383,
+        "upper_bound_one_sided": 0.07867229048230329
+       }
+      },
+      "a": 0.9763284059129045,
+      "b": 0.9156012784658409,
+      "gain": 0.060727127447063524
+     }
+    },
+    "S2": {
+     "schemes": {
+      "F": {
+       "pairs": 895,
+       "anchors": 304,
+       "houses": 35,
+       "rank1": 0.982122905027933,
+       "median_separation": 0.4800378574787919,
+       "auc": 0.9566680191005275
+      },
+      "C": {
+       "pairs": 895,
+       "anchors": 304,
+       "houses": 35,
+       "rank1": 0.9977653631284916,
+       "median_separation": 0.5357172030357824,
+       "auc": 0.9918417028182641
+      },
+      "FP": {
+       "pairs": 895,
+       "anchors": 304,
+       "houses": 35,
+       "rank1": 0.9888268156424581,
+       "median_separation": 0.5518761557730506,
+       "auc": 0.9699110514653101
+      },
+      "CP": {
+       "pairs": 895,
+       "anchors": 304,
+       "houses": 35,
+       "rank1": 0.9888268156424581,
+       "median_separation": 0.6139413582664774,
+       "auc": 0.99076433319809
+      },
+      "CF": {
+       "pairs": 895,
+       "anchors": 304,
+       "houses": 35,
+       "rank1": 0.9843575418994414,
+       "median_separation": 0.31306582731312615,
+       "auc": 0.9480390749352392
+      }
+     },
+     "gain_c_minus_f": {
+      "houses": 35,
+      "pairs": 895,
+      "anchors": 304,
+      "bootstrap": {
+       "houses": 35,
+       "pairs": 895,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9977653631284916,
+        "lower_bound_one_sided": 0.9927797833935018,
+        "upper_bound_one_sided": 1.0
+       },
+       "b": {
+        "point": 0.982122905027933,
+        "lower_bound_one_sided": 0.9630281690140845,
+        "upper_bound_one_sided": 0.9945440374123149
+       },
+       "difference": {
+        "point": 0.01564245810055866,
+        "lower_bound_one_sided": 0.0038880248833592645,
+        "upper_bound_one_sided": 0.03399433427762044
+       }
+      },
+      "a": 0.9977653631284916,
+      "b": 0.982122905027933,
+      "gain": 0.01564245810055866
+     },
+     "gain_cp_minus_fp": {
+      "houses": 35,
+      "pairs": 895,
+      "anchors": 304,
+      "bootstrap": {
+       "houses": 35,
+       "pairs": 895,
+       "iterations": 10000,
+       "seed": 20261205,
+       "confidence": 0.95,
+       "draws_used": 10000,
+       "a": {
+        "point": 0.9888268156424581,
+        "lower_bound_one_sided": 0.9693654266958425,
+        "upper_bound_one_sided": 1.0
+       },
+       "b": {
+        "point": 0.9888268156424581,
+        "lower_bound_one_sided": 0.9783834586466166,
+        "upper_bound_one_sided": 0.9961587708066582
+       },
+       "difference": {
+        "point": 0.0,
+        "lower_bound_one_sided": -0.013991769547325172,
+        "upper_bound_one_sided": 0.011884550084889645
+       }
+      },
+      "a": 0.9888268156424581,
+      "b": 0.9888268156424581,
+      "gain": 0.0
+     }
+    }
+   }
+  }
+ },
+ "context_leakage": {
+  "moved": {
+   "border": {
+    "S0": {
+     "anchors": 73,
+     "median_ring_cosine": {
+      "F": 0.985144633555849,
+      "C": 0.7239344189841734
+     }
+    },
+    "S1": {
+     "anchors": 89,
+     "median_ring_cosine": {
+      "F": 0.9756302927888125,
+      "C": 0.7369177111821446
+     }
+    },
+    "S2": {
+     "anchors": 58,
+     "median_ring_cosine": {
+      "F": 0.9729599131248654,
+      "C": 0.7993561326476503
+     }
+    }
+   },
+   "primary": {
+    "R1": {
+     "anchors": 465,
+     "median_ring_cosine": {
+      "F": 0.9542495058001372,
+      "C": 0.7824607035364468
+     }
+    },
+    "R2": {
+     "anchors": 253,
+     "median_ring_cosine": {
+      "F": 0.9352147469074792,
+      "C": 0.8239719162263354
+     }
+    },
+    "R3": {
+     "anchors": 133,
+     "median_ring_cosine": {
+      "F": 0.9044079473038741,
+      "C": 0.8506658159797658
+     }
+    },
+    "S0": {
+     "anchors": 1011,
+     "median_ring_cosine": {
+      "F": 0.9726160939907321,
+      "C": 0.7209516471739446
+     }
+    },
+    "S1": {
+     "anchors": 742,
+     "median_ring_cosine": {
+      "F": 0.9665180950169829,
+      "C": 0.7375035588486115
+     }
+    },
+    "S2": {
+     "anchors": 328,
+     "median_ring_cosine": {
+      "F": 0.9539371068546767,
+      "C": 0.7515066442626063
+     }
+    }
+   }
+  },
+  "primary": {
+   "border": {
+    "S0": {
+     "anchors": 8106,
+     "median_ring_cosine": {
+      "F": 0.9906336357377837,
+      "C": 0.8350554990773749
+     }
+    },
+    "S1": {
+     "anchors": 11631,
+     "median_ring_cosine": {
+      "F": 0.9851856936021097,
+      "C": 0.8707908018420301
+     }
+    },
+    "S2": {
+     "anchors": 9122,
+     "median_ring_cosine": {
+      "F": 0.9785932491156474,
+      "C": 0.8935531460515596
+     }
+    }
+   },
+   "primary": {
+    "R1": {
+     "anchors": 76939,
+     "median_ring_cosine": {
+      "F": 0.9672228744410443,
+      "C": 0.890294937500977
+     }
+    },
+    "R2": {
+     "anchors": 64147,
+     "median_ring_cosine": {
+      "F": 0.952546709281225,
+      "C": 0.8959069983887982
+     }
+    },
+    "R3": {
+     "anchors": 82666,
+     "median_ring_cosine": {
+      "F": 0.9148498341440487,
+      "C": 0.8933447559967103
+     }
+    },
+    "S0": {
+     "anchors": 59187,
+     "median_ring_cosine": {
+      "F": 0.9768738520362008,
+      "C": 0.8221356954316145
+     }
+    },
+    "S1": {
+     "anchors": 67436,
+     "median_ring_cosine": {
+      "F": 0.9748030299356873,
+      "C": 0.8627389061259387
+     }
+    },
+    "S2": {
+     "anchors": 42749,
+     "median_ring_cosine": {
+      "F": 0.971860575031291,
+      "C": 0.8778250232037036
+     }
+    }
+   }
+  },
+  "small_to_small": {
+   "border": {
+    "S0": {
+     "anchors": 628,
+     "median_ring_cosine": {
+      "F": 0.9878710871718287,
+      "C": 0.7634001172650275
+     }
+    },
+    "S1": {
+     "anchors": 448,
+     "median_ring_cosine": {
+      "F": 0.98025544839135,
+      "C": 0.7855452258910115
+     }
+    },
+    "S2": {
+     "anchors": 132,
+     "median_ring_cosine": {
+      "F": 0.9639492568040029,
+      "C": 0.8226307806285764
+     }
+    }
+   },
+   "primary": {
+    "S0": {
+     "anchors": 5066,
+     "median_ring_cosine": {
+      "F": 0.9754422910788891,
+      "C": 0.7279064984590565
+     }
+    },
+    "S1": {
+     "anchors": 2309,
+     "median_ring_cosine": {
+      "F": 0.9682429873161491,
+      "C": 0.7465809710354468
+     }
+    },
+    "S2": {
+     "anchors": 304,
+     "median_ring_cosine": {
+      "F": 0.9591105013257182,
+      "C": 0.7726057341251564
+     }
+    }
+   }
+  }
+ },
+ "pose_difference": {
+  "moved": {
+   "R1": {
+    "pairs": 2950,
+    "translation_m_median": 5.656854249492381,
+    "translation_m_p10": 1.7677669529663689,
+    "rotation_deg_median": 90.00000000000006,
+    "rotation_deg_p10": 0.0
+   },
+   "R2": {
+    "pairs": 1628,
+    "translation_m_median": 6.264982043070834,
+    "translation_m_p10": 1.7677669529663689,
+    "rotation_deg_median": 90.00000000000006,
+    "rotation_deg_p10": 0.0
+   },
+   "R3": {
+    "pairs": 831,
+    "translation_m_median": 7.198090024443984,
+    "translation_m_p10": 2.0615528128088303,
+    "rotation_deg_median": 90.00000000000357,
+    "rotation_deg_p10": 3.818191820832845e-06
+   },
+   "S0": {
+    "pairs": 6891,
+    "translation_m_median": 5.153882032022076,
+    "translation_m_p10": 2.1505813167606567,
+    "rotation_deg_median": 90.00000000000006,
+    "rotation_deg_p10": 0.0
+   },
+   "S1": {
+    "pairs": 5302,
+    "translation_m_median": 5.315072906367325,
+    "translation_m_p10": 2.2638462845343543,
+    "rotation_deg_median": 90.00000000000006,
+    "rotation_deg_p10": 3.818191820832845e-06
+   },
+   "S2": {
+    "pairs": 2432,
+    "translation_m_median": 5.55090082779363,
+    "translation_m_p10": 2.1360009363293826,
+    "rotation_deg_median": 90.00000000000006,
+    "rotation_deg_p10": 3.818191820832845e-06
+   }
+  },
+  "primary": {
+   "R1": {
+    "pairs": 586407,
+    "translation_m_median": 2.1213203435596424,
+    "translation_m_p10": 0.5,
+    "rotation_deg_median": 89.99999237060553,
+    "rotation_deg_p10": 0.0
+   },
+   "R2": {
+    "pairs": 491759,
+    "translation_m_median": 2.0,
+    "translation_m_p10": 0.5,
+    "rotation_deg_median": 89.99999237060553,
+    "rotation_deg_p10": 0.0
+   },
+   "R3": {
+    "pairs": 632572,
+    "translation_m_median": 2.0615528128088303,
+    "translation_m_p10": 0.5590169943749475,
+    "rotation_deg_median": 89.9999979700479,
+    "rotation_deg_p10": 0.0
+   },
+   "S0": {
+    "pairs": 496353,
+    "translation_m_median": 3.758324094593227,
+    "translation_m_p10": 1.7677669529663689,
+    "rotation_deg_median": 89.99999797004783,
+    "rotation_deg_p10": 0.0
+   },
+   "S1": {
+    "pairs": 594217,
+    "translation_m_median": 3.0413812651491097,
+    "translation_m_p10": 1.2747548783981961,
+    "rotation_deg_median": 89.99999237060553,
+    "rotation_deg_p10": 0.0
+   },
+   "S2": {
+    "pairs": 393340,
+    "translation_m_median": 2.5124689052802225,
+    "translation_m_p10": 0.7905694150420949,
+    "rotation_deg_median": 89.99999237060553,
+    "rotation_deg_p10": 0.0
+   }
+  },
+  "small_to_small": {
+   "S0": {
+    "pairs": 26311,
+    "translation_m_median": 1.25,
+    "translation_m_p10": 0.0,
+    "rotation_deg_median": 89.9999979700479,
+    "rotation_deg_p10": 0.0
+   },
+   "S1": {
+    "pairs": 12028,
+    "translation_m_median": 0.75,
+    "translation_m_p10": 0.0,
+    "rotation_deg_median": 89.99999999999997,
+    "rotation_deg_p10": 0.0
+   },
+   "S2": {
+    "pairs": 1269,
+    "translation_m_median": 0.25,
+    "translation_m_p10": 0.0,
+    "rotation_deg_median": 2.8623708520629015e-05,
+    "rotation_deg_p10": 0.0
+   }
+  }
+ },
+ "descriptive": {
+  "masks_per_bin": {
+   "R1": 106440,
+   "R2": 104639,
+   "R3": 460759,
+   "S0": 84155,
+   "S1": 97623,
+   "S2": 65066,
+   "below_32": 232349
+  },
+  "in_scope_objects": 5488,
+  "in_scope_objects_never_admitted": 1039,
+  "share_never_admitted": 0.18932215743440234
+ },
+ "crop_support_insufficient_per_bin": {
+  "S0": 682,
+  "S1": 494,
+  "S2": 167
+ },
+ "e1_running": {
+  "episodes": 59,
+  "minimum_cosine": 0.9994416128597476,
+  "fragments": 256467,
+  "below_tight": 81
+ },
+ "status": {
+  "implemented": true,
+  "verified_by": "unit tests on synthetic fixtures; the run itself is the reading"
+ }
+}

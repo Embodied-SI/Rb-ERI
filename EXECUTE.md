@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-06: P2-01 passes in S1 and S2 (LOG-319)** — crop re-encoding raises rank-1 cross-view success over full-frame pooling by 0.23 (S1) and 0.15 (S2), lower bounds 0.22 and 0.14, 59 houses; decision `floor_proposal` (64 px); `train-06346` excluded after check E1 by ruling. P2-02 running.
+
 **2026-10-11: method renamed Rb-ERI; repository moved to Embodied-SI/Rb-ERI (D-224-NAME)** — documentation,
 paper, card sources and code comments use Rb-ERI (Retraction-based Entity Re-Identification); identifiers, result
 files, records and the Hugging Face data keep VSMT-lean; no number or claim changes.
@@ -6288,3 +6290,42 @@ syntax tree with docstrings removed equals the merge's, and the shell entry diff
 verbatim approvals stay in Chinese with an English gloss; one stale example in `classify_changes` (a removal still
 annotated in the rescan, which amendment 2 records as `remove`, was named as a refusal) and the "planned" notes on the
 renderer and converter were corrected. Full suite after the change: 1,423 tests, OK (3 skipped).
+
+### LOG-319: P2-01 run on AutoDL; S1 and S2 pass the registered rule, decision `floor_proposal` (2026-12-06)
+
+**Run.** D-225-P P2-01 on P2-dev (the first 60 succeeded S3-01 train episodes) on an AutoDL host with an RTX 4080
+SUPER and a 16-core cgroup; data on the data disk, fetched from the T3 and T0-addendum releases. Regions, encode and
+score at `d7840c3` (worktree of its own), report at `a3701a8`. Export
+`results/p2_01_separability_a3701a8.json` (sha256 `8f3ac39a3847…`): 59 houses, 68,473 frames.
+
+**Reading (pass rule of D-225-P item 7, raw descriptors).** Rank-1 success of the reference F at R1: 0.827.
+
+| Bin | Anchors | F | C | Gain C − F | One-sided 95 % lower bound | Passed |
+|---|---|---|---|---|---|---|
+| S1 [64, 128) | 67,436 | 0.651 | 0.881 | 0.230 | 0.222 | yes |
+| S2 [128, 196) | 42,749 | 0.762 | 0.911 | 0.149 | 0.141 | yes |
+
+Both bins meet conditions (i) to (iii) in all 59 houses; the same-place stratum N (gain 0.247 in S1, 0.163 in S2) and
+the moved stratum M (0.285, 0.197) keep the gain. Outcome `floor_proposal`: P2-03 may propose a 64 px admission
+floor for a multi-scale head. Reported only: S0 F 0.488, C 0.814; border masks gain less (S1 0.577 to 0.737); F·P
+and C·P are higher than F and C in every bin. Context leakage (median cosine to the 4 px outer ring, primary S1):
+F 0.97, C 0.74, so F of a small fragment is mostly its surroundings. `crop_support_insufficient`: S0 682, S1 494,
+S2 167 fragments. 18.9 % of in-scope objects were never admitted at 196 px.
+
+**Reading limits.** P2-dev is train data seen by the frozen ReID head (D-225-P Q1), so the projected columns are
+in-sample; the raw columns carry the rule. A crop covers 3L around the mask and is re-encoded at 224 px, so part of
+its gain may come from the closer view of nearby context rather than the object alone; strata N and M bound this
+but do not remove it. Whether a 64 px floor improves identity metrics is P2-03's question, not shown here.
+
+**Events, all kept.** (1) Frame count corrected to 69,613 before any result (DECISIONS, 2026-12-06). (2) Check E1
+amended by the user after the trial reading (minimum 0.999424; DECISIONS). (3) The first P2-01c process deadlocked for
+3.5 h: its score pool was forked after the DINOv2 encoder had loaded CUDA in the same process. A second `run` at the
+same commit skipped the finished phases, loaded no encoder and scored 59 episodes in 7 minutes; the code is
+unchanged so that all phases stay at one commit (a fresh run, such as the registered extension, needs the same
+two-step call). Log `p2_01c_run.deadlock-d7840c3.log`. (4) `train-06346` stopped at the E1 running floor (0.998606,
+2 of 12,058 fragments below 0.999, bin R3, identical at batch sizes 64 and 1) and was excluded at the user's ruling
+(「排除 06346（推荐）」; DECISIONS, `a3701a8`). Over the 59 houses: 256,467 checked fragments, minimum 0.999442, 81
+below 0.9999.
+
+**Status.** Implemented and run; the reading is the registered rule evaluated once. P2-02 is running (frozen stage and
+check E2 passed for 215 jobs at `5d5da89`; oracle stage in progress) and gets its own entry.
