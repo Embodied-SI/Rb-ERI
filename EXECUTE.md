@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-06: P2-02 passes G1 to G3; check K fails on G3 (LOG-320)** — on validation the oracle SPLIT/MERGE bound is +0.108 IDF1, +0.085 node F1 and +0.760 HC@10 (lower bounds +0.094, +0.075, +0.665); repairs gated by the registered public symptoms keep 93 % and 64 % of the first two but 23 % of HC@10, so P2-03b's branch waits for the user's ruling (registered text: B2).
+
 **2026-12-06: P2-01 passes in S1 and S2 (LOG-319)** — crop re-encoding raises rank-1 cross-view success over full-frame pooling by 0.23 (S1) and 0.15 (S2), lower bounds 0.22 and 0.14, 59 houses; decision `floor_proposal` (64 px); `train-06346` excluded after check E1 by ruling. P2-02 running.
 
 **2026-10-11: method renamed Rb-ERI; repository moved to Embodied-SI/Rb-ERI (D-224-NAME)** — documentation,
@@ -6331,3 +6333,64 @@ below 0.9999.
 
 **Status.** Implemented and run; the reading is the registered rule evaluated once. P2-02 is running (frozen stage and
 check E2 passed for 215 jobs at `5d5da89`; oracle stage in progress) and gets its own entry.
+
+### LOG-320: P2-02 run on AutoDL; G1 to G3 pass, check K fails on G3 (2026-12-06)
+
+**Run.** D-225-P P2-02 on the same AutoDL host as LOG-319 (16-core cgroup, 14 workers, one job per (episode, seed,
+variant), largest episode first). Trial, frozen replay, oracle runs and report at `5d5da89` on the frozen `dea8c20`
+worktree; 05:47 to 19:06 CST. Frozen stage 214 jobs (39.4 CPU-h) plus the trial's frozen job; oracle stage 1,048
+jobs (130.6 CPU-h) plus the trial's O job; no job failed. About 173 CPU-h in all, below the registered range of 265
+to 1,450 CPU-h (the trial had predicted 453.5). Check E2 passed: all 215 frozen replays equal the S3-03 audits field
+by field, final memory digest included. Export `results/p2_02_error_budget_5d5da89.json` (sha256 `085172e48277…`):
+1,479 rows (validation instance 43 x 5 seeds x 6 variants, validation SAM 2.1 43 x 3, P2-dev 60 frozen).
+
+**Reading (stop rule of D-225-P item 8; validation, instance front end, 43 houses, 5 seeds).** Bound = variant −
+frozen per house, paired by seed; in brackets the one-sided 95 % lower bound (house-cluster bootstrap, 10,000 draws).
+
+| Metric | Frozen | O | OS | OM | OG | OL |
+|---|---|---|---|---|---|---|
+| IDF1 (G1, min +0.05) | 0.890 | +0.108 (+0.094) | +0.095 (+0.082) | +0.004 (+0.002) | +0.100 (+0.087) | +0.107 (+0.093) |
+| Node F1 (G2, min +0.02) | 0.858 | +0.085 (+0.075) | +0.047 (+0.039) | +0.013 (+0.009) | +0.055 (+0.046) | +0.103 (+0.090) |
+| HC@10 (G3, min +0.10; 24 houses) | 0.210 | +0.760 (+0.665) | −0.006 (−0.031) | +0.440 (+0.333) | +0.176 (+0.076) | +0.769 (+0.673) |
+| HC@end | 0.235 | +0.736 (+0.642) | +0.028 (−0.008) | +0.450 (+0.347) | +0.335 (+0.231) | +0.742 (+0.646) |
+| IdC (ruling 102-0) | 0.208 | +0.003 (−0.027) | −0.001 (−0.025) | +0.002 (−0.004) | −0.013 (−0.041) | −0.014 (−0.042) |
+
+G1, G2 and G3 pass: decision `continue_to_p2_03_decision`. **Check K fails** (`failed_ruling_needed`): OG keeps 0.93
+of the O bound on IDF1 and 0.64 on node F1, but 0.23 on HC@10 (minimum 0.5 on every passed criterion). By the
+registered P2-03b text this is branch B2 (the repairable errors do not all show the registered symptoms); check K
+triggers a ruling, not a stop.
+
+**Further readings (descriptive).**
+- The IDF1 bound comes from SPLIT (OS +0.095 of O's +0.108); the history-continuity bound needs MERGE (OM +0.440
+  alone, +0.760 with SPLIT).
+- History-continuity events (250 = 50 events x 5 seeds) kept at 10 frames: frozen 49, OS 48, OM 161, OG 81, O 244;
+  at the end of the episode OG keeps 135. OG made 5,280 merges against O's 10,165; its MERGE symptoms fired 4,795
+  times (`never_together`) and 1,580 times (`reborn`). Part of OG's HC@10 shortfall is late repair (81 at 10 frames,
+  135 at the end); at the end OG still keeps only 0.46 of O's HC bound. Which symptom test each missed repair failed
+  is not in the export.
+- IdC does not move under any oracle, as expected under ruling 102-0 (a later MERGE earns no credit).
+- Open loop against closed loop (ruling 88): OL's node-F1 bound (+0.103) exceeds O's (+0.085); replaying from the
+  repaired memory loses 0.018 node F1 against relabelling the frozen run.
+- Guard FRR rises under every variant with SPLIT: frozen 0.330, O 0.532, OS 0.617, OG 0.556 (OM 0.342). Hypothesis,
+  not checked: the oracle SPLIT closes the conflated entity with state `retracted` (D-021 rules, D-225-P item 6), and
+  the first-paper evaluator judges that closure as a retract. MRR: frozen 0.176, O 0.142, OS 0.235, OG 0.169.
+- SAM 2.1 (seed 7, 49 events; descriptive, outside the stop rule): frozen IDF1 0.724, O +0.263, OG +0.176; node F1
+  0.523, O +0.176, OG +0.069; HC@10 0.090, O +0.708, OG +0.125.
+
+**Reading limits.** The oracle bounds are upper bounds for a SPLIT/MERGE module on this memory, not reachable gains.
+The OG symptoms use the frozen first-paper constants (no tuning), so check K measures those constants, not the best
+symptom design. G3 rests on 50 events per seed in 24 houses; D-225-P item 8 expected it to pass under the oracle.
+Validation only; nothing under T1 `test/*` or T2 `s3-05-run/*` was read; no threshold was set from these numbers.
+
+**Events, all kept.** (1) The first trial (`658ae9f`) failed before any job: the free-disk check ran on a missing
+output directory; fixed in `1f89b55` (log `p2_02_trial.failed-658ae9f.log`). (2) The trial at `1f89b55` failed O on
+train-00269 seed 7 with `ledger_evidence_differs` after 4,497 s: a record closed by an oracle SPLIT and later
+reactivated folded with its successor and its shadow kept the successor's keys; fixed in `63b9de2` (output
+`p2-02-out.failed-1f89b55-ledger`). (3) The trial at `63b9de2` failed check E2: the frozen replay differed from S3-03
+in 7 of 73,878 decisions because the jobs ran multi-threaded BLAS while S3-03 ran one thread; fixed in `5d5da89` by
+setting the four thread variables to 1, after a diagnostic rerun reproduced S3-03 field by field (output
+`p2-02-out.failed-63b9de2-e2`, log `p2_02_trial.failed-63b9de2-e2.log`). The three fixes are engineering only.
+
+**Status.** Implemented and run; the stop rule and check K are evaluated once as registered. P2-03b waits for the
+user's ruling on check K. The host powers off after this export is pulled; P2-03a and P2-02f run on a clone with a
+450 GiB data disk.
