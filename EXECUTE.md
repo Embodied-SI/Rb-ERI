@@ -10,6 +10,11 @@
 
 ## 当前看板
 
+**2026-12-07: exploratory reading of the P2-02g misses (LOG-322; not registered)** — in 21 distinct validation
+events that failed the MERGE cosine gate, a single later view reaches 0.6 against the pre-move views in 7 within
+10 frames and the best view pair in 10, the running mean in 2; 6 of the 10 that never reach it had pre-move
+views of at most 300 px. 2 of 13 conflations pair objects of one type. Input to P2-02h on P2-dev.
+
 **2026-12-06: P2-02g attributes OG's history-continuity misses (LOG-321)** — of the 164 events O keeps and OG misses at 10 frames, 96 fail the MERGE cosine gate (0.6) and 46 leave the reappearance in a record of another majority; the extra RETRACTs under SPLIT target split successors (75 % of OG's). Descriptive; all 93 probed replays equal their released jobs.
 
 **2026-12-06: P2-02 passes G1 to G3; check K fails on G3 (LOG-320)** — on validation the oracle SPLIT/MERGE bound is +0.108 IDF1, +0.085 node F1 and +0.760 HC@10 (lower bounds +0.094, +0.075, +0.665); repairs gated by the registered public symptoms keep 93 % and 64 % of the first two but 23 % of HC@10, so P2-03b's branch waits for the user's ruling (registered text: B2).
@@ -6468,3 +6473,50 @@ files (kept as `*.6b80173.*`) except for the code commit, the write time and the
 
 **Status.** Implemented and run once as registered. P2-03b waits for P2-03a, whose inputs are being completed on
 the same host.
+
+### LOG-322: Exploratory reading of the P2-02g misses: later views, conflation partners, SPLIT cluster sizes (2026-12-07; not registered)
+
+**Run.** Read-only scripts on the P2-02 host over the released P2-02 OG jobs (validation, instance front end), the
+P2-02g attribution rows and probes, and the S3-02 validation instance caches. Descriptors are the cached
+`descriptor_vitb14` through the frozen instance-mask ReID head (`lean_reid_head.project_with`), the space of the
+MERGE gate. One seed per distinct event; views are fragments labelled with the object (truth, private), not the
+memory's records. Not a registered reading: no threshold, rule or claim rests on it. It served the user's discussion
+of 2026-12-07 and the P2-02h proposal (DECISIONS, ruling of 2026-12-07). Scripts (not versioned):
+`outputs/data-source-review/p2_02_hc_merge_examples/scripts/`; output `/root/autodl-tmp/p2-viz/diag_ab.json` on the
+P2-02 host.
+
+**Cosine misses (21 distinct events; the 96 event-seeds of LOG-321 at 10 frames).** Reference: the mean of the moved
+object's pre-move views (median 7 views; largest view median 608 px). Query: its views from the reappearance frame
+on (median 4 within 10 frames). The later scan stops after frame t + 10 once 40 views are collected, or at the
+episode end.
+
+| Rule (cosine >= 0.6) | Within 10 frames | By the end of the scan |
+|---|---|---|
+| Running mean of the new views against the pre-move mean | 2 | 9 |
+| Any single new view against the pre-move mean | 7 | 11 |
+| Best (pre-move view, new view) pair | 10 | not read |
+
+- The first new view scores a median 0.459 against the pre-move mean; 2 of the 21 first views touch the frame border.
+  Single views that reach 0.6 within 10 frames do so 0 to 3 frames after the reappearance.
+- 10 events never reach 0.6 with any single view in the scan. In 6 of them the largest pre-move view has at most
+  300 px, one or two 14 px patches of the 224 px DINOv2 input, so the frozen descriptor is mostly context.
+- Negatives in the same 10 frames: 2,108 fragments of other labels; 3 reach 0.6 against the pre-move mean (0.605 to
+  0.612: a pepper shaker and two bowls); no wall, floor, door, window or ceiling fragment does.
+
+**Conflations (13 distinct events: 11 `reappearance_not_in_lineage`, 2 `pre_move_not_in_lineage`).** Two pair the
+moved object with an object of its own type (two bowls; two tissue boxes). Eleven pair different types; in most the
+moved object was placed next to another object and its reappearance was attached to that object's dormant record.
+
+**SPLIT 2-means test on the 46 `reappearance_not_in_lineage` event-seeds.** The frozen symptom needs both clusters
+with at least 2 fragments and a cluster-mean cosine below 0.6. In 11 the cosine is below 0.6 but one cluster holds a
+single fragment (the newcomer); in 3 a cluster holds one fragment and the cosine is at least 0.6; in 32 both clusters
+hold at least 2 fragments and the cosine is at least 0.6.
+
+**Figures (not versioned).** Ten per-frame event figures (OG and O atoms on the first, last and largest pre-move
+frames and the reappearance frame) and one figure of SAM 2.1 same-frame pieces:
+`outputs/data-source-review/p2_02_hc_merge_examples/`.
+
+**Reading limits.** Validation only; 21 and 13 events, one seed each; truth-labelled views, not the memory's records
+(whose means may hold other objects' evidence); the "by the end" column is truncated by the scan. P2-02h asks the same question
+on P2-dev with a registered rule, so no threshold is set from validation. Nothing under T1 `test/*` or T2
+`s3-05-run/*` was read.

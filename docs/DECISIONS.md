@@ -3891,3 +3891,79 @@ opened once after P2-03a and P2-03b are frozen.
      the released history logs; which of them were false is not available per atom.
   5. Instance front end only (the primary reading); SAM 2.1 is not probed.
 - **Approval.** The user, 2026-12-06: 「审核通过，合入」.
+
+### Ruling on 2026-12-07: history continuity after P2-02g (approved by the user)
+
+- **Readings.** P2-02g (LOG-321): of the 164 events O keeps and OG misses at 10 frames, 96 fail the MERGE cosine gate
+  (0.6), 46 stay in a conflated record that OG does not split, 15 fail `never_together` and `reborn` on a far move.
+  Exploratory reading LOG-322 (not registered): a single later view or the best view pair reaches 0.6 in more of the
+  cosine events than the running mean does; small pre-move views dominate the events that never reach it; 2 of 13
+  conflations pair objects of one type.
+- **The user's conceptions (recorded in PLAN section 10.1).**
+  1. Cross-view misses: judge over the frames after the reappearance; a view that matches later counts. A partial
+     view keeps the texture while the shape changes, but a partial white object may match a wall.
+  2. Look-alikes (identical or nearly identical objects of one type): treated leniently. REACTIVATE the closest
+     record and record the look-alike group; BIRTH and BIND are kept. For a later object search, a location belief
+     per group ("electron cloud"): each placement adds weight to its place, a new place starts low, the search visits
+     high weights first. Added by the user on 2026-12-07: 「看到的物品和之前的那个相似度越高，权重越靠近1，如果和之前的一样那就直接1加到对应的那个节点里面，如果只是形状像纹理不像或者其他阈值，越低越靠近0」.
+  3. Failures of the symptom rules on far moves: not pursued.
+- **Ruling.** The user, 2026-12-07: 「三点记入 PLAN 10.1；B2 先在 P2-dev 上做视角库和 crop 描述子的检查（代码先审）；电子云只记录，等 P2-03 后再议。」
+  1. The three conceptions are recorded in PLAN section 10.1.
+  2. The history-continuity question (the B2 question of the ruling on check K) starts with P2-02h (below): a check
+     on P2-dev of a view gallery and the crop descriptor, descriptive with a registered selection rule. The code is
+     reviewed by the user before any run (D-059).
+  3. The location belief is recorded only and discussed after P2-03. PLAN section 10.1 lists what must be settled
+     first: ProcTHOR's moves are random feasible placements, so habits can be neither learned nor shown on the
+     current data; a look-alike group needs a definition fixed before evaluation; the metric would be a group-level
+     search cost; D-225 is scoped to identity revision.
+  4. P2-03b stays on branch B1 (ruling on check K). Nothing here changes P2-03a or P2-03b.
+- **Effects.** No run, threshold or claim changes now. P2-02h reads P2-dev only and needs about one GPU-hour.
+
+### P2-02h: cross-move re-identification by view gallery and crop descriptor (proposed 2026-12-07; reviewed with the code)
+
+1. **Question.** When a moved object X reappears at tick t, do its views in ticks t to t + 10 match its views before
+   t more often than the frozen descriptor-mean rule does, if single views (a gallery) or the crop descriptor C are
+   compared, and what does that cost in matches to other objects?
+2. **Sample.** P2-dev: 60 episodes, one per house; the 91 events of ruling 102-0 in the released seed-7 frozen P2-02
+   jobs. `train-06346` is kept: its P2-01 exclusion concerned recomputing full-frame descriptors on the P2-01 GPU,
+   and P2-02h reads full-frame descriptors from the sealed cache. Validation and test are not read.
+3. **Views.** The frozen front end's cached fragments (instance masks, at least 196 px), each labelled by the P2-02
+   job's `labels` (private truth). A_o(t): the views of label o at ticks before t. Gallery G_o(t): from A_o(t),
+   largest pixel count first (ties: earlier tick), a view is taken if its tick is at least 10 from every view taken,
+   up to 8 (the P2-01 frame cap and gap). Query Q_k: X's views at ticks t to t + k, k = 0 to 10. Competitors: every
+   other label with a view before t, classed as same type as X (type = the label's first field), other type, or
+   structural (wall, room or floor, door, window, ceiling). A competitor with a view in a frame that holds a view of
+   Q_k is not eligible at k: two fragments of one frame are two objects, as `never_together` assumes.
+4. **Descriptors.** FP: the cached `descriptor_vitb14` through the frozen instance-mask ReID head, as the memory holds
+   it. CP: the P2-01 crop descriptor C (item 4 of P2-01) through the same head. For a fragment whose crop window is
+   the whole frame, C is the cached descriptor. A crop refused by the pooling floor falls back to F and is counted.
+5. **Rules (score s_o(k) of label o at offset k).** R0: cosine(mean over A_o, mean over Q_k), the memory's mean rule
+   on truth-clean evidence. R1: the largest cosine(q, mean over A_o) over q in Q_k. R2: the largest cosine(q, g) over
+   q in Q_k and g in G_o. Six cells: {FP, CP} x {R0, R1, R2}. Means are taken over projected vectors, as
+   `descriptor_mean` is.
+6. **Readings (at k = 10 unless stated).** Recall(τ): share of events with s_X(10) >= τ. Cross-type false
+   acceptance FA_x(τ): share of events in which an eligible competitor of another type, or a structural one, scores
+   at least τ; same-type false acceptance is reported beside it and does not enter the rule (look-alikes are treated
+   leniently, item 2 of the ruling). Rank-1: s_X above every eligible competitor. Grid: τ = 0.40 to 0.90 in steps of
+   0.05. Offset curve: share of events with s_X(k) >= τ at each k. Stratum: X's largest pre-move view below 392 px
+   (P2-01 bin R1) or larger. Statistics: house-cluster bootstrap (one episode per house), 10,000 draws, seed
+   20261205, one-sided 95 % bounds.
+7. **Registered selection rule.** Baseline: FP-R0 at τ = 0.60 (the frozen MERGE gate). For each other cell, τ* is
+   the smallest grid value at which FA_x does not exceed the baseline's FA_x. A cell is carried to the
+   history-continuity design if its recall at τ* exceeds the baseline recall by at least 0.10 with a one-sided 95 %
+   lower bound above 0 (paired by event). The export freezes τ* of every carried cell for any later reading. If no
+   cell is carried, the cosine side of history continuity is not pursued with these descriptors, and the design
+   ruling decides what follows. Five cells are compared without a multiplicity correction: a carried cell is a design
+   candidate, not a claim.
+8. **Mechanism checks (frozen here, ruling 88).** K1: every pre-move key of X in the P2-02 history is a cached
+   fragment labelled X at a tick before t, and every reappearance key is a view of X at tick t (so A_X and Q_0 are
+   never empty); any failure stops the report. K2: the cache seal of every episode verifies and the frame digests
+   equal the P2-02 history's. K3: crop fallbacks are reported per size bin.
+9. **Compute.** About 684,000 labelled fragments on P2-dev; a crop pass only where the crop window is smaller than the
+   frame (P2-01: tight-box side below 75 px). One GPU process with data-loader workers vCPU - 2; CPU pools for
+   planning and scoring. A trial on the first P2-dev episode measures the rate first; the estimate is below one
+   GPU-hour on the P2-02 host's RTX 4080 SUPER.
+10. **Code.** `src/identity_revision/p2_02h_gallery.py`, `ops/p2/p2_02h.py`, `configs/p2/p2_02h_protocol.json` and
+    tests; new files only, reviewed before any run.
+11. **Not covered.** The memory's records (the galleries here are truth-clean); SAM 2.1 fragments; fragments below
+    196 px; the location belief.
