@@ -4098,3 +4098,181 @@ opened once after P2-03a and P2-03b are frozen.
   6. An added mechanism check: the round-0 and round-1 pass roots of both arms hold exactly the 50 training and
      selection episodes (the frozen trainer reads every episode under them).
 - **Approval.** The user, 2026-12-07: 「批准合并推送」 (the recommended option, counts by state).
+
+### Ruling on 2026-12-07: P2-03b and the history-continuity repair drafted now (approved by the user)
+
+- **The user's questions (2026-12-07).** After P2-03b had been described as independent of the P2-03a result:
+  「那既然没有依赖的话那CP-R1的设计什么时候应用，现在就可以进行这些的设计代码嘛」; on front ends:
+  「既然现在用的都是实例的完美分割，到时候可以适配真实前端嘛」 and 「CP-R1是实例搞出来的，会不会SAM2.1里面CP-R2会更好呢？毕竟前端不一样了」.
+- **Review.**
+  1. The two reasons for drafting the history-continuity proposal after the P2-03a report (ruling on the P2-02h
+     outcome) no longer hold: the memory (MS or frozen) can be a parameter of the protocol, and the GPU is free (the
+     full P2-03a-2 cache is stopped; the pilot trains on CPU). The P2-03a result still selects the memory P2-03b runs on.
+  2. Gains measured on instance masks did not carry over to SAM 2.1 unchanged in the first paper (test identity
+     continuity over AssocOnly +0.108 on instance masks, −0.020 on SAM 2.1; LOG-306). On SAM 2.1 the OG symptoms keep
+     less of the O bound than on instance masks (IDF1 0.67, node F1 0.39, HC@10 0.18 against 0.93, 0.64, 0.23;
+     LOG-320), and the digest-only same-frame SPLIT symptom fires on part-and-whole records (validation, seed 7,
+     frozen: 6,286 part-whole folds against 2,013 different-instance same-frame folds).
+  3. P2-02h did not cover SAM 2.1 (its item 11). SAM 2.1 views of one object differ in extent, so comparing single
+     stored views (R2) may do better than comparing with their mean (R1), or worse through more competitor pieces.
+- **Ruling.** The user, 2026-12-07: 「按推荐起草」, on the recommendation 「03b 加 CP-R1，改 12-07 的顺序；SAM 2.1
+  作报告列，规则按前端区分；SAM 用 P2-dev 的 SAM 版 02h 选 R1 或 R2」.
+  1. The P2-03b protocol supplement and the history-continuity repair are drafted now as one proposal (P2-03b-P
+     below). This replaces item 2 of the ruling on the P2-02h outcome ("drafted after the P2-03a report"); the repair
+     is still checked on the memory's records on P2-dev before any validation reading (check C-HC below).
+  2. SAM 2.1 is a reported column of P2-03b with front-end-specific symptoms; its design readings come from P2-dev,
+     not from validation.
+  3. The SAM 2.1 history-continuity cell is chosen by a SAM 2.1 version of P2-02h on P2-dev (P2-02i below) under the
+     registered P2-02h selection rule.
+  4. P2-02f stays paused at the user's request (「02f先停一下」, 2026-12-07); its code is unreviewed and unmerged.
+- **Effects.** Nothing runs until the proposal and its code are approved (D-059). No threshold of D-225-P3 changes;
+  the B1 rule is unchanged.
+
+### P2-03b-P: protocol supplement of P2-03b with the history-continuity repair and the SAM 2.1 column (proposed 2026-12-07)
+
+1. **Question.** Can a small learned head that decides public SPLIT and MERGE candidates at the deduplication tick
+   recover part of the OG bound on IDF1 (branch B1, registered in D-225-P3), and does adding cross-move candidates
+   scored with the crop descriptor C recover history continuity (HC) that B1 leaves?
+2. **Facts it rests on (code read on 2026-12-07).**
+   - OG's candidate sets are private: SPLIT is tried only on records the truth ledger lists as conflated, MERGE only
+     on pairs of one truth lineage, and the SPLIT partition is the truth partition (`p2_02_oracle.py`: `split_plan`,
+     `merge_groups`). B1 therefore needs public candidate sets and public partitions, which P2-02 did not measure.
+   - Public state at the tick, per record: state, projected descriptor mean and count, best view, centroid, box,
+     observation count, last-seen tick, missed count, evidence (frame digest, fragment, tick) and versions (birth = the
+     first version); per fragment the executor fields (`FragmentStore`). The history logs do not keep fragment
+     features, so candidate features are written during replays.
+   - Oracle SPLIT successors copy the closed record's existence history but restart their observation counts
+     (`inherit_history`), which breaks an invariant of frozen runs (observation count ≥ matches since birth + 1).
+     Together with their own last-seen ticks and surface points, this is a candidate explanation, not checked, for the
+     runner retracting successors (LOG-321).
+   - P2-02h stored raw F and C only for labelled views up to the last event plus 10 frames, in 39 P2-dev episodes; the
+     memory needs C for every fragment.
+   - Houses (ruling 104-1 1a): instance 205 training houses (230,035 frames) and 47 selection houses (49,433); SAM 2.1
+     202 and 47. P2-dev consists of 60 training houses.
+3. **Memory.** As D-225-P3: MS if P2-03a passes, else frozen (instance, configuration 8, τ_r 0.8). SAM 2.1 always
+   uses the frozen memory of configuration 2 (τ_r 0.25) with the SAM 2.1 ReID head (`154776d`) and cost heads (T0
+   `weights/sam2`). The frozen runner and evaluator run in the `dea8c20` worktree through the P2 observer; no frozen
+   byte changes.
+4. **C side files.** One crop pass (P2-01 item 4, through the front end's frozen ReID head) for every fragment of at
+   least 196 px whose crop window is smaller than the frame, in T3 train and T1 validation, per front end; raw C and
+   C·P per fragment keyed `<digest>|<fragment_id>`, sealed per episode. Fragments whose crop window is the frame use
+   F (C = F, P2-01). Under the MS memory the small fragments keep their MS-cache C.
+5. **Public candidates at each repair tick** (every 10 frames, after the deterministic deduplication, as P2-02;
+   written and sealed before any label is read).
+   - **SPLIT (OG symptoms, frozen constants)**, on every record that is not closed: s1 two fragments of one frame; s2
+     consecutive evidence more than 1.0 m apart without an intervening RETRACT or REACTIVATE; s3 2-means (the P2-02
+     function) with cluster-mean cosine < 0.6 and at least 2 fragments per cluster. Proposed partition per firing
+     symptom: s3 its 2-means clusters; s1 2-means seeded by the same-frame pair; s2 the evidence before against after
+     the largest jump. Each (record, partition) is one candidate.
+   - **SAM 2.1 s1** counts only same-frame pairs that are apart: not nested (containment below 0.9 of the smaller
+     mask) and not touching (no 4-neighbour contact); masks are public. Checked by P2-02i (b).
+   - **MERGE (OG symptoms)**: pairs of records that are not closed, with projected descriptor-mean cosine ≥ 0.6, and
+     either never in one frame with centroids within 1.0 m, or one retracted or dormant and the other born after its
+     last-seen tick.
+   - **HC-M (cross-move merge)**: a young record Y (age at most 10 ticks) and an older record A that shares no frame
+     with Y and is dormant or retracted (any distance) or active within 1.0 m. Score: the front end's carried cell
+     (instance CP-R1: the largest cosine over Y's views of C·P against the mean C·P of A's evidence); a candidate if the
+     score is at least τ* (0.60 on instance; SAM 2.1 by P2-02i).
+   - **HC-S (reactivation split-off)**: a record REACTIVATEd within the last 10 ticks whose evidence since the
+     reactivation scores below τ* against its mean before it (same cell); partition: evidence since against before.
+   - Runaway guard: a tick with more than 10,000 candidates fails the job.
+6. **Teacher labels** (private; existing candidates only; a repair the oracle needs that no candidate offers is a
+   `recall_miss`).
+   - SPLIT and HC-S: positive if the partition raises the number of the record's in-scope fragments that lie in a part
+     whose majority instance is their own.
+   - MERGE and HC-M: positive if both records have the same in-scope majority instance.
+   - SAM 2.1: fragment labels by dominant instance (share ≥ 0.5, D-225-P item 4); ambiguous fragments count for no
+     instance.
+7. **Heads and decision.** Two heads per front end (SPLIT with HC-S; MERGE with HC-M), each of the frozen
+   architecture (field-wise encoding, log1p counts standardised on the training houses, Linear-128, GELU, Linear-128,
+   GELU, Linear-1), binary cross-entropy with positives weighted by negatives over positives on the training houses.
+   Public features: candidate type and firing symptoms; cluster sizes; cluster-mean cosine under F and, in the HC
+   arms, under C·P; largest jump; same-frame pair count and, on SAM 2.1, pair relations; interleaving of the two parts
+   in time; evidence count, age, ticks since last seen, missed count and state of each record; centroid distance;
+   F-mean cosine, CP-R0 and the carried cell's score; the number of Y's competitors at or above τ* and A's rank among
+   them. Decision: sigmoid(logit) ≥ 0.5, no tuning. Per tick, accepted SPLITs first, then MERGEs greedily by score and
+   one to one (a record joins at most one accepted MERGE per tick).
+8. **Successor initialisation (chosen on P2-dev before training).** (a) Inherit the closed record's existence history,
+   as P2-02. (b) Recompute each successor's existence history and counters from its own evidence. Both run in the
+   ceiling T-B1 on P2-dev; (b) is used if it has fewer false RETRACTs of successors and its IDF1 and node-F1 ceilings
+   are each at most 0.005 below those of (a); else (a). Under (b) the OG bound of the B1 rule is re-measured on
+   validation with (b).
+9. **Training (the frozen recipe of ruling 99-1, adapted).** r0: candidates and labels harvested from replays of the
+   frozen memory (seed 7) on the training and selection houses; t0: one training (seed 7); r1: harvest with the t0
+   heads acting on the memory (seed 7); t1: five trainings (seeds 7, 19, 31, 43, 59) on the r0 and r1 rows. 20 epochs,
+   AdamW (weight decay 1e-4), cosine learning rate 1e-3 to 1e-5, gradient-norm clip 1.0, one thread, checkpoint at the
+   lowest held-out loss on the selection houses. Head seed s runs with memory seed s. Instance and SAM 2.1 heads are
+   trained separately; SAM 2.1 trains t1 with seed 7 only.
+10. **Arms (validation, 43 episodes; instance 5 seeds, SAM 2.1 seed 7).** frozen (the P2-02 frozen jobs, reused);
+    rule (B1 candidates, all executed, MERGE greedily by F cosine); B1 (learned, B1 candidates, F features); rule+HC
+    (adds HC-M at rank 1 and HC-S by the rule); B1+HC (learned, all candidates, F and C features).
+11. **Mechanism checks (ruling 88; thresholds frozen here).**
+    - C-B1, decision ceiling (P2-dev, instance, seed 7): the teacher deciding B1's public candidates (T-B1) minus
+      frozen, IDF1 ≥ +0.05 (half the validation OG bound of LOG-320) with house-bootstrap lower bound > 0. On failure,
+      stop before training and ask for a ruling.
+    - C-HC, the check on the memory's records required by the ruling on the P2-02h outcome: T-HC (the teacher on all
+      candidates) minus T-B1, HC@10 ≥ +0.10 with lower bound > 0, on the 91 P2-dev events. On failure the HC arms
+      pause for a ruling.
+    - Imitation sufficiency: a head fitted to the rule arm's decisions reaches class-balanced agreement ≥ 0.99 on the
+      training houses (0.95 to 0.99 reported as partial; below 0.95 a ruling).
+    - Coverage: in r0 at least 200 positive rows per head and at least 100 HC-M or HC-S positives, over at least 15
+      training houses; below that the head or the HC arms pause for a ruling.
+    - Integrity: candidate rows sealed before labels; the rule arm with every candidate refused reproduces the frozen
+      job; a replayed job reproduces its receipt.
+    - Reported: recall_miss and amortization error per candidate type; r1 − r0 on the selection houses (the open- and
+      closed-loop gap); SAM 2.1 ceilings.
+    - The ceilings run on the frozen memory of P2-dev. If P2-03b uses the MS memory, C-B1 and C-HC are repeated on the
+      MS memory of P2-dev (MS heads, seed 7) before r0, with the same thresholds.
+12. **Rules (validation, instance; two-level house × seed bootstrap with 82-1 through `gate_metric`, 10,000 draws,
+    seed 20261205, one-sided 95 %; fixed sequence R-B1, then R-HC).**
+    - R-B1 (D-225-P3, unchanged): B1 − frozen IDF1 lower bound > 0 and point ≥ half of OG − frozen on the same memory;
+      node F1, B1 − frozen, lower bound > −0.02.
+    - R-HC: (B1+HC) − B1 HC@10 lower bound > 0 and point ≥ +0.10; IDF1, node F1 and B³ precision of (B1+HC) − B1 each
+      with lower bound > −0.02.
+    - Reported, not gating: the rule arms, HC@end, identity continuity, MRR, FRR, retrieval success, B³ recall, wrong
+      merges by type (same type, other type, structural) and recall_miss; the SAM 2.1 column with the same quantities
+      and a house bootstrap only.
+13. **P2-02i: SAM 2.1 reading on P2-dev (after the P2-03b-0 review, before the ceilings; its outputs, the SAM 2.1
+    cell, τ* and the s1 decision, are inputs of the later steps, not code changes; descriptive, with registered
+    selection rules; validation not read).**
+    - Inputs: T3 `train/sam2_cache/` for the usable P2-dev episodes (about 14 GiB), and a frozen SAM 2.1 replay of each
+      (seed 7, configuration 2) with history logs, labels and events as in P2-02.
+    - (a) The six P2-02h cells on SAM 2.1 fragments for the ruling 102-0 events; P2-02h items 3 to 8 unchanged except
+      the front end, so SAM 2.1 gets its own τ* by item 7. The SAM 2.1 cell for HC-M and HC-S is the carried cell with
+      the largest recall gain (ties: R0, R1, R2 in that order). If no cell is carried, the SAM 2.1 column runs no HC
+      arm.
+    - (b) Same-frame pairs of SAM 2.1 fragments by relation (nested, overlapping, touching, apart; the rules of
+      item 5) and by label (same instance, different instances, ambiguous). The SAM 2.1 s1 rule stands if it excludes
+      at least 50 % of same-instance pairs and keeps at least 80 % of different-instance pairs; otherwise the SAM 2.1
+      column drops s1. Either way the reading is reported.
+14. **Steps and compute (estimates; trials replace them).** P2-02i: 14 GiB fetch, replays about 20 CPU-h, crops under
+    one GPU-hour. C side files: about 1.2 M crops per front end over T3 and validation, about 4 GPU-hours, plus the
+    SAM 2.1 train cache (60 GiB, 46 GiB beyond P2-dev). Ceilings on P2-dev: about 45 CPU-h instance, 50 SAM 2.1.
+    Harvests r0 and r1: about 115 CPU-h instance, 195 SAM 2.1. Trainings under 2 CPU-h. Validation arms: about 190
+    CPU-h instance (4 arms × 5 seeds), 65 SAM 2.1 (4 arms, seed 7). Re-measures: OG under (b) about 30 CPU-h; O and
+    OG on the MS memory about 75. In all about 700 to 780 CPU-h (about 2.1 to 2.3 days on 14 workers), about 330 of
+    them for SAM 2.1; about 80 GiB of new disk.
+15. **Code (P2-03b-0; new files only, reviewed before any run, D-059).** P2-02i reading (P2-02h scoring with a
+    front-end parameter, and the same-frame relation functions of the unmerged P2-02f core, reviewed with this code);
+    C side-file builder; candidate generator and sealer; labeller; trainer; arm observer (rule and learned repairs
+    through the P2 observer); ceilings; report. `src/vsmt`, `ops/vsmt` and `configs/vsmt` stay unchanged.
+16. **Not covered.** Composition (P2-04); the location belief; far moves of active records beyond 1.0 m; the
+    second-paper test set.
+
+#### Items Q1 to Q8 (proposed; alternatives)
+
+- **Q1 SPLIT partitions.** Proposed: one public partition per firing symptom (item 5). Alternative: 2-means only
+  (fewer candidates; records with s1 or s2 but no 2-means separation get none).
+- **Q2 Labels.** Proposed: item 6. Alternative: a SPLIT is positive only if its partition equals the truth partition
+  (stricter, fewer positives).
+- **Q3 Successor initialisation.** Proposed: chosen on P2-dev by item 8. Alternative: keep (a) without the check.
+- **Q4 Training pool.** Proposed: harvests from memory seed 7, rounds r0 and r1 (item 9). Alternative: seed-paired
+  harvests (each head seed from its own memory seed; about 460 more CPU-h on instance).
+- **Q5 Decision.** Proposed: fixed threshold 0.5, greedy and one to one per tick. Alternative: a threshold chosen on
+  the selection houses by IDF1.
+- **Q6 Multiplicity.** Proposed: R-B1, then R-HC, in a fixed sequence. Alternative: Bonferroni, each at one-sided
+  97.5 %, independent of the order.
+- **Q7 SAM 2.1 column.** Proposed: SAM 2.1 heads trained on SAM 2.1 rows, seed 7, s1 gated by geometry, the HC cell
+  from P2-02i. Alternative: the instance heads applied to SAM 2.1 (a transfer reading; saves about 195 CPU-h).
+- **Q8 Host.** Proposed: the P2-03a host after the pilot (and after the full P2-03a if it runs), plus one CPU-only
+  instance for the harvests and audits. Alternative: the one host only (about two days longer).
