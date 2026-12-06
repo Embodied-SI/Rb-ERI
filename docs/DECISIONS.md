@@ -3983,3 +3983,32 @@ opened once after P2-03a and P2-03b are frozen.
   `train-02969` the plan phase found 5 events, no K1 or K2 failure, 18,724 views of which 8,533 need a crop pass, and
   took 170 s on one worker.
 - **Approval.** The user, 2026-12-07: "Approve as is".
+
+### Ruling on 2026-12-07: P2-02h outcome for the history-continuity design (approved by the user)
+
+- **Evidence.** LOG-323, `results/p2_02h_3ec4e2b.json` (P2-dev, 91 events, 39 houses, truth-labelled views). Under
+  the registered rule CP-R0, CP-R1 and CP-R2 are carried with τ* = 0.60; FP-R1 and FP-R2 are not. CP-R1: recall 62
+  against the baseline's 42 (gain +0.22, lower bound +0.14), cross-type false acceptance 17 events against 28,
+  same-type 18 against 10.
+- **Options put to the user.** (1) Register CP-R1 at τ = 0.60 as the cosine-side candidate and draft the design after
+  the P2-03a report. (2) Draft now, computing C offline for the frozen memory's validation fragments (a crop pass
+  beside P2-03a-2 on the same GPU). (3) Re-read with all three false-acceptance classes in the constraint (a rule
+  changed after the reading; not recommended).
+- **Ruling.** The user, 2026-12-07: 「同意推荐」 (option 1).
+  1. CP-R1 at τ = 0.60 is the candidate for the cosine side of a history-continuity repair: the best single view of
+     the reappearing object, over its reappearance frame and the next frames, under the crop descriptor C, against
+     the mean of a pre-move record's views. CP-R0 and CP-R2 stay recorded as carried; τ* of all three is frozen
+     (P2-02h item 7). A design candidate, not a claim.
+  2. The design proposal is drafted after the P2-03a report (P2-03a-6) and reviewed before any code (D-059). It is
+     checked on the memory's records on P2-dev before any validation reading.
+  3. Nothing runs now; no threshold, run or claim changes.
+- **Correction to the reason given with option 1.** The recommendation said that P2-03a decides whether the memory
+  holds C. Under D-225-P3 item 2 the MS cache gives C only to fragments below 196 px; fragments of at least 196 px
+  keep F byte for byte. The CP cells of P2-02h used C on fragments of at least 196 px whose crop window is smaller
+  than the frame (45 % of P2-dev views; 194,641 crop passes, 1,034 GPU-s). The proposal therefore needs its own crop
+  pass for those fragments in the caches it reads, or a cache that stores them, and states the cost. Waiting for
+  P2-03a still holds: its result decides which records (with or without small fragments) the repair acts on, and
+  P2-03a-2 occupies the GPU.
+- **Points the proposal must settle.** Where C of the larger fragments is stored; how the events with a competitor at
+  0.60 or above are resolved (17 cross type and 18 same type under CP-R1: rank among candidates, geometry, or the
+  look-alike group of PLAN section 10.1); how the repair relates to branch B1 of P2-03b.
