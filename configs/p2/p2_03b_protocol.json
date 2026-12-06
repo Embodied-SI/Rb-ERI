@@ -79,5 +79,28 @@
     "feature_decimals": 6,
     "closed_rule": "a record a P2-03b repair closed is never a candidate again, even if the frozen runner reactivates it; a record sharing an evidence key with another memory entity gets no split-type candidate",
     "seal": "per repair tick, sha256 over (previous seal, tick, sha256 of the canonical rows), written before the teacher labels the rows"
+  },
+  "heads": {
+    "schema_version": "p2-03b-heads-v1",
+    "heads": ["split", "merge"],
+    "hidden": 128,
+    "epochs": 20,
+    "learning_rate": 0.001,
+    "learning_rate_min": 1e-05,
+    "weight_decay": 0.0001,
+    "gradient_clip": 1.0,
+    "threads": 1,
+    "std_floor": 1e-08,
+    "seeds": [7, 19, 31, 43, 59],
+    "accept_probability": 0.5,
+    "coverage": {
+      "positives_per_head": 200,
+      "hc_positives": 100,
+      "training_houses": 15
+    },
+    "imitation": {
+      "pass": 0.99,
+      "partial": 0.95
+    }
   }
 }
