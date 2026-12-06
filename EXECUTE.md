@@ -10,6 +10,12 @@
 
 ## 当前看板
 
+**2026-12-07: P2-02h carries the crop descriptor (LOG-323)** — on P2-dev (91 events, 39 houses) the best single
+crop-descriptor view within 10 frames (CP-R1) reaches 0.6 against the pre-move mean in 62 events against the frozen
+rule's 42 (gain +0.22, lower bound +0.14), with cross-type false acceptance in 17 events against 28; CP-R0 and CP-R2
+are also carried at τ* 0.60, full-frame single views and galleries are not. Same-type false acceptance rises from 10
+to 18 events. Design candidates for the history-continuity ruling, not claims.
+
 **2026-12-07: exploratory reading of the P2-02g misses (LOG-322; not registered)** — in 21 distinct validation
 events that failed the MERGE cosine gate, a single later view reaches 0.6 against the pre-move views in 7 within
 10 frames and the best view pair in 10, the running mean in 2; 6 of the 10 that never reach it had pre-move
@@ -6520,3 +6526,66 @@ frames and the reappearance frame) and one figure of SAM 2.1 same-frame pieces:
 (whose means may hold other objects' evidence); the "by the end" column is truncated by the scan. P2-02h asks the same question
 on P2-dev with a registered rule, so no threshold is set from validation. Nothing under T1 `test/*` or T2
 `s3-05-run/*` was read.
+
+### LOG-323: P2-02h on AutoDL; the crop descriptor carries three cells, full-frame views and galleries none (2026-12-07)
+
+**Run.** P2-02h (DECISIONS: ruling of 2026-12-07 and the P2-02h section, items 1 to 11; code approved by the user
+and merged at `73430b3`) on the P2-02 host (RTX 4080 SUPER, 16 vCPU, 62 GiB), from a detached worktree
+`/root/Rb-ERI-p202h` at `3ec4e2b` (clean), because `/root/Rb-ERI` serves P2-03a. Trial on `train-02969`, the first
+P2-dev episode in manifest order with an event: plan 170 s, encode 51 s wall for 8,533 crops (1.2 GiB GPU memory),
+score 4 s. Run 2026-12-06 23:29 to 23:54 CST (25 min wall), largest episode first: plan 6,452 CPU-s on 14 workers,
+encode 1,034 s in one GPU process with 14 loader workers, score 91 s on 14 workers; 60 of 60 episodes succeeded, none
+retried. 69,613 frames, 433,253 labelled views (item 9 estimated 684,000 over every tick; only ticks up to the last
+event plus 10 are read), 0 unlabelled fragments, 194,641 crop passes. Output 2.1 GiB under
+`/root/autodl-tmp/p2-02h-out`. Export `results/p2_02h_3ec4e2b.json` (sha256 `194c6e55f3a4…`).
+
+**Mechanism checks.** K1 passed: every pre-move and reappearance key matched its views; 91 of 91 registered events
+found and scored. K2 passed: cache seals and frame digests verified in plan and encode. K3: 194,641 crop views, no
+pooling-floor refusal, so no fallback to F.
+
+**Events.** 91 events in 39 of the 60 houses; X's largest pre-move view is below 392 px in 25 and at least 392 px in
+66. Medians at k = 10: 4 query views; eligible competitors 1 of the same type, 82 of other types, 43 structural.
+
+**Registered rule** (k = 10; baseline FP-R0 at 0.60; τ* = smallest grid value with cross-type false acceptance
+FA_x at most the baseline's 28 events; carried at a recall gain of at least 0.10 with a one-sided 95 % lower bound
+above 0; house-cluster bootstrap, 39 houses, 10,000 draws, seed 20261205). Counts are events of 91. FA_x counts an
+event once if an other-type or structural competitor reaches τ; rank-1 does not depend on τ.
+
+| Cell | τ* | Recall | Gain (one-sided 95 % bounds) | FA_x | FA same type | FA structural | Rank-1 | Carried |
+|---|---|---|---|---|---|---|---|---|
+| FP-R0 (baseline) | 0.60 | 42 (0.46) | — | 28 | 10 | 0 | 43 | — |
+| FP-R1 | 0.65 | 37 (0.41) | −0.055 (−0.111, 0.000) | 13 | 11 | 0 | 45 | no |
+| FP-R2 | 0.65 | 32 (0.35) | −0.110 (−0.179, −0.045) | 14 | 8 | 0 | 44 | no |
+| CP-R0 | 0.60 | 56 (0.62) | +0.154 (+0.080, +0.233) | 15 | 16 | 0 | 55 | yes |
+| CP-R1 | 0.60 | 62 (0.68) | +0.220 (+0.138, +0.308) | 17 | 18 | 0 | 59 | yes |
+| CP-R2 | 0.60 | 54 (0.59) | +0.132 (+0.043, +0.222) | 20 | 21 | 0 | 54 | yes |
+
+τ* = 0.60 is frozen for CP-R0, CP-R1 and CP-R2 for any later reading (item 7).
+
+- The gain comes with the crop descriptor. With F, single views (R1) and the gallery (R2) exceed the baseline's FA_x
+  at 0.60 (36 and 30 events), so τ* moves to 0.65 and recall falls below the baseline; FP-R2's upper bound is below
+  0. With C, FA_x at 0.60 is 15 to 20 events, below the baseline's 28, so τ* stays at 0.60.
+- Under C, R1 (best single view against the pre-move mean) leads; R2 (best pair against the 8-view gallery) adds
+  false acceptances of both kinds over R1 (cross type 20 against 17, same type 21 against 18) and loses recall.
+- Same-type false acceptance rises from 10 events (baseline) to 16 to 21 under C. It is reported and does not enter
+  the rule (approved leniency for look-alikes).
+- Strata at τ*: below 392 px, 11 of 25 (baseline) against 18 of 25 (CP-R1); from 392 px, 31 of 66 against 44 of 66.
+- Offset curve at τ*: CP-R1 reaches 0.60 in 45 events on the reappearance frame alone (k = 0), 59 by k = 3 and 62
+  from k = 6; the baseline in 29 at k = 0 and 42 from k = 7. The mean rule FP-R0 is not monotone in k (41 events at
+  k = 5, 40 at k = 6).
+- At τ* under CP-R1, 17 events still hold an other-type competitor and 18 a same-type competitor at 0.60 or above,
+  and X ranks first in 59; a cosine threshold alone does not settle reactivation in these events.
+
+**Reading limits.** P2-dev only (train split), descriptive with a registered selection rule; five cells compared
+without a multiplicity correction, so a carried cell is a design candidate, not a claim. Galleries and queries are
+truth-labelled fragments of the instance front end, not the memory's records, whose means may hold other objects'
+evidence (LOG-321, LOG-322); no memory-level effect is shown. Recall counts X's own score at τ and does not require X
+to beat its competitors; rank-1 is the separate reading, and neither is the memory's decision rule. SAM 2.1
+fragments, fragments below 196 px and the location belief are not covered (item 11). No threshold other than the
+frozen τ* was set; validation was not read. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+**Events, all kept.** No failure. The trial outputs are kept under `trial/`; the engineering smoke test of
+2026-12-07 (CPU only, not registered, scores not read) under `/root/autodl-tmp/p2-viz/p2_02h_smoke/`.
+
+**Status.** Implemented and run once as registered. The carried cells and their τ* go to the history-continuity
+design ruling (item 7). The GPU was released at 23:54 CST for P2-03a-2.
