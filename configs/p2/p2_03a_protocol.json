@@ -16,7 +16,7 @@
     "heads_file": "weights_grouped.json",
     "dedup_period_ticks": 10,
     "train_threads": 1,
-    "elu_p_values": "registered S0-05 values for simulator_instance_masks (lean_arms.elu_p_fitted); no calibration pass and no refit on the MS caches (the D-225-P3 item 8 compute plan has none)"
+    "elu_p_values": "registered S0-05 values for simulator_instance_masks (lean_arms.elu_p_fitted), which at dea8c20 are the S3-03 refit (ruling 104-1 1b, registered in place 2026-10-05); round 0 of every variant runs ELU-P with the values S3-03 ran; no calibration pass and no refit on the MS caches (the D-225-P3 item 8 compute plan has none)"
   },
   "admission": {
     "floor_px": 64,
