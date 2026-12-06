@@ -19,11 +19,15 @@ for readers (LOG-315): the tag `paper-v1` marks the state that produced the pape
 from it; on `main` the earlier-direction code was removed and comments translated. Reproduction entry points (`reproduce/`), the memory plug-in (`vsmt_memory/`, docs/PLUGIN.md) and the code licence were added (LOG-316); the instance-mask ReID head and the ruling-37 salt were released in a T0 addendum (LOG-317). Every "current execution point"
 below is dated history, superseded by later entries.
 
-Status (2026-12-05): a second paper started under decision D-225 (identity revision: multi-scale ReID head,
-learned SPLIT/MERGE); its steps are in [section 10](#10-second-paper-d-225-identity-revision). The protocol of
-P2-01 and P2-02 was approved the same day (D-225-P); its code (P2-00) was reviewed by the user and merged into
-`main` at `b4a7c5e`; nothing has been fetched or run. **Current execution point: P2-01a and P2-02a, the data
-fetches on AutoDL.** The first paper's plan above is unchanged.
+Status (2026-12-07): a second paper is in progress under decision D-225 (identity revision: multi-scale ReID head,
+learned SPLIT/MERGE); its steps are in [section 10](#10-second-paper-d-225-identity-revision). Done: P2-01
+(LOG-319), P2-02 (LOG-320; check K failed on G3, P2-03b runs branch B1), P2-02g (LOG-321) and P2-02h (LOG-323;
+CP-R1 at τ 0.60 is the cosine-side candidate for history continuity). P2-03a (D-225-P3, code merged at `3439985`)
+is staged behind the pilot P2-03a-P by the ruling of 2026-12-07; the full P2-03a-2 cache was stopped in its plan
+phase. P2-03b and the history-continuity design proposal wait for the P2-03a report. **Current execution point:
+P2-03a-P code (new files only, for the user's review, D-059).** The pilot run then also needs the cache of the two
+trial episodes and the registered trial (M2, M4), which continued on the server when the full cache was stopped.
+The first paper's plan above is unchanged.
 
 ## 1. Final goal and overall chain
 
