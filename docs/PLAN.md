@@ -27,7 +27,7 @@ is staged behind the pilot P2-03a-P by the ruling of 2026-12-07; the full P2-03a
 phase. By the ruling of 2026-12-07 the P2-03b protocol supplement, the history-continuity repair and a SAM 2.1
 column are drafted now as one proposal (P2-03b-P, with the SAM 2.1 reading P2-02i on P2-dev); P2-02f is paused.
 **Current execution point: the P2-03a-P run (code reviewed and merged at `49f522a` on 2026-12-07;
-`ops/p2/p2_03p.py` cache, train, audit, report), and the P2-03b-P proposal awaiting the user's approval.** The
+`ops/p2/p2_03p.py` cache, train, audit, report), and the P2-03b-0 code (P2-03b-P approved on 2026-12-07 with amendments).** The
 pilot's train step also needs the registered P2-03a trial (M2, M4), which continued on the server when the full
 cache was stopped.
 The first paper's plan above is unchanged.
@@ -715,13 +715,13 @@ per-job receipts; nothing reads T1 `test/*` or T2 `s3-05-run/*`):
 | P2-03a-4 train | P2-03a-3 | MS and MS-F cost heads, rounds r0 and r1, 5 seeds | training receipts with per-epoch loss terms |
 | P2-03a-5 validate | P2-03a-4 | validation audits of MS and MS-F on both scopes | all job receipts |
 | P2-03a-6 report | P2-03a-5 | `results/p2_03a_*_<commit>.json` | rule A1 and A2 evaluated as registered |
-| P2-03b-P protocol (proposed 2026-12-07) | ruling of 2026-12-07 (drafted now) | DECISIONS P2-03b-P, items 1 to 16 and Q1 to Q8 | the user's approval |
+| P2-03b-P protocol | ruling of 2026-12-07 (drafted now) | DECISIONS P2-03b-P, items 1 to 16 and Q1 to Q8 | approved 2026-12-07 with two amendments (P2-02i memory-level on both front ends; public ceilings on validation) |
 | P2-03b-0 code (planned) | P2-03b-P approved | new files only: P2-02i reading, C side files, public candidates and seal, labeller, trainer, arm observer, ceilings, report | review approved by the user (D-059) |
-| P2-02i SAM 2.1 reading on P2-dev (planned) | P2-03b-0 reviewed; T3 `train/sam2_cache/` for P2-dev fetched (about 14 GiB) | frozen SAM 2.1 replays of P2-dev (seed 7); the six P2-02h cells and the same-frame pair relations on SAM 2.1 fragments | `results/p2_02i_*_<commit>.json`; the SAM 2.1 HC cell and τ*, and whether the SAM 2.1 s1 rule stands |
+| P2-02i memory-level reading on P2-dev (planned) | P2-03b-0 reviewed; P2-dev C side files; T3 `train/sam2_cache/` for P2-dev fetched (about 14 GiB) | open-loop replays of the frozen P2-dev memory (seed 7, instance and SAM 2.1) with the candidate generator observing; the six cells on HC-M candidates of the memory's records; SAM 2.1 same-frame pair relations | `results/p2_02i_*_<commit>.json`; CP-R1 re-checked on instance; the SAM 2.1 cell and τ*; whether the SAM 2.1 s1 rule stands |
 | P2-03b-1 C side files (planned) | P2-03b-0 reviewed; GPU free | C and C·P for fragments of at least 196 px with a crop window smaller than the frame, T3 train and T1 validation, per front end | sealed per episode |
 | P2-03b-2 ceilings on P2-dev (planned) | P2-03b-1; P2-02i for the SAM 2.1 part | T-B1 under successor initialisations (a) and (b), T-HC (instance, seed 7); SAM 2.1 ceilings (reported) | checks C-B1 and C-HC; the initialisation chosen by item 8 |
 | P2-03b-3 harvest and train (planned) | P2-03b-2 passed; the P2-03a result fixes the memory (under MS, C-B1 and C-HC repeated on the MS memory of P2-dev first) | r0, t0, r1, t1 per front end (instance t1 5 seeds, SAM 2.1 seed 7) | imitation and coverage checks; training receipts with per-epoch losses |
-| P2-03b-4 validation (planned) | P2-03b-3; OG re-measured if (b) or the MS memory is used | arms rule, B1, rule+HC, B1+HC (instance 5 seeds, SAM 2.1 seed 7); frozen jobs of P2-02 reused | all job receipts |
+| P2-03b-4 validation (planned) | P2-03b-3; OG re-measured if (b) or the MS memory is used | arms rule, B1, rule+HC, B1+HC (instance 5 seeds, SAM 2.1 seed 7); frozen jobs of P2-02 reused; public ceilings T-B1 and T-HC (instance, 5 seeds, reported only) | all job receipts |
 | P2-03b-5 report (planned) | P2-03b-4 | `results/p2_03b_*_<commit>.json` | R-B1, then R-HC, evaluated as registered; SAM 2.1 column reported |
 
 ### 10.1 P2-04 design inputs (planned, not authorized)

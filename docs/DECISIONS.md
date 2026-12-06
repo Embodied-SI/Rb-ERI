@@ -4128,7 +4128,18 @@ opened once after P2-03a and P2-03b are frozen.
 - **Effects.** Nothing runs until the proposal and its code are approved (D-059). No threshold of D-225-P3 changes;
   the B1 rule is unchanged.
 
-### P2-03b-P: protocol supplement of P2-03b with the history-continuity repair and the SAM 2.1 column (proposed 2026-12-07)
+### P2-03b-P: protocol supplement of P2-03b with the history-continuity repair and the SAM 2.1 column (approved 2026-12-07 with amendments)
+
+- **Approval (2026-12-07).** The user: 「P2-03b-P 全按推荐批准，02i 改为记忆层读数（两种前端），P2-03b-4 加报
+  validation 公开上限（5 个 seed）」, after asking whether CP-R1 shares OG's reliance on truth. Q1 to Q8 as proposed.
+  Amendments, written into the items below: (1) item 13, P2-02i reads candidates generated from the memory's own
+  records on P2-dev for both front ends, instead of truth-labelled views, and re-checks CP-R1 on instance; (2) item
+  12, the public ceilings T-B1 and T-HC are reported on validation (instance, 5 seeds) after the t1 heads are
+  frozen. Q8: the user rented a CPU-only instance on 2026-12-07.
+- **Why the amendment.** OG examines only records the truth lists as conflated and pairs of one truth lineage, and
+  P2-02h scored truth-labelled views; both are idealised by design and stay valid as bounds, but neither shows what
+  public candidates built from the memory's records reach. C-B1 covers this for B1; the amended P2-02i covers it for
+  the HC candidates, including their false acceptances, before any training or validation reading.
 
 1. **Question.** Can a small learned head that decides public SPLIT and MERGE candidates at the deduplication tick
    recover part of the OG bound on IDF1 (branch B1, registered in D-225-P3), and does adding cross-move candidates
@@ -4172,7 +4183,7 @@ opened once after P2-03a and P2-03b are frozen.
    - **HC-M (cross-move merge)**: a young record Y (age at most 10 ticks) and an older record A that shares no frame
      with Y and is dormant or retracted (any distance) or active within 1.0 m. Score: the front end's carried cell
      (instance CP-R1: the largest cosine over Y's views of C·P against the mean C·P of A's evidence); a candidate if the
-     score is at least τ* (0.60 on instance; SAM 2.1 by P2-02i).
+     score is at least the front end's memory-level τ* from P2-02i (a).
    - **HC-S (reactivation split-off)**: a record REACTIVATEd within the last 10 ticks whose evidence since the
      reactivation scores below τ* against its mean before it (same cell); partition: evidence since against before.
    - Runaway guard: a tick with more than 10,000 candidates fails the job.
@@ -4232,25 +4243,35 @@ opened once after P2-03a and P2-03b are frozen.
     - Reported, not gating: the rule arms, HC@end, identity continuity, MRR, FRR, retrieval success, B³ recall, wrong
       merges by type (same type, other type, structural) and recall_miss; the SAM 2.1 column with the same quantities
       and a house bootstrap only.
-13. **P2-02i: SAM 2.1 reading on P2-dev (after the P2-03b-0 review, before the ceilings; its outputs, the SAM 2.1
-    cell, τ* and the s1 decision, are inputs of the later steps, not code changes; descriptive, with registered
-    selection rules; validation not read).**
-    - Inputs: T3 `train/sam2_cache/` for the usable P2-dev episodes (about 14 GiB), and a frozen SAM 2.1 replay of each
-      (seed 7, configuration 2) with history logs, labels and events as in P2-02.
-    - (a) The six P2-02h cells on SAM 2.1 fragments for the ruling 102-0 events; P2-02h items 3 to 8 unchanged except
-      the front end, so SAM 2.1 gets its own τ* by item 7. The SAM 2.1 cell for HC-M and HC-S is the carried cell with
-      the largest recall gain (ties: R0, R1, R2 in that order). If no cell is carried, the SAM 2.1 column runs no HC
-      arm.
+    - Public ceilings on validation (amendment of 2026-12-07): T-B1 and T-HC, instance, 5 seeds, run after the t1 heads
+      are frozen; reported beside O and OG as the decomposition (oracle bound, public ceiling, learned), never used for
+      a decision.
+13. **P2-02i: memory-level reading on P2-dev, both front ends (amended 2026-12-07; after the P2-03b-0 review and the
+    P2-dev C side files, before the ceilings; open loop, descriptive, with registered selection rules; its outputs,
+    the cell, τ* and the s1 decision per front end, are inputs of the later steps, not code changes; validation not
+    read).**
+    - Runs: the frozen memory of P2-dev, seed 7, with the P2-03b candidate generator observing only (no repair):
+      instance by replaying the P2-02 P2-dev frozen jobs; SAM 2.1 by new frozen replays (configuration 2) from T3
+      `train/sam2_cache/` for the usable P2-dev episodes (about 14 GiB). Truth only judges candidates.
+    - (a) For each ruling 102-0 event of object X at tick t, over the repair ticks up to t + 10, the HC-M candidates
+      built from the memory's records under each of the six cells {FP, CP} × {R0, R1, R2}. Recall(τ): share of events
+      in which a record holding X's reappearance fragment has its top-ranked candidate, at score ≥ τ, in a record whose
+      majority is X. Cross-type false acceptance FA_x(τ): share of events in which such a record has a top-ranked
+      candidate at score ≥ τ whose majority is of another type or structural; same-type false acceptance is reported.
+      Baseline: FP-R0 at 0.60 (the memory's mean rule). τ*, the carry rule and the statistics as P2-02h items 6 and 7.
+    - Instance: the HC arms proceed with CP-R1 at its memory-level τ* if CP-R1 is carried and no other cell is carried
+      with a larger recall gain; otherwise they pause for a ruling. SAM 2.1: the carried cell with the largest recall
+      gain at its τ* (ties: R0, R1, R2 in that order); if none is carried, the SAM 2.1 column runs no HC arm.
     - (b) Same-frame pairs of SAM 2.1 fragments by relation (nested, overlapping, touching, apart; the rules of
       item 5) and by label (same instance, different instances, ambiguous). The SAM 2.1 s1 rule stands if it excludes
       at least 50 % of same-instance pairs and keeps at least 80 % of different-instance pairs; otherwise the SAM 2.1
       column drops s1. Either way the reading is reported.
-14. **Steps and compute (estimates; trials replace them).** P2-02i: 14 GiB fetch, replays about 20 CPU-h, crops under
-    one GPU-hour. C side files: about 1.2 M crops per front end over T3 and validation, about 4 GPU-hours, plus the
+14. **Steps and compute (estimates; trials replace them).** P2-02i: 14 GiB fetch, replays about 11 CPU-h instance and
+    20 SAM 2.1. Public ceilings on validation (amendment): about 95 CPU-h. C side files: about 1.2 M crops per front end over T3 and validation, about 4 GPU-hours, plus the
     SAM 2.1 train cache (60 GiB, 46 GiB beyond P2-dev). Ceilings on P2-dev: about 45 CPU-h instance, 50 SAM 2.1.
     Harvests r0 and r1: about 115 CPU-h instance, 195 SAM 2.1. Trainings under 2 CPU-h. Validation arms: about 190
     CPU-h instance (4 arms × 5 seeds), 65 SAM 2.1 (4 arms, seed 7). Re-measures: OG under (b) about 30 CPU-h; O and
-    OG on the MS memory about 75. In all about 700 to 780 CPU-h (about 2.1 to 2.3 days on 14 workers), about 330 of
+    OG on the MS memory about 75. In all about 820 to 900 CPU-h (about 2.4 to 2.7 days on 14 workers), about 340 of
     them for SAM 2.1; about 80 GiB of new disk.
 15. **Code (P2-03b-0; new files only, reviewed before any run, D-059).** P2-02i reading (P2-02h scoring with a
     front-end parameter, and the same-frame relation functions of the unmerged P2-02f core, reviewed with this code);
