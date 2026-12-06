@@ -1,0 +1,448 @@
+{
+  "schema_version": "p2-03p-protocol-v1",
+  "decision": "DECISIONS, ruling of 2026-12-07 (stage P2-03a behind a pilot) and section P2-03a-P (proposed 2026-12-07; reviewed with the code); read with D-225-P3",
+  "status": "planned: code for the user's review (D-059); nothing has run",
+  "p2_03a_protocol": "configs/p2/p2_03a_protocol.json",
+  "seed": 7,
+  "arms": {
+    "MS-P": {
+      "cache": "MS",
+      "heads": "trained here on the pilot training and selection houses (seed 7)"
+    },
+    "F-P": {
+      "cache": "frozen",
+      "heads": "trained here on the same houses by the same recipe (seed 7)"
+    },
+    "released": {
+      "cache": "frozen",
+      "heads": "released S3-03 seed-7 round-1 heads (T0); reference, reported only; trained on all 240 training houses, so in-sample on the evaluation houses"
+    }
+  },
+  "comparison": {
+    "arm": "MS-P",
+    "control": "F-P"
+  },
+  "scopes": {
+    "frozen": 196,
+    "expanded": 64
+  },
+  "houses": {
+    "rule": "S3 train manifest order (configs/vsmt/lean_s3_01_manifests.json, key train) over the 252 succeeded T3 train episodes (results/vsmt_lean_s3_03_inputs_10f7013.json): P2-dev = the first 60; training = P2-dev 1 to 40; evaluation = P2-dev 41 to 60; selection = the first 10 succeeded episodes at manifest positions 240 and later (the selection houses of ruling 104-1 1a; the frozen trainer's best-so-far rule reads them and P2-dev holds none)",
+    "training": [
+      {
+        "episode_id": "procthor10k-0.1.2-train-06630",
+        "frames": 808,
+        "manifest_position": 0
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-05947",
+        "frames": 1032,
+        "manifest_position": 1
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-09095",
+        "frames": 321,
+        "manifest_position": 2
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-07383",
+        "frames": 101,
+        "manifest_position": 3
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-02969",
+        "frames": 1824,
+        "manifest_position": 4
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-04755",
+        "frames": 1977,
+        "manifest_position": 6
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-04982",
+        "frames": 1937,
+        "manifest_position": 7
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-00107",
+        "frames": 557,
+        "manifest_position": 8
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-02500",
+        "frames": 1163,
+        "manifest_position": 9
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-07605",
+        "frames": 2701,
+        "manifest_position": 10
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-05231",
+        "frames": 1882,
+        "manifest_position": 11
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-04274",
+        "frames": 900,
+        "manifest_position": 12
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-02038",
+        "frames": 802,
+        "manifest_position": 13
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-01871",
+        "frames": 1049,
+        "manifest_position": 14
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-06806",
+        "frames": 2589,
+        "manifest_position": 15
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-06346",
+        "frames": 1140,
+        "manifest_position": 16
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-00987",
+        "frames": 802,
+        "manifest_position": 17
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-00118",
+        "frames": 985,
+        "manifest_position": 18
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-06797",
+        "frames": 1348,
+        "manifest_position": 19
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-04466",
+        "frames": 232,
+        "manifest_position": 20
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-01698",
+        "frames": 1263,
+        "manifest_position": 21
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-09185",
+        "frames": 118,
+        "manifest_position": 23
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-06672",
+        "frames": 1365,
+        "manifest_position": 24
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-04521",
+        "frames": 2468,
+        "manifest_position": 25
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-06415",
+        "frames": 284,
+        "manifest_position": 27
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-01025",
+        "frames": 420,
+        "manifest_position": 29
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-00536",
+        "frames": 1008,
+        "manifest_position": 31
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-03642",
+        "frames": 100,
+        "manifest_position": 32
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-03700",
+        "frames": 954,
+        "manifest_position": 33
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-00749",
+        "frames": 1631,
+        "manifest_position": 34
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-09193",
+        "frames": 701,
+        "manifest_position": 35
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-07236",
+        "frames": 2214,
+        "manifest_position": 36
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-05095",
+        "frames": 648,
+        "manifest_position": 39
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-05093",
+        "frames": 2452,
+        "manifest_position": 40
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-09408",
+        "frames": 1818,
+        "manifest_position": 41
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-06756",
+        "frames": 221,
+        "manifest_position": 42
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-07228",
+        "frames": 245,
+        "manifest_position": 43
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-09621",
+        "frames": 279,
+        "manifest_position": 45
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-05519",
+        "frames": 320,
+        "manifest_position": 46
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-00968",
+        "frames": 1518,
+        "manifest_position": 47
+      }
+    ],
+    "selection": [
+      {
+        "episode_id": "procthor10k-0.1.2-train-09086",
+        "frames": 392,
+        "manifest_position": 240
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-03702",
+        "frames": 288,
+        "manifest_position": 241
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-00630",
+        "frames": 1392,
+        "manifest_position": 243
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-06660",
+        "frames": 649,
+        "manifest_position": 244
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-03420",
+        "frames": 508,
+        "manifest_position": 246
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-07454",
+        "frames": 3652,
+        "manifest_position": 247
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-05521",
+        "frames": 864,
+        "manifest_position": 248
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-08444",
+        "frames": 1316,
+        "manifest_position": 249
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-05836",
+        "frames": 772,
+        "manifest_position": 250
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-06186",
+        "frames": 1576,
+        "manifest_position": 252
+      }
+    ],
+    "evaluation": [
+      {
+        "episode_id": "procthor10k-0.1.2-train-00086",
+        "frames": 896,
+        "manifest_position": 48
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-09879",
+        "frames": 785,
+        "manifest_position": 49
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-00586",
+        "frames": 586,
+        "manifest_position": 50
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-09801",
+        "frames": 3299,
+        "manifest_position": 51
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-06308",
+        "frames": 953,
+        "manifest_position": 52
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-02151",
+        "frames": 1207,
+        "manifest_position": 53
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-07306",
+        "frames": 2887,
+        "manifest_position": 55
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-02450",
+        "frames": 1103,
+        "manifest_position": 56
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-06760",
+        "frames": 3331,
+        "manifest_position": 58
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-09199",
+        "frames": 214,
+        "manifest_position": 59
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-07200",
+        "frames": 504,
+        "manifest_position": 60
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-00343",
+        "frames": 1546,
+        "manifest_position": 61
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-09716",
+        "frames": 299,
+        "manifest_position": 62
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-02593",
+        "frames": 493,
+        "manifest_position": 64
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-02859",
+        "frames": 1827,
+        "manifest_position": 65
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-08733",
+        "frames": 277,
+        "manifest_position": 66
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-05044",
+        "frames": 1447,
+        "manifest_position": 67
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-05051",
+        "frames": 737,
+        "manifest_position": 68
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-07592",
+        "frames": 1463,
+        "manifest_position": 69
+      },
+      {
+        "episode_id": "procthor10k-0.1.2-train-00624",
+        "frames": 1582,
+        "manifest_position": 70
+      }
+    ]
+  },
+  "readings": {
+    "delta_a1": "expanded-scope node F1 (primary column), MS-P - F-P, mean over the evaluation houses",
+    "delta_a2": "frozen-scope node F1 (primary column), MS-P - F-P, mean over the evaluation houses",
+    "reported": "node precision and recall, IDF1, B-cubed, HC@10, HC@end, identity continuity, Missing residual, false retracts, retrieval success, small-only entities (count by state), per scope, for MS-P - F-P, F-P - released and MS-P - released",
+    "bounds": "one-sided 95 % lower and upper bounds of each mean difference by house bootstrap (lean_teacher.gate_metric with the single seed 7, so its two-level draw reduces to houses), one exclusion list per metric and scope over the three runs"
+  },
+  "bootstrap": {
+    "iterations": 10000,
+    "seed": 20261205,
+    "confidence_one_sided": 0.95
+  },
+  "rule": {
+    "go": {
+      "delta_a2_at_least": -0.01,
+      "delta_a1_above": 0.0
+    },
+    "undecided": {
+      "delta_a2_from": -0.03,
+      "delta_a2_below": -0.01,
+      "delta_a1_above": 0.0
+    },
+    "stop": "delta_a2 below -0.03, or delta_a1 at most 0",
+    "text": "points, not bounds; a recommendation for the user's ruling: go -> the full P2-03a with MS only (MS-F after MS passes A1 and A2); undecided -> the user rules with the bounds and the small-only entities; stop -> no full run, P2-03b keeps the 196 px front end",
+    "invalid": "no decision when a mechanism check fails or a delta is not evaluable"
+  },
+  "mechanism_checks": {
+    "cache": "M1 and M3 pass on every pilot episode (check_MS of P2-03a-2)",
+    "trial": "the registered P2-03a trial passed (M2 identical, M4 passes)",
+    "training": "t0 and t1 (seed 7) of both arms succeeded; a diverged training fails the check",
+    "pass_roots": "the round-0 and round-1 pass roots of both arms hold exactly the 50 training and selection episodes (no evaluation house)",
+    "scope_consistency": "the two scope audits of one arm and episode have equal final_memory_digest and trajectory_sha256"
+  },
+  "audit_split": "the evaluation houses are train-split episodes: the frozen run context's validation slot carries them with the train roots, and the node audit command names --manifest-split train (ops/p2/p2_03p_job.py); the command is otherwise the S3-03 one",
+  "compute_estimate": {
+    "episodes": 70,
+    "frames": 81022,
+    "share_of_full_cache_frames": 0.25,
+    "encode_gpu_hours": 1.0,
+    "write_and_check_ms_hours": 2.5,
+    "pass_cpu_hours": 50,
+    "training_wall_hours": 4,
+    "audits": 120,
+    "audit_cpu_hours": 28,
+    "host_hours": 15,
+    "disk_gib": 25,
+    "basis": "D-225-P3 item 8 and the 2026-12-06 disk amendment scaled by frames; the trial's rates replace it"
+  },
+  "outputs": {
+    "cache": "the P2-03a cache roots and work directories (shared, so a later full run keeps them)",
+    "runs": "<out>/runs/<arm> (an S3-03 run root)",
+    "jobs": "<out>/jobs/<arm>/<r0|r1|t0|t1|setup>/...",
+    "audits": "<out>/audits/<arm>/<scope>/<episode>/s7",
+    "steps": "<out>/steps/{cache,train,audit}.json",
+    "report": "results/p2_03a_pilot_<commit7>.json"
+  },
+  "merge_order": [
+    "arm",
+    "scope",
+    "episode_id"
+  ]
+}
