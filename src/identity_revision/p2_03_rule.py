@@ -46,6 +46,14 @@ CRITERIA = (
      "needs_82_1": False},
 )
 REPORTED_COMPARISONS = (("MS", "frozen"), ("MS", "MS-F"), ("MS-F", "frozen"))
+#: Where a row's metrics come from in one audit job's ``p2_job.json``: the first-paper report of the job's own scope
+#: (``first_paper.report[block][field]``) and the P2 diagnostics of that scope (``diagnostics[scope].analysis``).
+FIRST_PAPER_FIELDS = {"node_f1": ("node_prf1", "node_f1"), "identity_continuity": ("identity_continuity", "identity_continuity"),
+                      "missing_residual_rate": ("missing_residual_rate", "missing_residual_rate"),
+                      "false_retract_rate": ("false_retract_rate", "false_retract_rate"),
+                      "retrieval_success": ("retrieval_success", "retrieval_success")}
+P2_FIELDS = {"idf1": ("idf1", "idf1"), "b3_precision": ("b_cubed", "precision"), "b3_recall": ("b_cubed", "recall"),
+             "hc10": ("history_continuity", "hc10"), "hc_end": ("history_continuity", "hc_end")}
 
 
 class P2RuleError(ValueError):
@@ -55,6 +63,40 @@ class P2RuleError(ValueError):
 def _require(condition: bool, code: str) -> None:
     if not condition:
         raise P2RuleError(code)
+
+
+def rule_row(job: Mapping[str, Any]) -> dict[str, Any]:
+    """The rule row of one audit job (``ops/p2/p2_03_job.py``, kind audit): its scope's metrics, ``None`` when undefined.
+
+    Example: a job with ``scope`` "expanded" gives ``{"arm": "MS", "scope": "expanded", "episode_id": ..., "seed": 7,
+    "metrics": {"node_f1": report["node_prf1"]["node_f1"], ..., "idf1": diagnostics["expanded"]["analysis"]["idf1"]["idf1"],
+    ..., "small_only_entities": 14}, "final_memory_digest": ..., "trajectory_sha256": ...}``.
+    """
+
+    report = job["first_paper"]["report"]
+    analysis = job["diagnostics"][job["scope"]]["analysis"]
+    metrics: dict[str, Any] = {name: (report.get(block) or {}).get(field) for name, (block, field) in FIRST_PAPER_FIELDS.items()}
+    metrics.update({name: (analysis.get(block) or {}).get(field) for name, (block, field) in P2_FIELDS.items()})
+    small = job["diagnostics"].get("small_only_entities")
+    metrics["small_only_entities"] = None if small is None else int(small["small_only_total"])
+    _require(set(metrics) == set(METRICS), "row_metrics_differ_from_the_registered_list")
+    return {"arm": str(job["arm"]), "scope": str(job["scope"]), "episode_id": str(job["episode_id"]), "seed": int(job["seed"]),
+            "metrics": metrics, "final_memory_digest": job["first_paper"]["final_memory_digest"],
+            "trajectory_sha256": job["first_paper"]["trajectory_sha256"]}
+
+
+def scope_consistency(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """The scope changes no decision: both scopes of one (arm, episode, seed) end in the same memory and trajectory."""
+
+    runs: dict[tuple[str, str, int], dict[str, tuple[str, str]]] = {}
+    for row in rows:
+        key = (str(row["arm"]), str(row["episode_id"]), int(row["seed"]))
+        runs.setdefault(key, {})[str(row["scope"])] = (str(row["final_memory_digest"]), str(row["trajectory_sha256"]))
+    incomplete = sorted(f"{a}:{e}:{s}" for (a, e, s), scopes in runs.items() if set(scopes) != set(SCOPES))
+    differing = sorted(f"{a}:{e}:{s}" for (a, e, s), scopes in runs.items()
+                       if set(scopes) == set(SCOPES) and len(set(scopes.values())) != 1)
+    return {"runs": len(runs), "incomplete": incomplete, "differing": differing,
+            "identical": not incomplete and not differing}
 
 
 def per_house_table(rows: Sequence[Mapping[str, Any]], *, metric: str, scope: str) -> dict[str, dict[str, Any]]:
@@ -127,5 +169,5 @@ def evaluate(rows: Sequence[Mapping[str, Any]], *, expected_houses: int) -> dict
             "rule": "P2-03a passes if A1 and A2 hold (D-225-P3 item 7); A1 also needs 82-1, A2 does not"}
 
 
-__all__ = ["ARMS", "BOOTSTRAP", "CRITERIA", "METRICS", "P2RuleError", "SCHEMA_VERSION", "SCOPES", "SEEDS", "all_runs",
-           "comparison", "evaluate", "per_house_table"]
+__all__ = ["ARMS", "BOOTSTRAP", "CRITERIA", "FIRST_PAPER_FIELDS", "METRICS", "P2RuleError", "P2_FIELDS", "SCHEMA_VERSION",
+           "SCOPES", "SEEDS", "all_runs", "comparison", "evaluate", "per_house_table", "rule_row", "scope_consistency"]

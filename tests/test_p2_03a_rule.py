@@ -84,5 +84,35 @@ class Rule(unittest.TestCase):
             rule.evaluate(full + [{**full[0], "seed": 8}], expected_houses=len(HOUSES))
 
 
+def audit_job(arm: str, scope: str, *, node_f1: float, digest: str = "m1") -> dict:
+    analysis = {"idf1": {"idf1": 0.8}, "b_cubed": {"precision": 0.9, "recall": 0.7},
+                "history_continuity": {"hc10": 0.5, "hc_end": None}}
+    report = {"node_prf1": {"node_f1": node_f1}, "identity_continuity": {"identity_continuity": 0.2},
+              "missing_residual_rate": {"missing_residual_rate": 0.1}, "false_retract_rate": {"false_retract_rate": 0.0},
+              "retrieval_success": {"retrieval_success": None}}
+    return {"arm": arm, "scope": scope, "episode_id": "h1", "seed": 7,
+            "first_paper": {"report": report, "final_memory_digest": digest, "trajectory_sha256": "t1"},
+            "diagnostics": {"frozen": {"analysis": analysis}, "expanded": {"analysis": {**analysis, "idf1": {"idf1": 0.6}}},
+                            "small_only_entities": {"small_only_total": 3}}}
+
+
+class Rows(unittest.TestCase):
+    def test_rule_row_reads_the_jobs_own_scope(self):
+        row = rule.rule_row(audit_job("MS", "expanded", node_f1=0.7))
+        self.assertEqual(row["metrics"]["idf1"], 0.6)
+        self.assertEqual(row["metrics"]["node_f1"], 0.7)
+        self.assertIsNone(row["metrics"]["retrieval_success"])
+        self.assertEqual(row["metrics"]["small_only_entities"], 3)
+        self.assertEqual(rule.rule_row(audit_job("MS", "frozen", node_f1=0.7))["metrics"]["idf1"], 0.8)
+
+    def test_scope_consistency(self):
+        same = [rule.rule_row(audit_job("MS", s, node_f1=0.7)) for s in rule.SCOPES]
+        self.assertTrue(rule.scope_consistency(same)["identical"])
+        moved = [rule.rule_row(audit_job("MS", "frozen", node_f1=0.7)),
+                 rule.rule_row(audit_job("MS", "expanded", node_f1=0.7, digest="m2"))]
+        self.assertEqual(rule.scope_consistency(moved)["differing"], ["MS:h1:7"])
+        self.assertEqual(rule.scope_consistency(same[:1])["incomplete"], ["MS:h1:7"])
+
+
 if __name__ == "__main__":
     unittest.main()
