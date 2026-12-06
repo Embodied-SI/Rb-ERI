@@ -6371,9 +6371,12 @@ triggers a ruling, not a stop.
 - IdC does not move under any oracle, as expected under ruling 102-0 (a later MERGE earns no credit).
 - Open loop against closed loop (ruling 88): OL's node-F1 bound (+0.103) exceeds O's (+0.085); replaying from the
   repaired memory loses 0.018 node F1 against relabelling the frozen run.
-- Guard FRR rises under every variant with SPLIT: frozen 0.330, O 0.532, OS 0.617, OG 0.556 (OM 0.342). Hypothesis,
-  not checked: the oracle SPLIT closes the conflated entity with state `retracted` (D-021 rules, D-225-P item 6), and
-  the first-paper evaluator judges that closure as a retract. MRR: frozen 0.176, O 0.142, OS 0.235, OG 0.169.
+- Guard FRR rises under every variant with SPLIT: frozen 0.330, O 0.532, OS 0.617, OG 0.556 (OM 0.342); judged
+  retracts summed over the runs: 570 frozen, 1,305 O, 5,120 OS, 2,060 OG. FRR counts the runner's own RETRACT
+  decisions (`lean_teacher.false_retract_rate` over the receipt's existence decisions), not the oracle's closure of a
+  split record, so the runner itself retracts more after the repairs; where those retracts land is not checked.
+  (Corrected the same day: the first version of this entry guessed that the evaluator counted the closure.) MRR:
+  frozen 0.176, O 0.142, OS 0.235, OG 0.169.
 - SAM 2.1 (seed 7, 49 events; descriptive, outside the stop rule): frozen IDF1 0.724, O +0.263, OG +0.176; node F1
   0.523, O +0.176, OG +0.069; HC@10 0.090, O +0.708, OG +0.125.
 

@@ -3842,3 +3842,32 @@ opened once after P2-03a and P2-03b are frozen.
 - **Decision.** The user chose a 450 GiB data disk for the cloned instance (「450GB」, 2026-12-06), against the
   recommended 500 GiB; about 30 GiB headroom. If the estimate is short, jobs stop at the floor and resume after an
   expansion. Method, thresholds, rules and code are unchanged.
+
+### Ruling on 2026-12-06: check K after P2-02 (approved by the user)
+
+- **Reading.** P2-02e export (LOG-320, `060f3c2`): G1 to G3 pass; check K fails on G3 only. OG keeps 0.93 of the O
+  bound on IDF1, 0.64 on node F1 and 0.23 on HC@10 (0.46 on HC@end). By the registered P2-03b text the branch is B2.
+- **Ruling (as recommended).**
+  1. P2-03b runs branch B1 as registered: candidates from the OG symptoms (D-225-P item 6), teacher labels on
+     existing candidates only, the registered rule unchanged (learned − frozen IDF1 lower bound > 0 and point ≥ half
+     of the OG bound on the same memory; node F1 non-inferior by −0.02). Check K holds on both criteria of that rule.
+  2. HC@10 and HC@end are reported for P2-03b as descriptive readings; no history-continuity claim rests on B1.
+  3. A read-only diagnostic P2-02g comes first (descriptive, validation only, no threshold set from it, reviewable
+     commits under D-059):
+     - for every 102-0 event that O keeps and OG misses (at 10 frames or at the end), the condition that stopped the
+       OG repair: the object's records were not its lineages because OG did not split a conflated record; descriptor
+       cosine below 0.6; cosine at least 0.6 but neither `never_together` (shared frame, or centroids more than
+       1.0 m apart) nor `reborn` (states, birth and last-seen ticks); or the repair came after the 10-frame tick;
+     - where the extra RETRACT decisions under the SPLIT variants land (FRR 0.330 frozen, 0.532 O, 0.617 OS).
+  4. A candidate design for history continuity (the question of branch B2) needs its own ruling after P2-02g.
+- **Alternatives kept for the record.** B2 as registered (a new candidate design before any P2-03b, delaying the
+  SPLIT side, where the symptoms cover 0.93 of the IDF1 bound); stopping SPLIT/MERGE (not supported: G1 to G3 pass).
+- **Effects.** B1 needs the P2-03a result anyway, so the ruling adds no delay. The B1 claim is limited to conflation
+  repair measured by IDF1 and node F1; identity after moves stays open.
+- **Correction to the recommendation.** The recommendation estimated P2-02g at a few CPU-hours. The symptom inputs at
+  the repair tick (descriptor means, centroids, states, ticks of the OG memory) are not in the history logs, so the
+  HC part replays the OG jobs of the (house, seed) pairs with such events, with a probe that only reads and an
+  identity check against the released OG job (final memory digest and trajectory). At most the OG share of P2-02d:
+  about 29 CPU-hours (frozen stage 39.4 CPU-hours times the measured OG/frozen ratio 0.73), CPU only, on the clone
+  while P2-03a-1 fetches. The FRR part reads the history logs only.
+- **Approval.** The user, 2026-12-06: 「按推荐：B1 加诊断」.
