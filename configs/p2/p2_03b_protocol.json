@@ -145,5 +145,22 @@
       "encode": "one GPU process, data-loader workers = the CPU worker count, crops of consecutive frames batched",
       "seal": "CPU pool over episodes, one torch thread each"
     }
+  },
+  "p2_02i": {
+    "constants": {
+      "schema_version": "p2-02i-reading-v1",
+      "window_ticks": 10,
+      "cells": ["FP-R0", "FP-R1", "FP-R2", "CP-R0", "CP-R1", "CP-R2"],
+      "tau_grid": [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9],
+      "baseline_cell": "FP-R0",
+      "baseline_tau": 0.6,
+      "minimum_gain": 0.1,
+      "instance_cell": "CP-R1",
+      "s1_exclude_same_min": 0.5,
+      "s1_keep_different_min": 0.8
+    },
+    "runs": "the frozen memory of P2-dev, seed 7, in the observe arm with the P2-02i reading hook: instance by replaying the P2-02 P2-dev frozen jobs, SAM 2.1 by new frozen replays (configuration 2) from T3 train/sam2_cache/ for the usable P2-dev episodes; C side files of P2-dev per front end",
+    "events": "ruling 102-0 events of the run (object, tick, reappearance key)",
+    "outputs": "<out>/p2-02i/<front end>/<episode>/reading.json.gz; the report exports results/p2_02i_<commit7>.json"
   }
 }
