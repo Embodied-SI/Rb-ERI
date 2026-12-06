@@ -698,7 +698,7 @@ per-job receipts; nothing reads T1 `test/*` or T2 `s3-05-run/*`):
 | P2-02d oracle runs | P2-02c | O, OS, OM, OG per (episode, seed); OL from the frozen logs; SAM 2.1 and P2-dev readings per Q5 | all job receipts |
 | P2-02e report | P2-02d | `results/p2_02_*_<commit>.json` | stop rule and check K evaluated as registered; then a user decision on P2-03 |
 | P2-03a-0 code | D-225-P3 approved (done 2026-12-06); new files only | small-fragment cache builder and merger with a new seal; runner and training wrappers on the `dea8c20` worktree; evaluator scope switch through the P2 observer; tests for M1 to M3 | review approved by the user (D-059) (done 2026-12-06; merged into `main` at `3439985`) |
-| P2-03a-1 fetch | P2-03a-0 reviewed; data disk ≥ 300 GB or P2-02 outputs exported and freed | the remaining T3 train episodes (raw, instance cache, geometry) | digest receipts |
+| P2-03a-1 fetch | P2-03a-0 reviewed; P2-02 ended; data disk 450 GiB (peak use about 400 GiB, D-225-P3 disk amendment) | the remaining T3 train episodes (raw, instance cache, geometry) | digest receipts |
 | P2-03a-2 cache | P2-03a-1 | MS cache for T3 train and T1 validation (GPU crop passes); MS-F cache | M1 and M3 pass on every episode |
 | P2-03a-3 trial | P2-03a-2 | M2 replay on one validation episode; M4 one train episode end to end | M2 identical; timing receipt |
 | P2-03a-4 train | P2-03a-3 | MS and MS-F cost heads, rounds r0 and r1, 5 seeds | training receipts with per-epoch loss terms |

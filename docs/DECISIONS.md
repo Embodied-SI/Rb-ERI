@@ -3826,3 +3826,19 @@ opened once after P2-03a and P2-03b are frozen.
   6. The frozen arm is re-audited on the frozen cache with the released heads, for the expanded scope and the P2
      diagnostics.
 - **Approval.** The user, 2026-12-06: 「审核通过，合入」.
+
+### Amendment on 2026-12-06: P2-03a disk estimate (item 8)
+
+- **Correction.** Item 8 counted only the fetch ("about 100 GB more") and missed the two caches that P2-03a-2 writes.
+  `ops/p2/p2_03_cache.py` writes MS and MS-F as full frozen-format caches (every frame rewritten, gzip JSON with both
+  descriptor sets per fragment), and the cache step passes only when both are complete on disk.
+- **Basis (measured on the AutoDL data disk, 2026-12-06).** Used 92 GiB. The 60 P2-dev train episodes take 18 GiB raw
+  and 15 GiB frozen instance cache (about 0.55 GiB per episode, consistent with 129 GiB for the 252 T3 episodes).
+  Train-06630: 808 frames, 8,260 fragments, about 22 KB per fragment compressed, almost all descriptors. Small regions
+  add about 23 % fragments (164,641 regions in [64, 196) on P2-dev).
+- **Estimate.** Fetch of the other 192 T3 episodes about 106 GiB; MS cache (T3 train and T1 validation) about 90 GiB;
+  MS-F about 90 GiB; small-fragment descriptors about 7 GiB; passes, training, 1,290 audits and the M2 strip cache
+  about 15 GiB. About 310 GiB new, peak about 400 GiB, plus the 20 GiB `--min-free-gib` floor.
+- **Decision.** The user chose a 450 GiB data disk for the cloned instance (「450GB」, 2026-12-06), against the
+  recommended 500 GiB; about 30 GiB headroom. If the estimate is short, jobs stop at the floor and resume after an
+  expansion. Method, thresholds, rules and code are unchanged.
