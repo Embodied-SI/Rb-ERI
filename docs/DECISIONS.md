@@ -4336,3 +4336,24 @@ opened once after P2-03a and P2-03b are frozen.
 - **Alternatives not taken.** (B) add a stage column to the existing table; (C) leave section 10 as it was.
 - **Effects.** Documentation only. No threshold, rule, split, budget, compute estimate or code changes; D-225-P,
   D-225-P3, P2-03a-P and P2-03b-P are unchanged. PLAN Section 10.1 keeps its heading and anchor.
+
+### Amendment on 2026-12-07: P2-02i reports views available at the repair tick (approved by the user)
+
+- **The user's idea (2026-12-07).** 「因为余弦不够高有可能是第二次碰到的时候的视角问题只能看到一部分所以余弦很低，所以往后看几
+  帧……如果几帧里面发现可以就重新接受」. This is the HC-M candidate of P2-03b-P item 5 with the cell CP-R1: the best
+  single view of the young record against the old record's mean, accepted by a later MERGE.
+- **Finding.** Repairs run only at the deduplication ticks (every 10 frames), and HC@10 is judged at t + 10
+  (`p2_02_errors.analyse_run`). A record holding an event's reappearance key therefore has between about 2 and 10
+  frames of views at the last repair tick in [t, t + 10], set by the phase of t; with t on a repair tick the record is
+  checked twice, with 1 and 11 frames. P2-02h scored the best view over all 11 offsets k = 0..10, so it assumed the
+  full window and is optimistic on this point. P2-02i already scores only the views held at each repair tick.
+- **Ruling.** The user, 2026-12-07: 「加报告列」 (option A).
+  1. P2-02i (P2-03b-P item 13 (a)) adds a reported breakdown. Per ruling 102-0 event, at the last repair tick r in
+     [t, t + 10]: `views_held`, the number of distinct frames of evidence of the record holding the reappearance key
+     from t to r; `frames_elapsed` = r − t + 1. Recall(τ*) and FA_x(τ*) of each front end's carried cell and of the
+     baseline FP-R0 at 0.60 are reported in the bins 1, 2 to 3, 4 to 6, 7 to 11 of each quantity, with event counts.
+  2. Descriptive only: no threshold, cell rule, young window (`hc_young_max_age_ticks` 10) or repair cadence changes.
+     Whether to widen the young window (option B) or to check young records at every frame (option C) is decided after
+     the P2-02i report, within P2-S2 and before its freeze record; this breakdown is the evidence for that decision.
+- **Effects.** One reported table in the P2-02i export; no extra replay or compute. The code change goes into the
+  P2-02i reading module of P2-03b-0 and is reviewed with it (D-059).
