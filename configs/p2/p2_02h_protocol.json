@@ -1,0 +1,47 @@
+{
+  "schema_version": "p2-02h-gallery-v1",
+  "decision": "DECISIONS, ruling of 2026-12-07 and section P2-02h (proposed 2026-12-07; reviewed with the code)",
+  "sample": {
+    "reading": "p2_dev/instance",
+    "seed": 7,
+    "variant": "frozen",
+    "episodes": 60,
+    "events": 91,
+    "excluded_episodes": [],
+    "note": "train-06346 is kept: its P2-01 exclusion concerned recomputing full-frame descriptors; P2-02h reads them from the sealed cache"
+  },
+  "query_offsets": 10,
+  "gallery_cap": 8,
+  "gallery_min_gap": 10,
+  "covisible_competitors": "a competitor with a view in a frame that holds a view of Q_k is not eligible at k",
+  "descriptors": ["FP", "CP"],
+  "rules": ["R0", "R1", "R2"],
+  "classes": ["same_type", "other_type", "structural"],
+  "cross_classes": ["other_type", "structural"],
+  "tau_grid": [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9],
+  "stratum_split_px": 392,
+  "baseline": {"cell": "FP-R0", "tau": 0.6},
+  "minimum_gain": 0.1,
+  "score_decimals": 6,
+  "bootstrap": {
+    "iterations": 10000,
+    "seed": 20261205,
+    "confidence_one_sided": 0.95,
+    "cluster": "house_one_episode_per_house"
+  },
+  "mechanism_checks": {
+    "K1": "every pre-move key of X is a cached view of X before t, and the reappearance key a view of X at t; any failure stops the report",
+    "K2": "every episode's cache seal verifies; every cached frame digest equals the P2-02 history's at that tick; the public frame bytes reproduce the digest of every frame read for crops",
+    "K3": "crop-floor fallbacks to F reported per size bin"
+  },
+  "inputs": {
+    "p2_02_protocol": "configs/p2/p2_02_protocol.json",
+    "p2_01_protocol": "configs/p2/p2_01_protocol.json (DINOv2 ViT-B/14 registry and crop constants)"
+  },
+  "workers": {
+    "gpu_processes": 1,
+    "data_loader_workers": "vCPU - 2",
+    "plan_workers": "min(vCPU - 2, memory cap)",
+    "score_workers": "min(vCPU - 2, memory cap)"
+  }
+}
