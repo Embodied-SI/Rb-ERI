@@ -3689,3 +3689,23 @@
 - **Approval.** The user, 2026-12-06: 「批准 E1 按 A 修改：最低余弦 ≥ 0.999 且至少 99.5% 的片段 ≥ 0.9999，记入
   DECISIONS，然后跑 P2-01。」 Alternatives offered: renting an RTX 5090 to retry the registered rule; recording P2-01
   as not passed.
+
+### Amendment on 2026-12-06: one P2-dev episode excluded after the E1 running guard (approved by the user)
+
+- **Reading that prompted it.** P2-01c (code `d7840c3`) completed 59 of the 60 P2-dev episodes. The encode phase of
+  `procthor10k-0.1.2-train-06346` stopped at the running guard: minimum cosine 0.998606 at fragment `0027:3`, below
+  the 0.999 floor. A diagnostic rerun over all 12,058 admitted fragments of that episode found 2 fragments below
+  0.999 (`0027:3` 0.998606 and `0130:5` 0.998936, both in bin R3, 4,260 and 2,468 px), and 12 below 0.9999
+  (share at 0.9999: 0.9990). The values are identical at batch sizes 64 and 1, so they are a fixed difference
+  between this GPU and the cache GPU, as in the trial. R3 fragments are not anchors of the pass rule but can be
+  positives or negatives of S1 and S2 anchors.
+- **Ruling.** The episode is excluded and listed in the P2-01d export (`excluded_episodes`); no episode is drawn in its
+  place. The report uses the 59 remaining houses, all of whose compared fragments meet the 0.999 floor. The
+  exclusion is registered in `configs/p2/p2_01_protocol.json`; the report accepts it only for an episode whose
+  receipts show the E1 running failure, and still refuses any other incomplete episode.
+- **Disclosure.** The exclusion was decided after the failure was seen, but before any P2-01 separation was merged or
+  read; it depends on the reproduction check alone, not on the episode's separations. The bin and house minima of
+  the pass rule (1,000 anchors, 30 houses per bin) are unchanged and are applied to 59 houses.
+- **Approval.** The user, 2026-12-06: 「排除 06346（推荐）」. Alternatives offered: lowering the running floor to 0.998 for
+  all 60 episodes (a full P2-01 rerun at a new commit, about 3 to 4 hours); stopping P2-01 without a report as the
+  rule was written.

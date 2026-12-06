@@ -148,6 +148,17 @@
     "running_guard": "later episodes stop the run only below minimum_cosine; their tight share is reported",
     "amended": "2026-12-06, D-225-P correction; registered rule was every cosine >= 0.9999"
   },
+  "excluded_episodes": [
+    {
+      "episode_id": "procthor10k-0.1.2-train-06346",
+      "check": "check E1 running floor (minimum cosine 0.999)",
+      "minimum_cosine": 0.998606,
+      "worst_fragment": "0027:3",
+      "reading": "2 of 12,058 admitted fragments below 0.999, both in R3; tight share 0.9990; the same value at batch sizes 64 and 1",
+      "replacement": "none",
+      "approved": "2026-12-06, user: 「排除 06346（推荐）」 (option A); D-225-P amendment"
+    }
+  ],
   "workers": {
     "gpu_processes": 1,
     "data_loader_workers": "vCPU - 2",

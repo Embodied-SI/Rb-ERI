@@ -10,7 +10,9 @@ Step IDs (docs/PLAN.md section 10) and their subcommands:
                       process, data-loader workers = vCPU - 2), score (CPU pool over episodes); refuses to start
                       unless trial.json records E1 passed at the same commit
   P2-01d  report      merge the episodes in sorted order, the item-6 tables, the item-7 pass rule, descriptive
-                      outputs; writes --export (e.g. results/p2_01_separability_<commit>.json)
+                      outputs; writes --export (e.g. results/p2_01_separability_<commit>.json); an episode listed
+                      in the protocol's ``excluded_episodes`` (approved by the user after the E1 running check
+                      stopped it) is left out and listed, with no replacement
 
 Input/output example (one episode, phase outputs under <out>/episodes/<episode>/):
   regions.json.gz   {"episode_id", "frames": 1161, "regions": [{"ref": "0012:7", "frame": 12, "object": "Mug|2|1|0",
@@ -643,11 +645,40 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0 if run_log["complete"] else 1
 
 
+E1_RUNNING_FAILURE = "E1 running check failed"
+
+
+def registered_exclusions(protocol: dict[str, Any], episodes: list[str], out: Path) -> list[dict[str, Any]]:
+    """The protocol's ``excluded_episodes`` that apply here, each checked against its own receipts.
+
+    An exclusion is accepted only for a sampled episode whose regions phase succeeded and whose encode receipt failed
+    with the E1 running check; every other incomplete episode still refuses the report, and an exclusion of a complete
+    episode is refused too.  No episode is drawn in its place.
+    """
+
+    rows = []
+    for entry in protocol.get("excluded_episodes", []):
+        episode = entry["episode_id"]
+        if episode not in episodes:
+            continue
+        receipt_path = out / episode / "encode_receipt.json"
+        receipt = common.load_json(receipt_path) if receipt_path.is_file() else {}
+        if not _phase_done(out / episode, "regions") or receipt.get("status") != "failed" \
+                or not str(receipt.get("detail", "")).startswith(E1_RUNNING_FAILURE):
+            raise common.EntryRefusal(f"{episode} is excluded for check E1, but its receipts do not show an E1 running failure")
+        rows.append({**entry, "encode_receipt": {"code_commit": receipt["code_commit"],
+                                                  "detail": str(receipt["detail"]).split(" | ")[0]}})
+    return rows
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     protocol = load_protocol()
     state = common.code_state()
-    episodes, frames = sample(protocol, extended=args.extended)
+    sampled_episodes, frames = sample(protocol, extended=args.extended)
     out = Path(args.out) / "episodes"
+    excluded = registered_exclusions(protocol, sampled_episodes, out)
+    excluded_ids = {row["episode_id"] for row in excluded}
+    episodes = [e for e in sampled_episodes if e not in excluded_ids]
     missing = [e for e in episodes if not all(_phase_done(out / e, phase) for phase in PHASES)]
     if missing:
         raise common.EntryRefusal(f"{len(missing)} episodes incomplete (first: {missing[0]}); the report merges complete runs only")
@@ -686,7 +717,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         "schema_version": core.SCHEMA_VERSION, "step": "P2-01d", "decision_record": "D-225-P section P2-01",
         "code": state, "run_commit": sorted(commits)[0], "written_utc": common.utc_now(),
         "protocol_sha256": common.file_sha256(PROTOCOL_PATH), "extended": args.extended,
-        "episodes": sorted(episodes), "frames": sum(frames.values()), "merge_order": "episode ID",
+        "episodes": sorted(episodes), "frames": sum(frames[e] for e in episodes), "merge_order": "episode ID",
+        "sampled_episodes": len(sampled_episodes), "excluded_episodes": excluded,
         "pass_rule": decision, "tables": summary_tables,
         "context_leakage": ep.leakage_summary(cols.anchor_groups(columns_by_house, anchors_by_house), leakage),
         "pose_difference": cols.pose_summary(columns_by_house),
@@ -696,7 +728,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         "status": {"implemented": True, "verified_by": "unit tests on synthetic fixtures; the run itself is the reading"},
     }
     common.write_json(args.export, report)
-    say(f"decision: {decision['decision']['outcome']} (passing bins {decision['passing_bins']}); wrote {args.export}")
+    say(f"decision: {decision['decision']['outcome']} (passing bins {decision['passing_bins']}); {len(episodes)} of "
+        f"{len(sampled_episodes)} episodes ({len(excluded)} excluded); wrote {args.export}")
     return 0
 
 

@@ -1,6 +1,6 @@
 """P2-01 entry point (D-225-P P2-01; PLAN section 10 steps P2-01a to P2-01d) on small synthetic fixtures.
 
-Covers the read boundary and the P2-dev list (on the committed manifest and raw report: 60 episodes, 69,673 frames),
+Covers the read boundary and the P2-dev list (on the committed manifest and raw report: 60 episodes, 69,613 frames),
 the protocol file, region rows from one synthetic frame (admission by recomputed mask digest, bins, border, depth
 rule, counts), crop inputs, the pooling half of the encoder, batched frame groups, the columnar tables (equal to
 ``p2_01_core.summarise_rows``), the score phase on a synthetic episode directory and the resume rules.  CPU only.
@@ -83,6 +83,35 @@ class Protocol(unittest.TestCase):
         changed["pairs"]["minimum_frame_gap"] = 5
         with self.assertRaises(core.P2SeparabilityError):
             core.validate_protocol(changed)
+
+    def test_registered_exclusions_need_an_e1_running_failure(self):
+        excluded = sep.load_protocol()["excluded_episodes"]
+        self.assertEqual([row["episode_id"] for row in excluded], ["procthor10k-0.1.2-train-06346"])
+
+        def episode(out: Path, name: str, encode: dict | None) -> None:
+            folder = out / name
+            folder.mkdir(parents=True)
+            (folder / "regions.json.gz").write_bytes(b"r")
+            common.write_json(folder / "regions_receipt.json", {"status": "succeeded", "code_commit": "abc",
+                                                                "outputs": {"regions.json.gz": common.file_sha256(folder / "regions.json.gz")}})
+            if encode is not None:
+                common.write_json(folder / "encode_receipt.json", {"code_commit": "abc", **encode})
+
+        e1_failure = {"status": "failed", "detail": "E1 running check failed: minimum cosine 0.998606 at 0027:3 | Traceback"}
+        protocol = {"excluded_episodes": [{"episode_id": "h2", "check": "E1"}, {"episode_id": "h9", "check": "E1"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            episode(out, "h1", {"status": "succeeded"})
+            episode(out, "h2", e1_failure)
+            rows = sep.registered_exclusions(protocol, ["h1", "h2"], out)  # h9 is not sampled here: ignored
+            self.assertEqual([row["episode_id"] for row in rows], ["h2"])
+            self.assertEqual(rows[0]["encode_receipt"]["detail"], "E1 running check failed: minimum cosine 0.998606 at 0027:3")
+            with self.assertRaises(common.EntryRefusal):  # a complete (or otherwise failed) episode cannot be excluded
+                sep.registered_exclusions({"excluded_episodes": [{"episode_id": "h1"}]}, ["h1", "h2"], out)
+            episode(out, "h3", {"status": "failed", "detail": "ValueError: frames: cache 808"})
+            with self.assertRaises(common.EntryRefusal):
+                sep.registered_exclusions({"excluded_episodes": [{"episode_id": "h3"}]}, ["h3"], out)
+            self.assertEqual(sep.registered_exclusions({}, ["h1", "h2"], out), [])
 
     def test_fetch_list_prints_three_kinds_for_sixty_episodes(self):
         buffer = io.StringIO()
