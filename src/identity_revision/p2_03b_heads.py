@@ -426,14 +426,35 @@ def imitation(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequence
     return report
 
 
-def _predict(payload: Mapping[str, Any], x: np.ndarray) -> list[float]:
+def _logits(payload: Mapping[str, Any], x: np.ndarray) -> Any:
     import torch
 
     model = build_head(len(payload["fields"]), seed=payload["seed"], name=payload["seed_name"])
     _state_from_json(model, payload["state"])
     model.eval()
     with torch.no_grad():
-        return torch.sigmoid(model(torch.tensor(encode(x, payload["encoding"]), dtype=torch.float32)).reshape(-1)).tolist()
+        return model(torch.tensor(encode(x, payload["encoding"]), dtype=torch.float32)).reshape(-1)
+
+
+def _predict(payload: Mapping[str, Any], x: np.ndarray) -> list[float]:
+    import torch
+
+    return torch.sigmoid(_logits(payload, x)).tolist()
+
+
+def held_out_loss(payload: Mapping[str, Any], groups: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """One trained head's mean BCE (its own pos_weight) on the label rows of ``groups``: the item-11 reading r1 - r0
+    compares it on the selection houses' r0 and r1 rows (the open- and closed-loop gap)."""
+
+    import torch
+
+    rows = table(groups, payload["head_set"], payload["head"], target=payload["target"])
+    if rows["y"].shape[0] == 0:
+        return {"rows": 0, "loss": None}
+    loss = torch.nn.functional.binary_cross_entropy_with_logits(
+        _logits(payload, rows["x"]), torch.tensor(rows["y"], dtype=torch.float32),
+        pos_weight=torch.tensor([payload["pos_weight"]], dtype=torch.float32))
+    return {"rows": int(rows["y"].shape[0]), "positives": int(rows["y"].sum()), "loss": float(loss)}
 
 
 def split_groups(groups: Iterable[Mapping[str, Any]], *, train_houses: Iterable[str], select_houses: Iterable[str]
@@ -455,5 +476,5 @@ def split_groups(groups: Iterable[Mapping[str, Any]], *, train_houses: Iterable[
 
 __all__ = ["EPOCHS", "HEADS", "HEAD_TYPES", "P2HeadsError", "SCHEMA_VERSION", "SEEDS", "Scorer", "build_head",
            "class_balanced_agreement", "columns", "coverage", "encode", "encoding_statistics", "groups_from_outputs",
-           "head_of", "imitation", "imitation_status", "learning_rate", "recipe", "split_groups", "table", "train_head",
+           "head_of", "held_out_loss", "imitation", "imitation_status", "learning_rate", "recipe", "split_groups", "table", "train_head",
            "train_head_set", "validate_protocol"]

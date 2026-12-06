@@ -130,6 +130,13 @@ class Training(unittest.TestCase):
         with self.assertRaises(heads.P2HeadsError):
             scorer([row("h", "hc_m", signal=0.9)])
 
+    def test_held_out_loss_equals_the_selection_loss_of_the_kept_epoch(self) -> None:
+        payload = heads.train_head(self.train, self.select, head_set="B1", head="merge", seed=7, epochs=4)
+        reading = heads.held_out_loss(payload, self.select)
+        self.assertAlmostEqual(reading["loss"], payload["epochs"][payload["best_epoch"]]["select_loss"], places=5)
+        self.assertEqual(reading["rows"], payload["rows"]["select"])
+        self.assertEqual(heads.held_out_loss(payload, [])["loss"], None)
+
     def test_single_class_and_house_split_are_refused(self) -> None:
         one = [group("t0", 10, [row("a", "split", signal=0.5)], set())]
         with self.assertRaises(heads.P2HeadsError):
