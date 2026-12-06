@@ -3871,3 +3871,23 @@ opened once after P2-03a and P2-03b are frozen.
   about 29 CPU-hours (frozen stage 39.4 CPU-hours times the measured OG/frozen ratio 0.73), CPU only, on the clone
   while P2-03a-1 fetches. The FRR part reads the history logs only.
 - **Approval.** The user, 2026-12-06: 「按推荐：B1 加诊断」.
+
+### Review on 2026-12-06: P2-02g code (approved by the user)
+
+- **Code.** Branch `claude/p2-02g`, commits `da0ae36` (probe module `src/identity_revision/p2_02g_probe.py`, 14 tests)
+  and `06a1cb1` (job wrapper `ops/p2/p2_02g_job.py`, stage entry `ops/p2/p2_02g.py`, 4 tests), merged into `main` at
+  `ceee434`. New files only; no P2-02 code changes; 181 P2 tests pass.
+- **Implementation choices the ruling text did not pin, accepted with the review.**
+  1. The probe wraps `Observer._repair` and the OG functions `split_symptoms`, `merge_groups` and `merge_symptoms`,
+     returns their results unchanged, and records only the moved objects that already have a 102-0 event. Each probed
+     replay must equal its released OG job in the final memory digest, trajectory, history-continuity totals,
+     per-event rows and oracle summary; otherwise the run stops with exit 3.
+  2. The symptom numbers are re-derived (`split_detail`, `merge_detail`); a record whose re-derived symptoms differ
+     from the oracle's is counted, and the report passes only with none.
+  3. An event is attributed at the last probed deduplication tick within the horizon (10 frames, or the end), to the
+     first failing condition: reappearance record not committed or not an X lineage; no pre-move lineage; cosine
+     below 0.6; cosine at least 0.6 without `never_together` or `reborn` (the failing parts named).
+  4. RETRACT atoms are classed by target origin (SPLIT successor, split-closed record, MERGE canonical, untouched) from
+     the released history logs; which of them were false is not available per atom.
+  5. Instance front end only (the primary reading); SAM 2.1 is not probed.
+- **Approval.** The user, 2026-12-06: 「审核通过，合入」.
