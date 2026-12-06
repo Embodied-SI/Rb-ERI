@@ -102,5 +102,48 @@
       "pass": 0.99,
       "partial": 0.95
     }
+  },
+  "side": {
+    "constants": {
+      "schema_version": "p2-03b-side-v1",
+      "min_crop_pixels": 196,
+      "statuses": ["crop", "full_frame", "small", "small_ms", "refused"],
+      "front_ends": ["instance", "sam2"],
+      "raw_width": 768,
+      "projected_width": 128
+    },
+    "rule": "one crop pass (P2-01 item 4) for every fragment of at least 196 px whose crop window is smaller than the frame; C = F for full-frame windows, fragments below 196 px and crops the pooling floor refused; under the MS memory small fragments keep their MS-cache C; C·P through the front end's frozen ReID head",
+    "episodes": "results/vsmt_lean_s3_03_inputs_10f7013.json",
+    "splits": {
+      "train": "episodes.<front end>.train of the episodes file (instance 252, SAM 2.1 249); training and selection houses",
+      "validation": "episodes.<front end>.validation of the episodes file (43)",
+      "p2_dev": "the 60 P2-dev episodes of the P2-02 protocol, read from the train roots"
+    },
+    "restore": {
+      "raw": {
+        "train": "vsmt_outputs/s3-02-3f6ef1d/train",
+        "validation": "vsmt_outputs/s3-02-3f6ef1d/validation"
+      },
+      "cache": {
+        "instance": {
+          "train": "vsmt_caches/s3-02-instance-3f6ef1d/train",
+          "validation": "vsmt_caches/s3-02-instance-3f6ef1d/validation"
+        },
+        "sam2": {
+          "train": "vsmt_caches/s3-02-sam2-3f6ef1d/train",
+          "validation": "vsmt_caches/s3-02-sam2-3f6ef1d/validation"
+        }
+      },
+      "reid": {
+        "instance": "vsmt_private/lean-s1-04-diagnostics-oracle-caa50c7/reid_head_vitb14.json",
+        "sam2": "vsmt_private/exports/reid_head_vitb14_154776d.json"
+      }
+    },
+    "outputs": "<out>/side/<front end>/<split>/<episode>/side.npz, with plan.json.gz, f.npz, c.npz and one receipt per phase",
+    "workers": {
+      "plan": "CPU pool over episodes, min(vCPU, (RAM - 8 GiB) / 1.5 GiB)",
+      "encode": "one GPU process, data-loader workers = the CPU worker count, crops of consecutive frames batched",
+      "seal": "CPU pool over episodes, one torch thread each"
+    }
   }
 }
