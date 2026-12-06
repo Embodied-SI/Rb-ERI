@@ -1,0 +1,93 @@
+{
+  "schema_version": "p2-03a-protocol-v1",
+  "decision": "D-225-P3 (approved 2026-12-06), section P2-03a; read with D-225 and D-225-P",
+  "status": "planned: code delivered in P2-03a-0, reviewed by the user before any run (D-059)",
+  "frozen": {
+    "commit": "dea8c20f58144882752f2bc3936b87fd6568ef45",
+    "commit_role": "S3-04 freeze commit; cache reader, runner, teacher, node audit and S3-03 training run from a clean detached worktree of it",
+    "s3_03_manifest": "ops/vsmt/s3_03_manifest.py",
+    "node_audit": "ops/vsmt/lean_s2_05_node_audit.py",
+    "arm": "VSMT-lean",
+    "descriptor": "reid_projection:vitb14",
+    "mask_source": "simulator_instance_masks",
+    "config_index": 8,
+    "config": {"tau_r": 0.8},
+    "selection_record": "results/vsmt_lean_s3_04_selection_instance_dea8c20.json",
+    "heads_file": "weights_grouped.json",
+    "dedup_period_ticks": 10,
+    "train_threads": 1,
+    "elu_p_values": "registered S0-05 values for simulator_instance_masks (lean_arms.elu_p_fitted), which at dea8c20 are the S3-03 refit (ruling 104-1 1b, registered in place 2026-10-05); round 0 of every variant runs ELU-P with the values S3-03 ran; no calibration pass and no refit on the MS caches (the D-225-P3 item 8 compute plan has none)"
+  },
+  "admission": {
+    "floor_px": 64,
+    "frozen_floor_px": 196,
+    "cap_per_frame": 64,
+    "variants": {"MS": "small fragments described by crop re-encoding C (arm Rb-ERI-MS)",
+                 "MS-F": "the same admitted fragments described by floor-free full-frame pooling F (ablation, Q4)"},
+    "encoder_guard": {"rule": "per episode, floor-free full-frame pooling of the encoder reproduces the cached descriptor of every frozen fragment of the encoded frames (E1 of D-225-P, both descriptor sets); the encode phase fails below the guard",
+                      "minimum_cosine_guard": 0.99,
+                      "reported": "the full E1 reading (minimum cosine, share >= 0.9999) per set; P2-01's running floor 0.999 is reported, not applied"}
+  },
+  "seeds": [7, 19, 31, 43, 59],
+  "arms": {
+    "MS": {"cache": "MS", "heads": "trained here, P2-03a-4"},
+    "MS-F": {"cache": "MS-F", "heads": "trained here, P2-03a-4"},
+    "frozen": {"cache": "frozen", "heads": "released S3-03 round-1 heads (T0)"}
+  },
+  "scopes": {"frozen": 196, "expanded": 64},
+  "mechanism_checks": {
+    "M1": "every episode of both caches: the >= 196 px fragments equal the frozen cache in every field but fragment_id, masks equal, and the stripped frame serialises to the frozen frame's bytes",
+    "M2": {"episode": "procthor10k-0.1.2-train-00269", "set": "validation", "seed": 7, "scope": "frozen",
+           "rule": "the P2-03a audit job on the MS cache with every small fragment removed reproduces the S3-03 audit (node_audit.comparable_metrics, every field, final_memory_digest included)",
+           "reference": "<t2 dest>/vsmt_private/s3-03-run/instance/audit/VSMT-lean-c08-s7/procthor10k-0.1.2-train-00269/VSMT-lean/node_audit.json"},
+    "M3": "every episode of both caches: every cached mask is one whole registered label region of the private instance image",
+    "M4": {"episode": "procthor10k-0.1.2-train-06630", "set": "train",
+           "rule": "the cache phases of both variants, one round-0 pass and one round-1-shaped pass (released seed-7 heads) on the MS cache, timings and peak memory; predicted CPU-hours, GPU-hours and disk"},
+    "scope_consistency": "the frozen-scope and expanded-scope audits of one (arm, episode, seed) have the same final_memory_digest and trajectory_sha256 (the scope changes no decision)"
+  },
+  "rule": {"module": "identity_revision.p2_03_rule", "bootstrap": {"iterations": 10000, "seed": 20261205, "confidence_one_sided": 0.95},
+           "A1": "expanded-scope node F1, MS - frozen, two-level lower bound > 0 and 82-1",
+           "A2": "frozen-scope node F1, MS - frozen, two-level lower bound > -0.02"},
+  "workers": {"reserve_vcpu": 2, "reserve_gib": 8.0,
+              "per_worker_gib": {"plan": 2.0, "write": 3.0, "pass": 4.0, "audit": 4.0, "train": 24.0},
+              "rule": "min(vCPU - 2, floor((cgroup memory.max - 8 GiB) / per worker)); per worker = max(registered value, the trial's measured peak); trainings run one process each with one thread, as S3-03"},
+  "inputs": {
+    "episodes": "results/vsmt_lean_s3_03_inputs_10f7013.json",
+    "episodes_rule": "episodes.instance.train (252) and episodes.instance.validation (43), as S3-03 used them",
+    "restore": {
+      "raw": {"train": "vsmt_outputs/s3-02-3f6ef1d/train", "validation": "vsmt_outputs/s3-02-3f6ef1d/validation"},
+      "geometry": {"train": "vsmt_private/s3-02-geometry-3f6ef1d/train", "validation": "vsmt_private/s3-02-geometry-3f6ef1d/validation"},
+      "cache": {"train": "vsmt_caches/s3-02-instance-3f6ef1d/train", "validation": "vsmt_caches/s3-02-instance-3f6ef1d/validation"},
+      "reid": "vsmt_private/lean-s1-04-diagnostics-oracle-caa50c7/reid_head_vitb14.json",
+      "released_run_root": "vsmt_private/s3-03-run",
+      "s3_03_run_t2": "vsmt_private/s3-03-run"
+    },
+    "fetch": {
+      "T3": {"repo": "Embodied-SI/Rb-ERI-s3-train", "repo_type": "dataset", "revision": "d0396685929460b65496883b6007df5f6f23c0c9",
+             "split": "train", "kinds": ["raw", "instance_cache", "geometry"]},
+      "already_on_disk": "T1 validation, T0 weights, the ReID head and T2 (P2-02 inputs); the 60 P2-dev train episodes (P2-01 inputs)"
+    },
+    "dinov2": {
+      "registry": "configs/vsmt/lean_s1_assets_capacity_v2.json",
+      "repository_asset_id": "dinov2_repository",
+      "repository_commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+      "checkpoints": {
+        "vits14": {"asset_id": "dinov2_vit_s14_checkpoint", "sha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9", "bytes": 88283115,
+                   "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_pretrain.pth"},
+        "vitb14": {"asset_id": "dinov2_vit_b14_checkpoint", "sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73", "bytes": 346378731,
+                   "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitb14/dinov2_vitb14_pretrain.pth"}
+      },
+      "why_both": "a cache fragment carries both descriptor sets (lean_frontend_cache.DESCRIPTOR_SETS); the runner reads vitb14 only, vits14 is filled by the same scheme so the frame format holds"
+    }
+  },
+  "outputs": {
+    "caches": "p2_caches/p2-03a/<variant>/<split>/<episode>",
+    "stripped_cache": "p2_caches/p2-03a/MS-stripped/validation/<episode>",
+    "work": "<out>/cache/<split>/<episode>",
+    "runs": "<out>/runs/<variant>  (an S3-03 run root: instance/round0, instance/round1, instance/training, instance/fit)",
+    "set_aside": "<out>/set-aside/<variant>/<round>/<episode>.failed-N (outside every pass root, so the trainer never reads a set-aside pass)",
+    "audits": "<out>/audits/<arm>/<scope>/<episode>/s<seed>",
+    "report": "results/p2_03a_<commit>.json"
+  },
+  "merge_order": ["arm", "scope", "episode_id", "seed"]
+}

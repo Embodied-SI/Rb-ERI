@@ -13,4 +13,8 @@ call them.  Frozen first-paper modules (``vsmt.*``) are imported, never copied o
 - ``p2_02_observer``: P2-02 per-frame observer attached to the frozen runner; oracle repair and the OL evaluation.
 - ``p2_02_merge``: P2-02 rows per (reading, episode, seed, variant) in the registered merge order.
 - ``p2_02_stop_rule``: P2-02 bounds, the stop rule G1-G3 and check K (D-225-P item 8).
+- ``p2_03_admission``: P2-03a small-fragment admission (MS, MS-F), mechanism checks M1 and M3, the MS seal
+  (D-225-P3).
+- ``p2_03_scope``: P2-03a evaluator scope switch (frozen 196 px, expanded 64 px) and per-scope diagnostics.
+- ``p2_03_rule``: P2-03a rule A1/A2 and the reported comparisons (D-225-P3 item 7).
 """
