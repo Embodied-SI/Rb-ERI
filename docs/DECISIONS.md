@@ -4297,3 +4297,42 @@ opened once after P2-03a and P2-03b are frozen.
   from P2-02i. Alternative: the instance heads applied to SAM 2.1 (a transfer reading; saves about 195 CPU-h).
 - **Q8 Host.** Proposed: the P2-03a host after the pilot (and after the full P2-03a if it runs), plus one CPU-only
   instance for the harvests and audits. Alternative: the one host only (about two days longer).
+
+### Ruling on 2026-12-07: P2 stage chain (approved by the user)
+
+- **The user's request (2026-12-07).** After the P2-02h, P2-02i and P2-03a-P additions: 「拜托参考一下S1-S3的链路好吧，那个
+  PLAN多完善」, and on whether P2-02i is still meaningful once OG is kept: 「另一个对话说OG可以保留，那你用已经改了的02i
+  选出的东西不是瞎搞嘛」.
+- **Review.**
+  1. PLAN section 10 had grown one step at a time (P2-02f to P2-02i, the pilot P2-03a-P, two amendments of
+     P2-03b-P). One table mixed contracts, diagnostics and formal steps; its status column carried history; the final
+     result table of the second paper was written nowhere in PLAN; the order "P2-03a fixes the memory, then P2-03b"
+     was implied by preconditions only.
+  2. OG and P2-02i belong to different rows of the final table. OG repairs with private candidate sets (records the
+     truth lists as conflated, pairs of one truth lineage, truth partitions) and is the optimistic upper bound. P2-02i
+     chooses the scoring cell and τ* of the public HC candidates on P2-dev from the memory's own records; it neither
+     reads nor changes OG. CP-R1 has not yet been used in any memory run.
+- **Ruling.** The user, 2026-12-07: 「按方案 A 重排」.
+  1. PLAN section 10 is reorganised as a final result table (Section 10.0) and the stages P2-S0 contracts and code,
+     P2-S1 feasibility and bounds (closed 2026-12-07), P2-S2 development choices on P2-dev, P2-S3 formal runs and P2-S4
+     test set and paper. Step IDs stay as labels.
+  2. Mapping of the step IDs:
+
+     | Step IDs | Stage |
+     |---|---|
+     | D-225, D-225-P, P2-00, D-225-P3, P2-03a-0, P2-03a-P (protocol and code), P2-03b-P, P2-03b-0 | P2-S0 |
+     | P2-01a to P2-01d, P2-02a to P2-02e, P2-02g, P2-02h | P2-S1 |
+     | P2-02f | outside the chain: input to P2-04 (PLAN Section 10.1) only; paused |
+     | P2-03a-1, P2-03a-3, P2-03a-P run, P2-03b-1, P2-02i, P2-03b-2 | P2-S2 |
+     | P2-03a-2, P2-03a-4 to P2-03a-6, P2-03b-2M (C-B1 and C-HC on the MS memory, item 11), P2-03b-3 to P2-03b-5 | P2-S3 |
+     | second-paper test set, paper, P2-04 | P2-S4 |
+
+  3. P2-S2 ends with a freeze record: a DECISIONS entry listing the user's pilot ruling, the HC cell and τ* per front
+     end, the SAM 2.1 s1 mode, the successor initialisation and the C-B1 and C-HC values, citing the result exports.
+     No P2-S3 run starts before it. This collects the outputs P2-03b-P item 13 already names as inputs of later steps;
+     it adds no value or rule.
+  4. A new diagnostic is proposed only with its stage and the frozen item or gate it can change; after the freeze
+     record, diagnostics are descriptive and change no frozen item without a ruling recorded here.
+- **Alternatives not taken.** (B) add a stage column to the existing table; (C) leave section 10 as it was.
+- **Effects.** Documentation only. No threshold, rule, split, budget, compute estimate or code changes; D-225-P,
+  D-225-P3, P2-03a-P and P2-03b-P are unchanged. PLAN Section 10.1 keeps its heading and anchor.
