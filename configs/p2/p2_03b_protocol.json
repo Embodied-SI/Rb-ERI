@@ -157,10 +157,12 @@
       "minimum_gain": 0.1,
       "instance_cell": "CP-R1",
       "s1_exclude_same_min": 0.5,
-      "s1_keep_different_min": 0.8
+      "s1_keep_different_min": 0.8,
+      "view_bins": [[1, 1], [2, 3], [4, 6], [7, 11]]
     },
     "runs": "the frozen memory of P2-dev, seed 7, in the observe arm with the P2-02i reading hook: instance by replaying the P2-02 P2-dev frozen jobs, SAM 2.1 by new frozen replays (configuration 2) from T3 train/sam2_cache/ for the usable P2-dev episodes; C side files of P2-dev per front end",
     "events": "ruling 102-0 events of the run (object, tick, reappearance key)",
+    "views_at_repair_tick": "amendment of 2026-12-07, descriptive only: per event, r = the last repair tick in [t, t + 10]; views_held = distinct frame ticks in [t, r] of the record holding the reappearance key at r; frames_elapsed = r - t + 1; recall, FA_x and same-type FA of every carried cell at tau* and of FP-R0 at 0.60 per bin of each quantity; feeds neither tau*, the carry rule, hc_young_max_age_ticks nor the repair cadence",
     "outputs": "<out>/p2-02i/<front end>/<episode>/reading.json.gz; the report exports results/p2_02i_<commit7>.json"
   }
 }

@@ -328,6 +328,7 @@ def cmd_p2_02i_report(args: argparse.Namespace) -> int:
         rows.extend(p2_02i.event_rows(history["continuity_events"], stored["ticks"], episode_id=job["episode_id"]))
         tables.append(stored["pairs"])
     hc = p2_02i.hc_reading(rows)
+    hc["views"] = p2_02i.views_breakdown(rows, hc["rule"])  # descriptive; read by no rule
     decision = p2_02i.hc_decision(hc["rule"], front_end=args.front_end)
     pairs = {"frame": p2_02i.merge_pairs(t["frame"] for t in tables), "record": p2_02i.merge_pairs(t["record"] for t in tables)}
     s1 = p2_02i.s1_decision(pairs["record"])

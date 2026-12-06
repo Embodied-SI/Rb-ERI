@@ -162,6 +162,66 @@ class Decision(unittest.TestCase):
         self.assertEqual(reading.hc_decision(out["rule"], front_end="instance")["decision"], "proceed")
 
 
+class ViewsAtRepairTick(unittest.TestCase):
+    """Amendment of 2026-12-07: views held and frames elapsed at the last repair tick of the window (descriptive)."""
+
+    @staticmethod
+    def top(score: float, majority: str) -> dict:
+        return {cell: {"partner": "e0", "score": score, "majority": majority} for cell in gallery.CELLS}
+
+    def ticks(self) -> list:
+        # repair ticks 100, 110, 120; e1 holds key "a" (event at the non-repair tick 109), e2 holds key "b" (event at the
+        # repair tick 110) with two views in tick 112, so its distinct frame ticks in [110, 120] are 110, 112, 115
+        return [
+            {"tick": 100, "young": {}, "recent": {}},
+            {"tick": 110, "young": {"e1": {"keys": ["a", "a2"], "top": self.top(0.9, MUG)}},
+             "recent": {"e1": {"keys": ["a0", "a", "a2"], "ticks": [108, 109, 110]}, "e2": {"keys": ["b"], "ticks": [110]}}},
+            {"tick": 120, "young": {"e2": {"keys": ["b", "b2", "b3", "b4"], "top": self.top(0.9, BOWL)}},
+             "recent": {"e2": {"keys": ["b", "b2", "b3", "b4"], "ticks": [110, 112, 112, 115]}}},
+        ]
+
+    def test_last_repair_tick_views_and_frames(self) -> None:
+        events = [{"object": MUG, "tick": 109, "reappearance_key": "a"},
+                  {"object": MUG, "tick": 110, "reappearance_key": "b"},
+                  {"object": MUG, "tick": 125, "reappearance_key": "c"},
+                  {"object": MUG, "tick": 95, "reappearance_key": "gone"}]
+        rows = {row["tick"]: row for row in reading.event_rows(events, self.ticks(), episode_id="ep")}
+        self.assertEqual(rows[109]["views"], {"repair_tick": 110, "holder": "e1", "views_held": 2, "frames_elapsed": 2})
+        self.assertEqual(rows[110]["views"], {"repair_tick": 120, "holder": "e2", "views_held": 3, "frames_elapsed": 11})
+        self.assertEqual(rows[125]["views"], {"repair_tick": None, "holder": None, "views_held": None,
+                                              "frames_elapsed": None})
+        self.assertEqual(rows[95]["views"]["repair_tick"], 100)  # last repair tick of [95, 105]
+        self.assertIsNone(rows[95]["views"]["holder"])
+        self.assertEqual(rows[95]["views"]["frames_elapsed"], 6)
+        self.assertEqual([reading.view_bin(v) for v in (1, 2, 3, 4, 6, 7, 11, 12, None)],
+                         ["1", "2-3", "2-3", "4-6", "4-6", "7-11", "7-11", "other", "none"])
+
+    def test_breakdown_bins_each_quantity_and_reads_no_rule(self) -> None:
+        events = [{"object": MUG, "tick": 109, "reappearance_key": "a"},
+                  {"object": MUG, "tick": 110, "reappearance_key": "b"}]
+        rows = reading.event_rows(events, self.ticks(), episode_id="ep")
+        rule = {"carried": ["CP-R1"], "tau_star": {"CP-R1": 0.7}}
+        out = reading.views_breakdown(rows, rule)
+        self.assertEqual(set(out["targets"]), {"FP-R0@0.6", "CP-R1@0.7"})
+        frames = out["frames_elapsed"]
+        self.assertEqual((frames["2-3"]["events"], frames["7-11"]["events"], frames["1"]["events"]), (1, 1, 0))
+        self.assertEqual(frames["2-3"]["cells"]["CP-R1@0.7"]["recall"], 1)  # e1's top partner is a Mug at 0.9
+        self.assertEqual(frames["7-11"]["cells"]["CP-R1@0.7"]["fa_cross"], 1)  # e2's top partner is a Bowl at 0.9
+        self.assertEqual(frames["7-11"]["cells"]["CP-R1@0.7"]["fa_cross_share"], 1.0)
+        self.assertIsNone(frames["1"]["cells"]["CP-R1@0.7"]["recall_share"])
+        held = out["views_held"]
+        self.assertEqual((held["2-3"]["events"], held["4-6"]["events"]), (2, 0))
+
+    def test_hook_stores_recent_views(self) -> None:
+        run, a, _, y = hc_memory()
+        hook = reading.Reading()
+        hook.repair_tick(observer(run), memory=run.memory, tick=30, rows=[])
+        recent = hook.ticks[0]["recent"]
+        self.assertIn(y, recent)
+        self.assertNotIn(a, recent)  # its only view is older than tick 20
+        self.assertTrue(all(t >= 20 for block in recent.values() for t in block["ticks"]))
+
+
 class Protocol(unittest.TestCase):
     def test_protocol_states_the_constants(self) -> None:
         import json

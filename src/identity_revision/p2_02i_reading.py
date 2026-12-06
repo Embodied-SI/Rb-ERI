@@ -35,6 +35,14 @@ label is missing).  The decision population is the pairs of one record's views i
 pairs s1 counts), each pair counted once.  The s1 rule (apart pairs only) stands if it excludes at least 50 % of the
 same-instance pairs and keeps at least 80 % of the different-instance pairs; otherwise the SAM 2.1 column drops s1
 (``s1_decision``).  Both tables are reported.
+
+(c) Views at the repair tick (amendment of 2026-12-07; descriptive only).  For each event, r is the last repair tick
+of the window [t, t + 10]; ``views_held`` is the number of distinct frame ticks in [t, r] at which the record holding
+the reappearance key at r has evidence, and ``frames_elapsed`` = r - t + 1.  The hook stores, at every repair tick,
+each eligible record's keys of the last 11 ticks (``recent``) for this.  ``views_breakdown`` reports recall, FA_x and
+same-type FA of every carried cell at its tau* and of the baseline FP-R0 at 0.60, binned by each quantity separately
+(``VIEW_BINS``), with event counts per bin.  It feeds neither tau*, the carry rule, ``hc_young_max_age_ticks`` nor the
+repair cadence.
 """
 
 from __future__ import annotations
@@ -55,6 +63,8 @@ S1_EXCLUDE_SAME_MIN = 0.50
 S1_KEEP_DIFFERENT_MIN = 0.80
 INSTANCE_CELL = "CP-R1"
 RULE_ORDER = ("R0", "R1", "R2")
+VIEW_BINS = ((1, 1), (2, 3), (4, 6), (7, 11))
+VIEW_QUANTITIES = ("views_held", "frames_elapsed")
 
 
 class P2ReadingError(ValueError):
@@ -70,7 +80,8 @@ def protocol_constants() -> dict[str, Any]:
     return {"schema_version": SCHEMA_VERSION, "window_ticks": WINDOW_TICKS, "cells": list(gallery.CELLS),
             "tau_grid": list(gallery.TAU_GRID), "baseline_cell": gallery.BASELINE_CELL,
             "baseline_tau": gallery.BASELINE_TAU, "minimum_gain": gallery.MINIMUM_GAIN, "instance_cell": INSTANCE_CELL,
-            "s1_exclude_same_min": S1_EXCLUDE_SAME_MIN, "s1_keep_different_min": S1_KEEP_DIFFERENT_MIN}
+            "s1_exclude_same_min": S1_EXCLUDE_SAME_MIN, "s1_keep_different_min": S1_KEEP_DIFFERENT_MIN,
+            "view_bins": [list(b) for b in VIEW_BINS]}
 
 
 def validate_protocol(protocol: Mapping[str, Any]) -> None:
@@ -123,8 +134,12 @@ class Reading:
         labels = observer.labels
         records, _ = cands.eligible_records(memory, observer.fragments, observer.cp, closed=getattr(observer, "closed", ()))
         young: dict[str, Any] = {}
+        recent: dict[str, Any] = {}
         for record in records:
             self._record_pairs(record, observer.relations, labels)
+            views = [(key, t) for key, t in zip(record.keys, record.ticks) if t >= int(tick) - WINDOW_TICKS]
+            if views:
+                recent[record.entity_id] = {"keys": [key for key, _ in views], "ticks": [t for _, t in views]}
             if not cands.is_young(record, tick):
                 continue
             partners = [other for other in records if cands.hc_partner(record, other)]
@@ -137,7 +152,7 @@ class Reading:
                     top[cell] = {"partner": best, "score": round(scores[best][cell], gallery.SCORE_DECIMALS),
                                  "majority": majority_label(by_id[best].keys, labels)}
             young[record.entity_id] = {"keys": list(record.keys), "top": top}
-        self.ticks.append({"tick": int(tick), "young": young})
+        self.ticks.append({"tick": int(tick), "young": young, "recent": recent})
 
     def _record_pairs(self, record: Any, relations: Mapping[tuple[str, str, str], str],
                       labels: Mapping[str, str | None]) -> None:
@@ -189,10 +204,60 @@ def event_rows(events: Sequence[Mapping[str, Any]], ticks: Sequence[Mapping[str,
             cells[cell] = {"x": [NO_SCORE if x is None else x] * (WINDOW_TICKS + 1),
                            "max": {name: [best[cell][name]] * (WINDOW_TICKS + 1) for name in gallery.CLASSES},
                            "unlabelled": best[cell]["unlabelled"]}
+        views = views_at_repair_tick(window, start=start, key=key)
         status = ("no_repair_tick" if not window else
                   "young_holder" if any(s["young_holder"] for s in trace) else "no_young_holder")
         out.append({"episode_id": episode_id, "object": moved, "tick": start, "reappearance_key": key,
-                    "type": gallery.label_type(moved), "status": status, "cells": cells, "trace": trace})
+                    "type": gallery.label_type(moved), "status": status, "views": views, "cells": cells, "trace": trace})
+    return out
+
+
+def views_at_repair_tick(window: Sequence[Mapping[str, Any]], *, start: int, key: str) -> dict[str, Any]:
+    """(c): at the last repair tick r of the window, the record holding ``key`` (smallest ID when shared), the distinct
+    frame ticks of its evidence in [start, r] and r - start + 1.  None where there is no repair tick or no holder."""
+
+    if not window:
+        return {"repair_tick": None, "holder": None, "views_held": None, "frames_elapsed": None}
+    last = max(window, key=lambda entry: int(entry["tick"]))
+    r = int(last["tick"])
+    recent = last.get("recent") or {}
+    holder = next((rid for rid, block in sorted(recent.items()) if key in block["keys"]), None)
+    held = None if holder is None else len({int(t) for t in recent[holder]["ticks"] if start <= int(t) <= r})
+    return {"repair_tick": r, "holder": holder, "views_held": held, "frames_elapsed": r - start + 1}
+
+
+def view_bin(value: int | None) -> str:
+    if value is None:
+        return "none"
+    for low, high in VIEW_BINS:
+        if low <= int(value) <= high:
+            return str(low) if low == high else f"{low}-{high}"
+    return "other"
+
+
+def views_breakdown(rows: Sequence[Mapping[str, Any]], rule: Mapping[str, Any]) -> dict[str, Any]:
+    """(c): per quantity and bin, the event count and the counts and shares of recall, FA_x and same-type FA of every
+    carried cell at its tau* and of the baseline.  Descriptive: nothing here is read by a rule."""
+
+    targets = {f"{gallery.BASELINE_CELL}@{gallery.BASELINE_TAU}": (gallery.BASELINE_CELL, gallery.BASELINE_TAU)}
+    for cell in rule["carried"]:
+        targets[f"{cell}@{rule['tau_star'][cell]}"] = (cell, float(rule["tau_star"][cell]))
+    labels = [view_bin(low) for low, _ in VIEW_BINS] + ["other", "none"]
+    out: dict[str, Any] = {"targets": {name: {"cell": cell, "tau": tau} for name, (cell, tau) in targets.items()}}
+    for quantity in VIEW_QUANTITIES:
+        groups: dict[str, list[Mapping[str, Any]]] = {label: [] for label in labels}
+        for row in rows:
+            groups[view_bin(row["views"][quantity])].append(row)
+        table = {}
+        for label, group in groups.items():
+            cells = {}
+            for name, (cell, tau) in targets.items():
+                counts = gallery.counts_at(group, cell, tau)
+                cells[name] = {"recall": counts["recall"], "fa_cross": counts["fa_cross"], "fa_same": counts["fa_same"],
+                               **{f"{flag}_share": (counts[flag] / len(group) if group else None)
+                                  for flag in ("recall", "fa_cross", "fa_same")}}
+            table[label] = {"events": len(group), "cells": cells}
+        out[quantity] = table
     return out
 
 
@@ -260,4 +325,4 @@ def s1_decision(record_pairs: Mapping[str, Mapping[str, int]]) -> dict[str, Any]
 
 __all__ = ["NO_SCORE", "P2ReadingError", "PARTNER_CLASSES", "Reading", "SCHEMA_VERSION", "event_rows", "hc_decision",
            "hc_reading", "label_pair_class", "majority_label", "merge_pairs", "partner_class", "protocol_constants",
-           "s1_decision", "validate_protocol"]
+           "s1_decision", "validate_protocol", "VIEW_BINS", "view_bin", "views_at_repair_tick", "views_breakdown"]

@@ -169,7 +169,8 @@ class P2_02iReport(Fixture):
             top = {cell: {"partner": "e1", "score": 0.8 if (cell.startswith("CP") and good) else 0.3,
                           "majority": mug if cell.startswith("CP") else "Bowl|surface|3|1"} for cell in gallery.CELLS}
             common.write_json_gz(out / "history.json.gz", {"continuity_events": [{"object": mug, "tick": 20, "reappearance_key": "d|f"}]})
-            common.write_json_gz(out / "reading.json.gz", {"ticks": [{"tick": 20, "young": {"e9": {"keys": ["d|f"], "top": top}}}],
+            common.write_json_gz(out / "reading.json.gz", {"ticks": [{"tick": 20, "young": {"e9": {"keys": ["d|f"], "top": top}},
+                                                                     "recent": {"e9": {"keys": ["d|f"], "ticks": [20]}}}],
                                                            "pairs": {"frame": {}, "record": {}}})
             outputs = {name: hashlib.sha256((out / name).read_bytes()).hexdigest() for name in ("history.json.gz", "reading.json.gz")}
             common.write_json(out / "receipt.json", {"status": "succeeded", "outputs": outputs})
@@ -181,6 +182,9 @@ class P2_02iReport(Fixture):
         self.assertEqual(code, 0)
         self.assertEqual((report["decision"]["decision"], report["decision"]["cell"]), ("proceed", "CP-R1"))
         self.assertEqual(report["s1"]["s1_mode"], "all_pairs")
+        views = report["hc"]["views"]
+        self.assertEqual((views["frames_elapsed"]["1"]["events"], views["views_held"]["1"]["events"]), (60, 60))
+        self.assertEqual(report["events"][0]["views"]["repair_tick"], 20)
 
 
 class JobScript(unittest.TestCase):
