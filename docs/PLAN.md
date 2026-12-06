@@ -680,7 +680,7 @@ Planned. The first paper's sections above are unchanged; its test split is not u
 | P2-02 | Error budget and oracle bound: conflated entities and fragmented instances of the frozen Rb-ERI instance memory (config 8, 5 seeds), by mechanism; closed-loop oracle SPLIT/MERGE at the deduplication tick (variants O, OS, OM, OG, OL) | T1 validation (primary); P2-dev with seed 7 (in-sample counts); T0 weights and ReID head; T2 S3-03 audits for replay check E2 | Error counts per episode; bounds on node F1, IdC, IDF1, B³ and HC; stop rule G1 to G3 and check K of D-225-P item 8 | Running on AutoDL since 2026-12-06 (frozen replay and check E2 passed) |
 | P2-03a | Multi-scale admission: instance-label regions of ≥ 64 px admitted, crop descriptor C below 196 px through the frozen ReID head; cost heads retrained by the frozen recipe (5 seeds); ablation MS-F (F for the small fragments) | All T3 train episodes (training); T1 validation (reading); frozen Rb-ERI audits as comparator | Node F1 on the expanded (≥ 64 px) and frozen scopes; rule A1 and A2 of D-225-P3 item 7 | Protocol approved 2026-12-06 (D-225-P3); code reviewed and merged (`3439985`); not run |
 | P2-03b | Learned SPLIT/MERGE, branch B1, B2 or B3 of D-225-P3 by the P2-02e export | P2-02e; P2-03a result (memory MS or frozen) | Branch-specific rule | Waits for P2-02e |
-| P2-04 and later | Composition (part-of, containment hierarchy); second-paper test set from unused ProcTHOR-10K houses | P2-03 results | — | Not authorized |
+| P2-04 and later | Composition (surface grouping, layering, part composition; Section 10.1); second-paper test set from unused ProcTHOR-10K houses | P2-03 results; P2-02 SAM 2.1 readings and P2-02f | — | Not authorized; design inputs recorded 2026-12-06, design after P2-03 (user: 「等 P2-03 后再说」) |
 
 Execution steps after approval (planned; each step checks the markers of the steps it depends on and resumes from
 per-job receipts; nothing reads T1 `test/*` or T2 `s3-05-run/*`):
@@ -697,6 +697,7 @@ per-job receipts; nothing reads T1 `test/*` or T2 `s3-05-run/*`):
 | P2-02c frozen replay, check E2 | P2-02b | frozen variant, 5 seeds x 43 episodes, with history logs (reused as the baseline of every bound) | every audit field and `final_memory_digest` equal to S3-03; a mismatch stops P2-02 |
 | P2-02d oracle runs | P2-02c | O, OS, OM, OG per (episode, seed); OL from the frozen logs; SAM 2.1 and P2-dev readings per Q5 | all job receipts |
 | P2-02e report | P2-02d | `results/p2_02_*_<commit>.json` | stop rule and check K evaluated as registered; then a user decision on P2-03 |
+| P2-02f SAM piece diagnostic (approved 2026-12-06: 「可以」; descriptive) | P2-02d; one reviewable commit (D-059); SAM 2.1 validation cache on disk | read-only reading of the SAM 2.1 seed-7 jobs and cache masks: same-frame pieces of one instance (nested or side by side, which piece won the assignment, whether it is the X1 keeper), dedup folds of such pieces, fragmentation of `room` (floor) | `results/p2_02f_*_<commit>.json`; input to Section 10.1 only, no tuning |
 | P2-03a-0 code | D-225-P3 approved (done 2026-12-06); new files only | small-fragment cache builder and merger with a new seal; runner and training wrappers on the `dea8c20` worktree; evaluator scope switch through the P2 observer; tests for M1 to M3 | review approved by the user (D-059) (done 2026-12-06; merged into `main` at `3439985`) |
 | P2-03a-1 fetch | P2-03a-0 reviewed; P2-02 ended; data disk 450 GiB (peak use about 400 GiB, D-225-P3 disk amendment) | the remaining T3 train episodes (raw, instance cache, geometry) | digest receipts |
 | P2-03a-2 cache | P2-03a-1 | MS cache for T3 train and T1 validation (GPU crop passes); MS-F cache | M1 and M3 pass on every episode |
@@ -704,3 +705,51 @@ per-job receipts; nothing reads T1 `test/*` or T2 `s3-05-run/*`):
 | P2-03a-4 train | P2-03a-3 | MS and MS-F cost heads, rounds r0 and r1, 5 seeds | training receipts with per-epoch loss terms |
 | P2-03a-5 validate | P2-03a-4 | validation audits of MS and MS-F on both scopes | all job receipts |
 | P2-03a-6 report | P2-03a-5 | `results/p2_03a_*_<commit>.json` | rule A1 and A2 evaluated as registered |
+
+### 10.1 P2-04 design inputs (planned, not authorized)
+
+Recorded 2026-12-06 at the user's request (「你先把这些设计和目前的INTENDED知识库记在文件里面」). Nothing here is
+designed, registered or implemented; the design starts after P2-03. Illustrations (ProcTHOR train-06630 and
+train-06760, ARKitScenes 47333462; not versioned): `outputs/data-source-review/p2_hierarchy_examples/`.
+
+**Open problem.** When pieces at several levels can match (a handle and the cabinet front that contains it, a TV
+screen and its stand), which level is the object, and how are match scores of different levels made comparable.
+The frozen memory is flat and handles this only implicitly:
+
+- truth: the object is the simulator instance (ProcTHOR: each drawer `Dresser|4|1___k` is its own object; a TV
+  `Television|6|3|1` is one object, screen and stand together);
+- training (D-224-X ruling X1): of several same-frame fragments of one object aimed at one entity, only the one with
+  the most pixels on the object is labelled; the others are `duplicate_of_labelled` and excluded from the loss;
+- inference: one-to-one assignment lets one piece take the entity; the rest go to BIRTH or another entity; the
+  periodic deduplication may fold them later. The scores of the unlabelled pieces were never trained to be
+  comparable with the keeper's.
+
+P2-02 already counts the effect on SAM 2.1 (validation, seed 7, descriptive): one episode (`train-00269`) has 7,006
+`duplicate_of_labelled` decisions of 93,001 and 636 deduplication folds of same-frame pieces of one instance
+(`part_whole_double_folds`); the instance front end has none. P2-02f splits these cases by geometry.
+
+**The user's conception (2026-12-06), as three relations.**
+
+| Relation | Examples | Evidence | Needs a knowledge base |
+|---|---|---|---|
+| R1 surface grouping | floor tiles cut into many SAM masks; patterned walls or rugs | adjacency, descriptor or texture similarity, one fitted depth plane; merge bottom-up until adjacent same-level pieces differ (hierarchical agglomerative grouping, as in graph-based segmentation) | no |
+| R2 layering | a rug on white tiles, a photo lying on the rug; the floor continues under the rug (amodal completion) | 2D enclosure or contact, a clear appearance boundary, coplanarity with the layer below; depth cannot separate a rug (about 1 cm) from the floor | no |
+| R3 part composition | TV screen + stand = TV; cabinet front + handle = cabinet | recognising what the union of adjacent pieces is: appearance similarity fails (a black screen and a grey stand differ); retrieval against a knowledge base, or a learned same-object classifier | yes; candidates in [DATA.md Section 11](DATA.md#11-candidate-knowledge-sources-for-p2-04-planned-nothing-fetched) |
+
+**Data facts (checked 2026-12-06).** ProcTHOR private truth gives support (`parent_receptacle` in the object table,
+the relation a move intervention changes) and parts (the `___k` ID suffix: drawer fronts, shelf levels, sink basins,
+each a separate instance; some move destinations are such parts). Instance labels are disjoint per pixel, so part
+and whole never nest in the instance front end; only SAM 2.1 masks nest (ARKitScenes: 146 of 1,521 masks have a
+containing mask, at most two levels). Train-06630 contains no rug; the structural types (`room`, `wall`, `window`,
+`door`, `Ceiling_room`) are not scored, so R1 and R2 have no scored truth in ProcTHOR yet.
+
+**Risks to settle in the design.**
+
+- Knowledge-base leakage: ProcTHOR houses reuse the same assets, so a knowledge base built from ProcTHOR assets and
+  evaluated on ProcTHOR can recall the asset itself. The knowledge base comes from external data, and at least part of
+  the evaluation is on real scans (3RScan, ARKitScenes).
+- Truth granularity: R1 and R2 need a truth definition beyond the instance (for example, floor pieces of one `room`
+  folded into one entity counted as correct; a support or overlay edge counted against `parent_receptacle`).
+- Memory form: an edge is two entity IDs, a type and a version interval (bytes per edge); the frozen cache schema
+  already has a `supported_by` field (null in the instance cache). A front end with multi-level SAM masks would need
+  a new cache.

@@ -252,6 +252,7 @@ Status on 2026-10-09 (implemented and verified; details in [PLAN.md](PLAN.md) an
 - **Test.** Sealed after generation and read once, in S3-05 (`8d58475`, LOG-306).
 - **Release.** Raw episodes, geometry tables and both caches are on Hugging Face as layers T1 (validation and test inputs) and T3 (training inputs), with the training and audit records in T2 and the results and weights in T0 (S3-05R, LOG-312, LOG-314); revisions, manifests and download: [REPRODUCE.md Section 3](REPRODUCE.md#3-data-and-weights-on-hugging-face-s3-05r). Regenerating the same episodes from ProcTHOR-10K requires the private salt of ruling 37, which is not released.
 - **External data.** Section 10.
+- **Candidate knowledge sources for P2-04 (planned).** Section 11.
 
 ## 10. External validation data: 3RScan (S3-07)
 
@@ -292,3 +293,23 @@ Status: registered by ruling 83-4 (2026-09-29; planned at registration); scope f
 | Download | `3RScan.json` 3,155,995 bytes; the four file types (`sequence.zip`, OBJ, annotated PLY, `semseg.v2.json`; no textures) of the 157 validation scans: 8.5 GB, 38,659 frames (1 to 1,281 per scan, median 155; one scan with a single frame is converted as is) | Download of 2026-10-07 (ruling 111 record) |
 
 The research notes of 2026-10-03 and 2026-10-07 are preserved in commit `21ce79d` (Section 10 of docs/DATA.md there; reachable from `main` through the merge `21e0d6e`), and the Chinese version of this document before translation under tag `docs-zh-2026-10-09`.
+
+## 11. Candidate knowledge sources for P2-04 (planned; nothing fetched)
+
+Status: candidates recorded on 2026-12-06 at the user's request for the knowledge base (KB) of relation R3 (part
+composition) and for truth of R1 and R2 ([PLAN.md Section 10.1](PLAN.md#101-p2-04-design-inputs-planned-not-authorized)).
+Contents are stated from memory, not from the sources; content, size and licence of each source are checked before
+any use, and nothing is downloaded, registered or used yet. The ordering is the current intention, not a decision.
+
+| Intended use | Source | What it would provide | Caveats |
+|---|---|---|---|
+| R3 KB, 2D (first choice) | ADE20K | indoor scene parsing with object and part annotations in a hierarchy (for example cabinet, drawer, knob; television, screen) and surface classes (floor, rug, wall, ceiling) | licence and part coverage to check |
+| R3 KB, 2D | PACO (Parts and Attributes of Common Objects) | part masks of common objects | object list to check against indoor furniture |
+| R3 KB, 2D | Pascal-Part | part masks for the Pascal VOC classes (one indoor display class) | few indoor classes |
+| R3 KB, 3D (first choice) | PartNet | ShapeNet models with hierarchical part annotations (for example display: screen, stand; storage furniture: drawer, handle) | ShapeNet terms (non-commercial research); synthetic shapes |
+| R3 KB, 3D articulated | PartNet-Mobility (SAPIEN) | articulated objects with movable parts (drawers, doors, handles) | licence to check |
+| R1, R2 truth and external evaluation (first choice) | 3RScan with 3DSSG (3D semantic scene graphs) | real rescanned rooms with object relations such as support and attachment; floor, wall and rug instances | TUM terms already signed for 3RScan (Section 10); 3DSSG terms and whether it labels part-of to check |
+| R1 surface classes | COCO-Stuff | stuff classes for floors, rugs and walls | 2D only, no hierarchy |
+| R3 without curation (baseline) | CLIP (Contrastive Language-Image Pre-training) or SigLIP (Sigmoid loss for Language-Image Pre-training) | content-based image retrieval (CBIR) of a merged region against a text vocabulary ("television", "cabinet", ...) | a new frozen encoder; vocabulary choice must be fixed before evaluation |
+| R3 without curation (baseline) | DINOv2 nearest neighbours in a labelled gallery | retrieval with the encoder already in the front end | the gallery itself is a KB and needs a source from this table |
+| In-domain training labels only | ProcTHOR private truth (`parent_receptacle`, `___k` part suffix) | exact support and part labels for training | not a retrieval KB: assets repeat across houses (leakage) |
