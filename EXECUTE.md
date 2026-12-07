@@ -6880,7 +6880,7 @@ instance` on the 60 `T_B1-b` ceiling jobs; 0 failed, consistency passed (no mism
 |---|---|---|
 | OG − frozen | +0.098 (+0.087) | +0.053 (+0.046) |
 | T-B1 − frozen | +0.018 (+0.015) | +0.017 (+0.012) |
-| T-B1 − OG | −0.080 (upper side −0.090 as lower bound) | −0.036 (−0.041) |
+| T-B1 − OG | −0.080 (−0.090) | −0.036 (−0.041) |
 
 The P2-dev OG gap matches validation (+0.100, LOG-320), so the shortfall of C-B1 is not a property of P2-dev.
 
