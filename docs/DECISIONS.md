@@ -5402,7 +5402,7 @@ review (D-059) and every run still need their own go.
   SAM 2.1 ceiling set therefore mixes two code commits that differ only in this constant; the LOG entry names both.
 
 
-### Ruling on 2026-12-07: one B1 execution revision round; P2-03b-P amendment R1 (approved by the user; code pending review)
+### Ruling on 2026-12-07: one B1 execution revision round; P2-03b-P amendment R1 (approved by the user; code reviewed 2026-12-08)
 
 - **Context.** C-B1 fails on both front ends on P2-dev, seed 7: T-B1 minus frozen IDF1 is +0.018 (lower bound
   +0.014) on instance against +0.05 (LOG-330) and +0.020 (+0.014) on SAM 2.1 against +0.088 (LOG-332). D-B1 reads
@@ -5494,5 +5494,9 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   revision attaches the revised observer), `p2_03b_d_b1.py` (an optional `closure` for the reading of revised
   jobs). Not implemented: the P2-S3 harvest and training do not read second-pass rows yet; they are extended, by
   their own review, only if C-B1 passes.
-- **Open before the run.** The user's code review; the ruling on the primary front end (D5); the host order on
-  westc, which other runs hold.
+- **Code review (2026-12-08).** The user reviewed the four commits `b80d7b6..f6ffde2` of the branch and replied
+  「代码评审通过」. The review covers the code as listed under Implementation; it is not a ruling on the primary
+  front end and does not start a run. No job of the round has run, and no revised ceiling has been read.
+- **Open before the run.** The merge of the branch into `main` (a fast-forward from `0822d70`); the ruling on
+  the primary front end (D5), recorded under `primary_front_end_ruling` of `configs/p2/p2_03b_revision.json`
+  before any reader runs; the host order on westc, which other runs hold.

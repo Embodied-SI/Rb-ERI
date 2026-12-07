@@ -1,7 +1,7 @@
 {
   "schema_version": "p2-03b-revision-v1",
   "decision": "DECISIONS, 'Ruling on 2026-12-07: one B1 execution revision round; P2-03b-P amendment R1' (the user: 「按推荐批准」, on items D1 to D5 of docs/reviews/2026-12-07_p2_d_b1_revision_options.md)",
-  "status": "planned: code on branch claude/p2-d-b1-revision-options-1e9164, reviewed by the user before any run (D-059)",
+  "status": "implemented, not run: code reviewed by the user on 2026-12-08 (「代码评审通过」); the readers stay closed until primary_front_end_ruling is recorded",
   "set": "p2_dev",
   "seed": 7,
   "front_ends": [
