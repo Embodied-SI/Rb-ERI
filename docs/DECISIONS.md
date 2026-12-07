@@ -4396,3 +4396,32 @@ opened once after P2-03a and P2-03b are frozen.
 - **Effects.** No threshold, rule or claim of D-225-P3 changes; the full P2-03a is not run. The P2-S2 freeze record
   lists this ruling. A later design that admits small fragments differently (for example without BIRTH) would be a new
   proposal and is not registered.
+
+### Review on 2026-12-07: P2-03b-0 code interpretations (approved by the user)
+
+- **Scope.** Branch `claude/p2-03b-0` (commits `ab3e616` to `0528d57`, 20 new files). The implementer listed 21
+  readings that P2-03b-P leaves open; each was checked against P2-03b-P items 5 to 14.
+- **Ruling.** The user, 2026-12-07: 「照建议批准」. Five readings change; the other sixteen stand as implemented.
+  1. Item 9 (HC-S window): a record qualifies when tick − reactivation ≤ 10, as the HC-M age of at most 10 ticks.
+     With `< 10` a REACTIVATE on a repair tick was checked only at that tick, with one frame of evidence since it.
+  2. Item 21 (P2-02i views at the repair tick): the holder is the same young record that the recall of item 11 scores;
+     events without a young holder go to the bin `none`. Before, the holder was the smallest ID among all holders, so
+     a bin's recall and its view count could come from two records.
+  3. Item 6 (imitation sufficiency): when the rule arm accepts every row of a head (the B1 heads), the check is
+     reported as not applicable with the reason; it counts neither as a pass nor as a failure and triggers no ruling.
+     The HC heads are checked as registered.
+  4. Item 7 (records sharing an evidence key with another entity get no SPLIT or HC-S candidate): kept, because a
+     partition of a shared fragment is undefined; the number of records so excluded is reported per front end and
+     candidate type, and listed as its own cause in `recall_miss`.
+  5. Item 16 (checkpoint without selection rows): the training stops and asks for a ruling instead of selecting on the
+     training loss.
+  - Standing as implemented: items 1 to 5, 8, 10 to 14 and 17 to 20 of the review note (two head sets per front end,
+    B1 on F features only; rule-arm SPLIT priority s3 > s1 > s2 and HC-S rule score 0.5; one greedy MERGE order for
+    the rule+HC arm, reported only; the s1 seed pair of lowest FP cosine; coverage counted over houses with positives;
+    the P2-02i recall on young holders; ties R0, R1, R2, then FP before CP; the gate and bootstrap readings; item 8 on
+    house-mean T-B1 ceilings, the SAM 2.1 column taking the instance choice; `cp_table` for C ≠ F rows only; MS not
+    wired, now final under the P2-03a-P pilot ruling; the SAM 2.1 harvest needs the T3 `train/sam2_cache/`, about
+    46 GiB beyond P2-dev). Item 15 is the r1 ruling above.
+- **Effects.** No threshold, label, split, recipe or budget changes. Item 9 adds HC-S candidates only for
+  reactivations on a repair tick; items 6, 7, 16 and 21 change reported quantities and stop conditions. The changes
+  are committed on `claude/p2-03b-0` with tests and reviewed as a diff before the branch is merged (D-059).
