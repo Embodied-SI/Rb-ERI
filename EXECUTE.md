@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-07: C-B1 fails on SAM 2.1 too (LOG-332)** — T-B1 gains +0.020 IDF1 over frozen on P2-dev (lower bound +0.014) against the registered +0.088; D-B1 on SAM 2.1 shows the instance pattern (revived closed records 1b and shared-key exclusions 1a dominate; MERGE offered on 580 of 151,218 needed record-ticks). B1 is a negative result on both front ends; drop or registered revision is the user's choice.
+
 **2026-12-07: D-B1 on instance (LOG-330)** — on P2-dev OG gains +0.098 IDF1 over frozen while T-B1 gains +0.018; the missing repairs sit mostly in records closed by B1's own splits but revived (1b) and successors excluded for sharing keys with them (1a), and MERGE candidates reach 127 of 26,278 needed record-ticks.
 
 **2026-12-07: co-visible duplicate records hold on P2-dev (LOG-329)** — SAM 2.1 `carrier` object pairs alive at the end with cosine ≥ 0.6 occur in 58 of 58 houses (1,078 of 10,214 pairs); the (a)/(b) ruling on a co-visible MERGE symptom is pending.
@@ -6964,3 +6966,67 @@ written; that choice is the user's.
 
 **Status.** Exploratory script, run as registered; descriptive. Nothing under T1 `test/*` or T2 `s3-05-run/*` was
 read.
+
+### LOG-332: C-B1 fails on SAM 2.1; D-B1 on SAM 2.1 shows the same pattern as on instance (2026-12-07)
+
+**Run.** westc, P2-dev, seed 7, successor initialisation (b), `s1_mode` off (P2-02i). The 58 SAM 2.1 `T_B1-b` and
+observe ceiling jobs (`ceilings --part hc`) ran at `a837cd7`. One job,
+`ceilings/sam2/p2_dev/procthor10k-0.1.2-train-00968/s7/T_B1-b`, failed at tick 430 with 11,235 candidates
+(`runaway_candidates`). By the ruling of 2026-12-07 on the runaway guard it was rerun alone at `94d5ef3` (guard
+50,000; `--retry-failed`, the failed directory set aside; 1,916 s, succeeded). The other 57 jobs were kept, so the set
+mixes two commits that differ only in the guard constant. Then:
+
+- the reviewed gate reader at `0009a57`: `results/p2_03b_checks_b1_sam2_0009a57.json`, sha256
+  `86243f166bde77a35ea820e7279beba20811b1842f28da2820f3190435cb3d2d` (equal on westc);
+- D-B1 `read --front-end sam2` at `55ba8ec` (58 episodes, 0 failed, consistency passed):
+  `results/p2_03b_d_b1_sam2_55ba8ec.json`, sha256
+  `2bf848093355eb7723abbf085788dad40cb1be3eec011fedac51ed430adb7e0a` (equal on westc).
+
+**Gate (58 houses, 10,000 draws, seed 20261205; point, one-sided 95 % lower bound).** The line was fixed before the
+reading (DECISIONS, the SAM 2.1 C-B1 gate): IDF1 ≥ +0.088 and lower bound > 0.
+
+| T-B1 − frozen | Point | Lower bound |
+|---|---|---|
+| IDF1 (gated) | +0.020 | +0.014 |
+| node F1 | +0.014 | +0.009 |
+| B³ precision | +0.027 | +0.021 |
+| B³ recall | +0.013 | +0.007 |
+| false retract rate (54 houses) | −0.021 | −0.038 |
+| HC@10 (37 houses) | +0.052 | −0.023 |
+
+C-B1 fails on SAM 2.1 (exit 3 of the reader, by design). Under the gate ruling B1 is now a negative result on both
+front ends, and the D-B1 readings decide whether a registered revision is tried.
+
+**D-B1 classes on T-B1's own trajectory (record-ticks; records; misplaced fragment-ticks), instance column from LOG-330.**
+
+| Class | SAM 2.1 | instance |
+|---|---|---|
+| (0) no public symptom | 26,523; 1,066; 69,610 | 31,162; 640; 135,791 |
+| (1a) excluded for a shared key | 74,297; 1,745; 1,382,295 | 31,898; 581; 781,925 |
+| (1b) closed by an earlier split, revived | 56,325; 847; 2,636,882 | 21,730; 296; 1,316,297 |
+| (1c) s1 mode | 12,652; 381; 82,604 | 0; 0; 0 |
+| (2) partition miss | 28,875; 902; 162,693 | 9,931; 226; 69,424 |
+| (3) positive, not executed | 0 | 0 |
+| (4) executed, complete | 940; 940; 2,579 | 339; 339; 1,223 |
+| (5) executed, partial | 594; 594; 6,591 | 291; 291; 6,701 |
+
+- Misplaced fragments of the records still conflated at the episode end: (1b) 35,954, (1a) 19,005, (2) 2,257,
+  (1c) 633, (0) 474.
+- Partition misses are near misses again: median best share 0.875 (n 28,875).
+- Complete splits keep a median 0.67 of the placed keys (instance 1.0); partial splits keep 0.41 (instance 0.52).
+- MERGE side: 151,218 needed record-ticks, 580 offered (all positive). T-B1's journal holds 1,534 splits and 424
+  merges, 78 % of the merges involving a split successor (instance 36 %).
+- OG was not run on SAM 2.1 (the D-B1 headline is instance only), so no SAM 2.1 OG − frozen figure on P2-dev exists.
+  The validation SAM 2.1 OG bound is +0.176 (LOG-320).
+
+**Reading (hypotheses, one seed on P2-dev).** The shortfall of B1 on SAM 2.1 has the same shape as on instance: the
+teacher leaves no positive unexecuted, partitions are close, and what stays conflated sits mostly in records closed
+by B1's own splits and revived (1b) and in successors excluded for shared keys (1a). The SAM 2.1-only class (1c) is
+small at the end. The MERGE symptoms reach under 0.4 % of the needed record-ticks on both front ends. This supports
+the hypothesis of LOG-330 that B1's SPLIT execution and MERGE candidates, not the teacher, limit the ceiling; it does
+not show that a revision would reach OG. Classes are not summed with any IDF1 figure.
+
+**Outcome.** C-B1 failed on both front ends; no B1 training starts. The choice between dropping B1 and a registered
+revision is the user's; the option analysis is in progress in a separate session.
+
+**Status.** Run as registered. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.

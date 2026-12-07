@@ -1,0 +1,8857 @@
+{
+ "step": "D-B1 read sam2",
+ "code": {
+  "commit": "55ba8ec56c91cd64997a5aa2c80751cc6329bd5b",
+  "dirty": false
+ },
+ "config_sha256": "ae6ed5745c05ae47da4f9d8aab284a7283baf2bdfd144b815c0fb9a08795a0d8",
+ "written_utc": "2026-12-07T12:37:00Z",
+ "front_end": "sam2",
+ "set": "p2_dev",
+ "seed": 7,
+ "jobs": {
+  "pattern": "<p2-03b out>/jobs/ceilings/<front_end>/p2_dev/<episode>/s7/T_B1-<initialisation>",
+  "initialisation": "b",
+  "s1_mode": "off",
+  "episodes": 58
+ },
+ "workers": {
+  "requested_cpu_workers": 30,
+  "memory_cap": 17,
+  "per_worker_gib": 3.0,
+  "workers": 12,
+  "workers_cap": 12,
+  "resources": {
+   "cpu_quota": 32,
+   "cpu_quota_source": "cgroup cpu.max",
+   "memory_bytes": 64424509440,
+   "memory_source": "cgroup memory.max",
+   "disks": {
+    "/root/autodl-tmp": {
+     "free_gib": 291.7,
+     "total_gib": 450.0
+    },
+    "/root": {
+     "free_gib": 28.8,
+     "total_gib": 30.0
+    }
+   },
+   "visible_cores": 32,
+   "vcpu": 32
+  },
+  "order": "episode ID (merge order)",
+  "peak_rss_mib": {
+   "procthor10k-0.1.2-train-00086": 551.3,
+   "procthor10k-0.1.2-train-00107": 72.2,
+   "procthor10k-0.1.2-train-00118": 221.4,
+   "procthor10k-0.1.2-train-00343": 262.9,
+   "procthor10k-0.1.2-train-00536": 159.8,
+   "procthor10k-0.1.2-train-00586": 75.2,
+   "procthor10k-0.1.2-train-00624": 252.3,
+   "procthor10k-0.1.2-train-00749": 311.6,
+   "procthor10k-0.1.2-train-00968": 4980.5,
+   "procthor10k-0.1.2-train-00987": 129.8,
+   "procthor10k-0.1.2-train-01025": 51.0,
+   "procthor10k-0.1.2-train-01698": 171.0,
+   "procthor10k-0.1.2-train-01871": 164.0,
+   "procthor10k-0.1.2-train-02038": 115.2,
+   "procthor10k-0.1.2-train-02151": 244.5,
+   "procthor10k-0.1.2-train-02450": 182.0,
+   "procthor10k-0.1.2-train-02500": 191.4,
+   "procthor10k-0.1.2-train-02593": 159.8,
+   "procthor10k-0.1.2-train-02859": 334.3,
+   "procthor10k-0.1.2-train-02969": 326.1,
+   "procthor10k-0.1.2-train-03642": 171.0,
+   "procthor10k-0.1.2-train-03700": 221.4,
+   "procthor10k-0.1.2-train-04274": 171.0,
+   "procthor10k-0.1.2-train-04466": 182.0,
+   "procthor10k-0.1.2-train-04521": 472.0,
+   "procthor10k-0.1.2-train-04755": 980.1,
+   "procthor10k-0.1.2-train-04982": 1211.1,
+   "procthor10k-0.1.2-train-05044": 252.3,
+   "procthor10k-0.1.2-train-05051": 191.4,
+   "procthor10k-0.1.2-train-05093": 1697.7,
+   "procthor10k-0.1.2-train-05231": 375.3,
+   "procthor10k-0.1.2-train-05519": 311.6,
+   "procthor10k-0.1.2-train-05947": 191.4,
+   "procthor10k-0.1.2-train-06308": 1628.7,
+   "procthor10k-0.1.2-train-06346": 551.3,
+   "procthor10k-0.1.2-train-06415": 191.4,
+   "procthor10k-0.1.2-train-06630": 191.4,
+   "procthor10k-0.1.2-train-06672": 387.1,
+   "procthor10k-0.1.2-train-06756": 252.3,
+   "procthor10k-0.1.2-train-06797": 1088.2,
+   "procthor10k-0.1.2-train-06806": 1262.3,
+   "procthor10k-0.1.2-train-07200": 326.1,
+   "procthor10k-0.1.2-train-07228": 326.1,
+   "procthor10k-0.1.2-train-07236": 567.2,
+   "procthor10k-0.1.2-train-07306": 565.4,
+   "procthor10k-0.1.2-train-07383": 551.3,
+   "procthor10k-0.1.2-train-07592": 551.3,
+   "procthor10k-0.1.2-train-07605": 654.0,
+   "procthor10k-0.1.2-train-08733": 472.0,
+   "procthor10k-0.1.2-train-09095": 472.0,
+   "procthor10k-0.1.2-train-09185": 472.0,
+   "procthor10k-0.1.2-train-09193": 472.0,
+   "procthor10k-0.1.2-train-09199": 472.0,
+   "procthor10k-0.1.2-train-09408": 472.0,
+   "procthor10k-0.1.2-train-09621": 551.3,
+   "procthor10k-0.1.2-train-09716": 551.3,
+   "procthor10k-0.1.2-train-09801": 818.7,
+   "procthor10k-0.1.2-train-09879": 980.1
+  }
+ },
+ "episodes": {
+  "procthor10k-0.1.2-train-00086": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 107,
+      "records": 12,
+      "misplaced_fragment_ticks": 129
+     },
+     "1a": {
+      "record_ticks": 306,
+      "records": 13,
+      "misplaced_fragment_ticks": 1659
+     },
+     "1b": {
+      "record_ticks": 235,
+      "records": 9,
+      "misplaced_fragment_ticks": 1626
+     },
+     "1c": {
+      "record_ticks": 102,
+      "records": 4,
+      "misplaced_fragment_ticks": 212
+     },
+     "2": {
+      "record_ticks": 168,
+      "records": 7,
+      "misplaced_fragment_ticks": 395
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 9,
+      "records": 9,
+      "misplaced_fragment_ticks": 26
+     },
+     "5": {
+      "record_ticks": 4,
+      "records": 4,
+      "misplaced_fragment_ticks": 12
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 168,
+     "median": 0.9285714285714286,
+     "min": 0.3333333333333333,
+     "max": 0.975
+    },
+    "first_gated": {
+     "records": 37,
+     "first_class": {
+      "0": 11,
+      "1a": 12,
+      "1b": 0,
+      "1c": 3,
+      "2": 4,
+      "3": 0,
+      "4": 7,
+      "5": 0
+     },
+     "ever_offered": 18,
+     "split": 13,
+     "delay_ticks": {
+      "n": 13,
+      "median": 0,
+      "min": 0,
+      "max": 610
+     }
+    },
+    "loss_check": {
+     "placed:4": 121,
+     "placed:5": 83,
+     "retained:4": 116,
+     "retained:5": 64,
+     "retained_share": {
+      "4": {
+       "n": 9,
+       "median": 1.0,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 4,
+       "median": 0.625,
+       "min": 0.13333333333333333,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 3,
+      "1a": 6,
+      "1b": 7,
+      "1c": 1,
+      "2": 4
+     },
+     "misplaced": {
+      "0": 3,
+      "1a": 68,
+      "1b": 52,
+      "1c": 1,
+      "2": 14
+     }
+    },
+    "merge_side": {
+     "executed": 7,
+     "executed_all": 7,
+     "needed": 1430,
+     "offered": 8,
+     "offered_positive": 8,
+     "positive_not_executed": 1
+    },
+    "cascade": {
+     "distinct_record_instances": 58,
+     "keys_ticks": 3263,
+     "record_instance_ticks": 1081,
+     "record_ticks": 726
+    },
+    "journal": {
+     "merges": 7,
+     "merges_with_successor": 6,
+     "split_successors": 26,
+     "splits": 13,
+     "share_of_merges_with_successor": 0.8571428571428571
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 119636,
+      "positive": 8,
+      "rate": 6.686950416262663e-05
+     },
+     "split": {
+      "labelled": 8830,
+      "positive": 15,
+      "rate": 0.0016987542468856172
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-00107": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 134,
+      "records": 4,
+      "misplaced_fragment_ticks": 819
+     },
+     "1a": {
+      "record_ticks": 403,
+      "records": 20,
+      "misplaced_fragment_ticks": 4245
+     },
+     "1b": {
+      "record_ticks": 139,
+      "records": 10,
+      "misplaced_fragment_ticks": 2196
+     },
+     "1c": {
+      "record_ticks": 81,
+      "records": 3,
+      "misplaced_fragment_ticks": 576
+     },
+     "2": {
+      "record_ticks": 147,
+      "records": 10,
+      "misplaced_fragment_ticks": 530
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 8,
+      "records": 8,
+      "misplaced_fragment_ticks": 13
+     },
+     "5": {
+      "record_ticks": 7,
+      "records": 7,
+      "misplaced_fragment_ticks": 141
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 147,
+     "median": 0.6666666666666666,
+     "min": 0.43902439024390244,
+     "max": 0.9937106918238994
+    },
+    "first_gated": {
+     "records": 42,
+     "first_class": {
+      "0": 4,
+      "1a": 18,
+      "1b": 0,
+      "1c": 2,
+      "2": 9,
+      "3": 0,
+      "4": 7,
+      "5": 2
+     },
+     "ever_offered": 20,
+     "split": 15,
+     "delay_ticks": {
+      "n": 15,
+      "median": 0,
+      "min": 0,
+      "max": 390
+     }
+    },
+    "loss_check": {
+     "placed:4": 77,
+     "placed:5": 133,
+     "retained:4": 32,
+     "retained:5": 102,
+     "retained_share": {
+      "4": {
+       "n": 8,
+       "median": 0.875,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 7,
+       "median": 0.1,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 1,
+      "1a": 13,
+      "1b": 9,
+      "1c": 2,
+      "2": 2,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 25,
+      "1a": 205,
+      "1b": 230,
+      "1c": 16,
+      "2": 2,
+      "unread": 1
+     }
+    },
+    "merge_side": {
+     "executed": 11,
+     "executed_all": 6,
+     "needed": 867,
+     "offered": 15,
+     "offered_positive": 15,
+     "positive_not_executed": 4
+    },
+    "cascade": {
+     "distinct_record_instances": 70,
+     "keys_ticks": 4591,
+     "record_instance_ticks": 1182,
+     "record_ticks": 661
+    },
+    "journal": {
+     "merges": 6,
+     "merges_with_successor": 1,
+     "split_successors": 30,
+     "splits": 15,
+     "share_of_merges_with_successor": 0.16666666666666666
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 300,
+      "positive": 13,
+      "rate": 0.043333333333333335
+     },
+     "split": {
+      "labelled": 2242,
+      "positive": 15,
+      "rate": 0.006690454950936664
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-00118": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 446,
+      "records": 19,
+      "misplaced_fragment_ticks": 1425
+     },
+     "1a": {
+      "record_ticks": 932,
+      "records": 38,
+      "misplaced_fragment_ticks": 10020
+     },
+     "1b": {
+      "record_ticks": 981,
+      "records": 22,
+      "misplaced_fragment_ticks": 32680
+     },
+     "1c": {
+      "record_ticks": 50,
+      "records": 4,
+      "misplaced_fragment_ticks": 77
+     },
+     "2": {
+      "record_ticks": 465,
+      "records": 23,
+      "misplaced_fragment_ticks": 1814
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 17,
+      "records": 17,
+      "misplaced_fragment_ticks": 49
+     },
+     "5": {
+      "record_ticks": 16,
+      "records": 16,
+      "misplaced_fragment_ticks": 125
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 465,
+     "median": 0.8461538461538461,
+     "min": 0.0,
+     "max": 0.9871794871794872
+    },
+    "first_gated": {
+     "records": 91,
+     "first_class": {
+      "0": 19,
+      "1a": 33,
+      "1b": 0,
+      "1c": 3,
+      "2": 15,
+      "3": 0,
+      "4": 16,
+      "5": 5
+     },
+     "ever_offered": 46,
+     "split": 33,
+     "delay_ticks": {
+      "n": 33,
+      "median": 0,
+      "min": 0,
+      "max": 740
+     }
+    },
+    "loss_check": {
+     "placed:4": 237,
+     "placed:5": 210,
+     "retained:4": 205,
+     "retained:5": 105,
+     "retained_share": {
+      "4": {
+       "n": 17,
+       "median": 0.75,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 16,
+       "median": 0.0,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1a": 11,
+      "1b": 17,
+      "1c": 3,
+      "2": 7,
+      "4": 1
+     },
+     "misplaced": {
+      "0": 5,
+      "1a": 358,
+      "1b": 820,
+      "1c": 3,
+      "2": 20,
+      "4": 1
+     }
+    },
+    "merge_side": {
+     "executed": 7,
+     "executed_all": 8,
+     "needed": 2180,
+     "offered": 7,
+     "offered_positive": 7,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 153,
+     "keys_ticks": 24981,
+     "record_instance_ticks": 3501,
+     "record_ticks": 2239
+    },
+    "journal": {
+     "merges": 8,
+     "merges_with_successor": 7,
+     "split_successors": 66,
+     "splits": 33,
+     "share_of_merges_with_successor": 0.875
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 19194,
+      "positive": 8,
+      "rate": 0.0004167969157028238
+     },
+     "split": {
+      "labelled": 9934,
+      "positive": 33,
+      "rate": 0.0033219247030400645
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-00343": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 414,
+      "records": 20,
+      "misplaced_fragment_ticks": 860
+     },
+     "1a": {
+      "record_ticks": 998,
+      "records": 27,
+      "misplaced_fragment_ticks": 11736
+     },
+     "1b": {
+      "record_ticks": 883,
+      "records": 14,
+      "misplaced_fragment_ticks": 22545
+     },
+     "1c": {
+      "record_ticks": 488,
+      "records": 11,
+      "misplaced_fragment_ticks": 1240
+     },
+     "2": {
+      "record_ticks": 643,
+      "records": 23,
+      "misplaced_fragment_ticks": 4943
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 15,
+      "records": 15,
+      "misplaced_fragment_ticks": 39
+     },
+     "5": {
+      "record_ticks": 9,
+      "records": 9,
+      "misplaced_fragment_ticks": 58
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 643,
+     "median": 0.8787878787878788,
+     "min": 0.0,
+     "max": 0.9915254237288136
+    },
+    "first_gated": {
+     "records": 79,
+     "first_class": {
+      "0": 19,
+      "1a": 21,
+      "1b": 0,
+      "1c": 11,
+      "2": 16,
+      "3": 0,
+      "4": 10,
+      "5": 2
+     },
+     "ever_offered": 42,
+     "split": 24,
+     "delay_ticks": {
+      "n": 24,
+      "median": 5.0,
+      "min": 0,
+      "max": 1110
+     }
+    },
+    "loss_check": {
+     "placed:4": 192,
+     "placed:5": 119,
+     "retained:4": 160,
+     "retained:5": 64,
+     "retained_share": {
+      "4": {
+       "n": 15,
+       "median": 0.8,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 9,
+       "median": 0.2857142857142857,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 8,
+      "1a": 13,
+      "1b": 10,
+      "1c": 1,
+      "2": 7
+     },
+     "misplaced": {
+      "0": 16,
+      "1a": 266,
+      "1b": 403,
+      "1c": 1,
+      "2": 74
+     }
+    },
+    "merge_side": {
+     "executed": 6,
+     "executed_all": 4,
+     "needed": 3682,
+     "offered": 6,
+     "offered_positive": 6,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 115,
+     "keys_ticks": 28587,
+     "record_instance_ticks": 3775,
+     "record_ticks": 2754
+    },
+    "journal": {
+     "merges": 4,
+     "merges_with_successor": 2,
+     "split_successors": 48,
+     "splits": 24,
+     "share_of_merges_with_successor": 0.5
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 713,
+      "positive": 4,
+      "rate": 0.005610098176718092
+     },
+     "split": {
+      "labelled": 10410,
+      "positive": 25,
+      "rate": 0.0024015369836695487
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-00536": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 387,
+      "records": 12,
+      "misplaced_fragment_ticks": 968
+     },
+     "1a": {
+      "record_ticks": 681,
+      "records": 23,
+      "misplaced_fragment_ticks": 5605
+     },
+     "1b": {
+      "record_ticks": 535,
+      "records": 11,
+      "misplaced_fragment_ticks": 17320
+     },
+     "1c": {
+      "record_ticks": 102,
+      "records": 6,
+      "misplaced_fragment_ticks": 248
+     },
+     "2": {
+      "record_ticks": 282,
+      "records": 8,
+      "misplaced_fragment_ticks": 438
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 13,
+      "records": 13,
+      "misplaced_fragment_ticks": 46
+     },
+     "5": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 94
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 282,
+     "median": 0.9285714285714286,
+     "min": 0.0,
+     "max": 0.995850622406639
+    },
+    "first_gated": {
+     "records": 58,
+     "first_class": {
+      "0": 12,
+      "1a": 19,
+      "1b": 0,
+      "1c": 5,
+      "2": 5,
+      "3": 0,
+      "4": 12,
+      "5": 5
+     },
+     "ever_offered": 29,
+     "split": 23,
+     "delay_ticks": {
+      "n": 23,
+      "median": 0,
+      "min": 0,
+      "max": 540
+     }
+    },
+    "loss_check": {
+     "placed:4": 132,
+     "placed:5": 146,
+     "retained:4": 86,
+     "retained:5": 83,
+     "retained_share": {
+      "4": {
+       "n": 13,
+       "median": 0.5714285714285714,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 10,
+       "median": 0.11904761904761904,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 3,
+      "1a": 12,
+      "1b": 8,
+      "1c": 2,
+      "2": 2
+     },
+     "misplaced": {
+      "0": 17,
+      "1a": 143,
+      "1b": 417,
+      "1c": 7,
+      "2": 2
+     }
+    },
+    "merge_side": {
+     "executed": 8,
+     "executed_all": 6,
+     "needed": 1912,
+     "offered": 8,
+     "offered_positive": 8,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 53,
+     "keys_ticks": 14955,
+     "record_instance_ticks": 1916,
+     "record_ticks": 1224
+    },
+    "journal": {
+     "merges": 6,
+     "merges_with_successor": 5,
+     "split_successors": 46,
+     "splits": 23,
+     "share_of_merges_with_successor": 0.8333333333333334
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 1057,
+      "positive": 6,
+      "rate": 0.005676442762535478
+     },
+     "split": {
+      "labelled": 7588,
+      "positive": 26,
+      "rate": 0.003426462836056932
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-00586": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 161,
+      "records": 17,
+      "misplaced_fragment_ticks": 311
+     },
+     "1a": {
+      "record_ticks": 536,
+      "records": 23,
+      "misplaced_fragment_ticks": 7124
+     },
+     "1b": {
+      "record_ticks": 159,
+      "records": 8,
+      "misplaced_fragment_ticks": 1244
+     },
+     "1c": {
+      "record_ticks": 105,
+      "records": 5,
+      "misplaced_fragment_ticks": 1283
+     },
+     "2": {
+      "record_ticks": 178,
+      "records": 16,
+      "misplaced_fragment_ticks": 534
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 6,
+      "records": 6,
+      "misplaced_fragment_ticks": 8
+     },
+     "5": {
+      "record_ticks": 7,
+      "records": 7,
+      "misplaced_fragment_ticks": 53
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 178,
+     "median": 0.9484126984126984,
+     "min": 0.0,
+     "max": 0.9901960784313726
+    },
+    "first_gated": {
+     "records": 55,
+     "first_class": {
+      "0": 17,
+      "1a": 16,
+      "1b": 0,
+      "1c": 2,
+      "2": 12,
+      "3": 0,
+      "4": 6,
+      "5": 2
+     },
+     "ever_offered": 28,
+     "split": 13,
+     "delay_ticks": {
+      "n": 13,
+      "median": 0,
+      "min": 0,
+      "max": 250
+     }
+    },
+    "loss_check": {
+     "placed:4": 181,
+     "placed:5": 74,
+     "retained:4": 171,
+     "retained:5": 43,
+     "retained_share": {
+      "4": {
+       "n": 6,
+       "median": 0.9632132132132132,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 7,
+       "median": 0.6666666666666666,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 5,
+      "1a": 10,
+      "1b": 7,
+      "1c": 1,
+      "2": 5
+     },
+     "misplaced": {
+      "0": 15,
+      "1a": 212,
+      "1b": 97,
+      "1c": 18,
+      "2": 6
+     }
+    },
+    "merge_side": {
+     "executed": 3,
+     "executed_all": 2,
+     "needed": 905,
+     "offered": 3,
+     "offered_positive": 3,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 89,
+     "keys_ticks": 2808,
+     "record_instance_ticks": 1068,
+     "record_ticks": 828
+    },
+    "journal": {
+     "merges": 2,
+     "merges_with_successor": 2,
+     "split_successors": 26,
+     "splits": 13,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 94,
+      "positive": 2,
+      "rate": 0.02127659574468085
+     },
+     "split": {
+      "labelled": 3069,
+      "positive": 14,
+      "rate": 0.004561746497230368
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-00624": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 742,
+      "records": 30,
+      "misplaced_fragment_ticks": 1407
+     },
+     "1a": {
+      "record_ticks": 1758,
+      "records": 41,
+      "misplaced_fragment_ticks": 22482
+     },
+     "1b": {
+      "record_ticks": 1211,
+      "records": 24,
+      "misplaced_fragment_ticks": 96657
+     },
+     "1c": {
+      "record_ticks": 397,
+      "records": 11,
+      "misplaced_fragment_ticks": 2471
+     },
+     "2": {
+      "record_ticks": 704,
+      "records": 21,
+      "misplaced_fragment_ticks": 4572
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 24,
+      "records": 24,
+      "misplaced_fragment_ticks": 86
+     },
+     "5": {
+      "record_ticks": 12,
+      "records": 12,
+      "misplaced_fragment_ticks": 158
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 704,
+     "median": 0.8089887640449438,
+     "min": 0.0,
+     "max": 0.9915966386554622
+    },
+    "first_gated": {
+     "records": 114,
+     "first_class": {
+      "0": 30,
+      "1a": 38,
+      "1b": 0,
+      "1c": 7,
+      "2": 14,
+      "3": 0,
+      "4": 21,
+      "5": 4
+     },
+     "ever_offered": 53,
+     "split": 36,
+     "delay_ticks": {
+      "n": 36,
+      "median": 0.0,
+      "min": 0,
+      "max": 970
+     }
+    },
+    "loss_check": {
+     "placed:4": 357,
+     "placed:5": 257,
+     "retained:4": 201,
+     "retained:5": 126,
+     "retained_share": {
+      "4": {
+       "n": 24,
+       "median": 0.5833333333333333,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 12,
+       "median": 0.16666666666666666,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 6,
+      "1a": 19,
+      "1b": 14,
+      "1c": 3,
+      "2": 6
+     },
+     "misplaced": {
+      "0": 9,
+      "1a": 288,
+      "1b": 1673,
+      "1c": 22,
+      "2": 58
+     }
+    },
+    "merge_side": {
+     "executed": 9,
+     "executed_all": 8,
+     "needed": 3540,
+     "offered": 9,
+     "offered_positive": 9,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 185,
+     "keys_ticks": 89887,
+     "record_instance_ticks": 6259,
+     "record_ticks": 3836
+    },
+    "journal": {
+     "merges": 8,
+     "merges_with_successor": 5,
+     "split_successors": 72,
+     "splits": 36,
+     "share_of_merges_with_successor": 0.625
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 1324,
+      "positive": 8,
+      "rate": 0.006042296072507553
+     },
+     "split": {
+      "labelled": 11192,
+      "positive": 38,
+      "rate": 0.0033952823445318084
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-00749": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 811,
+      "records": 35,
+      "misplaced_fragment_ticks": 2250
+     },
+     "1a": {
+      "record_ticks": 1972,
+      "records": 36,
+      "misplaced_fragment_ticks": 54769
+     },
+     "1b": {
+      "record_ticks": 2387,
+      "records": 28,
+      "misplaced_fragment_ticks": 101197
+     },
+     "1c": {
+      "record_ticks": 254,
+      "records": 11,
+      "misplaced_fragment_ticks": 3484
+     },
+     "2": {
+      "record_ticks": 326,
+      "records": 17,
+      "misplaced_fragment_ticks": 4331
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 28,
+      "records": 28,
+      "misplaced_fragment_ticks": 70
+     },
+     "5": {
+      "record_ticks": 11,
+      "records": 11,
+      "misplaced_fragment_ticks": 121
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 326,
+     "median": 0.6666666666666666,
+     "min": 0.0,
+     "max": 0.9736842105263158
+    },
+    "first_gated": {
+     "records": 105,
+     "first_class": {
+      "0": 35,
+      "1a": 29,
+      "1b": 0,
+      "1c": 4,
+      "2": 11,
+      "3": 0,
+      "4": 22,
+      "5": 4
+     },
+     "ever_offered": 52,
+     "split": 39,
+     "delay_ticks": {
+      "n": 39,
+      "median": 0,
+      "min": 0,
+      "max": 570
+     }
+    },
+    "loss_check": {
+     "placed:4": 454,
+     "placed:5": 172,
+     "retained:4": 290,
+     "retained:5": 90,
+     "retained_share": {
+      "4": {
+       "n": 28,
+       "median": 0.375,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 11,
+       "median": 0.18181818181818182,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1a": 14,
+      "1b": 21,
+      "1c": 4,
+      "2": 3
+     },
+     "misplaced": {
+      "0": 3,
+      "1a": 709,
+      "1b": 1844,
+      "1c": 53,
+      "2": 14
+     }
+    },
+    "merge_side": {
+     "executed": 9,
+     "executed_all": 8,
+     "needed": 2487,
+     "offered": 9,
+     "offered_positive": 9,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 186,
+     "keys_ticks": 96946,
+     "record_instance_ticks": 7050,
+     "record_ticks": 4316
+    },
+    "journal": {
+     "merges": 8,
+     "merges_with_successor": 6,
+     "split_successors": 78,
+     "splits": 39,
+     "share_of_merges_with_successor": 0.75
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 968,
+      "positive": 8,
+      "rate": 0.008264462809917356
+     },
+     "split": {
+      "labelled": 12685,
+      "positive": 41,
+      "rate": 0.003232163973196689
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-00968": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 303,
+      "records": 12,
+      "misplaced_fragment_ticks": 564
+     },
+     "1a": {
+      "record_ticks": 2101,
+      "records": 45,
+      "misplaced_fragment_ticks": 22342
+     },
+     "1b": {
+      "record_ticks": 686,
+      "records": 14,
+      "misplaced_fragment_ticks": 46169
+     },
+     "1c": {
+      "record_ticks": 25,
+      "records": 4,
+      "misplaced_fragment_ticks": 25
+     },
+     "2": {
+      "record_ticks": 503,
+      "records": 19,
+      "misplaced_fragment_ticks": 1161
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 19,
+      "records": 19,
+      "misplaced_fragment_ticks": 50
+     },
+     "5": {
+      "record_ticks": 11,
+      "records": 11,
+      "misplaced_fragment_ticks": 73
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 503,
+     "median": 0.92,
+     "min": 0.0,
+     "max": 0.9928057553956835
+    },
+    "first_gated": {
+     "records": 91,
+     "first_class": {
+      "0": 12,
+      "1a": 37,
+      "1b": 0,
+      "1c": 4,
+      "2": 15,
+      "3": 0,
+      "4": 18,
+      "5": 5
+     },
+     "ever_offered": 45,
+     "split": 30,
+     "delay_ticks": {
+      "n": 30,
+      "median": 0.0,
+      "min": 0,
+      "max": 250
+     }
+    },
+    "loss_check": {
+     "placed:4": 239,
+     "placed:5": 104,
+     "retained:4": 127,
+     "retained:5": 57,
+     "retained_share": {
+      "4": {
+       "n": 19,
+       "median": 0.5,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 11,
+       "median": 0.5625,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 4,
+      "1a": 20,
+      "1b": 7,
+      "1c": 1,
+      "2": 4
+     },
+     "misplaced": {
+      "0": 8,
+      "1a": 367,
+      "1b": 948,
+      "1c": 1,
+      "2": 18
+     }
+    },
+    "merge_side": {
+     "executed": 12,
+     "executed_all": 9,
+     "needed": 2495,
+     "offered": 12,
+     "offered_positive": 12,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 136,
+     "keys_ticks": 53683,
+     "record_instance_ticks": 4908,
+     "record_ticks": 2934
+    },
+    "journal": {
+     "merges": 9,
+     "merges_with_successor": 8,
+     "split_successors": 60,
+     "splits": 30,
+     "share_of_merges_with_successor": 0.8888888888888888
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 1342910,
+      "positive": 10,
+      "rate": 7.4465154031171115e-06
+     },
+     "split": {
+      "labelled": 25175,
+      "positive": 32,
+      "rate": 0.0012711022840119165
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-00987": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 46,
+      "records": 3,
+      "misplaced_fragment_ticks": 46
+     },
+     "1a": {
+      "record_ticks": 95,
+      "records": 9,
+      "misplaced_fragment_ticks": 758
+     },
+     "1b": {
+      "record_ticks": 193,
+      "records": 6,
+      "misplaced_fragment_ticks": 1773
+     },
+     "1c": {
+      "record_ticks": 72,
+      "records": 5,
+      "misplaced_fragment_ticks": 537
+     },
+     "2": {
+      "record_ticks": 587,
+      "records": 15,
+      "misplaced_fragment_ticks": 3017
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 9,
+      "records": 9,
+      "misplaced_fragment_ticks": 20
+     },
+     "5": {
+      "record_ticks": 4,
+      "records": 4,
+      "misplaced_fragment_ticks": 116
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 587,
+     "median": 0.8888888888888888,
+     "min": 0.0,
+     "max": 0.98989898989899
+    },
+    "first_gated": {
+     "records": 36,
+     "first_class": {
+      "0": 3,
+      "1a": 8,
+      "1b": 0,
+      "1c": 5,
+      "2": 10,
+      "3": 0,
+      "4": 8,
+      "5": 2
+     },
+     "ever_offered": 25,
+     "split": 13,
+     "delay_ticks": {
+      "n": 13,
+      "median": 0,
+      "min": 0,
+      "max": 230
+     }
+    },
+    "loss_check": {
+     "placed:4": 99,
+     "placed:5": 101,
+     "retained:4": 82,
+     "retained:5": 97,
+     "retained_share": {
+      "4": {
+       "n": 9,
+       "median": 1.0,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 4,
+       "median": 0.9705882352941176,
+       "min": 0.25,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "1a": 4,
+      "1b": 5,
+      "2": 9
+     },
+     "misplaced": {
+      "1a": 81,
+      "1b": 44,
+      "2": 100
+     }
+    },
+    "merge_side": {
+     "executed": 1,
+     "executed_all": 1,
+     "needed": 900,
+     "offered": 1,
+     "offered_positive": 1,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 36,
+     "keys_ticks": 3765,
+     "record_instance_ticks": 905,
+     "record_ticks": 744
+    },
+    "journal": {
+     "merges": 1,
+     "merges_with_successor": 1,
+     "split_successors": 26,
+     "splits": 13,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 5067,
+      "positive": 1,
+      "rate": 0.00019735543714229328
+     },
+     "split": {
+      "labelled": 5360,
+      "positive": 14,
+      "rate": 0.0026119402985074628
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-01025": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 19,
+      "records": 6,
+      "misplaced_fragment_ticks": 25
+     },
+     "1a": {
+      "record_ticks": 102,
+      "records": 11,
+      "misplaced_fragment_ticks": 4263
+     },
+     "1b": {
+      "record_ticks": 128,
+      "records": 7,
+      "misplaced_fragment_ticks": 3018
+     },
+     "1c": {
+      "record_ticks": 31,
+      "records": 4,
+      "misplaced_fragment_ticks": 143
+     },
+     "2": {
+      "record_ticks": 30,
+      "records": 4,
+      "misplaced_fragment_ticks": 64
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 7,
+      "records": 7,
+      "misplaced_fragment_ticks": 24
+     },
+     "5": {
+      "record_ticks": 7,
+      "records": 7,
+      "misplaced_fragment_ticks": 62
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 30,
+     "median": 0.9210526315789473,
+     "min": 0.8,
+     "max": 0.9714285714285714
+    },
+    "first_gated": {
+     "records": 32,
+     "first_class": {
+      "0": 6,
+      "1a": 9,
+      "1b": 0,
+      "1c": 4,
+      "2": 4,
+      "3": 0,
+      "4": 7,
+      "5": 2
+     },
+     "ever_offered": 18,
+     "split": 14,
+     "delay_ticks": {
+      "n": 14,
+      "median": 0.0,
+      "min": 0,
+      "max": 240
+     }
+    },
+    "loss_check": {
+     "placed:4": 73,
+     "placed:5": 106,
+     "retained:4": 42,
+     "retained:5": 27,
+     "retained_share": {
+      "4": {
+       "n": 7,
+       "median": 0.6666666666666666,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 7,
+       "median": 0.3,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "1a": 4,
+      "1b": 5,
+      "2": 2,
+      "unread": 2
+     },
+     "misplaced": {
+      "1a": 311,
+      "1b": 149,
+      "2": 4,
+      "unread": 2
+     }
+    },
+    "merge_side": {
+     "executed": 1,
+     "executed_all": 1,
+     "needed": 315,
+     "offered": 1,
+     "offered_positive": 1,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 40,
+     "keys_ticks": 2802,
+     "record_instance_ticks": 462,
+     "record_ticks": 282
+    },
+    "journal": {
+     "merges": 1,
+     "merges_with_successor": 1,
+     "split_successors": 28,
+     "splits": 14,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 85,
+      "positive": 1,
+      "rate": 0.011764705882352941
+     },
+     "split": {
+      "labelled": 1488,
+      "positive": 15,
+      "rate": 0.010080645161290322
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-01698": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 274,
+      "records": 16,
+      "misplaced_fragment_ticks": 848
+     },
+     "1a": {
+      "record_ticks": 1241,
+      "records": 36,
+      "misplaced_fragment_ticks": 19415
+     },
+     "1b": {
+      "record_ticks": 824,
+      "records": 17,
+      "misplaced_fragment_ticks": 15343
+     },
+     "1c": {
+      "record_ticks": 238,
+      "records": 10,
+      "misplaced_fragment_ticks": 2366
+     },
+     "2": {
+      "record_ticks": 232,
+      "records": 12,
+      "misplaced_fragment_ticks": 383
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 18,
+      "records": 18,
+      "misplaced_fragment_ticks": 36
+     },
+     "5": {
+      "record_ticks": 11,
+      "records": 11,
+      "misplaced_fragment_ticks": 78
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 232,
+     "median": 0.9230769230769231,
+     "min": 0.3333333333333333,
+     "max": 0.9871794871794872
+    },
+    "first_gated": {
+     "records": 85,
+     "first_class": {
+      "0": 15,
+      "1a": 30,
+      "1b": 0,
+      "1c": 9,
+      "2": 9,
+      "3": 0,
+      "4": 17,
+      "5": 5
+     },
+     "ever_offered": 38,
+     "split": 29,
+     "delay_ticks": {
+      "n": 29,
+      "median": 0,
+      "min": 0,
+      "max": 780
+     }
+    },
+    "loss_check": {
+     "placed:4": 222,
+     "placed:5": 224,
+     "retained:4": 190,
+     "retained:5": 130,
+     "retained_share": {
+      "4": {
+       "n": 18,
+       "median": 0.975,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 11,
+       "median": 0.7692307692307693,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1a": 15,
+      "1b": 14,
+      "1c": 1,
+      "2": 4
+     },
+     "misplaced": {
+      "0": 2,
+      "1a": 414,
+      "1b": 511,
+      "1c": 7,
+      "2": 7
+     }
+    },
+    "merge_side": {
+     "executed": 6,
+     "executed_all": 5,
+     "needed": 1978,
+     "offered": 6,
+     "offered_positive": 6,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 126,
+     "keys_ticks": 21754,
+     "record_instance_ticks": 4147,
+     "record_ticks": 2375
+    },
+    "journal": {
+     "merges": 5,
+     "merges_with_successor": 4,
+     "split_successors": 58,
+     "splits": 29,
+     "share_of_merges_with_successor": 0.8
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 985,
+      "positive": 5,
+      "rate": 0.005076142131979695
+     },
+     "split": {
+      "labelled": 6524,
+      "positive": 30,
+      "rate": 0.004598405885959534
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-01871": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 195,
+      "records": 11,
+      "misplaced_fragment_ticks": 422
+     },
+     "1a": {
+      "record_ticks": 724,
+      "records": 21,
+      "misplaced_fragment_ticks": 9720
+     },
+     "1b": {
+      "record_ticks": 362,
+      "records": 8,
+      "misplaced_fragment_ticks": 2566
+     },
+     "1c": {
+      "record_ticks": 84,
+      "records": 5,
+      "misplaced_fragment_ticks": 121
+     },
+     "2": {
+      "record_ticks": 237,
+      "records": 13,
+      "misplaced_fragment_ticks": 657
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 32
+     },
+     "5": {
+      "record_ticks": 8,
+      "records": 8,
+      "misplaced_fragment_ticks": 58
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 237,
+     "median": 0.9130434782608695,
+     "min": 0.0,
+     "max": 0.9962121212121212
+    },
+    "first_gated": {
+     "records": 47,
+     "first_class": {
+      "0": 9,
+      "1a": 14,
+      "1b": 0,
+      "1c": 4,
+      "2": 10,
+      "3": 0,
+      "4": 8,
+      "5": 2
+     },
+     "ever_offered": 28,
+     "split": 18,
+     "delay_ticks": {
+      "n": 18,
+      "median": 0.0,
+      "min": 0,
+      "max": 590
+     }
+    },
+    "loss_check": {
+     "placed:4": 177,
+     "placed:5": 69,
+     "retained:4": 170,
+     "retained:5": 33,
+     "retained_share": {
+      "4": {
+       "n": 10,
+       "median": 1.0,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 8,
+       "median": 0.16666666666666666,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1a": 10,
+      "1b": 8,
+      "2": 3,
+      "4": 1,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 7,
+      "1a": 151,
+      "1b": 131,
+      "2": 19,
+      "4": 7,
+      "unread": 1
+     }
+    },
+    "merge_side": {
+     "executed": 25,
+     "executed_all": 16,
+     "needed": 3703,
+     "offered": 33,
+     "offered_positive": 33,
+     "positive_not_executed": 8
+    },
+    "cascade": {
+     "distinct_record_instances": 54,
+     "keys_ticks": 7355,
+     "record_instance_ticks": 1552,
+     "record_ticks": 1149
+    },
+    "journal": {
+     "merges": 16,
+     "merges_with_successor": 7,
+     "split_successors": 36,
+     "splits": 18,
+     "share_of_merges_with_successor": 0.4375
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 774,
+      "positive": 27,
+      "rate": 0.03488372093023256
+     },
+     "split": {
+      "labelled": 7042,
+      "positive": 19,
+      "rate": 0.002698097131496734
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-02038": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 194,
+      "records": 17,
+      "misplaced_fragment_ticks": 344
+     },
+     "1a": {
+      "record_ticks": 566,
+      "records": 24,
+      "misplaced_fragment_ticks": 11496
+     },
+     "1b": {
+      "record_ticks": 175,
+      "records": 5,
+      "misplaced_fragment_ticks": 1147
+     },
+     "1c": {
+      "record_ticks": 62,
+      "records": 3,
+      "misplaced_fragment_ticks": 178
+     },
+     "2": {
+      "record_ticks": 214,
+      "records": 9,
+      "misplaced_fragment_ticks": 1108
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 6,
+      "records": 6,
+      "misplaced_fragment_ticks": 19
+     },
+     "5": {
+      "record_ticks": 7,
+      "records": 7,
+      "misplaced_fragment_ticks": 26
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 214,
+     "median": 0.9222222222222223,
+     "min": 0.0,
+     "max": 0.9882352941176471
+    },
+    "first_gated": {
+     "records": 55,
+     "first_class": {
+      "0": 16,
+      "1a": 20,
+      "1b": 0,
+      "1c": 3,
+      "2": 8,
+      "3": 0,
+      "4": 4,
+      "5": 4
+     },
+     "ever_offered": 20,
+     "split": 13,
+     "delay_ticks": {
+      "n": 13,
+      "median": 0,
+      "min": 0,
+      "max": 320
+     }
+    },
+    "loss_check": {
+     "placed:4": 124,
+     "placed:5": 35,
+     "retained:4": 112,
+     "retained:5": 16,
+     "retained_share": {
+      "4": {
+       "n": 6,
+       "median": 0.75,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 7,
+       "median": 0.0,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1a": 16,
+      "1b": 4,
+      "1c": 1,
+      "2": 4,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 3,
+      "1a": 415,
+      "1b": 41,
+      "1c": 5,
+      "2": 22,
+      "unread": 2
+     }
+    },
+    "merge_side": {
+     "executed": 7,
+     "executed_all": 4,
+     "needed": 1270,
+     "offered": 7,
+     "offered_positive": 7,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 76,
+     "keys_ticks": 6224,
+     "record_instance_ticks": 1341,
+     "record_ticks": 925
+    },
+    "journal": {
+     "merges": 4,
+     "merges_with_successor": 3,
+     "split_successors": 26,
+     "splits": 13,
+     "share_of_merges_with_successor": 0.75
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 137,
+      "positive": 4,
+      "rate": 0.029197080291970802
+     },
+     "split": {
+      "labelled": 3244,
+      "positive": 13,
+      "rate": 0.004007398273736128
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-02151": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 633,
+      "records": 17,
+      "misplaced_fragment_ticks": 1633
+     },
+     "1a": {
+      "record_ticks": 579,
+      "records": 23,
+      "misplaced_fragment_ticks": 3052
+     },
+     "1b": {
+      "record_ticks": 462,
+      "records": 10,
+      "misplaced_fragment_ticks": 15122
+     },
+     "1c": {
+      "record_ticks": 195,
+      "records": 6,
+      "misplaced_fragment_ticks": 952
+     },
+     "2": {
+      "record_ticks": 517,
+      "records": 15,
+      "misplaced_fragment_ticks": 2016
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 19,
+      "records": 19,
+      "misplaced_fragment_ticks": 63
+     },
+     "5": {
+      "record_ticks": 7,
+      "records": 7,
+      "misplaced_fragment_ticks": 35
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 517,
+     "median": 0.8275862068965517,
+     "min": 0.0,
+     "max": 0.9932659932659933
+    },
+    "first_gated": {
+     "records": 63,
+     "first_class": {
+      "0": 17,
+      "1a": 16,
+      "1b": 0,
+      "1c": 5,
+      "2": 7,
+      "3": 0,
+      "4": 17,
+      "5": 1
+     },
+     "ever_offered": 39,
+     "split": 26,
+     "delay_ticks": {
+      "n": 26,
+      "median": 0.0,
+      "min": 0,
+      "max": 700
+     }
+    },
+    "loss_check": {
+     "placed:4": 273,
+     "placed:5": 285,
+     "retained:4": 156,
+     "retained:5": 281,
+     "retained_share": {
+      "4": {
+       "n": 19,
+       "median": 0.3333333333333333,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 7,
+       "median": 1.0,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 5,
+      "1a": 12,
+      "1b": 9,
+      "2": 6,
+      "unread": 2
+     },
+     "misplaced": {
+      "0": 21,
+      "1a": 77,
+      "1b": 307,
+      "2": 40,
+      "unread": 5
+     }
+    },
+    "merge_side": {
+     "executed": 13,
+     "executed_all": 10,
+     "needed": 3288,
+     "offered": 15,
+     "offered_positive": 15,
+     "positive_not_executed": 2
+    },
+    "cascade": {
+     "distinct_record_instances": 72,
+     "keys_ticks": 11548,
+     "record_instance_ticks": 2629,
+     "record_ticks": 1744
+    },
+    "journal": {
+     "merges": 10,
+     "merges_with_successor": 8,
+     "split_successors": 52,
+     "splits": 26,
+     "share_of_merges_with_successor": 0.8
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 6868,
+      "positive": 13,
+      "rate": 0.0018928363424577752
+     },
+     "split": {
+      "labelled": 13388,
+      "positive": 26,
+      "rate": 0.0019420376456528235
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-02450": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 325,
+      "records": 19,
+      "misplaced_fragment_ticks": 562
+     },
+     "1a": {
+      "record_ticks": 918,
+      "records": 28,
+      "misplaced_fragment_ticks": 10981
+     },
+     "1b": {
+      "record_ticks": 564,
+      "records": 9,
+      "misplaced_fragment_ticks": 10178
+     },
+     "1c": {
+      "record_ticks": 61,
+      "records": 3,
+      "misplaced_fragment_ticks": 61
+     },
+     "2": {
+      "record_ticks": 276,
+      "records": 15,
+      "misplaced_fragment_ticks": 340
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 16,
+      "records": 16,
+      "misplaced_fragment_ticks": 39
+     },
+     "5": {
+      "record_ticks": 8,
+      "records": 8,
+      "misplaced_fragment_ticks": 44
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 276,
+     "median": 0.95,
+     "min": 0.0,
+     "max": 0.9953488372093023
+    },
+    "first_gated": {
+     "records": 67,
+     "first_class": {
+      "0": 19,
+      "1a": 20,
+      "1b": 0,
+      "1c": 3,
+      "2": 10,
+      "3": 0,
+      "4": 11,
+      "5": 4
+     },
+     "ever_offered": 35,
+     "split": 24,
+     "delay_ticks": {
+      "n": 24,
+      "median": 0.0,
+      "min": 0,
+      "max": 390
+     }
+    },
+    "loss_check": {
+     "placed:4": 179,
+     "placed:5": 124,
+     "retained:4": 154,
+     "retained:5": 94,
+     "retained_share": {
+      "4": {
+       "n": 16,
+       "median": 0.7777777777777777,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 8,
+       "median": 0.25,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 5,
+      "1a": 15,
+      "1b": 8,
+      "1c": 1,
+      "2": 4
+     },
+     "misplaced": {
+      "0": 7,
+      "1a": 181,
+      "1b": 201,
+      "1c": 1,
+      "2": 5
+     }
+    },
+    "merge_side": {
+     "executed": 6,
+     "executed_all": 7,
+     "needed": 2219,
+     "offered": 9,
+     "offered_positive": 9,
+     "positive_not_executed": 3
+    },
+    "cascade": {
+     "distinct_record_instances": 90,
+     "keys_ticks": 13063,
+     "record_instance_ticks": 2709,
+     "record_ticks": 1699
+    },
+    "journal": {
+     "merges": 7,
+     "merges_with_successor": 7,
+     "split_successors": 48,
+     "splits": 24,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 572,
+      "positive": 10,
+      "rate": 0.017482517482517484
+     },
+     "split": {
+      "labelled": 6419,
+      "positive": 24,
+      "rate": 0.003738900140208755
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-02500": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 481,
+      "records": 27,
+      "misplaced_fragment_ticks": 1070
+     },
+     "1a": {
+      "record_ticks": 800,
+      "records": 29,
+      "misplaced_fragment_ticks": 10929
+     },
+     "1b": {
+      "record_ticks": 630,
+      "records": 17,
+      "misplaced_fragment_ticks": 33399
+     },
+     "1c": {
+      "record_ticks": 135,
+      "records": 5,
+      "misplaced_fragment_ticks": 548
+     },
+     "2": {
+      "record_ticks": 779,
+      "records": 23,
+      "misplaced_fragment_ticks": 5745
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 19,
+      "records": 19,
+      "misplaced_fragment_ticks": 33
+     },
+     "5": {
+      "record_ticks": 12,
+      "records": 12,
+      "misplaced_fragment_ticks": 230
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 779,
+     "median": 0.8888888888888888,
+     "min": 0.0,
+     "max": 0.9946524064171123
+    },
+    "first_gated": {
+     "records": 92,
+     "first_class": {
+      "0": 25,
+      "1a": 24,
+      "1b": 0,
+      "1c": 5,
+      "2": 17,
+      "3": 0,
+      "4": 16,
+      "5": 5
+     },
+     "ever_offered": 52,
+     "split": 31,
+     "delay_ticks": {
+      "n": 31,
+      "median": 0,
+      "min": 0,
+      "max": 410
+     }
+    },
+    "loss_check": {
+     "placed:4": 163,
+     "placed:5": 660,
+     "retained:4": 109,
+     "retained:5": 625,
+     "retained_share": {
+      "4": {
+       "n": 19,
+       "median": 0.3333333333333333,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 12,
+       "median": 0.4336283185840708,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 6,
+      "1a": 10,
+      "1b": 11,
+      "1c": 2,
+      "2": 12
+     },
+     "misplaced": {
+      "0": 18,
+      "1a": 323,
+      "1b": 735,
+      "1c": 4,
+      "2": 140
+     }
+    },
+    "merge_side": {
+     "executed": 8,
+     "executed_all": 6,
+     "needed": 2447,
+     "offered": 9,
+     "offered_positive": 9,
+     "positive_not_executed": 1
+    },
+    "cascade": {
+     "distinct_record_instances": 143,
+     "keys_ticks": 23254,
+     "record_instance_ticks": 3398,
+     "record_ticks": 2147
+    },
+    "journal": {
+     "merges": 6,
+     "merges_with_successor": 3,
+     "split_successors": 62,
+     "splits": 31,
+     "share_of_merges_with_successor": 0.5
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 681,
+      "positive": 8,
+      "rate": 0.011747430249632892
+     },
+     "split": {
+      "labelled": 6937,
+      "positive": 33,
+      "rate": 0.004757099610782759
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-02593": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 21,
+      "records": 5,
+      "misplaced_fragment_ticks": 51
+     },
+     "1a": {
+      "record_ticks": 197,
+      "records": 13,
+      "misplaced_fragment_ticks": 1669
+     },
+     "1b": {
+      "record_ticks": 62,
+      "records": 4,
+      "misplaced_fragment_ticks": 1623
+     },
+     "1c": {
+      "record_ticks": 59,
+      "records": 3,
+      "misplaced_fragment_ticks": 242
+     },
+     "2": {
+      "record_ticks": 37,
+      "records": 8,
+      "misplaced_fragment_ticks": 65
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 4,
+      "records": 4,
+      "misplaced_fragment_ticks": 12
+     },
+     "5": {
+      "record_ticks": 5,
+      "records": 5,
+      "misplaced_fragment_ticks": 79
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 37,
+     "median": 0.9047619047619048,
+     "min": 0.0,
+     "max": 0.9911504424778761
+    },
+    "first_gated": {
+     "records": 27,
+     "first_class": {
+      "0": 5,
+      "1a": 10,
+      "1b": 0,
+      "1c": 1,
+      "2": 6,
+      "3": 0,
+      "4": 3,
+      "5": 2
+     },
+     "ever_offered": 15,
+     "split": 9,
+     "delay_ticks": {
+      "n": 9,
+      "median": 0,
+      "min": 0,
+      "max": 200
+     }
+    },
+    "loss_check": {
+     "placed:4": 38,
+     "placed:5": 74,
+     "retained:4": 30,
+     "retained:5": 36,
+     "retained_share": {
+      "4": {
+       "n": 4,
+       "median": 1.0,
+       "min": 0.3333333333333333,
+       "max": 1.0
+      },
+      "5": {
+       "n": 5,
+       "median": 0.8,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "1a": 5,
+      "1b": 4,
+      "1c": 1,
+      "2": 1,
+      "unread": 1
+     },
+     "misplaced": {
+      "1a": 60,
+      "1b": 138,
+      "1c": 5,
+      "2": 1,
+      "unread": 3
+     }
+    },
+    "merge_side": {
+     "executed": 5,
+     "executed_all": 4,
+     "needed": 498,
+     "offered": 5,
+     "offered_positive": 5,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 29,
+     "keys_ticks": 1163,
+     "record_instance_ticks": 318,
+     "record_ticks": 290
+    },
+    "journal": {
+     "merges": 4,
+     "merges_with_successor": 4,
+     "split_successors": 18,
+     "splits": 9,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 649,
+      "positive": 4,
+      "rate": 0.0061633281972265025
+     },
+     "split": {
+      "labelled": 1907,
+      "positive": 9,
+      "rate": 0.0047194546407970635
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-02859": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 918,
+      "records": 41,
+      "misplaced_fragment_ticks": 1989
+     },
+     "1a": {
+      "record_ticks": 3569,
+      "records": 65,
+      "misplaced_fragment_ticks": 66214
+     },
+     "1b": {
+      "record_ticks": 1869,
+      "records": 28,
+      "misplaced_fragment_ticks": 56423
+     },
+     "1c": {
+      "record_ticks": 116,
+      "records": 12,
+      "misplaced_fragment_ticks": 425
+     },
+     "2": {
+      "record_ticks": 1467,
+      "records": 34,
+      "misplaced_fragment_ticks": 9514
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 31,
+      "records": 31,
+      "misplaced_fragment_ticks": 69
+     },
+     "5": {
+      "record_ticks": 22,
+      "records": 22,
+      "misplaced_fragment_ticks": 158
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 1467,
+     "median": 0.7777777777777778,
+     "min": 0.0,
+     "max": 0.9782608695652174
+    },
+    "first_gated": {
+     "records": 156,
+     "first_class": {
+      "0": 41,
+      "1a": 56,
+      "1b": 0,
+      "1c": 8,
+      "2": 21,
+      "3": 0,
+      "4": 23,
+      "5": 7
+     },
+     "ever_offered": 77,
+     "split": 53,
+     "delay_ticks": {
+      "n": 53,
+      "median": 0,
+      "min": 0,
+      "max": 950
+     }
+    },
+    "loss_check": {
+     "placed:4": 308,
+     "placed:5": 412,
+     "retained:4": 206,
+     "retained:5": 337,
+     "retained_share": {
+      "4": {
+       "n": 31,
+       "median": 0.6,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 22,
+       "median": 0.6,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1a": 29,
+      "1b": 15,
+      "2": 13,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 2,
+      "1a": 1018,
+      "1b": 854,
+      "2": 83,
+      "unread": 1
+     }
+    },
+    "merge_side": {
+     "executed": 24,
+     "executed_all": 17,
+     "needed": 5519,
+     "offered": 27,
+     "offered_positive": 27,
+     "positive_not_executed": 3
+    },
+    "cascade": {
+     "distinct_record_instances": 266,
+     "keys_ticks": 65319,
+     "record_instance_ticks": 10802,
+     "record_ticks": 5828
+    },
+    "journal": {
+     "merges": 17,
+     "merges_with_successor": 16,
+     "split_successors": 106,
+     "splits": 53,
+     "share_of_merges_with_successor": 0.9411764705882353
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 1719,
+      "positive": 21,
+      "rate": 0.012216404886561954
+     },
+     "split": {
+      "labelled": 14434,
+      "positive": 55,
+      "rate": 0.0038104475543854787
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-02969": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 707,
+      "records": 39,
+      "misplaced_fragment_ticks": 1165
+     },
+     "1a": {
+      "record_ticks": 2534,
+      "records": 48,
+      "misplaced_fragment_ticks": 62260
+     },
+     "1b": {
+      "record_ticks": 1155,
+      "records": 23,
+      "misplaced_fragment_ticks": 100428
+     },
+     "1c": {
+      "record_ticks": 162,
+      "records": 8,
+      "misplaced_fragment_ticks": 1360
+     },
+     "2": {
+      "record_ticks": 923,
+      "records": 23,
+      "misplaced_fragment_ticks": 8033
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 34,
+      "records": 34,
+      "misplaced_fragment_ticks": 104
+     },
+     "5": {
+      "record_ticks": 12,
+      "records": 12,
+      "misplaced_fragment_ticks": 101
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 923,
+     "median": 0.925,
+     "min": 0.20253164556962025,
+     "max": 0.9935897435897436
+    },
+    "first_gated": {
+     "records": 126,
+     "first_class": {
+      "0": 39,
+      "1a": 33,
+      "1b": 0,
+      "1c": 5,
+      "2": 18,
+      "3": 0,
+      "4": 28,
+      "5": 3
+     },
+     "ever_offered": 66,
+     "split": 46,
+     "delay_ticks": {
+      "n": 46,
+      "median": 0.0,
+      "min": 0,
+      "max": 580
+     }
+    },
+    "loss_check": {
+     "placed:4": 521,
+     "placed:5": 314,
+     "retained:4": 218,
+     "retained:5": 220,
+     "retained_share": {
+      "4": {
+       "n": 34,
+       "median": 0.22619047619047616,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 12,
+       "median": 0.6824324324324325,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 6,
+      "1a": 23,
+      "1b": 9,
+      "2": 3
+     },
+     "misplaced": {
+      "0": 14,
+      "1a": 828,
+      "1b": 1538,
+      "2": 10
+     }
+    },
+    "merge_side": {
+     "executed": 15,
+     "executed_all": 12,
+     "needed": 4422,
+     "offered": 15,
+     "offered_positive": 15,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 204,
+     "keys_ticks": 97234,
+     "record_instance_ticks": 8366,
+     "record_ticks": 4548
+    },
+    "journal": {
+     "merges": 12,
+     "merges_with_successor": 10,
+     "split_successors": 92,
+     "splits": 46,
+     "share_of_merges_with_successor": 0.8333333333333334
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 1724,
+      "positive": 12,
+      "rate": 0.0069605568445475635
+     },
+     "split": {
+      "labelled": 12612,
+      "positive": 47,
+      "rate": 0.0037266095781795117
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-03642": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "1a": {
+      "record_ticks": 3,
+      "records": 1,
+      "misplaced_fragment_ticks": 6
+     },
+     "1b": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "1c": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "2": {
+      "record_ticks": 1,
+      "records": 1,
+      "misplaced_fragment_ticks": 2
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 2,
+      "records": 2,
+      "misplaced_fragment_ticks": 7
+     },
+     "5": {
+      "record_ticks": 1,
+      "records": 1,
+      "misplaced_fragment_ticks": 3
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 1,
+     "median": 0.3333333333333333,
+     "min": 0.3333333333333333,
+     "max": 0.3333333333333333
+    },
+    "first_gated": {
+     "records": 4,
+     "first_class": {
+      "0": 0,
+      "1a": 1,
+      "1b": 0,
+      "1c": 0,
+      "2": 1,
+      "3": 0,
+      "4": 2,
+      "5": 0
+     },
+     "ever_offered": 3,
+     "split": 3,
+     "delay_ticks": {
+      "n": 3,
+      "median": 0,
+      "min": 0,
+      "max": 10
+     }
+    },
+    "loss_check": {
+     "placed:4": 15,
+     "placed:5": 5,
+     "retained:4": 10,
+     "retained:5": 2,
+     "retained_share": {
+      "4": {
+       "n": 2,
+       "median": 0.6136363636363636,
+       "min": 0.5,
+       "max": 0.7272727272727273
+      },
+      "5": {
+       "n": 1,
+       "median": 0.4,
+       "min": 0.4,
+       "max": 0.4
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "1a": 1
+     },
+     "misplaced": {
+      "1a": 2
+     }
+    },
+    "merge_side": {
+     "executed": 0,
+     "executed_all": 0,
+     "needed": 6,
+     "offered": 0,
+     "offered_positive": 0,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 2,
+     "keys_ticks": 15,
+     "record_instance_ticks": 6,
+     "record_ticks": 3
+    },
+    "journal": {
+     "merges": 0,
+     "merges_with_successor": 0,
+     "split_successors": 6,
+     "splits": 3,
+     "share_of_merges_with_successor": null
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 2911,
+      "positive": 0,
+      "rate": 0.0
+     },
+     "split": {
+      "labelled": 292,
+      "positive": 3,
+      "rate": 0.010273972602739725
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-03700": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 84,
+      "records": 10,
+      "misplaced_fragment_ticks": 127
+     },
+     "1a": {
+      "record_ticks": 721,
+      "records": 28,
+      "misplaced_fragment_ticks": 20034
+     },
+     "1b": {
+      "record_ticks": 358,
+      "records": 9,
+      "misplaced_fragment_ticks": 10861
+     },
+     "1c": {
+      "record_ticks": 100,
+      "records": 6,
+      "misplaced_fragment_ticks": 814
+     },
+     "2": {
+      "record_ticks": 369,
+      "records": 18,
+      "misplaced_fragment_ticks": 1808
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 11,
+      "records": 11,
+      "misplaced_fragment_ticks": 32
+     },
+     "5": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 58
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 369,
+     "median": 0.9545454545454546,
+     "min": 0.0,
+     "max": 0.9951690821256038
+    },
+    "first_gated": {
+     "records": 66,
+     "first_class": {
+      "0": 10,
+      "1a": 23,
+      "1b": 0,
+      "1c": 6,
+      "2": 15,
+      "3": 0,
+      "4": 9,
+      "5": 3
+     },
+     "ever_offered": 35,
+     "split": 21,
+     "delay_ticks": {
+      "n": 21,
+      "median": 0,
+      "min": 0,
+      "max": 340
+     }
+    },
+    "loss_check": {
+     "placed:4": 112,
+     "placed:5": 119,
+     "retained:4": 102,
+     "retained:5": 63,
+     "retained_share": {
+      "4": {
+       "n": 11,
+       "median": 1.0,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 10,
+       "median": 0.041666666666666664,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 1,
+      "1a": 15,
+      "1b": 7,
+      "1c": 2,
+      "2": 4
+     },
+     "misplaced": {
+      "0": 1,
+      "1a": 487,
+      "1b": 219,
+      "1c": 14,
+      "2": 48
+     }
+    },
+    "merge_side": {
+     "executed": 10,
+     "executed_all": 8,
+     "needed": 1619,
+     "offered": 11,
+     "offered_positive": 11,
+     "positive_not_executed": 1
+    },
+    "cascade": {
+     "distinct_record_instances": 87,
+     "keys_ticks": 11905,
+     "record_instance_ticks": 1687,
+     "record_ticks": 1271
+    },
+    "journal": {
+     "merges": 8,
+     "merges_with_successor": 5,
+     "split_successors": 42,
+     "splits": 21,
+     "share_of_merges_with_successor": 0.625
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 498,
+      "positive": 9,
+      "rate": 0.018072289156626505
+     },
+     "split": {
+      "labelled": 4705,
+      "positive": 21,
+      "rate": 0.004463336875664187
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-04274": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 93,
+      "records": 7,
+      "misplaced_fragment_ticks": 119
+     },
+     "1a": {
+      "record_ticks": 703,
+      "records": 25,
+      "misplaced_fragment_ticks": 21243
+     },
+     "1b": {
+      "record_ticks": 635,
+      "records": 15,
+      "misplaced_fragment_ticks": 12120
+     },
+     "1c": {
+      "record_ticks": 251,
+      "records": 12,
+      "misplaced_fragment_ticks": 3467
+     },
+     "2": {
+      "record_ticks": 268,
+      "records": 12,
+      "misplaced_fragment_ticks": 1172
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 16,
+      "records": 16,
+      "misplaced_fragment_ticks": 42
+     },
+     "5": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 39
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 268,
+     "median": 0.8530651340996168,
+     "min": 0.0,
+     "max": 0.9915254237288136
+    },
+    "first_gated": {
+     "records": 64,
+     "first_class": {
+      "0": 7,
+      "1a": 21,
+      "1b": 0,
+      "1c": 10,
+      "2": 8,
+      "3": 0,
+      "4": 15,
+      "5": 3
+     },
+     "ever_offered": 36,
+     "split": 26,
+     "delay_ticks": {
+      "n": 26,
+      "median": 0.0,
+      "min": 0,
+      "max": 220
+     }
+    },
+    "loss_check": {
+     "placed:4": 186,
+     "placed:5": 95,
+     "retained:4": 98,
+     "retained:5": 54,
+     "retained_share": {
+      "4": {
+       "n": 16,
+       "median": 0.8981481481481481,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 10,
+       "median": 0.44375,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 1,
+      "1a": 15,
+      "1b": 10,
+      "1c": 4,
+      "2": 3,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 2,
+      "1a": 853,
+      "1b": 278,
+      "1c": 43,
+      "2": 19,
+      "unread": 1
+     }
+    },
+    "merge_side": {
+     "executed": 2,
+     "executed_all": 1,
+     "needed": 1832,
+     "offered": 2,
+     "offered_positive": 2,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 95,
+     "keys_ticks": 22268,
+     "record_instance_ticks": 2476,
+     "record_ticks": 1692
+    },
+    "journal": {
+     "merges": 1,
+     "merges_with_successor": 1,
+     "split_successors": 52,
+     "splits": 26,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 814,
+      "positive": 1,
+      "rate": 0.0012285012285012285
+     },
+     "split": {
+      "labelled": 3922,
+      "positive": 27,
+      "rate": 0.006884242733299337
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-04466": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 27,
+      "records": 6,
+      "misplaced_fragment_ticks": 51
+     },
+     "1a": {
+      "record_ticks": 31,
+      "records": 5,
+      "misplaced_fragment_ticks": 138
+     },
+     "1b": {
+      "record_ticks": 19,
+      "records": 2,
+      "misplaced_fragment_ticks": 283
+     },
+     "1c": {
+      "record_ticks": 7,
+      "records": 1,
+      "misplaced_fragment_ticks": 7
+     },
+     "2": {
+      "record_ticks": 9,
+      "records": 1,
+      "misplaced_fragment_ticks": 51
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 1,
+      "records": 1,
+      "misplaced_fragment_ticks": 2
+     },
+     "5": {
+      "record_ticks": 1,
+      "records": 1,
+      "misplaced_fragment_ticks": 6
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 9,
+     "median": 0.9804878048780488,
+     "min": 0.968421052631579,
+     "max": 0.984375
+    },
+    "first_gated": {
+     "records": 13,
+     "first_class": {
+      "0": 6,
+      "1a": 3,
+      "1b": 0,
+      "1c": 1,
+      "2": 1,
+      "3": 0,
+      "4": 1,
+      "5": 1
+     },
+     "ever_offered": 3,
+     "split": 2,
+     "delay_ticks": {
+      "n": 2,
+      "median": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "loss_check": {
+     "placed:4": 16,
+     "placed:5": 5,
+     "retained:4": 14,
+     "retained:5": 0,
+     "retained_share": {
+      "4": {
+       "n": 1,
+       "median": 0.875,
+       "min": 0.875,
+       "max": 0.875
+      },
+      "5": {
+       "n": 1,
+       "median": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 4,
+      "1a": 1,
+      "1b": 2,
+      "2": 1
+     },
+     "misplaced": {
+      "0": 11,
+      "1a": 13,
+      "1b": 57,
+      "2": 9
+     }
+    },
+    "merge_side": {
+     "executed": 1,
+     "executed_all": 1,
+     "needed": 197,
+     "offered": 1,
+     "offered_positive": 1,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 22,
+     "keys_ticks": 343,
+     "record_instance_ticks": 127,
+     "record_ticks": 87
+    },
+    "journal": {
+     "merges": 1,
+     "merges_with_successor": 0,
+     "split_successors": 4,
+     "splits": 2,
+     "share_of_merges_with_successor": 0.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 3,
+      "positive": 1,
+      "rate": 0.3333333333333333
+     },
+     "split": {
+      "labelled": 423,
+      "positive": 2,
+      "rate": 0.004728132387706856
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-04521": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 345,
+      "records": 19,
+      "misplaced_fragment_ticks": 643
+     },
+     "1a": {
+      "record_ticks": 4236,
+      "records": 56,
+      "misplaced_fragment_ticks": 92745
+     },
+     "1b": {
+      "record_ticks": 3021,
+      "records": 28,
+      "misplaced_fragment_ticks": 152502
+     },
+     "1c": {
+      "record_ticks": 1252,
+      "records": 20,
+      "misplaced_fragment_ticks": 12776
+     },
+     "2": {
+      "record_ticks": 1074,
+      "records": 24,
+      "misplaced_fragment_ticks": 3259
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 35,
+      "records": 35,
+      "misplaced_fragment_ticks": 84
+     },
+     "5": {
+      "record_ticks": 21,
+      "records": 21,
+      "misplaced_fragment_ticks": 355
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 1074,
+     "median": 0.9322033898305084,
+     "min": 0.0,
+     "max": 0.991304347826087
+    },
+    "first_gated": {
+     "records": 145,
+     "first_class": {
+      "0": 19,
+      "1a": 50,
+      "1b": 0,
+      "1c": 17,
+      "2": 19,
+      "3": 0,
+      "4": 29,
+      "5": 11
+     },
+     "ever_offered": 73,
+     "split": 56,
+     "delay_ticks": {
+      "n": 56,
+      "median": 0.0,
+      "min": 0,
+      "max": 980
+     }
+    },
+    "loss_check": {
+     "placed:4": 501,
+     "placed:5": 472,
+     "retained:4": 332,
+     "retained:5": 274,
+     "retained_share": {
+      "4": {
+       "n": 35,
+       "median": 0.6666666666666666,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 21,
+       "median": 0.5,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 4,
+      "1a": 23,
+      "1b": 21,
+      "1c": 6,
+      "2": 6
+     },
+     "misplaced": {
+      "0": 5,
+      "1a": 662,
+      "1b": 1661,
+      "1c": 79,
+      "2": 11
+     }
+    },
+    "merge_side": {
+     "executed": 15,
+     "executed_all": 17,
+     "needed": 6547,
+     "offered": 15,
+     "offered_positive": 15,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 205,
+     "keys_ticks": 165293,
+     "record_instance_ticks": 13153,
+     "record_ticks": 8404
+    },
+    "journal": {
+     "merges": 17,
+     "merges_with_successor": 16,
+     "split_successors": 112,
+     "splits": 56,
+     "share_of_merges_with_successor": 0.9411764705882353
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 4639,
+      "positive": 17,
+      "rate": 0.0036645828842422935
+     },
+     "split": {
+      "labelled": 24714,
+      "positive": 57,
+      "rate": 0.002306385044913814
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-04755": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 839,
+      "records": 25,
+      "misplaced_fragment_ticks": 891
+     },
+     "1a": {
+      "record_ticks": 1290,
+      "records": 31,
+      "misplaced_fragment_ticks": 29800
+     },
+     "1b": {
+      "record_ticks": 1142,
+      "records": 15,
+      "misplaced_fragment_ticks": 19366
+     },
+     "1c": {
+      "record_ticks": 587,
+      "records": 12,
+      "misplaced_fragment_ticks": 2329
+     },
+     "2": {
+      "record_ticks": 1071,
+      "records": 18,
+      "misplaced_fragment_ticks": 4866
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 18,
+      "records": 18,
+      "misplaced_fragment_ticks": 76
+     },
+     "5": {
+      "record_ticks": 13,
+      "records": 13,
+      "misplaced_fragment_ticks": 139
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 1071,
+     "median": 0.9183673469387755,
+     "min": 0.0,
+     "max": 0.9908256880733946
+    },
+    "first_gated": {
+     "records": 86,
+     "first_class": {
+      "0": 24,
+      "1a": 27,
+      "1b": 0,
+      "1c": 10,
+      "2": 10,
+      "3": 0,
+      "4": 14,
+      "5": 1
+     },
+     "ever_offered": 45,
+     "split": 31,
+     "delay_ticks": {
+      "n": 31,
+      "median": 10,
+      "min": 0,
+      "max": 1450
+     }
+    },
+    "loss_check": {
+     "placed:4": 435,
+     "placed:5": 265,
+     "retained:4": 352,
+     "retained:5": 223,
+     "retained_share": {
+      "4": {
+       "n": 18,
+       "median": 0.8908730158730158,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 13,
+       "median": 1.0,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 5,
+      "1a": 17,
+      "1b": 10,
+      "1c": 4,
+      "2": 8
+     },
+     "misplaced": {
+      "0": 6,
+      "1a": 315,
+      "1b": 264,
+      "1c": 18,
+      "2": 107
+     }
+    },
+    "merge_side": {
+     "executed": 13,
+     "executed_all": 12,
+     "needed": 3471,
+     "offered": 14,
+     "offered_positive": 14,
+     "positive_not_executed": 1
+    },
+    "cascade": {
+     "distinct_record_instances": 134,
+     "keys_ticks": 33994,
+     "record_instance_ticks": 6418,
+     "record_ticks": 4539
+    },
+    "journal": {
+     "merges": 12,
+     "merges_with_successor": 9,
+     "split_successors": 62,
+     "splits": 31,
+     "share_of_merges_with_successor": 0.75
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 153240,
+      "positive": 13,
+      "rate": 8.483424693291569e-05
+     },
+     "split": {
+      "labelled": 29887,
+      "positive": 32,
+      "rate": 0.0010706996352929368
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-04982": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 930,
+      "records": 35,
+      "misplaced_fragment_ticks": 1342
+     },
+     "1a": {
+      "record_ticks": 1495,
+      "records": 44,
+      "misplaced_fragment_ticks": 62703
+     },
+     "1b": {
+      "record_ticks": 1851,
+      "records": 29,
+      "misplaced_fragment_ticks": 76355
+     },
+     "1c": {
+      "record_ticks": 415,
+      "records": 11,
+      "misplaced_fragment_ticks": 1615
+     },
+     "2": {
+      "record_ticks": 845,
+      "records": 26,
+      "misplaced_fragment_ticks": 8759
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 30,
+      "records": 30,
+      "misplaced_fragment_ticks": 75
+     },
+     "5": {
+      "record_ticks": 16,
+      "records": 16,
+      "misplaced_fragment_ticks": 216
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 845,
+     "median": 0.75,
+     "min": 0.0,
+     "max": 0.9959016393442623
+    },
+    "first_gated": {
+     "records": 124,
+     "first_class": {
+      "0": 35,
+      "1a": 36,
+      "1b": 0,
+      "1c": 11,
+      "2": 16,
+      "3": 0,
+      "4": 20,
+      "5": 6
+     },
+     "ever_offered": 62,
+     "split": 46,
+     "delay_ticks": {
+      "n": 46,
+      "median": 0.0,
+      "min": 0,
+      "max": 1260
+     }
+    },
+    "loss_check": {
+     "placed:4": 474,
+     "placed:5": 316,
+     "retained:4": 338,
+     "retained:5": 239,
+     "retained_share": {
+      "4": {
+       "n": 30,
+       "median": 0.45,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 16,
+       "median": 0.20833333333333331,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 3,
+      "1a": 9,
+      "1b": 18,
+      "2": 8
+     },
+     "misplaced": {
+      "0": 8,
+      "1a": 405,
+      "1b": 1102,
+      "2": 167
+     }
+    },
+    "merge_side": {
+     "executed": 5,
+     "executed_all": 7,
+     "needed": 3540,
+     "offered": 5,
+     "offered_positive": 5,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 203,
+     "keys_ticks": 80403,
+     "record_instance_ticks": 7774,
+     "record_ticks": 4302
+    },
+    "journal": {
+     "merges": 7,
+     "merges_with_successor": 6,
+     "split_successors": 92,
+     "splits": 46,
+     "share_of_merges_with_successor": 0.8571428571428571
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 207424,
+      "positive": 7,
+      "rate": 3.3747300215982723e-05
+     },
+     "split": {
+      "labelled": 28325,
+      "positive": 50,
+      "rate": 0.00176522506619594
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-05044": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 573,
+      "records": 28,
+      "misplaced_fragment_ticks": 966
+     },
+     "1a": {
+      "record_ticks": 1320,
+      "records": 39,
+      "misplaced_fragment_ticks": 15745
+     },
+     "1b": {
+      "record_ticks": 1098,
+      "records": 22,
+      "misplaced_fragment_ticks": 86211
+     },
+     "1c": {
+      "record_ticks": 531,
+      "records": 15,
+      "misplaced_fragment_ticks": 2252
+     },
+     "2": {
+      "record_ticks": 569,
+      "records": 24,
+      "misplaced_fragment_ticks": 1484
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 17,
+      "records": 17,
+      "misplaced_fragment_ticks": 35
+     },
+     "5": {
+      "record_ticks": 19,
+      "records": 19,
+      "misplaced_fragment_ticks": 122
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 569,
+     "median": 0.9545454545454546,
+     "min": 0.0,
+     "max": 0.9957627118644068
+    },
+    "first_gated": {
+     "records": 108,
+     "first_class": {
+      "0": 27,
+      "1a": 32,
+      "1b": 0,
+      "1c": 12,
+      "2": 15,
+      "3": 0,
+      "4": 14,
+      "5": 8
+     },
+     "ever_offered": 53,
+     "split": 36,
+     "delay_ticks": {
+      "n": 36,
+      "median": 0.0,
+      "min": 0,
+      "max": 730
+     }
+    },
+    "loss_check": {
+     "placed:4": 251,
+     "placed:5": 308,
+     "retained:4": 151,
+     "retained:5": 186,
+     "retained_share": {
+      "4": {
+       "n": 17,
+       "median": 0.42857142857142855,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 19,
+       "median": 0.0,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 5,
+      "1a": 15,
+      "1b": 12,
+      "1c": 2,
+      "2": 6,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 6,
+      "1a": 342,
+      "1b": 1298,
+      "1c": 10,
+      "2": 16,
+      "unread": 1
+     }
+    },
+    "merge_side": {
+     "executed": 13,
+     "executed_all": 9,
+     "needed": 2871,
+     "offered": 13,
+     "offered_positive": 13,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 166,
+     "keys_ticks": 52325,
+     "record_instance_ticks": 5570,
+     "record_ticks": 3541
+    },
+    "journal": {
+     "merges": 9,
+     "merges_with_successor": 6,
+     "split_successors": 72,
+     "splits": 36,
+     "share_of_merges_with_successor": 0.6666666666666666
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 1391,
+      "positive": 9,
+      "rate": 0.006470165348670022
+     },
+     "split": {
+      "labelled": 10934,
+      "positive": 38,
+      "rate": 0.003475397841595025
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-05051": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 285,
+      "records": 19,
+      "misplaced_fragment_ticks": 1218
+     },
+     "1a": {
+      "record_ticks": 893,
+      "records": 31,
+      "misplaced_fragment_ticks": 4655
+     },
+     "1b": {
+      "record_ticks": 353,
+      "records": 13,
+      "misplaced_fragment_ticks": 6004
+     },
+     "1c": {
+      "record_ticks": 105,
+      "records": 5,
+      "misplaced_fragment_ticks": 1209
+     },
+     "2": {
+      "record_ticks": 248,
+      "records": 17,
+      "misplaced_fragment_ticks": 430
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 14,
+      "records": 14,
+      "misplaced_fragment_ticks": 45
+     },
+     "5": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 57
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 248,
+     "median": 0.8461538461538461,
+     "min": 0.0,
+     "max": 0.991304347826087
+    },
+    "first_gated": {
+     "records": 77,
+     "first_class": {
+      "0": 19,
+      "1a": 27,
+      "1b": 0,
+      "1c": 3,
+      "2": 13,
+      "3": 0,
+      "4": 9,
+      "5": 6
+     },
+     "ever_offered": 36,
+     "split": 24,
+     "delay_ticks": {
+      "n": 24,
+      "median": 0.0,
+      "min": 0,
+      "max": 310
+     }
+    },
+    "loss_check": {
+     "placed:4": 143,
+     "placed:5": 124,
+     "retained:4": 112,
+     "retained:5": 108,
+     "retained_share": {
+      "4": {
+       "n": 14,
+       "median": 0.9375,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 10,
+       "median": 0.9259259259259258,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 3,
+      "1a": 17,
+      "1b": 13,
+      "1c": 1,
+      "2": 5,
+      "4": 1
+     },
+     "misplaced": {
+      "0": 13,
+      "1a": 89,
+      "1b": 247,
+      "1c": 33,
+      "2": 7,
+      "4": 5
+     }
+    },
+    "merge_side": {
+     "executed": 5,
+     "executed_all": 7,
+     "needed": 1649,
+     "offered": 7,
+     "offered_positive": 7,
+     "positive_not_executed": 2
+    },
+    "cascade": {
+     "distinct_record_instances": 102,
+     "keys_ticks": 6229,
+     "record_instance_ticks": 2200,
+     "record_ticks": 1523
+    },
+    "journal": {
+     "merges": 7,
+     "merges_with_successor": 6,
+     "split_successors": 48,
+     "splits": 24,
+     "share_of_merges_with_successor": 0.8571428571428571
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 416,
+      "positive": 9,
+      "rate": 0.021634615384615384
+     },
+     "split": {
+      "labelled": 5088,
+      "positive": 25,
+      "rate": 0.004913522012578616
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-05093": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 1506,
+      "records": 47,
+      "misplaced_fragment_ticks": 2962
+     },
+     "1a": {
+      "record_ticks": 4637,
+      "records": 76,
+      "misplaced_fragment_ticks": 52283
+     },
+     "1b": {
+      "record_ticks": 4443,
+      "records": 41,
+      "misplaced_fragment_ticks": 199621
+     },
+     "1c": {
+      "record_ticks": 532,
+      "records": 9,
+      "misplaced_fragment_ticks": 5290
+     },
+     "2": {
+      "record_ticks": 1712,
+      "records": 47,
+      "misplaced_fragment_ticks": 4820
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 39,
+      "records": 39,
+      "misplaced_fragment_ticks": 109
+     },
+     "5": {
+      "record_ticks": 24,
+      "records": 24,
+      "misplaced_fragment_ticks": 451
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 1712,
+     "median": 0.78125,
+     "min": 0.0,
+     "max": 0.9946808510638298
+    },
+    "first_gated": {
+     "records": 192,
+     "first_class": {
+      "0": 46,
+      "1a": 65,
+      "1b": 0,
+      "1c": 5,
+      "2": 34,
+      "3": 0,
+      "4": 35,
+      "5": 7
+     },
+     "ever_offered": 97,
+     "split": 63,
+     "delay_ticks": {
+      "n": 63,
+      "median": 0,
+      "min": 0,
+      "max": 2160
+     }
+    },
+    "loss_check": {
+     "placed:4": 576,
+     "placed:5": 695,
+     "retained:4": 255,
+     "retained:5": 173,
+     "retained_share": {
+      "4": {
+       "n": 39,
+       "median": 0.2,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 24,
+       "median": 0.02,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 8,
+      "1a": 21,
+      "1b": 28,
+      "1c": 4,
+      "2": 15
+     },
+     "misplaced": {
+      "0": 11,
+      "1a": 477,
+      "1b": 2175,
+      "1c": 60,
+      "2": 68
+     }
+    },
+    "merge_side": {
+     "executed": 25,
+     "executed_all": 23,
+     "needed": 9091,
+     "offered": 28,
+     "offered_positive": 28,
+     "positive_not_executed": 3
+    },
+    "cascade": {
+     "distinct_record_instances": 303,
+     "keys_ticks": 162677,
+     "record_instance_ticks": 17028,
+     "record_ticks": 9959
+    },
+    "journal": {
+     "merges": 23,
+     "merges_with_successor": 19,
+     "split_successors": 126,
+     "splits": 63,
+     "share_of_merges_with_successor": 0.8260869565217391
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 279977,
+      "positive": 27,
+      "rate": 9.643649299763909e-05
+     },
+     "split": {
+      "labelled": 44880,
+      "positive": 64,
+      "rate": 0.00142602495543672
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-05231": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 602,
+      "records": 17,
+      "misplaced_fragment_ticks": 2276
+     },
+     "1a": {
+      "record_ticks": 1825,
+      "records": 34,
+      "misplaced_fragment_ticks": 21863
+     },
+     "1b": {
+      "record_ticks": 1290,
+      "records": 18,
+      "misplaced_fragment_ticks": 61826
+     },
+     "1c": {
+      "record_ticks": 271,
+      "records": 5,
+      "misplaced_fragment_ticks": 3127
+     },
+     "2": {
+      "record_ticks": 720,
+      "records": 17,
+      "misplaced_fragment_ticks": 5162
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 21,
+      "records": 21,
+      "misplaced_fragment_ticks": 48
+     },
+     "5": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 249
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 720,
+     "median": 0.8823529411764706,
+     "min": 0.0,
+     "max": 0.9875
+    },
+    "first_gated": {
+     "records": 83,
+     "first_class": {
+      "0": 17,
+      "1a": 31,
+      "1b": 0,
+      "1c": 3,
+      "2": 12,
+      "3": 0,
+      "4": 17,
+      "5": 3
+     },
+     "ever_offered": 44,
+     "split": 31,
+     "delay_ticks": {
+      "n": 31,
+      "median": 0,
+      "min": 0,
+      "max": 1090
+     }
+    },
+    "loss_check": {
+     "placed:4": 319,
+     "placed:5": 274,
+     "retained:4": 271,
+     "retained:5": 111,
+     "retained_share": {
+      "4": {
+       "n": 21,
+       "median": 0.9615384615384616,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 10,
+       "median": 0.5035211267605634,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 5,
+      "1a": 13,
+      "1b": 12,
+      "2": 7
+     },
+     "misplaced": {
+      "0": 14,
+      "1a": 124,
+      "1b": 882,
+      "2": 99
+     }
+    },
+    "merge_side": {
+     "executed": 8,
+     "executed_all": 6,
+     "needed": 3751,
+     "offered": 9,
+     "offered_positive": 9,
+     "positive_not_executed": 1
+    },
+    "cascade": {
+     "distinct_record_instances": 106,
+     "keys_ticks": 61492,
+     "record_instance_ticks": 5742,
+     "record_ticks": 3799
+    },
+    "journal": {
+     "merges": 6,
+     "merges_with_successor": 6,
+     "split_successors": 62,
+     "splits": 31,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 3022,
+      "positive": 8,
+      "rate": 0.0026472534745201853
+     },
+     "split": {
+      "labelled": 18304,
+      "positive": 33,
+      "rate": 0.0018028846153846155
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-05519": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 42,
+      "records": 3,
+      "misplaced_fragment_ticks": 89
+     },
+     "1a": {
+      "record_ticks": 112,
+      "records": 9,
+      "misplaced_fragment_ticks": 5371
+     },
+     "1b": {
+      "record_ticks": 24,
+      "records": 3,
+      "misplaced_fragment_ticks": 1140
+     },
+     "1c": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "2": {
+      "record_ticks": 29,
+      "records": 5,
+      "misplaced_fragment_ticks": 51
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 6,
+      "records": 6,
+      "misplaced_fragment_ticks": 16
+     },
+     "5": {
+      "record_ticks": 2,
+      "records": 2,
+      "misplaced_fragment_ticks": 7
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 29,
+     "median": 0.96875,
+     "min": 0.06666666666666667,
+     "max": 0.9821428571428571
+    },
+    "first_gated": {
+     "records": 23,
+     "first_class": {
+      "0": 3,
+      "1a": 8,
+      "1b": 0,
+      "1c": 0,
+      "2": 4,
+      "3": 0,
+      "4": 6,
+      "5": 2
+     },
+     "ever_offered": 13,
+     "split": 8,
+     "delay_ticks": {
+      "n": 8,
+      "median": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "loss_check": {
+     "placed:4": 65,
+     "placed:5": 14,
+     "retained:4": 44,
+     "retained:5": 5,
+     "retained_share": {
+      "4": {
+       "n": 6,
+       "median": 0.625,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 2,
+       "median": 0.5,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1a": 6,
+      "1b": 2,
+      "2": 2,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 4,
+      "1a": 310,
+      "1b": 107,
+      "2": 2,
+      "unread": 1
+     }
+    },
+    "merge_side": {
+     "executed": 1,
+     "executed_all": 1,
+     "needed": 362,
+     "offered": 1,
+     "offered_positive": 1,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 41,
+     "keys_ticks": 3052,
+     "record_instance_ticks": 338,
+     "record_ticks": 164
+    },
+    "journal": {
+     "merges": 1,
+     "merges_with_successor": 1,
+     "split_successors": 16,
+     "splits": 8,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 17817,
+      "positive": 1,
+      "rate": 5.6126171633832856e-05
+     },
+     "split": {
+      "labelled": 1296,
+      "positive": 8,
+      "rate": 0.006172839506172839
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-05947": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 201,
+      "records": 20,
+      "misplaced_fragment_ticks": 333
+     },
+     "1a": {
+      "record_ticks": 820,
+      "records": 26,
+      "misplaced_fragment_ticks": 17484
+     },
+     "1b": {
+      "record_ticks": 377,
+      "records": 12,
+      "misplaced_fragment_ticks": 11003
+     },
+     "1c": {
+      "record_ticks": 199,
+      "records": 7,
+      "misplaced_fragment_ticks": 807
+     },
+     "2": {
+      "record_ticks": 445,
+      "records": 18,
+      "misplaced_fragment_ticks": 5509
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 9,
+      "records": 9,
+      "misplaced_fragment_ticks": 18
+     },
+     "5": {
+      "record_ticks": 11,
+      "records": 11,
+      "misplaced_fragment_ticks": 344
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 445,
+     "median": 0.8412162162162162,
+     "min": 0.0,
+     "max": 0.9866666666666667
+    },
+    "first_gated": {
+     "records": 72,
+     "first_class": {
+      "0": 20,
+      "1a": 22,
+      "1b": 0,
+      "1c": 7,
+      "2": 12,
+      "3": 0,
+      "4": 9,
+      "5": 2
+     },
+     "ever_offered": 33,
+     "split": 20,
+     "delay_ticks": {
+      "n": 20,
+      "median": 0.0,
+      "min": 0,
+      "max": 470
+     }
+    },
+    "loss_check": {
+     "placed:4": 50,
+     "placed:5": 137,
+     "retained:4": 17,
+     "retained:5": 81,
+     "retained_share": {
+      "4": {
+       "n": 9,
+       "median": 0.0,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 11,
+       "median": 0.5,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 1,
+      "1a": 12,
+      "1b": 8,
+      "1c": 3,
+      "2": 6
+     },
+     "misplaced": {
+      "0": 3,
+      "1a": 301,
+      "1b": 451,
+      "1c": 7,
+      "2": 82
+     }
+    },
+    "merge_side": {
+     "executed": 3,
+     "executed_all": 2,
+     "needed": 1689,
+     "offered": 3,
+     "offered_positive": 3,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 119,
+     "keys_ticks": 23595,
+     "record_instance_ticks": 2621,
+     "record_ticks": 1672
+    },
+    "journal": {
+     "merges": 2,
+     "merges_with_successor": 2,
+     "split_successors": 40,
+     "splits": 20,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 590,
+      "positive": 2,
+      "rate": 0.003389830508474576
+     },
+     "split": {
+      "labelled": 6362,
+      "positive": 22,
+      "rate": 0.0034580320653882428
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-06308": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 157,
+      "records": 19,
+      "misplaced_fragment_ticks": 588
+     },
+     "1a": {
+      "record_ticks": 902,
+      "records": 33,
+      "misplaced_fragment_ticks": 19649
+     },
+     "1b": {
+      "record_ticks": 352,
+      "records": 11,
+      "misplaced_fragment_ticks": 11624
+     },
+     "1c": {
+      "record_ticks": 97,
+      "records": 7,
+      "misplaced_fragment_ticks": 423
+     },
+     "2": {
+      "record_ticks": 458,
+      "records": 19,
+      "misplaced_fragment_ticks": 2281
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 18
+     },
+     "5": {
+      "record_ticks": 13,
+      "records": 13,
+      "misplaced_fragment_ticks": 88
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 458,
+     "median": 0.6666666666666666,
+     "min": 0.0,
+     "max": 0.9857142857142858
+    },
+    "first_gated": {
+     "records": 77,
+     "first_class": {
+      "0": 19,
+      "1a": 28,
+      "1b": 0,
+      "1c": 6,
+      "2": 13,
+      "3": 0,
+      "4": 9,
+      "5": 2
+     },
+     "ever_offered": 35,
+     "split": 23,
+     "delay_ticks": {
+      "n": 23,
+      "median": 10,
+      "min": 0,
+      "max": 480
+     }
+    },
+    "loss_check": {
+     "placed:4": 131,
+     "placed:5": 233,
+     "retained:4": 102,
+     "retained:5": 130,
+     "retained_share": {
+      "4": {
+       "n": 10,
+       "median": 0.75,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 13,
+       "median": 0.0,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 3,
+      "1a": 11,
+      "1b": 8,
+      "1c": 1,
+      "2": 6
+     },
+     "misplaced": {
+      "0": 3,
+      "1a": 456,
+      "1b": 480,
+      "1c": 1,
+      "2": 14
+     }
+    },
+    "merge_side": {
+     "executed": 4,
+     "executed_all": 6,
+     "needed": 1680,
+     "offered": 4,
+     "offered_positive": 4,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 112,
+     "keys_ticks": 12134,
+     "record_instance_ticks": 2333,
+     "record_ticks": 1336
+    },
+    "journal": {
+     "merges": 6,
+     "merges_with_successor": 5,
+     "split_successors": 46,
+     "splits": 23,
+     "share_of_merges_with_successor": 0.8333333333333334
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 400600,
+      "positive": 6,
+      "rate": 1.4977533699450825e-05
+     },
+     "split": {
+      "labelled": 21379,
+      "positive": 23,
+      "rate": 0.0010758220683848637
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-06346": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 268,
+      "records": 21,
+      "misplaced_fragment_ticks": 691
+     },
+     "1a": {
+      "record_ticks": 1156,
+      "records": 36,
+      "misplaced_fragment_ticks": 13275
+     },
+     "1b": {
+      "record_ticks": 525,
+      "records": 14,
+      "misplaced_fragment_ticks": 27103
+     },
+     "1c": {
+      "record_ticks": 108,
+      "records": 6,
+      "misplaced_fragment_ticks": 927
+     },
+     "2": {
+      "record_ticks": 440,
+      "records": 20,
+      "misplaced_fragment_ticks": 2003
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 17,
+      "records": 17,
+      "misplaced_fragment_ticks": 39
+     },
+     "5": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 126
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 440,
+     "median": 0.8571428571428571,
+     "min": 0.0,
+     "max": 0.9942857142857143
+    },
+    "first_gated": {
+     "records": 82,
+     "first_class": {
+      "0": 21,
+      "1a": 28,
+      "1b": 0,
+      "1c": 3,
+      "2": 13,
+      "3": 0,
+      "4": 14,
+      "5": 3
+     },
+     "ever_offered": 40,
+     "split": 27,
+     "delay_ticks": {
+      "n": 27,
+      "median": 0,
+      "min": 0,
+      "max": 730
+     }
+    },
+    "loss_check": {
+     "placed:4": 240,
+     "placed:5": 381,
+     "retained:4": 180,
+     "retained:5": 247,
+     "retained_share": {
+      "4": {
+       "n": 17,
+       "median": 0.875,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 10,
+       "median": 0.6000000000000001,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 1,
+      "1a": 18,
+      "1b": 10,
+      "2": 5
+     },
+     "misplaced": {
+      "0": 2,
+      "1a": 262,
+      "1b": 798,
+      "2": 32
+     }
+    },
+    "merge_side": {
+     "executed": 10,
+     "executed_all": 10,
+     "needed": 2309,
+     "offered": 11,
+     "offered_positive": 11,
+     "positive_not_executed": 1
+    },
+    "cascade": {
+     "distinct_record_instances": 113,
+     "keys_ticks": 25100,
+     "record_instance_ticks": 3332,
+     "record_ticks": 1944
+    },
+    "journal": {
+     "merges": 10,
+     "merges_with_successor": 9,
+     "split_successors": 54,
+     "splits": 27,
+     "share_of_merges_with_successor": 0.9
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 67897,
+      "positive": 11,
+      "rate": 0.00016201010353918436
+     },
+     "split": {
+      "labelled": 9643,
+      "positive": 29,
+      "rate": 0.003007362853883646
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-06415": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 40,
+      "records": 8,
+      "misplaced_fragment_ticks": 58
+     },
+     "1a": {
+      "record_ticks": 72,
+      "records": 10,
+      "misplaced_fragment_ticks": 1075
+     },
+     "1b": {
+      "record_ticks": 22,
+      "records": 3,
+      "misplaced_fragment_ticks": 1047
+     },
+     "1c": {
+      "record_ticks": 16,
+      "records": 2,
+      "misplaced_fragment_ticks": 124
+     },
+     "2": {
+      "record_ticks": 13,
+      "records": 4,
+      "misplaced_fragment_ticks": 130
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 5,
+      "records": 5,
+      "misplaced_fragment_ticks": 15
+     },
+     "5": {
+      "record_ticks": 3,
+      "records": 3,
+      "misplaced_fragment_ticks": 30
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 13,
+     "median": 0.6666666666666666,
+     "min": 0.0,
+     "max": 0.96
+    },
+    "first_gated": {
+     "records": 23,
+     "first_class": {
+      "0": 8,
+      "1a": 7,
+      "1b": 0,
+      "1c": 1,
+      "2": 3,
+      "3": 0,
+      "4": 3,
+      "5": 1
+     },
+     "ever_offered": 10,
+     "split": 8,
+     "delay_ticks": {
+      "n": 8,
+      "median": 5.0,
+      "min": 0,
+      "max": 50
+     }
+    },
+    "loss_check": {
+     "placed:4": 56,
+     "placed:5": 54,
+     "retained:4": 48,
+     "retained:5": 41,
+     "retained_share": {
+      "4": {
+       "n": 5,
+       "median": 1.0,
+       "min": 0.6153846153846154,
+       "max": 1.0
+      },
+      "5": {
+       "n": 3,
+       "median": 0.35714285714285715,
+       "min": 0.0,
+       "max": 0.9473684210526315
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "1a": 5,
+      "1b": 1,
+      "2": 1,
+      "unread": 1
+     },
+     "misplaced": {
+      "1a": 35,
+      "1b": 63,
+      "2": 57,
+      "unread": 7
+     }
+    },
+    "merge_side": {
+     "executed": 0,
+     "executed_all": 0,
+     "needed": 217,
+     "offered": 0,
+     "offered_positive": 0,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 29,
+     "keys_ticks": 1446,
+     "record_instance_ticks": 187,
+     "record_ticks": 141
+    },
+    "journal": {
+     "merges": 0,
+     "merges_with_successor": 0,
+     "split_successors": 16,
+     "splits": 8,
+     "share_of_merges_with_successor": null
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 7,
+      "positive": 0,
+      "rate": 0.0
+     },
+     "split": {
+      "labelled": 494,
+      "positive": 9,
+      "rate": 0.018218623481781375
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-06630": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 179,
+      "records": 11,
+      "misplaced_fragment_ticks": 332
+     },
+     "1a": {
+      "record_ticks": 475,
+      "records": 21,
+      "misplaced_fragment_ticks": 6771
+     },
+     "1b": {
+      "record_ticks": 380,
+      "records": 10,
+      "misplaced_fragment_ticks": 8633
+     },
+     "1c": {
+      "record_ticks": 204,
+      "records": 7,
+      "misplaced_fragment_ticks": 1959
+     },
+     "2": {
+      "record_ticks": 244,
+      "records": 10,
+      "misplaced_fragment_ticks": 619
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 17
+     },
+     "5": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 70
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 244,
+     "median": 0.98,
+     "min": 0.3333333333333333,
+     "max": 0.9915254237288136
+    },
+    "first_gated": {
+     "records": 51,
+     "first_class": {
+      "0": 11,
+      "1a": 17,
+      "1b": 0,
+      "1c": 5,
+      "2": 7,
+      "3": 0,
+      "4": 9,
+      "5": 2
+     },
+     "ever_offered": 25,
+     "split": 20,
+     "delay_ticks": {
+      "n": 20,
+      "median": 0.0,
+      "min": 0,
+      "max": 780
+     }
+    },
+    "loss_check": {
+     "placed:4": 96,
+     "placed:5": 229,
+     "retained:4": 87,
+     "retained:5": 181,
+     "retained_share": {
+      "4": {
+       "n": 10,
+       "median": 1.0,
+       "min": 0.2857142857142857,
+       "max": 1.0
+      },
+      "5": {
+       "n": 10,
+       "median": 0.7275510204081632,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1a": 9,
+      "1b": 8,
+      "1c": 1,
+      "2": 1,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 5,
+      "1a": 332,
+      "1b": 212,
+      "1c": 37,
+      "2": 2,
+      "unread": 2
+     }
+    },
+    "merge_side": {
+     "executed": 9,
+     "executed_all": 7,
+     "needed": 1366,
+     "offered": 9,
+     "offered_positive": 9,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 78,
+     "keys_ticks": 6968,
+     "record_instance_ticks": 1756,
+     "record_ticks": 1222
+    },
+    "journal": {
+     "merges": 7,
+     "merges_with_successor": 5,
+     "split_successors": 40,
+     "splits": 20,
+     "share_of_merges_with_successor": 0.7142857142857143
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 2786,
+      "positive": 7,
+      "rate": 0.002512562814070352
+     },
+     "split": {
+      "labelled": 4162,
+      "positive": 21,
+      "rate": 0.005045651129264777
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-06672": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 400,
+      "records": 17,
+      "misplaced_fragment_ticks": 559
+     },
+     "1a": {
+      "record_ticks": 1086,
+      "records": 27,
+      "misplaced_fragment_ticks": 9802
+     },
+     "1b": {
+      "record_ticks": 759,
+      "records": 11,
+      "misplaced_fragment_ticks": 10607
+     },
+     "1c": {
+      "record_ticks": 319,
+      "records": 10,
+      "misplaced_fragment_ticks": 2350
+     },
+     "2": {
+      "record_ticks": 589,
+      "records": 19,
+      "misplaced_fragment_ticks": 3052
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 16,
+      "records": 16,
+      "misplaced_fragment_ticks": 111
+     },
+     "5": {
+      "record_ticks": 9,
+      "records": 9,
+      "misplaced_fragment_ticks": 98
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 589,
+     "median": 0.8235294117647058,
+     "min": 0.0,
+     "max": 0.9867549668874173
+    },
+    "first_gated": {
+     "records": 75,
+     "first_class": {
+      "0": 17,
+      "1a": 21,
+      "1b": 0,
+      "1c": 8,
+      "2": 16,
+      "3": 0,
+      "4": 12,
+      "5": 1
+     },
+     "ever_offered": 40,
+     "split": 25,
+     "delay_ticks": {
+      "n": 25,
+      "median": 0,
+      "min": 0,
+      "max": 550
+     }
+    },
+    "loss_check": {
+     "placed:4": 320,
+     "placed:5": 175,
+     "retained:4": 296,
+     "retained:5": 127,
+     "retained_share": {
+      "4": {
+       "n": 16,
+       "median": 0.9736842105263157,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 9,
+       "median": 0.6896551724137931,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 5,
+      "1a": 15,
+      "1b": 9,
+      "1c": 3,
+      "2": 5
+     },
+     "misplaced": {
+      "0": 7,
+      "1a": 145,
+      "1b": 166,
+      "1c": 20,
+      "2": 108
+     }
+    },
+    "merge_side": {
+     "executed": 10,
+     "executed_all": 7,
+     "needed": 3194,
+     "offered": 13,
+     "offered_positive": 13,
+     "positive_not_executed": 3
+    },
+    "cascade": {
+     "distinct_record_instances": 119,
+     "keys_ticks": 16009,
+     "record_instance_ticks": 4003,
+     "record_ticks": 2493
+    },
+    "journal": {
+     "merges": 7,
+     "merges_with_successor": 4,
+     "split_successors": 50,
+     "splits": 25,
+     "share_of_merges_with_successor": 0.5714285714285714
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 20475,
+      "positive": 10,
+      "rate": 0.0004884004884004884
+     },
+     "split": {
+      "labelled": 11888,
+      "positive": 27,
+      "rate": 0.0022711978465679676
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-06756": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 9,
+      "records": 4,
+      "misplaced_fragment_ticks": 13
+     },
+     "1a": {
+      "record_ticks": 31,
+      "records": 5,
+      "misplaced_fragment_ticks": 131
+     },
+     "1b": {
+      "record_ticks": 11,
+      "records": 2,
+      "misplaced_fragment_ticks": 107
+     },
+     "1c": {
+      "record_ticks": 16,
+      "records": 2,
+      "misplaced_fragment_ticks": 16
+     },
+     "2": {
+      "record_ticks": 13,
+      "records": 2,
+      "misplaced_fragment_ticks": 19
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 2,
+      "records": 2,
+      "misplaced_fragment_ticks": 10
+     },
+     "5": {
+      "record_ticks": 1,
+      "records": 1,
+      "misplaced_fragment_ticks": 5
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 13,
+     "median": 0.9166666666666666,
+     "min": 0.875,
+     "max": 0.9622641509433962
+    },
+    "first_gated": {
+     "records": 12,
+     "first_class": {
+      "0": 4,
+      "1a": 3,
+      "1b": 0,
+      "1c": 2,
+      "2": 1,
+      "3": 0,
+      "4": 2,
+      "5": 0
+     },
+     "ever_offered": 4,
+     "split": 3,
+     "delay_ticks": {
+      "n": 3,
+      "median": 0,
+      "min": 0,
+      "max": 130
+     }
+    },
+    "loss_check": {
+     "placed:4": 69,
+     "placed:5": 54,
+     "retained:4": 59,
+     "retained:5": 54,
+     "retained_share": {
+      "4": {
+       "n": 2,
+       "median": 0.7375,
+       "min": 0.6,
+       "max": 0.875
+      },
+      "5": {
+       "n": 1,
+       "median": 1.0,
+       "min": 1.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 1,
+      "1a": 3,
+      "1b": 2,
+      "1c": 1
+     },
+     "misplaced": {
+      "0": 1,
+      "1a": 16,
+      "1b": 16,
+      "1c": 1
+     }
+    },
+    "merge_side": {
+     "executed": 0,
+     "executed_all": 0,
+     "needed": 112,
+     "offered": 0,
+     "offered_positive": 0,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 14,
+     "keys_ticks": 174,
+     "record_instance_ticks": 90,
+     "record_ticks": 75
+    },
+    "journal": {
+     "merges": 0,
+     "merges_with_successor": 0,
+     "split_successors": 6,
+     "splits": 3,
+     "share_of_merges_with_successor": null
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 9,
+      "positive": 0,
+      "rate": 0.0
+     },
+     "split": {
+      "labelled": 338,
+      "positive": 3,
+      "rate": 0.008875739644970414
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-06797": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 604,
+      "records": 22,
+      "misplaced_fragment_ticks": 1268
+     },
+     "1a": {
+      "record_ticks": 1197,
+      "records": 40,
+      "misplaced_fragment_ticks": 20981
+     },
+     "1b": {
+      "record_ticks": 1097,
+      "records": 19,
+      "misplaced_fragment_ticks": 40181
+     },
+     "1c": {
+      "record_ticks": 234,
+      "records": 7,
+      "misplaced_fragment_ticks": 1249
+     },
+     "2": {
+      "record_ticks": 812,
+      "records": 19,
+      "misplaced_fragment_ticks": 3710
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 20,
+      "records": 20,
+      "misplaced_fragment_ticks": 54
+     },
+     "5": {
+      "record_ticks": 11,
+      "records": 11,
+      "misplaced_fragment_ticks": 117
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 812,
+     "median": 0.8,
+     "min": 0.0,
+     "max": 0.9922480620155039
+    },
+    "first_gated": {
+     "records": 99,
+     "first_class": {
+      "0": 22,
+      "1a": 38,
+      "1b": 0,
+      "1c": 5,
+      "2": 12,
+      "3": 0,
+      "4": 19,
+      "5": 3
+     },
+     "ever_offered": 49,
+     "split": 31,
+     "delay_ticks": {
+      "n": 31,
+      "median": 0,
+      "min": 0,
+      "max": 890
+     }
+    },
+    "loss_check": {
+     "placed:4": 393,
+     "placed:5": 200,
+     "retained:4": 285,
+     "retained:5": 145,
+     "retained_share": {
+      "4": {
+       "n": 20,
+       "median": 0.7125,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 11,
+       "median": 0.8,
+       "min": 0.25,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1a": 17,
+      "1b": 11,
+      "1c": 1,
+      "2": 10
+     },
+     "misplaced": {
+      "0": 8,
+      "1a": 419,
+      "1b": 687,
+      "1c": 5,
+      "2": 70
+     }
+    },
+    "merge_side": {
+     "executed": 15,
+     "executed_all": 11,
+     "needed": 2743,
+     "offered": 15,
+     "offered_positive": 15,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 149,
+     "keys_ticks": 23191,
+     "record_instance_ticks": 4460,
+     "record_ticks": 2974
+    },
+    "journal": {
+     "merges": 11,
+     "merges_with_successor": 5,
+     "split_successors": 62,
+     "splits": 31,
+     "share_of_merges_with_successor": 0.45454545454545453
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 222768,
+      "positive": 11,
+      "rate": 4.9378725849314085e-05
+     },
+     "split": {
+      "labelled": 21365,
+      "positive": 34,
+      "rate": 0.0015913877837584836
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-06806": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 2955,
+      "records": 45,
+      "misplaced_fragment_ticks": 10944
+     },
+     "1a": {
+      "record_ticks": 5162,
+      "records": 67,
+      "misplaced_fragment_ticks": 139606
+     },
+     "1b": {
+      "record_ticks": 2920,
+      "records": 30,
+      "misplaced_fragment_ticks": 70805
+     },
+     "1c": {
+      "record_ticks": 559,
+      "records": 12,
+      "misplaced_fragment_ticks": 2242
+     },
+     "2": {
+      "record_ticks": 1509,
+      "records": 30,
+      "misplaced_fragment_ticks": 6527
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 44,
+      "records": 44,
+      "misplaced_fragment_ticks": 91
+     },
+     "5": {
+      "record_ticks": 15,
+      "records": 15,
+      "misplaced_fragment_ticks": 236
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 1509,
+     "median": 0.9117647058823529,
+     "min": 0.0,
+     "max": 0.9940828402366864
+    },
+    "first_gated": {
+     "records": 167,
+     "first_class": {
+      "0": 45,
+      "1a": 54,
+      "1b": 0,
+      "1c": 10,
+      "2": 19,
+      "3": 0,
+      "4": 34,
+      "5": 5
+     },
+     "ever_offered": 83,
+     "split": 59,
+     "delay_ticks": {
+      "n": 59,
+      "median": 0,
+      "min": 0,
+      "max": 1810
+     }
+    },
+    "loss_check": {
+     "placed:4": 541,
+     "placed:5": 409,
+     "retained:4": 313,
+     "retained:5": 248,
+     "retained_share": {
+      "4": {
+       "n": 44,
+       "median": 0.41666666666666663,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 15,
+       "median": 0.5,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 9,
+      "1a": 28,
+      "1b": 17,
+      "1c": 3,
+      "2": 10,
+      "unread": 2
+     },
+     "misplaced": {
+      "0": 41,
+      "1a": 1019,
+      "1b": 749,
+      "1c": 9,
+      "2": 37,
+      "unread": 4
+     }
+    },
+    "merge_side": {
+     "executed": 10,
+     "executed_all": 12,
+     "needed": 12243,
+     "offered": 13,
+     "offered_positive": 13,
+     "positive_not_executed": 3
+    },
+    "cascade": {
+     "distinct_record_instances": 265,
+     "keys_ticks": 126967,
+     "record_instance_ticks": 17346,
+     "record_ticks": 10245
+    },
+    "journal": {
+     "merges": 12,
+     "merges_with_successor": 12,
+     "split_successors": 118,
+     "splits": 59,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 198456,
+      "positive": 15,
+      "rate": 7.558350465594389e-05
+     },
+     "split": {
+      "labelled": 34441,
+      "positive": 65,
+      "rate": 0.0018872855027438227
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-07200": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 7,
+      "records": 4,
+      "misplaced_fragment_ticks": 10
+     },
+     "1a": {
+      "record_ticks": 222,
+      "records": 9,
+      "misplaced_fragment_ticks": 1864
+     },
+     "1b": {
+      "record_ticks": 43,
+      "records": 3,
+      "misplaced_fragment_ticks": 3506
+     },
+     "1c": {
+      "record_ticks": 102,
+      "records": 4,
+      "misplaced_fragment_ticks": 1866
+     },
+     "2": {
+      "record_ticks": 136,
+      "records": 6,
+      "misplaced_fragment_ticks": 236
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 5,
+      "records": 5,
+      "misplaced_fragment_ticks": 8
+     },
+     "5": {
+      "record_ticks": 1,
+      "records": 1,
+      "misplaced_fragment_ticks": 29
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 136,
+     "median": 0.9745762711864406,
+     "min": 0.0,
+     "max": 0.9885057471264368
+    },
+    "first_gated": {
+     "records": 26,
+     "first_class": {
+      "0": 4,
+      "1a": 8,
+      "1b": 0,
+      "1c": 3,
+      "2": 6,
+      "3": 0,
+      "4": 5,
+      "5": 0
+     },
+     "ever_offered": 12,
+     "split": 6,
+     "delay_ticks": {
+      "n": 6,
+      "median": 0.0,
+      "min": 0,
+      "max": 30
+     }
+    },
+    "loss_check": {
+     "placed:4": 34,
+     "placed:5": 1,
+     "retained:4": 24,
+     "retained:5": 0,
+     "retained_share": {
+      "4": {
+       "n": 5,
+       "median": 0.6666666666666666,
+       "min": 0.0,
+       "max": 0.9411764705882353
+      },
+      "5": {
+       "n": 1,
+       "median": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "1a": 6,
+      "1b": 1,
+      "1c": 2,
+      "2": 4,
+      "unread": 1
+     },
+     "misplaced": {
+      "1a": 76,
+      "1b": 132,
+      "1c": 53,
+      "2": 11,
+      "unread": 1
+     }
+    },
+    "merge_side": {
+     "executed": 0,
+     "executed_all": 0,
+     "needed": 369,
+     "offered": 0,
+     "offered_positive": 0,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 41,
+     "keys_ticks": 2113,
+     "record_instance_ticks": 425,
+     "record_ticks": 348
+    },
+    "journal": {
+     "merges": 0,
+     "merges_with_successor": 0,
+     "split_successors": 12,
+     "splits": 6,
+     "share_of_merges_with_successor": null
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 41,
+      "positive": 0,
+      "rate": 0.0
+     },
+     "split": {
+      "labelled": 1301,
+      "positive": 6,
+      "rate": 0.004611837048424289
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-07228": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 34,
+      "records": 5,
+      "misplaced_fragment_ticks": 47
+     },
+     "1a": {
+      "record_ticks": 117,
+      "records": 11,
+      "misplaced_fragment_ticks": 496
+     },
+     "1b": {
+      "record_ticks": 26,
+      "records": 5,
+      "misplaced_fragment_ticks": 40
+     },
+     "1c": {
+      "record_ticks": 7,
+      "records": 2,
+      "misplaced_fragment_ticks": 7
+     },
+     "2": {
+      "record_ticks": 28,
+      "records": 6,
+      "misplaced_fragment_ticks": 45
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 25
+     },
+     "5": {
+      "record_ticks": 1,
+      "records": 1,
+      "misplaced_fragment_ticks": 5
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 28,
+     "median": 0.9727250185965783,
+     "min": 0.6666666666666666,
+     "max": 0.9805825242718447
+    },
+    "first_gated": {
+     "records": 27,
+     "first_class": {
+      "0": 5,
+      "1a": 9,
+      "1b": 0,
+      "1c": 2,
+      "2": 3,
+      "3": 0,
+      "4": 8,
+      "5": 0
+     },
+     "ever_offered": 15,
+     "split": 11,
+     "delay_ticks": {
+      "n": 11,
+      "median": 0,
+      "min": 0,
+      "max": 180
+     }
+    },
+    "loss_check": {
+     "placed:4": 133,
+     "placed:5": 7,
+     "retained:4": 129,
+     "retained:5": 7,
+     "retained_share": {
+      "4": {
+       "n": 10,
+       "median": 1.0,
+       "min": 0.3333333333333333,
+       "max": 1.0
+      },
+      "5": {
+       "n": 1,
+       "median": 1.0,
+       "min": 1.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 3,
+      "1a": 6,
+      "1b": 2,
+      "2": 3
+     },
+     "misplaced": {
+      "0": 7,
+      "1a": 40,
+      "1b": 4,
+      "2": 4
+     }
+    },
+    "merge_side": {
+     "executed": 34,
+     "executed_all": 20,
+     "needed": 640,
+     "offered": 48,
+     "offered_positive": 48,
+     "positive_not_executed": 14
+    },
+    "cascade": {
+     "distinct_record_instances": 33,
+     "keys_ticks": 590,
+     "record_instance_ticks": 256,
+     "record_ticks": 207
+    },
+    "journal": {
+     "merges": 20,
+     "merges_with_successor": 9,
+     "split_successors": 22,
+     "splits": 11,
+     "share_of_merges_with_successor": 0.45
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 70,
+      "positive": 45,
+      "rate": 0.6428571428571429
+     },
+     "split": {
+      "labelled": 889,
+      "positive": 11,
+      "rate": 0.012373453318335208
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-07236": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 715,
+      "records": 36,
+      "misplaced_fragment_ticks": 3765
+     },
+     "1a": {
+      "record_ticks": 4309,
+      "records": 70,
+      "misplaced_fragment_ticks": 47602
+     },
+     "1b": {
+      "record_ticks": 3296,
+      "records": 32,
+      "misplaced_fragment_ticks": 149007
+     },
+     "1c": {
+      "record_ticks": 370,
+      "records": 10,
+      "misplaced_fragment_ticks": 4187
+     },
+     "2": {
+      "record_ticks": 2332,
+      "records": 30,
+      "misplaced_fragment_ticks": 18670
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 29,
+      "records": 29,
+      "misplaced_fragment_ticks": 85
+     },
+     "5": {
+      "record_ticks": 27,
+      "records": 27,
+      "misplaced_fragment_ticks": 358
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 2332,
+     "median": 0.9230769230769231,
+     "min": 0.0,
+     "max": 0.9925373134328358
+    },
+    "first_gated": {
+     "records": 159,
+     "first_class": {
+      "0": 36,
+      "1a": 58,
+      "1b": 0,
+      "1c": 5,
+      "2": 22,
+      "3": 0,
+      "4": 26,
+      "5": 12
+     },
+     "ever_offered": 80,
+     "split": 56,
+     "delay_ticks": {
+      "n": 56,
+      "median": 0.0,
+      "min": 0,
+      "max": 1550
+     }
+    },
+    "loss_check": {
+     "placed:4": 348,
+     "placed:5": 755,
+     "retained:4": 217,
+     "retained:5": 505,
+     "retained_share": {
+      "4": {
+       "n": 29,
+       "median": 0.5,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 27,
+       "median": 0.14285714285714285,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 6,
+      "1a": 21,
+      "1b": 22,
+      "1c": 1,
+      "2": 12,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 20,
+      "1a": 605,
+      "1b": 1748,
+      "1c": 1,
+      "2": 145,
+      "unread": 1
+     }
+    },
+    "merge_side": {
+     "executed": 17,
+     "executed_all": 17,
+     "needed": 5748,
+     "offered": 17,
+     "offered_positive": 17,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 259,
+     "keys_ticks": 96414,
+     "record_instance_ticks": 13813,
+     "record_ticks": 8603
+    },
+    "journal": {
+     "merges": 17,
+     "merges_with_successor": 13,
+     "split_successors": 112,
+     "splits": 56,
+     "share_of_merges_with_successor": 0.7647058823529411
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 5880,
+      "positive": 17,
+      "rate": 0.002891156462585034
+     },
+     "split": {
+      "labelled": 27881,
+      "positive": 60,
+      "rate": 0.002152003156271296
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-07306": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 2569,
+      "records": 58,
+      "misplaced_fragment_ticks": 5900
+     },
+     "1a": {
+      "record_ticks": 5838,
+      "records": 93,
+      "misplaced_fragment_ticks": 96832
+     },
+     "1b": {
+      "record_ticks": 4362,
+      "records": 36,
+      "misplaced_fragment_ticks": 400976
+     },
+     "1c": {
+      "record_ticks": 1023,
+      "records": 21,
+      "misplaced_fragment_ticks": 2765
+     },
+     "2": {
+      "record_ticks": 1661,
+      "records": 41,
+      "misplaced_fragment_ticks": 12636
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 45,
+      "records": 45,
+      "misplaced_fragment_ticks": 131
+     },
+     "5": {
+      "record_ticks": 28,
+      "records": 28,
+      "misplaced_fragment_ticks": 191
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 1661,
+     "median": 0.8961038961038961,
+     "min": 0.0,
+     "max": 0.9959839357429718
+    },
+    "first_gated": {
+     "records": 207,
+     "first_class": {
+      "0": 58,
+      "1a": 77,
+      "1b": 0,
+      "1c": 15,
+      "2": 20,
+      "3": 0,
+      "4": 34,
+      "5": 3
+     },
+     "ever_offered": 101,
+     "split": 73,
+     "delay_ticks": {
+      "n": 73,
+      "median": 0,
+      "min": 0,
+      "max": 2000
+     }
+    },
+    "loss_check": {
+     "placed:4": 851,
+     "placed:5": 819,
+     "retained:4": 446,
+     "retained:5": 627,
+     "retained_share": {
+      "4": {
+       "n": 45,
+       "median": 0.10526315789473684,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 28,
+       "median": 0.3125,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 4,
+      "1a": 41,
+      "1b": 23,
+      "1c": 1,
+      "2": 9,
+      "unread": 2
+     },
+     "misplaced": {
+      "0": 15,
+      "1a": 941,
+      "1b": 2865,
+      "1c": 4,
+      "2": 75,
+      "unread": 8
+     }
+    },
+    "merge_side": {
+     "executed": 18,
+     "executed_all": 19,
+     "needed": 7148,
+     "offered": 30,
+     "offered_positive": 30,
+     "positive_not_executed": 12
+    },
+    "cascade": {
+     "distinct_record_instances": 359,
+     "keys_ticks": 317787,
+     "record_instance_ticks": 23468,
+     "record_ticks": 11446
+    },
+    "journal": {
+     "merges": 19,
+     "merges_with_successor": 15,
+     "split_successors": 146,
+     "splits": 73,
+     "share_of_merges_with_successor": 0.7894736842105263
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 8300,
+      "positive": 32,
+      "rate": 0.0038554216867469878
+     },
+     "split": {
+      "labelled": 25636,
+      "positive": 77,
+      "rate": 0.0030035887033858636
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-07383": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 1,
+      "records": 1,
+      "misplaced_fragment_ticks": 1
+     },
+     "1a": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "1b": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "1c": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "2": {
+      "record_ticks": 15,
+      "records": 2,
+      "misplaced_fragment_ticks": 113
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 2,
+      "records": 2,
+      "misplaced_fragment_ticks": 2
+     },
+     "5": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 15,
+     "median": 0.8375,
+     "min": 0.36666666666666664,
+     "max": 0.9929078014184397
+    },
+    "first_gated": {
+     "records": 4,
+     "first_class": {
+      "0": 1,
+      "1a": 0,
+      "1b": 0,
+      "1c": 0,
+      "2": 1,
+      "3": 0,
+      "4": 2,
+      "5": 0
+     },
+     "ever_offered": 4,
+     "split": 2,
+     "delay_ticks": {
+      "n": 2,
+      "median": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "loss_check": {
+     "placed:4": 28,
+     "retained:4": 28,
+     "retained_share": {
+      "4": {
+       "n": 2,
+       "median": 1.0,
+       "min": 1.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 0,
+       "median": null,
+       "min": null,
+       "max": null
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "2": 2
+     },
+     "misplaced": {
+      "2": 20
+     }
+    },
+    "merge_side": {
+     "executed": 4,
+     "executed_all": 2,
+     "needed": 158,
+     "offered": 5,
+     "offered_positive": 5,
+     "positive_not_executed": 1
+    },
+    "cascade": {
+     "distinct_record_instances": 2,
+     "keys_ticks": 20,
+     "record_instance_ticks": 12,
+     "record_ticks": 12
+    },
+    "journal": {
+     "merges": 2,
+     "merges_with_successor": 0,
+     "split_successors": 4,
+     "splits": 2,
+     "share_of_merges_with_successor": 0.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 3075,
+      "positive": 4,
+      "rate": 0.0013008130081300813
+     },
+     "split": {
+      "labelled": 405,
+      "positive": 2,
+      "rate": 0.0049382716049382715
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-07592": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 511,
+      "records": 23,
+      "misplaced_fragment_ticks": 1194
+     },
+     "1a": {
+      "record_ticks": 1311,
+      "records": 43,
+      "misplaced_fragment_ticks": 19669
+     },
+     "1b": {
+      "record_ticks": 1245,
+      "records": 24,
+      "misplaced_fragment_ticks": 71959
+     },
+     "1c": {
+      "record_ticks": 181,
+      "records": 7,
+      "misplaced_fragment_ticks": 1060
+     },
+     "2": {
+      "record_ticks": 446,
+      "records": 25,
+      "misplaced_fragment_ticks": 2338
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 23,
+      "records": 23,
+      "misplaced_fragment_ticks": 73
+     },
+     "5": {
+      "record_ticks": 15,
+      "records": 15,
+      "misplaced_fragment_ticks": 172
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 446,
+     "median": 0.859375,
+     "min": 0.0,
+     "max": 0.9827586206896551
+    },
+    "first_gated": {
+     "records": 106,
+     "first_class": {
+      "0": 23,
+      "1a": 36,
+      "1b": 0,
+      "1c": 6,
+      "2": 19,
+      "3": 0,
+      "4": 18,
+      "5": 4
+     },
+     "ever_offered": 57,
+     "split": 38,
+     "delay_ticks": {
+      "n": 38,
+      "median": 0.0,
+      "min": 0,
+      "max": 740
+     }
+    },
+    "loss_check": {
+     "placed:4": 300,
+     "placed:5": 263,
+     "retained:4": 208,
+     "retained:5": 184,
+     "retained_share": {
+      "4": {
+       "n": 23,
+       "median": 0.6,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 15,
+       "median": 0.0,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 3,
+      "1a": 14,
+      "1b": 14,
+      "2": 6
+     },
+     "misplaced": {
+      "0": 11,
+      "1a": 225,
+      "1b": 1151,
+      "2": 52
+     }
+    },
+    "merge_side": {
+     "executed": 5,
+     "executed_all": 4,
+     "needed": 3015,
+     "offered": 5,
+     "offered_positive": 5,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 157,
+     "keys_ticks": 65112,
+     "record_instance_ticks": 5051,
+     "record_ticks": 3025
+    },
+    "journal": {
+     "merges": 4,
+     "merges_with_successor": 4,
+     "split_successors": 76,
+     "splits": 38,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 2458,
+      "positive": 5,
+      "rate": 0.0020341741253051262
+     },
+     "split": {
+      "labelled": 9560,
+      "positive": 42,
+      "rate": 0.004393305439330544
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-07605": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 2563,
+      "records": 49,
+      "misplaced_fragment_ticks": 9679
+     },
+     "1a": {
+      "record_ticks": 4082,
+      "records": 68,
+      "misplaced_fragment_ticks": 111379
+     },
+     "1b": {
+      "record_ticks": 3258,
+      "records": 39,
+      "misplaced_fragment_ticks": 186172
+     },
+     "1c": {
+      "record_ticks": 817,
+      "records": 13,
+      "misplaced_fragment_ticks": 4000
+     },
+     "2": {
+      "record_ticks": 1150,
+      "records": 30,
+      "misplaced_fragment_ticks": 5220
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 41,
+      "records": 41,
+      "misplaced_fragment_ticks": 119
+     },
+     "5": {
+      "record_ticks": 22,
+      "records": 22,
+      "misplaced_fragment_ticks": 271
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 1150,
+     "median": 0.7391304347826086,
+     "min": 0.0,
+     "max": 0.9940476190476191
+    },
+    "first_gated": {
+     "records": 171,
+     "first_class": {
+      "0": 48,
+      "1a": 58,
+      "1b": 0,
+      "1c": 11,
+      "2": 22,
+      "3": 0,
+      "4": 30,
+      "5": 2
+     },
+     "ever_offered": 84,
+     "split": 63,
+     "delay_ticks": {
+      "n": 63,
+      "median": 0,
+      "min": 0,
+      "max": 1970
+     }
+    },
+    "loss_check": {
+     "placed:4": 590,
+     "placed:5": 681,
+     "retained:4": 387,
+     "retained:5": 466,
+     "retained_share": {
+      "4": {
+       "n": 41,
+       "median": 0.6,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 22,
+       "median": 0.19405594405594406,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 12,
+      "1a": 26,
+      "1b": 27,
+      "1c": 4,
+      "2": 6
+     },
+     "misplaced": {
+      "0": 48,
+      "1a": 738,
+      "1b": 2078,
+      "1c": 19,
+      "2": 36
+     }
+    },
+    "merge_side": {
+     "executed": 17,
+     "executed_all": 17,
+     "needed": 5249,
+     "offered": 17,
+     "offered_positive": 17,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 298,
+     "keys_ticks": 172587,
+     "record_instance_ticks": 16383,
+     "record_ticks": 9138
+    },
+    "journal": {
+     "merges": 17,
+     "merges_with_successor": 16,
+     "split_successors": 126,
+     "splits": 63,
+     "share_of_merges_with_successor": 0.9411764705882353
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 6616,
+      "positive": 18,
+      "rate": 0.002720677146311971
+     },
+     "split": {
+      "labelled": 27691,
+      "positive": 66,
+      "rate": 0.002383445884944567
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-08733": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 16,
+      "records": 7,
+      "misplaced_fragment_ticks": 29
+     },
+     "1a": {
+      "record_ticks": 96,
+      "records": 10,
+      "misplaced_fragment_ticks": 244
+     },
+     "1b": {
+      "record_ticks": 63,
+      "records": 5,
+      "misplaced_fragment_ticks": 1679
+     },
+     "1c": {
+      "record_ticks": 37,
+      "records": 4,
+      "misplaced_fragment_ticks": 204
+     },
+     "2": {
+      "record_ticks": 18,
+      "records": 2,
+      "misplaced_fragment_ticks": 22
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 5,
+      "records": 5,
+      "misplaced_fragment_ticks": 12
+     },
+     "5": {
+      "record_ticks": 4,
+      "records": 4,
+      "misplaced_fragment_ticks": 15
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 18,
+     "median": 0.8090909090909091,
+     "min": 0.7777777777777778,
+     "max": 0.9333333333333333
+    },
+    "first_gated": {
+     "records": 26,
+     "first_class": {
+      "0": 7,
+      "1a": 8,
+      "1b": 0,
+      "1c": 4,
+      "2": 1,
+      "3": 0,
+      "4": 4,
+      "5": 2
+     },
+     "ever_offered": 11,
+     "split": 9,
+     "delay_ticks": {
+      "n": 9,
+      "median": 0,
+      "min": 0,
+      "max": 50
+     }
+    },
+    "loss_check": {
+     "placed:4": 79,
+     "placed:5": 62,
+     "retained:4": 70,
+     "retained:5": 59,
+     "retained_share": {
+      "4": {
+       "n": 5,
+       "median": 1.0,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 4,
+       "median": 0.9375,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "1a": 4,
+      "1b": 4,
+      "1c": 2,
+      "2": 1,
+      "unread": 2
+     },
+     "misplaced": {
+      "1a": 13,
+      "1b": 149,
+      "1c": 31,
+      "2": 1,
+      "unread": 4
+     }
+    },
+    "merge_side": {
+     "executed": 1,
+     "executed_all": 1,
+     "needed": 211,
+     "offered": 1,
+     "offered_positive": 1,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 29,
+     "keys_ticks": 1502,
+     "record_instance_ticks": 257,
+     "record_ticks": 158
+    },
+    "journal": {
+     "merges": 1,
+     "merges_with_successor": 1,
+     "split_successors": 18,
+     "splits": 9,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 13,
+      "positive": 1,
+      "rate": 0.07692307692307693
+     },
+     "split": {
+      "labelled": 340,
+      "positive": 10,
+      "rate": 0.029411764705882353
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-09095": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 66,
+      "records": 13,
+      "misplaced_fragment_ticks": 100
+     },
+     "1a": {
+      "record_ticks": 157,
+      "records": 14,
+      "misplaced_fragment_ticks": 746
+     },
+     "1b": {
+      "record_ticks": 166,
+      "records": 9,
+      "misplaced_fragment_ticks": 2142
+     },
+     "1c": {
+      "record_ticks": 11,
+      "records": 2,
+      "misplaced_fragment_ticks": 24
+     },
+     "2": {
+      "record_ticks": 37,
+      "records": 3,
+      "misplaced_fragment_ticks": 42
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 7,
+      "records": 7,
+      "misplaced_fragment_ticks": 17
+     },
+     "5": {
+      "record_ticks": 5,
+      "records": 5,
+      "misplaced_fragment_ticks": 44
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 37,
+     "median": 0.9782608695652174,
+     "min": 0.0,
+     "max": 0.9903846153846154
+    },
+    "first_gated": {
+     "records": 34,
+     "first_class": {
+      "0": 13,
+      "1a": 13,
+      "1b": 0,
+      "1c": 0,
+      "2": 2,
+      "3": 0,
+      "4": 5,
+      "5": 1
+     },
+     "ever_offered": 14,
+     "split": 12,
+     "delay_ticks": {
+      "n": 12,
+      "median": 5.0,
+      "min": 0,
+      "max": 160
+     }
+    },
+    "loss_check": {
+     "placed:4": 72,
+     "placed:5": 62,
+     "retained:4": 53,
+     "retained:5": 59,
+     "retained_share": {
+      "4": {
+       "n": 7,
+       "median": 0.4,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 5,
+       "median": 1.0,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 5,
+      "1a": 6,
+      "1b": 7,
+      "2": 2,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 7,
+      "1a": 39,
+      "1b": 133,
+      "2": 2,
+      "unread": 2
+     }
+    },
+    "merge_side": {
+     "executed": 5,
+     "executed_all": 4,
+     "needed": 285,
+     "offered": 6,
+     "offered_positive": 6,
+     "positive_not_executed": 1
+    },
+    "cascade": {
+     "distinct_record_instances": 45,
+     "keys_ticks": 1701,
+     "record_instance_ticks": 411,
+     "record_ticks": 313
+    },
+    "journal": {
+     "merges": 4,
+     "merges_with_successor": 4,
+     "split_successors": 24,
+     "splits": 12,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 290,
+      "positive": 5,
+      "rate": 0.017241379310344827
+     },
+     "split": {
+      "labelled": 1422,
+      "positive": 12,
+      "rate": 0.008438818565400843
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-09185": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "1a": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "1b": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "1c": {
+      "record_ticks": 6,
+      "records": 1,
+      "misplaced_fragment_ticks": 12
+     },
+     "2": {
+      "record_ticks": 4,
+      "records": 1,
+      "misplaced_fragment_ticks": 4
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "5": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 4,
+     "median": 0.9767441860465116,
+     "min": 0.9722222222222222,
+     "max": 0.9767441860465116
+    },
+    "first_gated": {
+     "records": 2,
+     "first_class": {
+      "0": 0,
+      "1a": 0,
+      "1b": 0,
+      "1c": 1,
+      "2": 1,
+      "3": 0,
+      "4": 0,
+      "5": 0
+     },
+     "ever_offered": 1,
+     "split": 0,
+     "delay_ticks": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "loss_check": {
+     "retained_share": {
+      "4": {
+       "n": 0,
+       "median": null,
+       "min": null,
+       "max": null
+      },
+      "5": {
+       "n": 0,
+       "median": null,
+       "min": null,
+       "max": null
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "1c": 1,
+      "2": 1
+     },
+     "misplaced": {
+      "1c": 3,
+      "2": 1
+     }
+    },
+    "merge_side": {
+     "executed": 0,
+     "executed_all": 0,
+     "needed": 52,
+     "offered": 0,
+     "offered_positive": 0,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 1,
+     "keys_ticks": 4,
+     "record_instance_ticks": 4,
+     "record_ticks": 4
+    },
+    "journal": {
+     "merges": 0,
+     "merges_with_successor": 0,
+     "splits": 0,
+     "share_of_merges_with_successor": null
+    },
+    "positive_rates": {
+     "split": {
+      "labelled": 146,
+      "positive": 0,
+      "rate": 0.0
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-09193": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 111,
+      "records": 18,
+      "misplaced_fragment_ticks": 350
+     },
+     "1a": {
+      "record_ticks": 711,
+      "records": 31,
+      "misplaced_fragment_ticks": 10104
+     },
+     "1b": {
+      "record_ticks": 279,
+      "records": 12,
+      "misplaced_fragment_ticks": 5903
+     },
+     "1c": {
+      "record_ticks": 74,
+      "records": 6,
+      "misplaced_fragment_ticks": 333
+     },
+     "2": {
+      "record_ticks": 164,
+      "records": 18,
+      "misplaced_fragment_ticks": 1794
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 18,
+      "records": 18,
+      "misplaced_fragment_ticks": 44
+     },
+     "5": {
+      "record_ticks": 11,
+      "records": 11,
+      "misplaced_fragment_ticks": 93
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 164,
+     "median": 0.8,
+     "min": 0.0,
+     "max": 0.9672131147540983
+    },
+    "first_gated": {
+     "records": 76,
+     "first_class": {
+      "0": 18,
+      "1a": 22,
+      "1b": 0,
+      "1c": 5,
+      "2": 11,
+      "3": 0,
+      "4": 15,
+      "5": 5
+     },
+     "ever_offered": 45,
+     "split": 29,
+     "delay_ticks": {
+      "n": 29,
+      "median": 0,
+      "min": 0,
+      "max": 350
+     }
+    },
+    "loss_check": {
+     "placed:4": 169,
+     "placed:5": 184,
+     "retained:4": 147,
+     "retained:5": 138,
+     "retained_share": {
+      "4": {
+       "n": 18,
+       "median": 1.0,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 11,
+       "median": 0.75,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 3,
+      "1a": 17,
+      "1b": 8,
+      "2": 5
+     },
+     "misplaced": {
+      "0": 9,
+      "1a": 417,
+      "1b": 296,
+      "2": 57
+     }
+    },
+    "merge_side": {
+     "executed": 24,
+     "executed_all": 21,
+     "needed": 2416,
+     "offered": 34,
+     "offered_positive": 34,
+     "positive_not_executed": 10
+    },
+    "cascade": {
+     "distinct_record_instances": 86,
+     "keys_ticks": 9923,
+     "record_instance_ticks": 1371,
+     "record_ticks": 1107
+    },
+    "journal": {
+     "merges": 21,
+     "merges_with_successor": 19,
+     "split_successors": 58,
+     "splits": 29,
+     "share_of_merges_with_successor": 0.9047619047619048
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 624,
+      "positive": 34,
+      "rate": 0.05448717948717949
+     },
+     "split": {
+      "labelled": 3795,
+      "positive": 29,
+      "rate": 0.007641633728590251
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-09199": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 37,
+      "records": 7,
+      "misplaced_fragment_ticks": 42
+     },
+     "1a": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "1b": {
+      "record_ticks": 4,
+      "records": 1,
+      "misplaced_fragment_ticks": 8
+     },
+     "1c": {
+      "record_ticks": 58,
+      "records": 6,
+      "misplaced_fragment_ticks": 124
+     },
+     "2": {
+      "record_ticks": 46,
+      "records": 4,
+      "misplaced_fragment_ticks": 92
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 1,
+      "records": 1,
+      "misplaced_fragment_ticks": 2
+     },
+     "5": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 46,
+     "median": 0.957427536231884,
+     "min": 0.8023255813953488,
+     "max": 0.9743589743589743
+    },
+    "first_gated": {
+     "records": 16,
+     "first_class": {
+      "0": 7,
+      "1a": 0,
+      "1b": 0,
+      "1c": 6,
+      "2": 2,
+      "3": 0,
+      "4": 1,
+      "5": 0
+     },
+     "ever_offered": 5,
+     "split": 1,
+     "delay_ticks": {
+      "n": 1,
+      "median": 0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "loss_check": {
+     "placed:4": 12,
+     "retained:4": 12,
+     "retained_share": {
+      "4": {
+       "n": 1,
+       "median": 1.0,
+       "min": 1.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 0,
+       "median": null,
+       "min": null,
+       "max": null
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1b": 1,
+      "1c": 2,
+      "2": 4
+     },
+     "misplaced": {
+      "0": 2,
+      "1b": 2,
+      "1c": 7,
+      "2": 21
+     }
+    },
+    "merge_side": {
+     "executed": 0,
+     "executed_all": 0,
+     "needed": 162,
+     "offered": 0,
+     "offered_positive": 0,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 14,
+     "keys_ticks": 113,
+     "record_instance_ticks": 87,
+     "record_ticks": 82
+    },
+    "journal": {
+     "merges": 0,
+     "merges_with_successor": 0,
+     "split_successors": 2,
+     "splits": 1,
+     "share_of_merges_with_successor": null
+    },
+    "positive_rates": {
+     "split": {
+      "labelled": 654,
+      "positive": 1,
+      "rate": 0.0015290519877675841
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-09408": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 610,
+      "records": 27,
+      "misplaced_fragment_ticks": 838
+     },
+     "1a": {
+      "record_ticks": 2468,
+      "records": 57,
+      "misplaced_fragment_ticks": 36264
+     },
+     "1b": {
+      "record_ticks": 1635,
+      "records": 24,
+      "misplaced_fragment_ticks": 88324
+     },
+     "1c": {
+      "record_ticks": 260,
+      "records": 5,
+      "misplaced_fragment_ticks": 1984
+     },
+     "2": {
+      "record_ticks": 576,
+      "records": 17,
+      "misplaced_fragment_ticks": 1578
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 24,
+      "records": 24,
+      "misplaced_fragment_ticks": 81
+     },
+     "5": {
+      "record_ticks": 21,
+      "records": 21,
+      "misplaced_fragment_ticks": 243
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 576,
+     "median": 0.5833333333333334,
+     "min": 0.0,
+     "max": 0.9876543209876543
+    },
+    "first_gated": {
+     "records": 128,
+     "first_class": {
+      "0": 27,
+      "1a": 54,
+      "1b": 0,
+      "1c": 4,
+      "2": 13,
+      "3": 0,
+      "4": 18,
+      "5": 12
+     },
+     "ever_offered": 55,
+     "split": 45,
+     "delay_ticks": {
+      "n": 45,
+      "median": 0,
+      "min": 0,
+      "max": 1610
+     }
+    },
+    "loss_check": {
+     "placed:4": 237,
+     "placed:5": 440,
+     "retained:4": 142,
+     "retained:5": 285,
+     "retained_share": {
+      "4": {
+       "n": 24,
+       "median": 0.5916666666666667,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 21,
+       "median": 0.0,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 5,
+      "1a": 19,
+      "1b": 15,
+      "1c": 1,
+      "2": 3
+     },
+     "misplaced": {
+      "0": 7,
+      "1a": 693,
+      "1b": 1167,
+      "1c": 1,
+      "2": 5
+     }
+    },
+    "merge_side": {
+     "executed": 13,
+     "executed_all": 10,
+     "needed": 4420,
+     "offered": 14,
+     "offered_positive": 14,
+     "positive_not_executed": 1
+    },
+    "cascade": {
+     "distinct_record_instances": 205,
+     "keys_ticks": 110021,
+     "record_instance_ticks": 8589,
+     "record_ticks": 4803
+    },
+    "journal": {
+     "merges": 10,
+     "merges_with_successor": 8,
+     "split_successors": 90,
+     "splits": 45,
+     "share_of_merges_with_successor": 0.8
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 38484,
+      "positive": 11,
+      "rate": 0.0002858330734850847
+     },
+     "split": {
+      "labelled": 19765,
+      "positive": 50,
+      "rate": 0.0025297242600556538
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-09621": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 41,
+      "records": 6,
+      "misplaced_fragment_ticks": 57
+     },
+     "1a": {
+      "record_ticks": 64,
+      "records": 7,
+      "misplaced_fragment_ticks": 796
+     },
+     "1b": {
+      "record_ticks": 23,
+      "records": 3,
+      "misplaced_fragment_ticks": 44
+     },
+     "1c": {
+      "record_ticks": 44,
+      "records": 4,
+      "misplaced_fragment_ticks": 89
+     },
+     "2": {
+      "record_ticks": 71,
+      "records": 5,
+      "misplaced_fragment_ticks": 117
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 2,
+      "records": 2,
+      "misplaced_fragment_ticks": 6
+     },
+     "5": {
+      "record_ticks": 4,
+      "records": 4,
+      "misplaced_fragment_ticks": 36
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 71,
+     "median": 0.9411764705882353,
+     "min": 0.7142857142857143,
+     "max": 0.9743589743589743
+    },
+    "first_gated": {
+     "records": 24,
+     "first_class": {
+      "0": 6,
+      "1a": 6,
+      "1b": 0,
+      "1c": 4,
+      "2": 4,
+      "3": 0,
+      "4": 2,
+      "5": 2
+     },
+     "ever_offered": 11,
+     "split": 6,
+     "delay_ticks": {
+      "n": 6,
+      "median": 0.0,
+      "min": 0,
+      "max": 60
+     }
+    },
+    "loss_check": {
+     "placed:4": 35,
+     "placed:5": 67,
+     "retained:4": 32,
+     "retained:5": 57,
+     "retained_share": {
+      "4": {
+       "n": 2,
+       "median": 0.9347826086956521,
+       "min": 0.8695652173913043,
+       "max": 1.0
+      },
+      "5": {
+       "n": 4,
+       "median": 0.9791666666666667,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 2,
+      "1a": 5,
+      "1b": 2,
+      "1c": 3,
+      "2": 2
+     },
+     "misplaced": {
+      "0": 4,
+      "1a": 99,
+      "1b": 5,
+      "1c": 5,
+      "2": 5
+     }
+    },
+    "merge_side": {
+     "executed": 0,
+     "executed_all": 0,
+     "needed": 266,
+     "offered": 0,
+     "offered_positive": 0,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 27,
+     "keys_ticks": 548,
+     "record_instance_ticks": 204,
+     "record_ticks": 158
+    },
+    "journal": {
+     "merges": 0,
+     "merges_with_successor": 0,
+     "split_successors": 12,
+     "splits": 6,
+     "share_of_merges_with_successor": null
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 9746,
+      "positive": 0,
+      "rate": 0.0
+     },
+     "split": {
+      "labelled": 1571,
+      "positive": 6,
+      "rate": 0.0038192234245703373
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-09716": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 10,
+      "records": 4,
+      "misplaced_fragment_ticks": 14
+     },
+     "1a": {
+      "record_ticks": 36,
+      "records": 5,
+      "misplaced_fragment_ticks": 73
+     },
+     "1b": {
+      "record_ticks": 91,
+      "records": 6,
+      "misplaced_fragment_ticks": 3809
+     },
+     "1c": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "2": {
+      "record_ticks": 17,
+      "records": 3,
+      "misplaced_fragment_ticks": 42
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 5,
+      "records": 5,
+      "misplaced_fragment_ticks": 9
+     },
+     "5": {
+      "record_ticks": 4,
+      "records": 4,
+      "misplaced_fragment_ticks": 43
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 17,
+     "median": 0.8333333333333334,
+     "min": 0.5,
+     "max": 0.9090909090909091
+    },
+    "first_gated": {
+     "records": 17,
+     "first_class": {
+      "0": 4,
+      "1a": 5,
+      "1b": 0,
+      "1c": 0,
+      "2": 2,
+      "3": 0,
+      "4": 5,
+      "5": 1
+     },
+     "ever_offered": 10,
+     "split": 9,
+     "delay_ticks": {
+      "n": 9,
+      "median": 0,
+      "min": 0,
+      "max": 20
+     }
+    },
+    "loss_check": {
+     "placed:4": 37,
+     "placed:5": 60,
+     "retained:4": 26,
+     "retained:5": 26,
+     "retained_share": {
+      "4": {
+       "n": 5,
+       "median": 0.6666666666666666,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 4,
+       "median": 0.3333333333333333,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 1,
+      "1a": 2,
+      "1b": 4,
+      "2": 1
+     },
+     "misplaced": {
+      "0": 3,
+      "1a": 9,
+      "1b": 296,
+      "2": 2
+     }
+    },
+    "merge_side": {
+     "executed": 0,
+     "executed_all": 0,
+     "needed": 121,
+     "offered": 0,
+     "offered_positive": 0,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 15,
+     "keys_ticks": 1672,
+     "record_instance_ticks": 148,
+     "record_ticks": 108
+    },
+    "journal": {
+     "merges": 0,
+     "merges_with_successor": 0,
+     "split_successors": 18,
+     "splits": 9,
+     "share_of_merges_with_successor": null
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 5,
+      "positive": 0,
+      "rate": 0.0
+     },
+     "split": {
+      "labelled": 655,
+      "positive": 9,
+      "rate": 0.013740458015267175
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-09801": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 1456,
+      "records": 42,
+      "misplaced_fragment_ticks": 2989
+     },
+     "1a": {
+      "record_ticks": 5347,
+      "records": 94,
+      "misplaced_fragment_ticks": 155153
+     },
+     "1b": {
+      "record_ticks": 7281,
+      "records": 58,
+      "misplaced_fragment_ticks": 346839
+     },
+     "1c": {
+      "record_ticks": 821,
+      "records": 8,
+      "misplaced_fragment_ticks": 2414
+     },
+     "2": {
+      "record_ticks": 1848,
+      "records": 31,
+      "misplaced_fragment_ticks": 11039
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 58,
+      "records": 58,
+      "misplaced_fragment_ticks": 144
+     },
+     "5": {
+      "record_ticks": 36,
+      "records": 36,
+      "misplaced_fragment_ticks": 394
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 1848,
+     "median": 0.8,
+     "min": 0.0,
+     "max": 0.9868421052631579
+    },
+    "first_gated": {
+     "records": 221,
+     "first_class": {
+      "0": 42,
+      "1a": 92,
+      "1b": 0,
+      "1c": 7,
+      "2": 15,
+      "3": 0,
+      "4": 53,
+      "5": 12
+     },
+     "ever_offered": 110,
+     "split": 94,
+     "delay_ticks": {
+      "n": 94,
+      "median": 0.0,
+      "min": 0,
+      "max": 2500
+     }
+    },
+    "loss_check": {
+     "placed:4": 813,
+     "placed:5": 559,
+     "retained:4": 597,
+     "retained:5": 347,
+     "retained_share": {
+      "4": {
+       "n": 58,
+       "median": 0.6515151515151515,
+       "min": 0.0,
+       "max": 1.0
+      },
+      "5": {
+       "n": 36,
+       "median": 0.5625,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 4,
+      "1a": 30,
+      "1b": 35,
+      "1c": 2,
+      "2": 6,
+      "unread": 2
+     },
+     "misplaced": {
+      "0": 6,
+      "1a": 1168,
+      "1b": 2748,
+      "1c": 4,
+      "2": 12,
+      "unread": 3
+     }
+    },
+    "merge_side": {
+     "executed": 20,
+     "executed_all": 19,
+     "needed": 12982,
+     "offered": 21,
+     "offered_positive": 21,
+     "positive_not_executed": 1
+    },
+    "cascade": {
+     "distinct_record_instances": 332,
+     "keys_ticks": 286574,
+     "record_instance_ticks": 23947,
+     "record_ticks": 13938
+    },
+    "journal": {
+     "merges": 19,
+     "merges_with_successor": 17,
+     "split_successors": 188,
+     "splits": 94,
+     "share_of_merges_with_successor": 0.8947368421052632
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 7077,
+      "positive": 20,
+      "rate": 0.0028260562385191467
+     },
+     "split": {
+      "labelled": 36967,
+      "positive": 98,
+      "rate": 0.0026510130657072524
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-09879": {
+   "status": "ok",
+   "summary": {
+    "episodes": 1,
+    "classes": {
+     "0": {
+      "record_ticks": 319,
+      "records": 21,
+      "misplaced_fragment_ticks": 2237
+     },
+     "1a": {
+      "record_ticks": 360,
+      "records": 16,
+      "misplaced_fragment_ticks": 4974
+     },
+     "1b": {
+      "record_ticks": 236,
+      "records": 9,
+      "misplaced_fragment_ticks": 6421
+     },
+     "1c": {
+      "record_ticks": 219,
+      "records": 9,
+      "misplaced_fragment_ticks": 4003
+     },
+     "2": {
+      "record_ticks": 173,
+      "records": 12,
+      "misplaced_fragment_ticks": 3331
+     },
+     "3": {
+      "record_ticks": 0,
+      "records": 0,
+      "misplaced_fragment_ticks": 0
+     },
+     "4": {
+      "record_ticks": 10,
+      "records": 10,
+      "misplaced_fragment_ticks": 39
+     },
+     "5": {
+      "record_ticks": 5,
+      "records": 5,
+      "misplaced_fragment_ticks": 59
+     }
+    },
+    "partition_miss_best_share": {
+     "n": 173,
+     "median": 0.9019607843137255,
+     "min": 0.0,
+     "max": 0.9951456310679612
+    },
+    "first_gated": {
+     "records": 60,
+     "first_class": {
+      "0": 21,
+      "1a": 16,
+      "1b": 0,
+      "1c": 5,
+      "2": 7,
+      "3": 0,
+      "4": 8,
+      "5": 3
+     },
+     "ever_offered": 26,
+     "split": 15,
+     "delay_ticks": {
+      "n": 15,
+      "median": 0,
+      "min": 0,
+      "max": 10
+     }
+    },
+    "loss_check": {
+     "placed:4": 169,
+     "placed:5": 141,
+     "retained:4": 144,
+     "retained:5": 100,
+     "retained_share": {
+      "4": {
+       "n": 10,
+       "median": 0.8888888888888888,
+       "min": 0.16666666666666666,
+       "max": 1.0
+      },
+      "5": {
+       "n": 5,
+       "median": 0.9318181818181818,
+       "min": 0.0,
+       "max": 1.0
+      }
+     }
+    },
+    "end": {
+     "conflated_records": {
+      "0": 4,
+      "1a": 8,
+      "1b": 7,
+      "1c": 1,
+      "2": 8,
+      "unread": 1
+     },
+     "misplaced": {
+      "0": 9,
+      "1a": 403,
+      "1b": 135,
+      "1c": 24,
+      "2": 214,
+      "unread": 2
+     }
+    },
+    "merge_side": {
+     "executed": 3,
+     "executed_all": 2,
+     "needed": 1430,
+     "offered": 3,
+     "offered_positive": 3,
+     "positive_not_executed": 0
+    },
+    "cascade": {
+     "distinct_record_instances": 79,
+     "keys_ticks": 10291,
+     "record_instance_ticks": 1598,
+     "record_ticks": 929
+    },
+    "journal": {
+     "merges": 2,
+     "merges_with_successor": 2,
+     "split_successors": 30,
+     "splits": 15,
+     "share_of_merges_with_successor": 1.0
+    },
+    "positive_rates": {
+     "merge": {
+      "labelled": 275,
+      "positive": 2,
+      "rate": 0.007272727272727273
+     },
+     "split": {
+      "labelled": 3982,
+      "positive": 19,
+      "rate": 0.004771471622300351
+     }
+    },
+    "consistency": {
+     "mismatches": [],
+     "anomalies": [],
+     "passed": true
+    }
+   }
+  }
+ },
+ "failed": [],
+ "summary": {
+  "episodes": 58,
+  "classes": {
+   "0": {
+    "record_ticks": 26523,
+    "records": 1066,
+    "misplaced_fragment_ticks": 69610
+   },
+   "1a": {
+    "record_ticks": 74297,
+    "records": 1745,
+    "misplaced_fragment_ticks": 1382295
+   },
+   "1b": {
+    "record_ticks": 56325,
+    "records": 847,
+    "misplaced_fragment_ticks": 2636882
+   },
+   "1c": {
+    "record_ticks": 12652,
+    "records": 381,
+    "misplaced_fragment_ticks": 82604
+   },
+   "2": {
+    "record_ticks": 28875,
+    "records": 902,
+    "misplaced_fragment_ticks": 162693
+   },
+   "3": {
+    "record_ticks": 0,
+    "records": 0,
+    "misplaced_fragment_ticks": 0
+   },
+   "4": {
+    "record_ticks": 940,
+    "records": 940,
+    "misplaced_fragment_ticks": 2579
+   },
+   "5": {
+    "record_ticks": 594,
+    "records": 594,
+    "misplaced_fragment_ticks": 6591
+   }
+  },
+  "partition_miss_best_share": {
+   "n": 28875,
+   "median": 0.875,
+   "min": 0.0,
+   "max": 0.9962121212121212
+  },
+  "first_gated": {
+   "records": 4405,
+   "first_class": {
+    "0": 1054,
+    "1a": 1467,
+    "1b": 0,
+    "1c": 296,
+    "2": 616,
+    "3": 0,
+    "4": 777,
+    "5": 195
+   },
+   "ever_offered": 2206,
+   "split": 1534,
+   "delay_ticks": {
+    "n": 1534,
+    "median": 0.0,
+    "min": 0,
+    "max": 2500
+   }
+  },
+  "loss_check": {
+   "placed:4": 13063,
+   "placed:5": 12367,
+   "retained:4": 8985,
+   "retained:5": 8182,
+   "retained_share": {
+    "4": {
+     "n": 940,
+     "median": 0.6666666666666666,
+     "min": 0.0,
+     "max": 1.0
+    },
+    "5": {
+     "n": 594,
+     "median": 0.41428571428571426,
+     "min": 0.0,
+     "max": 1.0
+    }
+   }
+  },
+  "end": {
+   "conflated_records": {
+    "0": 183,
+    "1a": 737,
+    "1b": 573,
+    "1c": 80,
+    "2": 285,
+    "4": 3,
+    "unread": 26
+   },
+   "misplaced": {
+    "0": 474,
+    "1a": 19005,
+    "1b": 35954,
+    "1c": 633,
+    "2": 2257,
+    "4": 13,
+    "unread": 52
+   }
+  },
+  "merge_side": {
+   "executed": 503,
+   "executed_all": 424,
+   "needed": 151218,
+   "offered": 580,
+   "offered_positive": 580,
+   "positive_not_executed": 77
+  },
+  "cascade": {
+   "distinct_record_instances": 6627,
+   "keys_ticks": 2485734,
+   "record_instance_ticks": 262040,
+   "record_ticks": 157014
+  },
+  "journal": {
+   "merges": 424,
+   "merges_with_successor": 331,
+   "split_successors": 3068,
+   "splits": 1534,
+   "share_of_merges_with_successor": 0.7806603773584906
+  },
+  "positive_rates": {
+   "merge": {
+    "labelled": 3174151,
+    "positive": 531,
+    "rate": 0.00016728882778418544
+   },
+   "split": {
+    "labelled": 615982,
+    "positive": 1615,
+    "rate": 0.0026218298586647014
+   }
+  },
+  "consistency": {
+   "mismatches": [],
+   "anomalies": [],
+   "passed": true
+  }
+ },
+ "trajectory_note": "classes (0)-(5) are read on T_B1's own trajectory (its memory after its own repairs); OG in the headline is a different trajectory (its own repairs), so the class counts and the OG minus frozen gap cannot be summed or matched record by record",
+ "headline": null,
+ "headline_note": "the headline is read on instance only; on sam2 OG was not run"
+}
