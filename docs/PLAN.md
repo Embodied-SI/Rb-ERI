@@ -798,7 +798,7 @@ run and P2-03b uses the frozen memory.
 | P2-03a-5 validate | P2-03a-4 | validation audits of MS and MS-F on both scopes | all job receipts | planned |
 | P2-03a-6 report | P2-03a-5 | `results/p2_03a_*_<commit>.json` | A1 and A2 evaluated as registered; the memory of P2-03b fixed | planned |
 | P2-03b-2M ceilings on MS | P2-03a-6 passed (MS memory) | C-B1 and C-HC repeated on the MS memory of P2-dev (MS heads, seed 7), same thresholds | both checks evaluated before r0 | planned; skipped under the frozen memory |
-| P2-03b-3 harvest and train | P2-S2 freeze record; the memory fixed; P2-03b-2M if MS | r0, t0, r1, t1 per front end (instance t1 5 seeds, SAM 2.1 seed 7) | imitation and coverage checks; training receipts with per-epoch losses | planned |
+| P2-03b-3 harvest and train | P2-S2 freeze record; the memory fixed; P2-03b-2M if MS | r0, t0, r1, t1 per front end (r1 once per head set: B1 with the t0 B1 heads, B1+HC with the t0 HC heads; instance t1 5 seeds, SAM 2.1 seed 7) | imitation and coverage checks; training receipts with per-epoch losses | planned |
 | P2-03b-4 validation | P2-03b-3 | arms rule, B1, rule+HC, B1+HC (instance 5 seeds, SAM 2.1 seed 7); frozen jobs of P2-02 reused; OG re-measured under (b) or the MS memory; public ceilings T-B1 and T-HC (instance, 5 seeds, reported only) | all job receipts | planned |
 | P2-03b-5 report | P2-03b-4 | `results/p2_03b_*_<commit>.json` | R-B1, then R-HC, evaluated as registered; SAM 2.1 column reported | planned |
 

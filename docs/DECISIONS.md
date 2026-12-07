@@ -4357,3 +4357,21 @@ opened once after P2-03a and P2-03b are frozen.
      the P2-02i report, within P2-S2 and before its freeze record; this breakdown is the evidence for that decision.
 - **Effects.** One reported table in the P2-02i export; no extra replay or compute. The code change goes into the
   P2-02i reading module of P2-03b-0 and is reviewed with it (D-059).
+
+### Amendment on 2026-12-07: P2-03b r1 harvest runs once per head set (approved by the user)
+
+- **Question (raised while writing P2-03b-0).** P2-03b-P item 9 says "r1: harvest with the t0 heads acting on the
+  memory" without saying which heads act when there are two head sets (B1, HC).
+- **Ruling.** The user, 2026-12-07: 「跑两次」.
+  1. r1 runs two arms per front end on the training and selection houses (memory seed 7): B1 with the t0 B1 heads and
+     B1+HC with the t0 HC heads. The t1 trainings of a head set use r0 plus the r1 rows of its own arm; the reported
+     r1 − r0 held-out loss gap uses the same rows. Each head set is trained on states it produces itself, so the R-HC
+     comparison of B1+HC against B1 does not give B1 off-policy rows. Without HC (no cell chosen by P2-02i for a front
+     end) r1 runs B1 only.
+  2. Alternative not taken: r1 with B1+HC only, the B1 heads taking that harvest's SPLIT and MERGE rows (off-policy
+     for B1; saves the compute below).
+- **Effects.** No threshold, label, split or recipe changes. Item 14: harvests r0 and r1 rise from about 115 to about
+  170 CPU-h on instance and from about 195 to about 290 on SAM 2.1; the total from about 820 to 900 to about 970 to
+  1050 CPU-h (about 2.9 to 3.1 days on 14 workers), about 435 of them for SAM 2.1. The P2-03b-0 code on branch
+  `claude/p2-03b-0` already builds r1 this way (`ops/p2/p2_03b.py`, `harvest_jobs`, `cmd_train`); it is reviewed with
+  the rest of P2-03b-0 (D-059).
