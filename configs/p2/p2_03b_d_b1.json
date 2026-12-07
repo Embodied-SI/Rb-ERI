@@ -1,0 +1,80 @@
+{
+  "schema_version": "p2-03b-d-b1-v1",
+  "decision": "DECISIONS, 'Ruling on 2026-12-07: C-B1 fails on instance', item 'Diagnosis D-B1'; readings in LOG-327; the implementer's amendment (classes (0)-(5) replace the five spec classes) is confirmed by the user at code review",
+  "status": "planned: code on branch p2/d-b1-diagnosis, reviewed by the user before any run (D-059); descriptive, sets no threshold",
+  "set": "p2_dev",
+  "seed": 7,
+  "headline_front_end": "instance",
+  "front_ends": ["instance", "sam2"],
+  "og": {
+    "rule": "OG is run on P2-dev with the P2-02 job code (variant OG, closed loop), under its own output root; P2-02 ran only frozen on P2-dev",
+    "why_not_the_b1_arm": "on a common memory the B1 candidates fire on the records and pairs OG gates, but T_B1 repairs only where the teacher labels a candidate positive and skips records sharing an evidence key, so T_B1 does not reproduce OG's repairs and cannot stand in for it",
+    "reading": {"set": "p2_dev", "front_end": "instance", "primary": false, "seeds": [7], "variants": ["OG"],
+                "open_loop": false, "check_e2": false},
+    "out_subdir": "d_b1/og",
+    "guard_commit": "5d5da89de1877abfdea7593b61437acfb9bc15b0",
+    "guard_commit_role": "the commit P2-02 ran at on westc (trial.json and e2.json, 215/215 identical)",
+    "guard_files": [
+      "configs/p2/p2_02_protocol.json",
+      "ops/p2/p2_02_job.py",
+      "ops/p2/p2_02_replay.py",
+      "ops/p2/p2_common.py",
+      "src/identity_revision/boundary.py",
+      "src/identity_revision/p2_02_errors.py",
+      "src/identity_revision/p2_02_merge.py",
+      "src/identity_revision/p2_02_observer.py",
+      "src/identity_revision/p2_02_oracle.py",
+      "src/identity_revision/p2_02_stop_rule.py"
+    ],
+    "guard_note": "src/identity_revision/__init__.py differs from 5d5da89 only in its docstring and is not guarded",
+    "estimate": {
+      "frames": 69613,
+      "cpu_seconds_per_frame": 0.438,
+      "cpu_hours": 8.5,
+      "per_worker_gib": 2.5,
+      "measured_on": "the P2-02 validation OG jobs at 5d5da89 (peak RSS about 1.24 GiB per OG job; 2.5 GiB is the P2-02 trial's per-worker figure)"
+    }
+  },
+  "t_b1": {
+    "jobs": "<p2-03b out>/jobs/ceilings/<front_end>/p2_dev/<episode>/s7/T_B1-<initialisation>",
+    "initialisation": "steps/checks_b1.json initialisation.chosen (b on instance)",
+    "files": ["history.json.gz", "candidates.json.gz", "labels.json.gz", "decisions.json.gz", "p2_job.json"]
+  },
+  "classes": {
+    "record_tick": "each conflated record (two or more in-scope instances) at each repair tick of a T_B1 job, on the ledger before that tick's edits, falls into exactly one class",
+    "order": ["0", "1a", "1b", "1c", "2", "3", "4", "5"],
+    "names": {
+      "0": "no symptom: no split candidate, not excluded, and no same-frame pair of its evidence",
+      "1a": "recall miss, shared key: no split candidate because the record shares an evidence key with another entity",
+      "1b": "recall miss, closed or revived: the record's ID was closed by an earlier split (generate skips it)",
+      "1c": "recall miss, s1 mode: no split candidate though two of its fragments share a frame, and s1_mode is not all_pairs",
+      "2": "partition miss: split candidates exist, every one labelled negative (best share of in-scope fragments placed reported)",
+      "3": "positive not executed: a positive split candidate exists and no split of the record was executed",
+      "4": "executed complete: the executed split places every in-scope fragment (each part holds one in-scope instance)",
+      "5": "executed partial: the executed split raises the in-place count but leaves a part with two or more in-scope instances"
+    },
+    "loss_check": "for each executed split (classes 4 and 5): the keys it placed in a part whose majority is their own instance, and the share of them still owned at the episode end by a record whose strict majority is their own instance",
+    "first_gated": "per record: the tick it is first conflated, its class there, the first tick it has a split candidate, the tick it is split, and the delay in ticks",
+    "merge_side": "per repair tick, each lineage the P2-02 oracle would merge (p2_02_oracle.merge_groups, canonical excluded): offered, offered positive, executed, positive not executed",
+    "cascade": "per repair tick, a conflated record not split at that tick that holds a minority in-scope instance whose strict-majority carrier is another record: that instance waits behind the unsplit record",
+    "fragment_proxy": "IDF1 is not attributable per class; per class, the misplaced in-scope fragments (in-scope count minus in-place count of the whole record) summed over record-ticks, and at the episode end per last class",
+    "consistency": ["per tick, split_needed of labels.recall_miss B1 equals the conflated records not closed",
+                    "per tick, split_recall_miss_excluded_shared_key equals class 1a",
+                    "per tick, merge_needed, merge_offered and merge_offered_positive equal the merge-side counts",
+                    "on s1_mode all_pairs, class 1c is empty (a same-frame pair without a candidate is listed as an anomaly)",
+                    "executed splits and merges equal the history's edits"]
+  },
+  "trajectory_note": "classes (0)-(5) are read on T_B1's own trajectory (its memory after its own repairs); OG in the headline is a different trajectory (its own repairs), so the class counts and the OG minus frozen gap cannot be summed or matched record by record",
+  "headline": {
+    "metrics": ["idf1", "node_f1"],
+    "comparisons": [{"arm": "OG", "control": "frozen"}, {"arm": "T_B1", "control": "frozen"}, {"arm": "T_B1", "control": "OG"}],
+    "bootstrap": "p2_03b_report.BOOTSTRAP (paired house bootstrap, 10,000 draws, seed 20261205, one-sided 95%)",
+    "frozen_rows": "the released P2-02 frozen P2-dev jobs under --p2-02-out (seed 7)"
+  },
+  "read": {
+    "workers_rule": "one process per episode; workers = min(episodes, cpu workers, memory workers at per_worker_gib)",
+    "per_worker_gib": 3.0,
+    "per_worker_gib_basis": "an estimate, not measured: one episode's T_B1 history, candidates, labels and decisions unpacked plus the ledger; the step file records each worker's peak RSS so the figure can be checked after the first run"
+  },
+  "export": "results/p2_03b_d_b1_<front_end>_<commit7>.json (the step file, copied unchanged)"
+}
