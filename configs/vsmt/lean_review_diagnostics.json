@@ -1,0 +1,86 @@
+{
+ "schema_version": "lean-review-diagnostics-v1",
+ "decision": "D-224-REV in docs/DECISIONS.md",
+ "purpose": "Two validation-only readings asked for by the 2026-12-07 review of the SCI draft. (A) Event paths: for each moved object's first labelled re-observation, where the pre-move identity was kept or lost, per arm and front end. (B) Runtime: per-frame CPU time and memory size of the Rb-ERI memory update against the number of kept entity records. Both are descriptive; no configuration, head, rule or claim of the first paper is chosen or changed from them, and no test path is read.",
+ "frozen": {
+  "commit": "dea8c20f58144882752f2bc3936b87fd6568ef45",
+  "commit_role": "S3-04 freeze commit; the node audit of part A runs from a clean detached worktree of it, as in P2-02",
+  "node_audit": "ops/vsmt/lean_s2_05_node_audit.py",
+  "descriptor": "reid_projection:vitb14"
+ },
+ "seeds": [7, 19, 31, 43, 59],
+ "fronts": {
+  "instance": {"mask_source": "simulator_instance_masks",
+               "selection_record": "results/vsmt_lean_s3_04_selection_instance_dea8c20.json"},
+  "sam2": {"mask_source": "sam2",
+           "selection_record": "results/vsmt_lean_s3_04_selection_sam2_dea8c20.json"}
+ },
+ "paths": {
+  "set": "validation",
+  "mode": "full node audit (no --metrics-only); the reading is its identity_attribution block (v7, ruling 86-0)",
+  "arms": {
+   "VSMT-lean": {"seeded": true, "heads_file": "weights_grouped.json",
+                 "configs": {"instance": {"index": 8, "config": {"tau_r": 0.8}},
+                             "sam2": {"index": 2, "config": {"tau_r": 0.25}}}},
+   "AssocOnly": {"seeded": true, "heads_file": "weights.json",
+                 "configs": {"instance": {"index": 0, "config": {}},
+                             "sam2": {"index": 0, "config": {}}}},
+   "HandCost": {"seeded": false, "heads_file": null,
+                "configs": {"instance": {"index": 7, "config": {"theta_b": 0.7, "rho_h": 0.9}},
+                            "sam2": {"index": 2, "config": {"theta_b": 0.6, "rho_h": 0.8}}}}
+  },
+  "judged_categories": ["kept", "carrier_gone", "carrier_not_recalled", "chose_birth", "chose_other_entity"],
+  "unjudged_category": "no_prior_carrier",
+  "trial": {"front_end": "sam2", "episode": "procthor10k-0.1.2-train-03949", "seed": 7,
+            "note": "the validation episode with the median frame count (787 frames); one job per arm"},
+  "check_c1": "every job's full audit equals the S3-03 metrics-only audit of the same arm, configuration, seed and episode under the frozen compare (comparable metrics and trajectory digest); an arm and front end with any difference is not read"
+ },
+ "runtime": {
+  "arm": "VSMT-lean",
+  "seed": 7,
+  "timed_call": "vsmt_memory.VSMTMemory.step_cache_frame (the frozen lean_runner.run_frame of Rb-ERI plus the entity listing of the plug-in; no teacher, evaluator or audit); reading and seal checks of the cache frame are outside the timed call",
+  "memory_bytes_every_frames": 50,
+  "kept_record_bins": [0, 50, 100, 200, 400, 800, 1600],
+  "workers": 8,
+  "max_load_1min_at_start": 2.0,
+  "load_sample_seconds": 60,
+  "check_c3": "the replay's trajectory digest equals the S3-03 reference audit of Rb-ERI at seed 7 and the selected configuration of the same episode; an episode that differs is listed and left out of the reading"
+ },
+ "front_end_cost_on_record": {
+  "note": "cited, not re-measured: SAM 2.1 and DINOv2 need a GPU host",
+  "LOG-240": "S1-03 worker trial at da237d8 on an RTX 4080 SUPER, one worker: SAM 2.1 Hiera Small with 1,024 prompt points 1.24 s per frame; both DINOv2 descriptor sets 0.01 s per frame; CPU-side fragment geometry, free space, back-projection and packing 0.66 s per frame",
+  "LOG-302": "S3-02 speed check on an RTX 5090: SAM 2.1 cache throughput 0.880 frames per second with one worker and 1.431 with four (largest development episodes, model loading included)"
+ },
+ "workers": {"reserve_vcpu": 2, "reserve_gib": 8.0, "per_worker_gib": 2.5,
+             "rule": "min(vCPU - 2, floor((cgroup memory.max - 8 GiB) / per worker)); per worker = max(2.5 GiB, the trial's peak)"},
+ "thread_env": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1"},
+ "refused_path_parts": ["/test/", "s3-05-run"],
+ "inputs": {
+  "episodes": "results/vsmt_lean_s3_03_inputs_10f7013.json",
+  "restore": {
+   "raw": "vsmt_outputs/s3-02-3f6ef1d/validation",
+   "geometry": "vsmt_private/s3-02-geometry-3f6ef1d/validation",
+   "cache": {"instance": "vsmt_caches/s3-02-instance-3f6ef1d/validation",
+             "sam2": "vsmt_caches/s3-02-sam2-3f6ef1d/validation"},
+   "training": "vsmt_private/s3-03-run/{front}/training/round1/{arm}/s{seed}",
+   "reid": {"instance": "vsmt_private/lean-s1-04-diagnostics-oracle-caa50c7/reid_head_vitb14.json",
+            "sam2": "vsmt_private/exports/reid_head_vitb14_154776d.json"},
+   "reference_audit": "vsmt_private/s3-03-run/{front}/audit/{arm}-c{index:02d}{seed_suffix}/{episode}/{arm}/node_audit.json"
+  },
+  "fetch": {
+   "T1": {"repo": "Embodied-SI/Rb-ERI-s3-eval", "repo_type": "dataset",
+          "revision": "1bb81d27554d3795439172c418dc1416bff0c56e",
+          "selects": ["validation/raw/", "validation/geometry/", "validation/instance_cache/", "validation/sam2_cache/"]},
+   "T0": {"repo": "Embodied-SI/Rb-ERI", "repo_type": "model",
+          "revision": "0b2ce7f8bb5de862fd500f10b23e55ba4eebf372",
+          "selects": ["weights/instance/VSMT-lean.tar", "weights/instance/AssocOnly.tar",
+                      "weights/sam2/VSMT-lean.tar", "weights/sam2/AssocOnly.tar",
+                      "reid/reid_head_vitb14_154776d.json"]},
+   "T0_addendum": "python reproduce/fetch_extras.py --dest <data root> --only reid",
+   "T2": {"repo": "Embodied-SI/Rb-ERI-s3-records", "repo_type": "dataset",
+          "revision": "1d45b57add4a89f4586a4b128a0cc7d1a81721c8",
+          "selects": ["s3-03-run/instance.tar", "s3-03-run/sam2.tar"],
+          "own_destination": "T2 shares restore paths with the T0 weights, so it is restored under its own --t2-dest"}
+  }
+ }
+}
