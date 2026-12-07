@@ -6917,3 +6917,50 @@ different trajectories and are not summed (the reading's own note). IDF1 is not 
 of B1's SPLIT execution and candidates) is the user's.
 
 **Status.** Implemented and run as registered. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-331: R-a, absent-owner REACTIVATE and BIND on the instance front end (2026-12-07; exploratory, descriptive)
+
+**Run.** Reading R-a (DECISIONS, ruling on class D; code form ruled an exploratory script) on westc: script under
+`outputs/data-source-review/` on the instance P2-02i observe jobs and `T_B1-b` ceiling jobs (P2-dev, seed 7, ledger
+code `a837cd7`, clean) and the P2-03b-1 `side.npz` CP descriptors; 60 of 60 episodes, 0 failed, 8 workers, peak 1.4
+GiB per worker. Export (commit `7547548`): `results/p2_02i_d_reading_a837cd7.json`, sha256
+`60dc9a87f9548202d0045f000f49754c22e20a0fce93bd63f9a1125e23406b7e`, with the script and configuration digests, the
+configuration body and every input receipt digest. Not reviewed code (by the ruling); no threshold is set.
+
+**Population.** 651,682 BIND and REACTIVATE decisions into records whose owner has no fragment in the frame (BIND
+623,896, REACTIVATE 27,786); 21,271 excluded with the owner present. Teacher label (D-224 `association_targets`
+rule): 528,309 right, 47,104 wrong, 76,269 unlabelled (41,258 depend on recall and 35,011 are identity-ambiguous,
+neither stored by the observe jobs). Majority rule: 588,129 right, 63,553 wrong.
+
+**Separation by CP cosine (teacher label).**
+- All decisions, against the record mean: AUC 0.712. Cosine below 0.4 blocks 3.7 % of wrong and 0.5 % of right
+  decisions; below 0.5, 8.8 % and 1.6 %; below 0.6, 19.5 % and 4.9 %. Against the record's best view: AUC 0.614.
+  The majority column is close (0.697 and 0.610).
+- By split (record mean): REACTIVATE 0.774, BIND 0.700; dormant 0.773, retracted 0.898 (n 100), active 0.700; last
+  seen ≥ 200 ticks ago 0.812; centroid distance ≥ 2 m 0.621.
+- The 91-event subset: 48 decisions (20 right, 28 wrong), AUC 0.964; below 0.5 blocks 22 of 28 wrong and 1 of 20
+  right. Class D: 26 of 28 are in the population (2 fall outside its definition), all teacher-wrong; below 0.5
+  blocks 20 of 26.
+
+**B1 SPLIT reach of the absorbing records (teacher-wrong decisions; `T_B1-b` candidates at or after the decision
+tick, keys followed by evidence key on T_B1's own trajectory).** 3,478 absorbing records: 1,313 (38 %) reached by a
+candidate that separates X's keys from the owner's, 1,854 (53 %) by one whose part holding the key has no owner key.
+Decisions: 9,642 of 47,104 (20 %) reached strictly; 986 of the reaching candidates positive and 975 executed; median
+delay 5 ticks. Class D: 12 of 26 reached strictly, all positive and executed. Majority column: 1,447 of 3,753
+records reached strictly.
+
+**Limits.** (1) The owner-kind list, written before the reading, lacks the structural keys `room` (floor, 104,429
+decisions) and `Ceiling_room` (12,256), which therefore count as small objects; as written, furniture or fixture
+gives AUC 0.721 and small object 0.641. The list was not changed after reading; `owner_types_seen` allows any other
+split. (2) Most of the population are BINDs into structural records (walls 203k, doors 59k, room 104k), so the
+whole-population curve mostly describes those, not the object absorptions behind class D.
+
+**Reading (hypotheses).** Appearance separates the absent-owner REACTIVATEs behind the HC events well (AUC 0.96 on
+the 91-event subset) and much less on the whole population (0.71), where a usable gate would cost more right
+decisions than it saves wrong ones at any cosine read here. B1's existing SPLIT candidates reach about a third of the
+absorbing records, which fits LOG-330 (classes 1a and 1b dominate what stays conflated). By ruling R-a this reading
+only decides whether a base-memory proposal "appearance check on REACTIVATE and BIND into absent-owner records" is
+written; that choice is the user's.
+
+**Status.** Exploratory script, run as registered; descriptive. Nothing under T1 `test/*` or T2 `s3-05-run/*` was
+read.
