@@ -5098,3 +5098,69 @@ review (D-059) and every run still need their own go.
   Estimate, not measured: 2 to 3 CPU-hours, peak about 0.7 to 1.0 GiB per job.
 - **Effects.** Descriptive, on P2-dev only. No P2-03b code, threshold or job changes until the (a)/(b) ruling; the
   SAM 2.1 ceilings wait.
+
+## D-224-REV: Validation diagnostics for the review of the SCI draft (proposed 2026-12-07; append-only section)
+
+- **Request.** A reviewer-style reading of the 2026-12-07 SCI draft (a separate Claude session; its report is not
+  tracked) asked for an event-level explanation of the SAM 2.1 identity-continuity (IdC) result (Rb-ERI 0.063
+  against 0.082 for AssocOnly and 0.207 for HandCost on test) and for runtime and memory figures behind the word
+  "lightweight". The user approved (button reply "Yes, run both") the recommendation to run these two diagnostics on
+  validation houses only and to put the review's other requested experiments (a HandCost-association hybrid, recall
+  and feature ablations, runtime of all nine methods) into the paper's limitations without runs.
+- **Decision it informs.** The explanation of the SAM 2.1 IdC result in Section 4.2 of the SCI draft and the runtime
+  sentence or table. No configuration, head, rule, gate, claim or number of record of the first paper is chosen or
+  changed from these readings, and the test set is not read.
+- **Part A, event paths (validation, descriptive).**
+  1. Runs: the frozen node audit of `dea8c20` (`ops/vsmt/lean_s2_05_node_audit.py run` without `--metrics-only`)
+     from a clean detached worktree, one BLAS/OpenMP thread per process as in S3-03, on the 43 validation houses of
+     `results/vsmt_lean_s3_03_inputs_10f7013.json`, both front ends. Arms and configurations are the S3-04 test runs:
+     Rb-ERI (arm key `VSMT-lean`; instance c08 `tau_r` 0.8, SAM 2.1 c02 `tau_r` 0.25) and AssocOnly (c00) at seeds
+     7, 19, 31, 43 and 59; HandCost (instance c07 `theta_b` 0.7 `rho_h` 0.9, SAM 2.1 c02 `theta_b` 0.6 `rho_h` 0.8),
+     gradient-free, once. 946 jobs.
+  2. Check C1, fixed before the run: every full audit must equal the S3-03 metrics-only audit of the same arm,
+     configuration, seed and episode under the frozen `compare` (comparable metrics and trajectory digest). A front
+     end and arm with any difference is not read; the differences are reported, and the jobs are not re-run on another
+     host to make them pass. The audit itself refuses a frame whose attribution disagrees with the evaluator's IdC
+     count (`audit_attribution_disagrees_with_identity_continuity`).
+  3. Reading: per front end and arm, the v7 categories (ruling 86-0) of each moved object's first labelled
+     re-observation, summed over seeds and per seed: kept, carrier gone, carrier not recalled, chose BIRTH, chose
+     another entity, with no prior carrier counted apart (outside the IdC denominator). Within each category: the
+     state of the best recalled carrier and of the carrier a kept event returned to (active, dormant, retracted), the
+     teacher's target kind, and the rank of the original carrier in the recall's global cosine ordering (bands 1-3,
+     4-10, 11-50, above 50). No test, threshold or selection.
+- **Part B, runtime (validation, descriptive).**
+  1. Timed call: `vsmt_memory.VSMTMemory.step_cache_frame`, the frozen `lean_runner.run_frame` of Rb-ERI with the
+     plug-in's entity listing; no teacher, evaluator or audit. Seed 7 heads at the selected `tau_r` of each front
+     end, the 43 validation episodes from their sealed caches; reading and seal checks of a cache frame are outside
+     the timed call. Per frame: process CPU time, wall time, fragments, entities by state, atoms; every 50 frames and
+     at the last frame the size of the memory record (compact JSON bytes); per episode the peak RSS.
+  2. Check C3: the replay's trajectory digest must equal the S3-03 reference audit of the same episode (Rb-ERI,
+     seed 7, selected configuration). An episode that differs is listed and left out.
+  3. Host rule: 8 single-threaded worker processes on the 32-core westc host; the step refuses to start when the
+     one-minute load average exceeds 2.0, unless `--shared-host`, which marks the reading. Load is sampled every
+     60 s into the run record.
+  4. Reading: per front end the mean, median, 90th and 99th percentile and maximum CPU time per frame; the median
+     and 90th percentile by bins of kept records (active, dormant and retracted together: 0-49, 50-99, 100-199,
+     200-399, 400-799, 800-1599, 1600 and more); least-squares slopes of CPU time and of memory bytes on kept
+     records; the final memory size per episode and the peak RSS.
+  5. Front-end cost is cited from the records, not re-measured (SAM 2.1 and DINOv2 need a GPU host): LOG-240, one
+     worker on an RTX 4080 SUPER, SAM 2.1 1.24 s, both DINOv2 descriptor sets 0.01 s and CPU-side fragment geometry
+     and packing 0.66 s per frame; LOG-302, SAM 2.1 cache throughput 0.88 frames/s with one worker on an RTX 5090.
+- **Inputs and host.** westc (Xeon Platinum 8352V, cgroup 32 cores, 60 GiB). It holds only one validation episode and
+  the Rb-ERI round-1 heads; fetched once, read-only, from the pinned release revisions: T1 `validation/` raw,
+  geometry and both caches (30.5 GiB), T0 `weights/{instance,sam2}/AssocOnly.tar` (0.07 GiB), T2
+  `s3-03-run/{instance,sam2}.tar` into its own destination (24 GiB). `hf_fetch.py` skips items already restored
+  and matching, so files that running P2 jobs read are not rewritten. The step `plan` (REV-1) checks every head file
+  against the S3-04 freeze receipt and both ReID heads against their pinned digests.
+- **Compute estimate (not measured).** The P2-02 replays of Rb-ERI (metrics-only, with the P2 observer) took 0.64
+  (instance) and 0.39 (SAM 2.1) CPU-s per frame; 11 runs per front end over 45,826 frames give about 145 CPU-h
+  before the full-mode overhead, which the trial (REV-2, three jobs on the median episode) measures and turns into
+  the predicted CPU-hours and the worker count. Part B: about 4 to 10 CPU-h on 8 workers.
+- **Implementation (planned for the user's code review; not run).** `configs/vsmt/lean_review_diagnostics.json`
+  (registered values), `ops/vsmt/review_diagnostics.py` (steps REV-0 to REV-6: fetch-list, plan, trial, paths,
+  report-paths, runtime, report-runtime; resume and read-boundary rules in its docstring),
+  `tests/test_vsmt_review_diagnostics.py` (13 tests: registered values against the S3-04 selection and freeze
+  records, job lists, the test-path refusal, job plumbing with a stand-in audit, both readings). Exports:
+  `results/vsmt_lean_review_idc_paths_<commit>.json` and `results/vsmt_lean_review_runtime_<commit>.json`.
+- **Effects.** Descriptive validation readings for the SCI draft. If C1 or C3 fails, the paper keeps the current
+  sentence that the failure cannot be traced and reports no runtime figure from this run.

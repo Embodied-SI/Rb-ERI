@@ -623,6 +623,8 @@ Either cap changes `feasible_set_size` from "how many feasible interventions thi
 
 **S4 progress addendum 7 (2026-10-09, appended, LOG-318)**: LOG-317 pushed (`7f929e9`); `s3-07-impl` merged into `main` (`21e0d6e`, full suite 1,423 OK) with REPRODUCE section 10 in English; README section on using the memory plug-in. Open: pushing (awaiting the user). The comments of the merged S3-07 code were translated the same day (LOG-318).
 
+**S4 progress addendum 8 (2026-12-07, appended; D-224-REV)**: for the review of the SCI draft, two validation-only diagnostics are registered and implemented, awaiting the user's code review and not run: part A, the event paths of identity continuity (frozen full node audits of Rb-ERI, AssocOnly and HandCost, 946 jobs, check C1 against S3-03); part B, the per-frame CPU time and memory size of the Rb-ERI memory update against kept records (check C3). Entry `ops/vsmt/review_diagnostics.py` (steps REV-0 to REV-6) on westc after the inputs are fetched; the test set is not read.
+
 ## 8. Timeline and recent actions
 
 | Stage | Estimate | Main uncertainties |
