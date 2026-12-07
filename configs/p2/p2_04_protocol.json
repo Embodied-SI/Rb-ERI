@@ -1,0 +1,155 @@
+{
+ "schema_version": "p2-04-0-protocol-v1",
+ "decision": "DECISIONS P2-04-P, step P2-04-0 (protocol approved by the user on 2026-12-07, Q11 the same day; entered on main at 091257b; docs/drafts/p2_04_proposal.md is the draft it was entered from)",
+ "status": {
+  "implemented": true,
+  "verified": "unit tests on stand-ins only",
+  "run": false,
+  "code_review": "approved by the user on 2026-12-07 (D-059; commits f2da42f to 9e080b8)",
+  "rulings": {
+   "date": "2026-12-07",
+   "approval": "the user approved R1 to R6 as recommended (to be entered in DECISIONS P2-04-P by the main session)",
+   "R1": "the derived control: variants and constants of the block `derived`",
+   "R2": "Q11 wording: the truth builder opens provenance/object_table.json itself and takes the intervention log (provenance/interventions.json, provenance/window_verdicts.json) through the frozen reader",
+   "R3": "piece pair (same strict-majority in-scope instance and a common frame), transitive membership, the bridge rule, the object view of compose with the fold's field rules",
+   "R4": "the edge metric and the budget readings stated in the report's notes",
+   "R5": "the pure-records column of Section 2 item 5 (c) is left to P2-04-1",
+   "R6": "the four pending-reading places of P2-04-P are filled from results/p2_02f_0f5cec6.json; no threshold changes"
+  }
+ },
+ "run_condition": {
+  "rule": "P2-04-P Section 9 item 5: no P2-04 run before the P2-S2 freeze record",
+  "freeze_record": "configs/p2/p2_03b_freeze.json",
+  "required_status": "approved"
+ },
+ "base": {
+  "p2_02_protocol": "configs/p2/p2_02_protocol.json",
+  "p2_03b_protocol": "configs/p2/p2_03b_protocol.json",
+  "set": "p2_dev",
+  "memory": "frozen",
+  "seed": 7,
+  "episodes": "the P2-dev episodes usable for the front end (p2_03b_side.episodes_of: instance 60, SAM 2.1 58)"
+ },
+ "readings": [
+  {
+   "front_end": "instance",
+   "variants": [
+    "frozen"
+   ]
+  },
+  {
+   "front_end": "sam2",
+   "variants": [
+    "frozen",
+    "fold",
+    "compose"
+   ]
+  }
+ ],
+ "truth": {
+  "object_table": "provenance/object_table.json",
+  "read_rule": "Q11 with ruling R2 (2026-12-07): the truth builder opens this one provenance file itself, after the candidate seal; the file digest is logged per job; no candidate, feature or model reader opens it",
+  "interventions": "provenance/interventions.json and provenance/window_verdicts.json through the frozen node audit's own reader (cache_runner_read_interventions), as every P2-02 job (ruling R2)",
+  "min_pixels": 196
+ },
+ "inventory": {
+  "whole_min_share": 0.9,
+  "rug_like_names": [
+   "rug",
+   "carpet",
+   "mat"
+  ]
+ },
+ "derived": {
+  "status": "approved by the user on 2026-12-07 (ruling R1); proposed by the implementer, as P2-04-P names the control (Section 6 item 5) but not its constants",
+  "approved": true,
+  "approval_rule": "p2_04.py run refuses unless approved is true; a change of these constants needs a new ruling",
+  "vertical_axis": 1,
+  "present_states": [
+   "active",
+   "dormant"
+  ],
+  "parent_choice": "smallest qualifying box volume, ties to the smaller entity ID",
+  "on": {
+   "top": {
+    "footprint_containment_min": 0.5,
+    "vertical_tolerance_m": 0.25
+   },
+   "extent": {
+    "footprint_containment_min": 0.5,
+    "vertical_tolerance_m": 0.25
+   }
+  },
+  "part_of": {
+   "box": {
+    "box_containment_min": 0.9
+   },
+   "box_cosine": {
+    "box_containment_min": 0.9,
+    "cosine_min": 0.6
+   }
+  },
+  "constants_reused": {
+   "0.25 m": "NODE_BOX_PAD_M (ruling 77)",
+   "0.9": "nested containment (P2-03b pair_relation)",
+   "0.6": "deduplication cosine (ruling 67)",
+   "0.5": "dominance share (S0-04)"
+  }
+ },
+ "checks": {
+  "source": "P2-04-P Section 7 items 1 to 3, frozen by the approval of 2026-12-07",
+  "truth_build": {
+   "destination_pad_m": 0.25,
+   "destination_consistent_min": 0.99,
+   "part_base_in_table_min": 0.99
+  },
+  "budget": {
+   "truth_reading": "instance",
+   "pieces_reading": "sam2",
+   "on": {
+    "observable_edges_min": 2000,
+    "houses_min": 40,
+    "changing_interventions_min": 60,
+    "changing_houses_min": 25
+   },
+   "part_of": {
+    "observable_edges_min": 300,
+    "houses_min": 20
+   },
+   "pieces": {
+    "instances_min": 500,
+    "houses_min": 30
+   }
+  },
+  "upper_bound": {
+   "edge": {
+    "min_bound": 0.1,
+    "lower_bound_must_exceed": 0.0,
+    "gate_reading": "instance",
+    "control": "the derived variant with the highest mean per-house F1"
+   },
+   "compose": {
+    "reading": "sam2",
+    "variants": [
+     "frozen",
+     "fold",
+     "compose"
+    ],
+    "idf1_min": 0.05,
+    "node_f1_min": 0.02,
+    "stage_b_node_f1_min": 0.01,
+    "lower_bound_must_exceed": 0.0
+   }
+  }
+ },
+ "bootstrap": {
+  "iterations": 10000,
+  "seed": 20261205,
+  "confidence_one_sided": 0.95,
+  "cluster": "house",
+  "source": "the P2-02 protocol's bootstrap block"
+ },
+ "workers": {
+  "rule": "the P2-02 pool and sizing (p2_02_replay.worker_count); the first run is the largest episode alone, to read the peak memory from its receipt"
+ }
+}
