@@ -5333,3 +5333,26 @@ review (D-059) and every run still need their own go.
   units, not events).
 - **Ruling.** The user, 2026-12-07: 「D-B1 代码评审通过（含分类修订），合并后在 westc 跑 OG 和 instance 读数」. The
   implementer's class amendment above is confirmed. `read --front-end sam2` waits for the SAM 2.1 T-B1 ceilings.
+
+### Ruling on 2026-12-07: the SAM 2.1 C-B1 gate, fixed before the SAM 2.1 ceiling is read (approved by the user)
+
+- **Why now.** The claims review of 2026-12-07 (item J1) asks for the gate before anyone reads SAM 2.1 T-B1 minus
+  frozen, so that a later choice of SAM 2.1 as the primary front end of the second paper is not made after seeing
+  the number. At the time of this ruling the SAM 2.1 ceiling jobs (`ceilings --part hc`, T-B1 only, 58 P2-dev
+  episodes, initialisation (b)) were running on westc and no one had computed or read the difference; the D-B1
+  `read --front-end sam2` had not run.
+- **Gate (C-B1, SAM 2.1).** P2-dev, SAM 2.1, seed 7, the 58 usable episodes. T-B1 minus frozen IDF1 ≥ +0.088 (half of
+  the validation SAM 2.1 OG bound of LOG-320, +0.176, the same formula as the instance gate of P2-03b-P item 11),
+  with the one-sided 95 % house-bootstrap lower bound > 0 (10,000 draws, seed 20261205, `house_comparison` of
+  `p2_03b_report`). Node F1 and the other `sam2_column` differences are reported beside it, without a gate.
+- **Frozen control.** P2-dev has no P2-02 SAM 2.1 job. The frozen rows are the SAM 2.1 P2-02i observe jobs (seed 7,
+  frozen memory, HC observe-only, `a837cd7`), which edit nothing; the reader refuses unless each observe job records
+  no executed edit and is done.
+- **Code.** A small reader for this gate is new code (D-059): written on a branch, reviewed, then run. `checks --part
+  hc` does not run (no HC arm).
+- **Ruling.** The user, 2026-12-07: 「Yes, fix +0.088 first」, on the sentence 「SAM 2.1 的 C-B1 门在读数前登记：T-B1 −
+  frozen 的 IDF1 ≥ +0.088（验证集 SAM 2.1 OG 的一半），house bootstrap 单侧下界 > 0；登记后再读」.
+- **Use.** If the gate passes, the second paper may register SAM 2.1 as its primary front end, with instance as a
+  control, by a separate ruling that cites this gate and the P2-02 bounds of LOG-320. If it fails, B1 is a negative
+  result on both front ends and the D-B1 readings decide whether a registered revision is tried. The D-B1 `read
+  --front-end sam2` may run after this entry.
