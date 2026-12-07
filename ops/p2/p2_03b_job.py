@@ -12,7 +12,9 @@ Order of work (as ``p2_02_job``, whose path, worktree and audit helpers it impor
 3. The frozen node audit's ``main()`` runs with the S3-03 audit arguments (metrics only).  The only change is
    ``lean_evaluation.EpisodeTeacher``, replaced by observed(masks(frozen)) (``p2_02_observer.observed_teacher_class``
    around ``p2_03b_arms.masks_teacher_class``) with a ``p2_03b_arms.ArmObserver`` of the spec's arm attached; the
-   P2-02i reading hook (``p2_02i_reading.Reading``) when the spec asks for it.
+   P2-02i reading hook (``p2_02i_reading.Reading``) when the spec asks for it.  A spec with ``"revision":
+   {"variant": ...}`` (amendment R1) attaches the observer of ``p2_03b_revision.observer`` instead and writes the
+   block into ``p2_job.json``; a spec without it runs exactly as before.
 4. After the run: ``analyse_run`` of the closed loop (checked against the final memory), the observer summary and, when
    a reference P2-02 frozen job is named, the integrity check that an arm executing nothing (``observe``) ends in the
    frozen job's final memory.
@@ -127,11 +129,17 @@ def run_job(spec: dict[str, Any]) -> dict[str, Any]:
     reading = p2_02i.Reading() if spec["reading"] else None
 
     def attach(teacher: Any) -> Any:
-        observer = arms.ArmObserver(
+        options = dict(
             arm=spec["arm"], dedup_period=int(spec["dedup_period"]), s1_mode=spec["s1_mode"], cp=cp, masks_slot=masks_slot,
             history_fields=la.EXISTENCE_HISTORY_FEATURES, types=spec["types"], hc_cell=spec["hc_cell"],
             hc_tau=spec["hc_tau"], initialisation=spec["initialisation"], scorer=scorer,
-            label_rows=bool(spec["label_rows"]), reading=reading).bind(teacher)
+            label_rows=bool(spec["label_rows"]), reading=reading)
+        if spec.get("revision"):  # amendment R1: the job of a revision variant (``p2_03b_revision``)
+            from identity_revision import p2_03b_revision as revision
+
+            observer = revision.observer(spec["revision"], **options).bind(teacher)
+        else:
+            observer = arms.ArmObserver(**options).bind(teacher)
         observers.append(observer)
         teachers.append(teacher)
         return observer
@@ -182,6 +190,8 @@ def run_job(spec: dict[str, Any]) -> dict[str, Any]:
            "observer": {"counts": dict(sorted(observer.counts.items())), "summary": observer.summary(),
                         "journal": observer.journal_summary()},
            "integrity": integrity}
+    if spec.get("revision"):
+        job["revision"] = dict(spec["revision"])
     common.write_json(out / JOB_FILE, job)
     common.write_json_gz(out / HISTORY_FILE, observer.run_inputs(log))
     for name in OUTPUT_FILES:

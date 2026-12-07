@@ -1,0 +1,127 @@
+{
+  "schema_version": "p2-03b-revision-v1",
+  "decision": "DECISIONS, 'Ruling on 2026-12-07: one B1 execution revision round; P2-03b-P amendment R1' (the user: 「按推荐批准」, on items D1 to D5 of docs/reviews/2026-12-07_p2_d_b1_revision_options.md)",
+  "status": "planned: code on branch claude/p2-d-b1-revision-options-1e9164, reviewed by the user before any run (D-059)",
+  "set": "p2_dev",
+  "seed": 7,
+  "front_ends": [
+    "instance",
+    "sam2"
+  ],
+  "episodes": {
+    "instance": 60,
+    "sam2": 58
+  },
+  "revision": {
+    "schema_version": "p2-03b-revision-v1",
+    "variants": {
+      "archived": {
+        "closure": "archived",
+        "second_merge_pass": true,
+        "options": [
+          "E1",
+          "E4b"
+        ]
+      },
+      "revivable": {
+        "closure": "revivable",
+        "second_merge_pass": true,
+        "options": [
+          "E2",
+          "E3",
+          "E4a",
+          "E4b"
+        ]
+      }
+    },
+    "gate_variant": "archived",
+    "arms": [
+      "rule",
+      "B1",
+      "T_B1"
+    ],
+    "oracle_arm": "OG",
+    "second_pass_types": [
+      "merge"
+    ],
+    "merge_conditions": [
+      "cosine_below_min",
+      "shared_frame",
+      "centroid_beyond_max",
+      "symptom_present"
+    ]
+  },
+  "round": {
+    "cap": "one revision round of the B1 candidates and executor (item D5); a front end that fails C-B1 after it is reported as a negative P2-dev reading with both ceilings",
+    "before_reading": "the primary-front-end rule (claims review J2) is ruled before any revised ceiling is read; the gate subcommand refuses until this file names that ruling under primary_front_end_ruling",
+    "not_in_this_round": "no recurrent or attention mechanism (item D4); S2 or G is reconsidered after the revised D-B1 reading"
+  },
+  "primary_front_end_ruling": null,
+  "jobs": {
+    "phase": "revision",
+    "initialisation": "b",
+    "initialisation_source": "steps/checks_b1.json initialisation.chosen; the entry refuses if it is not this value",
+    "ceiling": "<out>/jobs/revision/<front_end>/p2_dev/<episode>/s7/T_B1-<initialisation>-<variant>",
+    "og": "<out>/jobs/revision/<front_end>/p2_dev/<episode>/s7/OG-<initialisation>-archived",
+    "s1_mode": "as the registered ceilings: instance all_pairs; SAM 2.1 from steps/p2_02i_sam2.json",
+    "side_files": "T_B1: the episode's C side file, as the registered ceilings (the rows carry the C·P columns; the B1 decision reads none of them); OG: none"
+  },
+  "gates": {
+    "instance": {
+      "name": "C-B1 instance, revised executor",
+      "metric": "idf1",
+      "arm": "T_B1",
+      "control": "frozen",
+      "minimum_gain": 0.05,
+      "minimum_gain_basis": "P2-03b-P item 11, unchanged",
+      "lower_bound_above": 0.0,
+      "bootstrap": {
+        "iterations": 10000,
+        "seed": 20261205,
+        "confidence_one_sided": 0.95
+      }
+    },
+    "sam2": {
+      "name": "C-B1 SAM 2.1, revised executor",
+      "metric": "idf1",
+      "arm": "T_B1",
+      "control": "frozen",
+      "minimum_gain": 0.088,
+      "minimum_gain_basis": "ruling of 2026-12-07 on the SAM 2.1 C-B1 gate, unchanged",
+      "lower_bound_above": 0.0,
+      "bootstrap": {
+        "iterations": 10000,
+        "seed": 20261205,
+        "confidence_one_sided": 0.95
+      }
+    }
+  },
+  "frozen": {
+    "instance": "the released P2-02 frozen P2-dev jobs (--p2-02-out), as checks --part b1",
+    "sam2": "<out>/jobs/p2_02i/sam2/p2_dev/<episode>/s7/observe, each done and recording no executed edit, as the SAM 2.1 gate reader"
+  },
+  "reported": {
+    "variant": "revivable: T_B1 minus frozen with the same comparison, not gating",
+    "og": "OG under the archived rule minus frozen, and T_B1 (archived) minus that OG, IDF1 and node F1, not gating; the validation OG is re-measured for R-B1 only if C-B1 passes (item D3)",
+    "before": "the registered ceilings of steps/checks_b1.json (instance) and steps/checks_b1_sam2.json (SAM 2.1) are named beside the revised ones",
+    "d_b1": "classes 0 to 5 with the lineage of each record (original, successor, revived), splits per lineage, and the failing condition of every needed MERGE that is not offered"
+  },
+  "steps": {
+    "gate": "steps/revision_gate_<front_end>.json",
+    "d_b1": "steps/revision_d_b1_<front_end>_<variant>.json"
+  },
+  "exports": {
+    "gate": "results/p2_03b_revision_gate_<front_end>_<commit7>.json",
+    "d_b1": "results/p2_03b_revision_d_b1_<front_end>_<variant>_<commit7>.json"
+  },
+  "estimate": {
+    "ceilings_cpu_hours": "110 to 190 for two variants on two front ends",
+    "og_cpu_hours": "about 8.5 on instance, 20 to 25 on SAM 2.1",
+    "basis": "the registered ceilings and the D-B1 OG jobs; the second pass regenerates MERGE candidates at ticks with a SPLIT, which the estimate does not include"
+  },
+  "exit": {
+    "passed": 0,
+    "failed": 3,
+    "refused": 2
+  }
+}

@@ -143,9 +143,13 @@ def select(rows: Sequence[Mapping[str, Any]], accepted: set[str], score: Mapping
 # execution
 # --------------------------------------------------------------------------
 
-def transaction_id(memory: Mapping[str, Any], *, arm: str) -> str:
+def transaction_id(memory: Mapping[str, Any], *, arm: str, stage: str | None = None) -> str:
+    """One transaction ID per execution of a tick.  ``stage`` names a further execution in the same tick (the
+    revision's second MERGE pass, ``p2_03b_revision``); without it the ID is the registered one."""
+
     _require(bool(memory["transaction_log"]), "repair_before_first_frame")
-    return opaque_id(memory["transaction_log"][-1]["transaction_id"], "p2_03b", arm, prefix="transaction")
+    parts = ("p2_03b", arm) if stage is None else ("p2_03b", arm, stage)
+    return opaque_id(memory["transaction_log"][-1]["transaction_id"], *parts, prefix="transaction")
 
 
 def _sealed_like(memory: Mapping[str, Any], entities: list[dict[str, Any]]) -> dict[str, Any]:
@@ -156,7 +160,8 @@ def _sealed_like(memory: Mapping[str, Any], entities: list[dict[str, Any]]) -> d
 
 
 def execute(memory: Mapping[str, Any], *, splits: Sequence[Mapping[str, Any]], merges: Sequence[Mapping[str, Any]],
-            fragments: Mapping[str, Mapping[str, Any]], arm: str) -> dict[str, Any]:
+            fragments: Mapping[str, Mapping[str, Any]], arm: str, owned: Mapping[str, Sequence[str]] | None = None,
+            stage: str | None = None) -> dict[str, Any]:
     """SPLITs then MERGEs on the committed memory (D-021 rules, the P2-02 oracle's field rules).
 
     SPLIT: the record is closed (its version closed, reopened retracted, evidence kept); one successor per part,
@@ -164,10 +169,15 @@ def execute(memory: Mapping[str, Any], *, splits: Sequence[Mapping[str, Any]], m
     ``opaque_id(transaction, closed, "p2_03b_split", ordinal)``.  MERGE: the younger record folds into the older one
     (``p2_02_oracle.merge_fields``), the survivor's state the best of the two.  Returns ``{"memory", "edits",
     "journal"}``; ``edits`` are in the ``p2_02_errors.analyse_run`` format.
+
+    The two optional arguments serve the revision (``p2_03b_revision``) and leave the registered behaviour as it is
+    when omitted.  ``owned`` maps a record to the evidence keys it owns; a SPLIT of a listed record must partition
+    exactly those keys (a revived split-closed record also holds, as provenance, evidence its earlier successors own).
+    ``stage`` gives a further execution in the same tick its own transaction ID.
     """
 
     tick = int(memory["tick"])
-    transaction = transaction_id(memory, arm=arm)
+    transaction = transaction_id(memory, arm=arm, stage=stage)
     entities = {str(e["entity_id"]): e for e in memory["entities"]}
     changed: dict[str, dict[str, Any]] = {}
     removed: set[str] = set()
@@ -178,6 +188,9 @@ def execute(memory: Mapping[str, Any], *, splits: Sequence[Mapping[str, Any]], m
         closed_id = str(row["records"][0])
         _require(closed_id in entities and closed_id not in changed, f"split_record_unavailable:{closed_id}")
         held = {cands.evidence_key(item) for item in entities[closed_id]["evidence"]}
+        if owned is not None and closed_id in owned:
+            _require({str(k) for k in owned[closed_id]} <= held, f"owned_keys_not_held:{closed_id}")
+            held = {str(k) for k in owned[closed_id]}
         given = [str(k) for part in row["parts"] for k in part]
         _require(len(given) == len(set(given)) and set(given) == held, f"split_not_a_partition:{closed_id}")
         closed = lm._entity_for_write(entities[closed_id])
