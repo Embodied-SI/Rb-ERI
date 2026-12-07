@@ -1,18 +1,28 @@
-# P2-04-P: composition layer of the scene memory (proposal draft)
+# P2-04-P: composition layer of the scene memory (protocol approved 2026-12-07; not yet in DECISIONS or PLAN)
 
-Status: **draft for the user's ruling, 2026-12-07. Nothing here is approved, registered, implemented or run.** Written
-under the approval 「批准现在另起对话起草 P2-04 设计」 (documents only). This file is a draft outside the record: it
-does not change `docs/DECISIONS.md`, `docs/PLAN.md`, `docs/METHOD.md` or `docs/DATA.md`. After a ruling, the approved
-text goes into DECISIONS as section P2-04-P and the stage rows into PLAN Section 10.
+Status: **protocol approved by the user on 2026-12-07; nothing is implemented or run.** Drafted under the approval
+「批准现在另起对话起草 P2-04 设计」 (documents only).
+
+- **Approval (2026-12-07).** The user: 「全按推荐批准」, in reply to the question whether Q1 to Q10 are approved as
+  recommended. Q1 to Q10 take the recommended options; the thresholds of Section 7 are frozen as written; step
+  P2-04-0 comes first and nothing else is prepared until its checks are read. The approval covers the protocol only:
+  code is reviewed before any run (D-059), and every run needs its own go.
+- **Not yet recorded on `main`.** This file sits on branch `claude/cool-clarke-06cfd5`. It does not change
+  `docs/DECISIONS.md`, `docs/PLAN.md`, `docs/METHOD.md` or `docs/DATA.md`; the approved text is to be entered into
+  DECISIONS as section P2-04-P and the stage rows into PLAN Section 10 by the session that owns `main`.
+- **One item the approval does not settle** (found after it, Section 2 item 1): the truth of `on` needs a read of the
+  provenance surface, which is a ruling of its own.
+- **Changes after the approval** (facts only; no option, threshold or rule changed): the breakdown reading of LOG-325
+  is entered in Section 3 item 4; the location of the object table is entered in Section 2 item 1.
 
 Sources read for this draft: PLAN Sections 10.0 and 10.1; DATA Sections 3, 5 and 11; DECISIONS D-224, D-225, D-225-P,
 D-225-P3, P2-03b-P, the pilot ruling of 2026-12-07, the small-only breakdown, the P2-02f review; EXECUTE LOG-320 to
 LOG-324; `results/p2_02_error_budget_5d5da89.json`, `results/p2_03a_pilot_e6a1bea.json`; the frozen cache schema
 (`src/vsmt/lean_frontend_cache.py`) and the intervention selector (`src/vsmt/lean_interventions.py`).
 
-**Pending readings.** `results/p2_03p_breakdown_<commit>.json` and `results/p2_02f_<commit>.json` were not on `main`
-when this draft was written (checked 2026-12-07, `main` at `0f5cec6`). Every part that depends on them is marked
-**[pending reading]** and lists what the reading can change.
+**Readings.** `results/p2_03p_breakdown_49bcc44.json` (LOG-325) landed on `main` at `2fb9ca7` after the draft and is
+entered below. `results/p2_02f_<commit>.json` was not on `main` at `a837cd7` (checked 2026-12-07); every part that
+depends on it is marked **[pending reading]** and lists what the reading can change.
 
 Abbreviations: KB, knowledge base; SAM 2.1, Segment Anything Model 2.1 (frozen Hiera Small, per-frame automatic mask
 generator); ReID, re-identification; HC, history continuity (P2-03b-P); IDF1, identity F1 (D-225-P item 7); B³, B-cubed
@@ -82,9 +92,14 @@ All truth is private and is read only by the teacher and the evaluator, after th
      (PLAN 10.1), so these edges are **reported**, not gated (item 3).
    - Known residual: physical settling after `PlaceObjectAtPoint` is not recorded (DATA Section 3). The truth build
      (Section 7 item 1) checks every destination against the object's recorded position.
-   - To verify before the freeze: on which read surface the object table with `parent_receptacle` and the full
-     `parentReceptacles` list sits in the released T1 and T3 trees. If it is the provenance surface (audit only), the
-     truth build needs a new read entry, which is a ruling.
+   - Location (code read 2026-12-07, after the approval): the episode runner writes the object table, with
+     `parent_receptacle` and the full `parentReceptacles` list per object, to `provenance/object_table.json`
+     (`ops/vsmt/lean_s1_02a_pilot.py`, ruling 52). The provenance surface is audit only (DATA Section 3); the
+     intervention log is on the private surface. The truth build therefore needs a **new read entry: that one
+     provenance file, read by the truth builder only, after the candidate seal** (pending ruling). Whether the
+     released `raw/<episode>.tar` items of T1 and T3 contain the provenance directory is not visible in the release
+     manifests and is checked on the host in P2-04-0. Without this read, the initial `on` truth is unavailable and
+     only edges created by `move` and `add` interventions have truth.
 2. **R3 part composition, `part_of`.** Two levels, with different truth:
    - **R3-b, above the instance (both front ends).** Truth edge `Type|a|b___k` → `Type|a|b` (the `___k` suffix:
      drawer fronts, shelf levels, sink basins, each its own instance). Static. Scored if both instances are in scope
@@ -135,14 +150,26 @@ All truth is private and is read only by the teacher and the evaluator, after th
 4. **F2, masks below 196 px as part evidence without BIRTH (optional, not in the first round).** The pilot ruling
    keeps the 196 px memory and names "admitting small fragments differently (for example without BIRTH)" as a new
    proposal. Under F2 a small mask nested in an admitted fragment could attach to that fragment's record as a part
-   and never open a record. **[pending reading: the breakdown says how many of the pilot's 524 small-only entities
-   are `duplicate_of_large` (candidates for attachment) against `sole_below_floor` (objects that F2 cannot hold).]**
-   F2 is needed for handles and knobs on real scans (Section 4 item 5); it is listed as Q2.
+   and never open a record. F2 is needed for handles and knobs on real scans (Section 4 item 5); it is listed as Q2.
+   - **Breakdown reading (LOG-325; instance front end, 20 houses, seed 7, counts without intervals).** Of the pilot's
+     524 small-only entities, 172 (33 %) duplicate another record of their object (158 `duplicate_of_large`, mostly
+     Dresser, Chair, Painting, DiningTable, Bed; 14 `duplicate_of_small`), 143 (27 %) are objects that never reach
+     196 px (`sole_below_floor`: remote controls, phones, cards), 134 (26 %) hold structural labels only, 66 (13 %) are
+     the only record of an object that does reach 196 px, and 9 are mixed. Small fragments are intruders in 8.9 % of
+     their bindings against 6.7 % for large ones.
+   - **What it means for F2.** The instance front end has no nested masks, so none of these entities is a nested part
+     in the sense of F2. The 172 duplicates are small views of objects that already have a record; the remedy they
+     point to is binding a small fragment to an existing record without BIRTH, which is an admission rule of the node
+     memory (identity), not a composition edge. The 143 small objects stay outside any variant that forbids BIRTH.
+     The 134 structural entities are R1 material. The export gives types by label prefix, so a `___k` part and its
+     base share a type (Dresser, ShelvingUnit, TVStand) and cannot be separated in it. F2 as defined here (nested
+     SAM 2.1 masks) therefore still has no reading; **[pending reading: P2-02f nested pairs by size ratio]**. A
+     "bind without BIRTH" admission would be a separate proposal under the pilot ruling and is not part of P2-04-P.
 5. **Why composition could matter in closed loop (hypothesis, not measured).** A record receives at most one fragment
    per frame. When one object yields two masks, one takes the record and the other goes to BIRTH or to another record
    (labelled `duplicate_of_labelled`: 7,006 of 93,001 decisions in `train-00269`, validation, SAM 2.1), and the
-   deduplication may fold it later. Separate part records under one composite would let each piece bind its own record. Stage B (Section 5
-   item 8) tests this; Stage A does not.
+   deduplication may fold it later. Separate part records under one composite would let each piece bind its own
+   record. Stage B (Section 5 item 8) tests this; Stage A does not.
 
 ## 4. Knowledge source for R3, leakage, external and real-scan data
 
@@ -433,7 +460,7 @@ composition claim needs real-scan evidence and a control against PredictiveGraph
 Whatever the option, the second-paper test houses carry the private truth P2-04 needs, so the choice does not change
 their generation.
 
-## Open questions (Q1 to Q10; each with a recommendation and alternatives)
+## Items Q1 to Q10 (each approved as recommended on 2026-12-07; alternatives kept for the record)
 
 - **Q1 First-round scope.** Recommended: Stage A overlay with `on` and R3-b on both front ends, the object view on
   SAM 2.1, R1 reported; step P2-04-0 first, and nothing else until its checks are read. Alternatives: (i) R3 with
@@ -472,5 +499,18 @@ their generation.
 - **Q10 Paper scope.** Recommended: option (a) of Section 10, reviewed after P2-04-0 and the P2-03b report.
   Alternatives: (b) and (c) as tabled.
 
-Approval sentence for the recommended set: 「P2-04-P 按推荐批准：Q1 至 Q10 全取推荐，先做 P2-04-0，阈值按第 7 节冻结」.
-An approval covers the protocol only; code review (D-059) and every run still need their own go.
+Approved on 2026-12-07 (「全按推荐批准」): Q1 to Q10 as recommended. The approval covers the protocol only; code
+review (D-059) and every run still need their own go.
+
+## Pending after the approval
+
+- **Q11 Read entry for the `on` truth (new, Section 2 item 1).** Recommended: the P2-04 truth builder may read
+  `provenance/object_table.json` of an episode, and no other provenance file, after the candidate seal; the read is
+  logged per episode with the file digest, and no candidate, feature or model reader gains access. Alternatives:
+  (i) no provenance read: `on` truth exists only for edges created by `move` and `add` interventions (the
+  intervention log is private), which leaves a small and biased edge set and no truth for unmoved objects;
+  (ii) rebuild the table by reloading each house in the simulator (as the ruling-45 geometry supplement did): no
+  provenance read, but a simulator pass over every episode and a dependence on the reload matching the generation.
+  Effect: the recommendation costs no compute and widens the evaluator's read boundary by one file per episode.
+- **Recording.** The approved text has to be entered into DECISIONS (section P2-04-P) and PLAN Section 10 on `main`
+  by the session that owns `main`; this branch changes neither file.
