@@ -10,11 +10,18 @@ Subcommands, in order:
   run     one job per episode of the reading (43), largest episode first, through the P2-02 pool
           (``p2_02_replay.run_pool`` with this job script); resume, set-aside and disk rules are P2-02's.  Every released
           job it reads must be done.  Exit 0 complete, 1 incomplete (rerun resumes), 3 when a job failed a mechanism
-          check (its outputs are kept).
+          check (its outputs are kept).  ``--episode`` (repeatable) limits the run to those episodes; a later run
+          without it resumes and skips the jobs already done.
   report  sum the jobs' frame and run summaries, write --export (results/p2_02f_<commit7>.json).  Exit 0 only when every
           job is done and every mechanism check passed.
 
 Readers refuse any path containing ``/test/`` or ``s3-05-run`` and any path a test-root marker covers (P2-02's rule).
+
+There is no trial subcommand (review of 2026-12-07, item 12).  The first run is the largest episode alone, to read the
+peak memory from its receipt (``peak_rss_mib``) before the pool is sized by P2-02's 2.5 GiB per worker:
+
+  python -X utf8 ops/p2/p2_02f.py run --p2-02-out /root/autodl-tmp/p2-02-out --out /root/autodl-tmp/p2-02f-out \
+      --frozen-root /root/p2-frozen-dea8c20 --episode procthor10k-0.1.2-train-00269
 
 Example (server; paths resolved there, not guessed):
 
@@ -44,6 +51,16 @@ READER = "p2_02f"
 JOB_SCRIPT = HERE.parent / "p2_02f_job.py"
 FRONT_END = "sam2"
 VARIANTS = ("frozen", "O", "OG")
+#: Readings the report states (review of 2026-12-07, items 3, 8 and 13; DECISIONS).
+READING_NOTES = {
+    "x1_keeper": "ranked by the X1 order over the whole same-label group (pixels on the instance, pixel count, "
+                 "fragment ID); the teacher ranks only pieces aimed at one recalled entity, which the history log does "
+                 "not record, so this is an approximation of the teacher's keeper",
+    "scope_structural": "every label outside the P2-02 object scope and the floor (room|N): walls, doors, windows, "
+                        "ceilings, and also object keys spawned after the reload",
+    "types": "the ProcTHOR type prefix of the label (before the first |; a part Dresser|4|1___2 counts as Dresser); "
+             "a fold row with pieces of two types counts once under each",
+}
 
 
 def say(text: str) -> None:
@@ -64,7 +81,14 @@ def build_jobs(protocol: dict[str, Any], args: argparse.Namespace, commit: str |
     reading = reading_of(protocol)
     out = Path(args.out)
     jobs = []
-    for episode, frames in sorted(replay.reading_episodes(protocol, reading).items()):
+    episodes = replay.reading_episodes(protocol, reading)
+    wanted = list(getattr(args, "episode", None) or [])
+    unknown = sorted(set(wanted) - set(episodes))
+    if unknown:
+        raise common.EntryRefusal(f"episodes not in the {replay.reading_name(reading)} reading: {unknown}")
+    for episode, frames in sorted(episodes.items()):
+        if wanted and episode not in wanted:
+            continue
         for seed in reading["seeds"]:
             jobs.append({
                 "job_id": f"{reading['set']}/{FRONT_END}/{episode}/s{seed}/pieces", "reading": replay.reading_name(reading),
@@ -122,7 +146,8 @@ def cmd_run(args: argparse.Namespace) -> int:
     per_worker = float(protocol["workers"]["per_worker_gib"])
     sizing = replay.worker_count(common.resources(), per_worker_gib=per_worker, protocol=protocol, jobs=len(jobs))
     run_log: dict[str, Any] = {"step": "P2-02f run", "code": state, "frozen_code": frozen_head,
-                               "started_utc": common.utc_now(), "jobs": len(jobs), "frames": sum(j["frames"] for j in jobs),
+                               "started_utc": common.utc_now(), "episodes_requested": list(getattr(args, "episode", None) or []),
+                               "jobs": len(jobs), "frames": sum(j["frames"] for j in jobs),
                                "sizing": sizing,
                                "per_worker_basis": "P2-02 per-worker GiB; a job holds three history logs and one frame "
                                                    "at a time (each receipt records its peak RSS)"}
@@ -210,6 +235,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         "nested_min_containment": pieces.NESTED_MIN_CONTAINMENT, "episodes": len(jobs),
         "frames": sum(r["frames"] for r in rows), "front_end": frames_total, "runs": runs, "mechanism": mechanism,
         "episode_rows": rows,
+        "notes": READING_NOTES,
         "status": {"implemented": True, "descriptive": True,
                    "verified_by": "unit tests on synthetic fixtures; per job: labels recomputed from the private frames "
                                   "equal the history labels, the replayed P2-02 analysis equals the released one, "
@@ -230,6 +256,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--p2-02-out", required=True, help="the P2-02 output root (its jobs/ directory)")
     p.add_argument("--out", required=True, help="P2-02f output root (outside Git)")
     p.add_argument("--frozen-root", required=True, help="the clean dea8c20 worktree P2-02 used")
+    p.add_argument("--episode", action="append",
+                   help="run only this episode (repeatable); the first run is procthor10k-0.1.2-train-00269 alone")
     p.add_argument("--retry-failed", action="store_true", help="set failed job directories aside and run them again")
     p.add_argument("--min-free-gib", type=float, default=20.0, help="stop starting jobs below this free disk")
     p.add_argument("--allow-dirty", action="store_true")

@@ -251,6 +251,11 @@ class Stage(Tree):
         self.assertEqual(Path(job["released"]["OG"]), Path(self.args.p2_02_out) / "jobs" / "validation" / "sam2"
                          / EPISODES[0] / "s7" / "OG")
         self.assertEqual(Path(job["out"]), Path(self.args.out) / "jobs" / "validation" / "sam2" / EPISODES[0] / "s7" / "pieces")
+        largest = max(jobs, key=lambda j: j["frames"])["episode_id"]
+        one = p2_02f.build_jobs(self.protocol, argparse.Namespace(**vars(self.args), episode=[largest]), "abc1234")
+        self.assertEqual([j["episode_id"] for j in one], [largest])
+        with self.assertRaisesRegex(common.EntryRefusal, "not in the"):
+            p2_02f.build_jobs(self.protocol, argparse.Namespace(**vars(self.args), episode=["no-such-episode"]), None)
 
     def report_args(self) -> argparse.Namespace:
         return argparse.Namespace(p2_02_out=self.args.p2_02_out, out=self.args.out,
@@ -271,6 +276,11 @@ class Stage(Tree):
         self.assertEqual(report["runs"]["frozen"]["winner_is_keeper_share"],
                          {"object:apart": {"counts": {"False": 2}, "total": 2, "share_true": 0.0}})
         self.assertEqual([r["episode_id"] for r in report["episode_rows"]], list(EPISODES))
+        self.assertEqual(set(report["notes"]), {"x1_keeper", "scope_structural", "types"})
+        self.assertIn("approximation", report["notes"]["x1_keeper"])
+        self.assertIn("spawned after the reload", report["notes"]["scope_structural"])
+        self.assertEqual(report["runs"]["OG"]["folds_by_kind_scope_type"], {"dedup:floor:room": 2, "merge:object:Mug": 2})
+        self.assertEqual(sum(report["front_end"]["groups_by_scope_type_relation"].values()), 6)
 
     def test_report_refuses_unfinished_jobs(self) -> None:
         with mock.patch.object(p2_02f.replay, "reading_episodes", return_value={e: 2 for e in EPISODES}):
