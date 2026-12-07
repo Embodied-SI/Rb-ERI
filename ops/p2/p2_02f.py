@@ -24,8 +24,9 @@ is read; the job refuses any path naming the validation set.
   dev-run     one job per P2-dev episode (58), as ``run`` (pool, resume, --episode, exit codes); every observe job it
               reads must be done.  Writes ``run_p2_dev.json``.
   dev-report  the same front-end and frozen-run tables as ``report``, plus the co-visible duplicate record pairs
-              (``p2_02f_covisible``) summed and per house (episode), write --export
-              (results/p2_02f_p2_dev_<commit7>.json).  Exit 0 only when every job is done and every check passed.
+              (``p2_02f_covisible``) summed and per house (episode), and the approved house rule (``HOUSE_RULE``),
+              write --export (results/p2_02f_p2_dev_<commit7>.json).  Exit 0 only when every job is done and every
+              check passed.
 
 Readers refuse any path containing ``/test/`` or ``s3-05-run`` and any path a test-root marker covers (P2-02's rule).
 
@@ -372,6 +373,25 @@ def covisible_share(counts: dict[str, int]) -> dict[str, dict[str, Any]]:
     return dict(sorted(out.items()))
 
 
+#: The reading rule the user approved on 2026-12-07 with the P2-dev readings (item 6), fixed before the run: it says
+#: whether option (b), a merge symptom for co-visible duplicates, is worth designing; the choice stays the user's.
+HOUSE_RULE = ("option (b) is worth designing if carrier object pairs that are alive at the end of the run with a "
+              "descriptor-mean cosine >= 0.6 at their first repair tick occur in a majority of the P2-dev houses "
+              "(more than half of the episodes read)")
+HOUSE_RULE_POPULATION = "carrier:object"
+
+
+def house_rule(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """``HOUSE_RULE`` over the episode rows of ``dev-report``: houses with at least one such pair, and whether that is
+    more than half of the houses."""
+
+    with_pairs = sorted(r["episode_id"] for r in rows
+                        if (r["covisible"]["fate_gate"].get(HOUSE_RULE_POPULATION) or {}).get("alive_and_gate_pass", 0) > 0)
+    return {"rule": HOUSE_RULE, "population": HOUSE_RULE_POPULATION, "houses": len(rows),
+            "houses_with_pairs": len(with_pairs), "rule_met": len(with_pairs) * 2 > len(rows),
+            "episodes_with_pairs": with_pairs}
+
+
 def cmd_dev_report(args: argparse.Namespace) -> int:
     from identity_revision import p2_02f_covisible as cov
 
@@ -402,6 +422,7 @@ def cmd_dev_report(args: argparse.Namespace) -> int:
         "nested_min_containment": pieces.NESTED_MIN_CONTAINMENT, "merge_cosine_min": cov.MERGE_COSINE_MIN,
         "episodes": len(jobs), "frames": sum(r["frames"] for r in total["rows"]), "front_end": total["front_end"],
         "runs": total["runs"], "covisible": covisible, "mechanism": mechanism, "episode_rows": total["rows"],
+        "house_rule": house_rule(total["rows"]),
         "checks_dropped": p2_02f_job.DEV_CHECKS_DROPPED, "notes": {**READING_NOTES, **DEV_NOTES},
         "status": {"implemented": True, "descriptive": True,
                    "verified_by": "unit tests on synthetic fixtures; per job: labels recomputed from the private frames "
@@ -413,6 +434,8 @@ def cmd_dev_report(args: argparse.Namespace) -> int:
     say(f"wrote {args.export}; mechanism passed {mechanism['passed']}; {report['episodes']} episodes, "
         f"{report['frames']} frames; co-visible pairs {covisible.get('pairs')}")
     say(f"alive pairs past the 0.6 gate: {covisible['fate_gate_share']}")
+    rule = report["house_rule"]
+    say(f"house rule: {rule['houses_with_pairs']} of {rule['houses']} houses; met {rule['rule_met']}")
     return 0 if mechanism["passed"] else 3
 
 

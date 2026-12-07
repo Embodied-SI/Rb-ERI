@@ -221,6 +221,19 @@ class Stage(Tree):
         self.assertIn("never_together", report["notes"])
         self.assertIn("x1_keeper", report["notes"])
         self.assertEqual(set(report["checks_dropped"]), set(p2_02f_job.DEV_CHECKS_DROPPED))
+        self.assertEqual({k: report["house_rule"][k] for k in ("houses", "houses_with_pairs", "rule_met")},
+                         {"houses": 2, "houses_with_pairs": 2, "rule_met": True})
+
+    def test_house_rule_needs_more_than_half(self) -> None:
+        def row(episode: str, alive_pass: int) -> dict:
+            return {"episode_id": episode, "covisible": {"fate_gate": {
+                "carrier:object": {"pairs": 3, "alive_at_end": 2, "alive_and_gate_pass": alive_pass},
+                "any:object": {"pairs": 5, "alive_at_end": 5, "alive_and_gate_pass": 5}}}}
+
+        half = p2_02f.house_rule([row("a", 1), row("b", 0), row("c", 2), row("d", 0)])
+        self.assertEqual((half["houses_with_pairs"], half["rule_met"], half["episodes_with_pairs"]), (2, False, ["a", "c"]))
+        self.assertTrue(p2_02f.house_rule([row("a", 1), row("b", 0), row("c", 2)])["rule_met"])
+        self.assertFalse(p2_02f.house_rule([{"episode_id": "e", "covisible": {"fate_gate": {}}}])["rule_met"])
 
     def test_dev_report_refuses_unfinished_jobs(self) -> None:
         self.assertEqual(self.run_job(self.job(EPISODES[0])), 0)
