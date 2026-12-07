@@ -1,6 +1,6 @@
 {
  "schema_version": "p2-04-0-protocol-v1",
- "decision": "P2-04-P, step P2-04-0 (protocol approved by the user on 2026-12-07; Q11 approved the same day; text in docs/drafts/p2_04_proposal.md until it is entered in docs/DECISIONS.md)",
+ "decision": "DECISIONS P2-04-P, step P2-04-0 (protocol approved by the user on 2026-12-07, Q11 the same day; entered on main at 091257b; docs/drafts/p2_04_proposal.md is the draft it was entered from)",
  "status": {
   "implemented": true,
   "verified": "unit tests on stand-ins only",
