@@ -5196,3 +5196,49 @@ review (D-059) and every run still need their own go.
   history-continuity claim of the second paper rests on SAM 2.1 alone or is dropped; this is decided with the SAM 2.1
   reading. Under the P2-04-P base-memory table the instance front end falls in the row "R-B1 passes, R-HC fails",
   base memory B1, provided C-B1 and R-B1 pass.
+
+### Ruling on 2026-12-07: class D of the instance P2-02i events, a base-memory finding with a descriptive P2-dev reading (approved by the user)
+
+- **Finding (exploratory diagnosis, not registered; `outputs/data-source-review/p2_02i_hc_instance_diagnosis/`, figures
+  1 to 4 and `d_absorb.jsonl`).** Of the 91 instance P2-02i events (frozen memory, P2-dev, seed 7, HC observe-only),
+  28 are class D: the reappearing object X has its own fragment REACTIVATEd (23) or BINDed (5) into the record of
+  another object. The owner of that record has no fragment in the frame in 27 of 28; the record was dormant in 18,
+  retracted in 5 and active in 5; the owner's type differs from X in 25. Owners are furniture in 9 (Sink basin 5,
+  Chair 3, ShelvingUnit 1) and other small objects in 19.
+- **Correction of the cap in the ruling on the P2-02i instance events.** The "47 events without a young holder" split
+  into 17 class C (the fragment went to X's own older record, correct), 28 class D and 2 without a carrier. The cap of
+  41 of 91 therefore overstates the HC population: the events HC could repair are classes G, H and J, 33 events, of
+  which CP-R1 at 0.55 recalled 12. Both numbers are read on the frozen memory; neither describes the memory after B1.
+  The ruling itself (no instance HC arm) is unchanged.
+- **Options presented.** R-a: treat D as a base-memory finding and register one read-only, descriptive P2-dev reading.
+  R-b: put `on` into the association now (not recommended; it is a base-memory change outside P2-04). R-c: no change;
+  list D as a failure class in the report. For R-a two variants: (i) descriptive only, no pass threshold; (ii) freeze
+  a threshold on seed 7 and read it on other P2-dev seeds, which needs new observe jobs (about 11 CPU-h on instance).
+- **Ruling.** The user, 2026-12-07, in the session that wrote the P2-03b-0 code: 「Approve R-a」. The user did not
+  name a variant; the recommended (i) is applied, because the gates 0.4 and 0.5 were already looked at on seed 7, so
+  no threshold drawn from these jobs counts as frozen in advance. A request for (ii) replaces (i) before the run.
+- **Reading R-a (planned; descriptive; no pass line, no threshold set).**
+  1. Data: instance front end, the 60 P2-dev episodes, the seed-7 P2-02i observe jobs and the P2-03b-1 `side.npz` CP
+     descriptors; for item 4 below, the B1 public candidates sealed by the P2-03b-2 `ceilings --part b1` instance
+     jobs (P2-dev, seed 7), read after they exit. No replay, no new run; T1 validation and test are not read.
+  2. Population: every REACTIVATE and BIND whose target record's owner has no fragment in the frame. Owner is the
+     record's majority private instance over its earlier keys. The 91-event subset is reported separately.
+  3. Label: the D-224 teacher label of that decision. Where a decision carries none, the count is reported and the
+     rule "fragment instance equals the record's prior majority instance" is used and named as such. The majority
+     rule is also reported as a second column, for comparison with the exploratory numbers in item 6.
+  4. Outputs: the full separation curve of the CP cosine for correct against wrong decisions, against the record mean
+     and against the record's best view; split by record state, time since the record was last seen, centroid
+     distance, owner kind (furniture or fixture against small object, by a type list written into the reading's
+     configuration before it reads any decision) and atom. Also the number of class-D absorbing records that B1's
+     public SPLIT candidates reach, i.e. a candidate partition that separates X's keys from the owner's keys.
+  5. Use: if B1 reaches the absorbing records, no new mechanism is proposed. If appearance separates and B1 does not,
+     a later base-memory proposal "appearance check on REACTIVATE and BIND into absent-owner records" may be written,
+     under the P2-03b guards (IDF1, node F1, B³ precision). The reading sets no threshold and changes no running
+     stage.
+  6. Already seen (exploratory, unregistered, majority rule, all 29,771 REACTIVATEs of the 60 jobs): CP cosine below
+     0.4 blocks 12 % of wrong and 1.8 % of right REACTIVATEs; below 0.5, 24 % and 5.5 %. On the 91 events, 0.5 blocks
+     22 of the 28 class-D events and 1 of the 17 class-C events.
+- **Effects.** P2-04-P and the P2-04-0 code are unchanged; `on` does not enter the association. The P2-S2 chain and
+  its freeze record do not wait for this reading. Whether its code goes in as a reviewed `ops/p2` entry (D-059) or as
+  an exploratory script with an exported result is decided by the user before it runs. An amendment to the
+  base-memory row of P2-04-P that mentions the absorbed fate was offered and is not ruled.
