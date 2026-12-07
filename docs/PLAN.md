@@ -28,7 +28,7 @@ B1), P2-02g (LOG-321) and P2-02h (LOG-323; CP-R1 at τ 0.60 is the cosine-side c
 of 2026-12-07 the full P2-03a does not run and P2-03b keeps the 196 px memory. The P2-03b-0 code is reviewed
 (DECISIONS, 5a83a14) and merged at `a014af6`. P2-03b-1 is running: the P2-dev C side files of the instance front end
 on the GPU host, then SAM 2.1; the P2-dev inputs of P2-02i are staged and verified on the CPU-only host. Next: P2-02i,
-then the P2-03b-2 ceilings and checks C-B1 and C-HC, then the freeze record. P2-02f is paused.
+then the P2-03b-2 ceilings and checks C-B1 and C-HC, then the freeze record. P2-02f is done (LOG-326).
 The first paper's plan above is unchanged.
 
 ## 1. Final goal and overall chain
@@ -767,7 +767,7 @@ ruling of 2026-12-06.
 | P2-02g | per 102-0 event that O keeps and OG misses, the condition that stopped the OG repair (OG replays with a read-only probe); RETRACT decisions by target origin; descriptive | every probed replay identical to its released OG job; `results/p2_02g_*_<commit>.json` | done 2026-12-06 (LOG-321); code merged at `ceee434` |
 | P2-02h | per 102-0 event of P2-dev (91 events, 39 houses), the object's views in the reappearance frame and the next 10 frames against every object's pre-reappearance view gallery, F and C under rules R0 to R2; truth-labelled views; registered selection rule | `results/p2_02h_3ec4e2b.json` | done 2026-12-07 (LOG-323): CP-R0, CP-R1, CP-R2 carried at τ* 0.60; CP-R1 the design candidate; code merged at `73430b3` |
 | P2-03a-P breakdown (outside the chain) | the pilot's small-only MS-P entities by class (duplicate of a large record, duplicate of a small one, sole record below or above 196 px, mixed, structural, unlabelled), by state, type and object size; intruders by fragment size; replays of the pilot's frozen-scope audits that must reproduce their final memories | `results/p2_03p_breakdown_<commit>.json` | done 2026-12-07 (LOG-325): of 524, 143 objects the frozen memory cannot see, 172 duplicates, 134 structural, 66 small records of large objects, 9 mixed; `results/p2_03p_breakdown_49bcc44.json` |
-| P2-02f (outside the chain) | SAM 2.1 same-frame pieces of one instance, dedup folds of such pieces, `room` fragmentation; read-only, descriptive | `results/p2_02f_*_<commit>.json` | input to Section 10.1 only; resumed and reviewed 2026-12-07 (13 readings approved, a per-type column added; DECISIONS); merged 2026-12-07; runs on the P2-02 host after the pilot breakdown (`train-00269` first) |
+| P2-02f (outside the chain) | SAM 2.1 same-frame pieces of one instance, dedup folds of such pieces, `room` fragmentation; read-only, descriptive | `results/p2_02f_*_<commit>.json` | input to Sections 10.1 and 10.2 only; reviewed 2026-12-07 (13 readings approved, a per-type column added; DECISIONS); merged 2026-12-07; done 2026-12-07, `results/p2_02f_0f5cec6.json` (LOG-326) |
 
 #### P2-S2 Development choices on P2-dev (current)
 

@@ -6693,3 +6693,59 @@ one.
 
 **Status.** Implemented and run as registered; descriptive. Nothing under T1 `test/*` or T2 `s3-05-run/*`, and no
 validation file, was read.
+
+### LOG-326: P2-02f on AutoDL: same-frame pieces of one instance under SAM 2.1 (2026-12-07; descriptive, outside the chain)
+
+**Registration.** PLAN Section 10 row P2-02f (approved 2026-12-06); code review of 2026-12-07 (DECISIONS "Review on
+2026-12-07: P2-02f code interpretations"); merged at `3abad37`, run at `0f5cec6` on westb (worktree
+`/root/Rb-ERI-p202f`, 14 workers at `nice 19`, beside the P2-03b side-file jobs). It reads the P2-02 validation
+SAM 2.1 seed-7 jobs (43 episodes, 45,826 frames) for the frozen run and the oracle variants O and OG. 43 of 43 jobs
+succeeded (`train-00269` first, kept), about 1.5 CPU-hours, peak 389 MiB per job. Mechanism checks passed on every
+job: labels recomputed from the private frames equal the history labels (0 mismatches over 45,826 frames), and the
+object-scope piece folds equal P2-02's `part_whole_double_folds` in every variant (frozen 6,286, O 18,523,
+OG 9,293). Export `results/p2_02f_0f5cec6.json` (sha256 `5bb36506…50ea56`).
+
+A *group* is the set of two or more same-frame fragments whose majority label is one instance; its relation is the
+closest pair relation of `p2_03b_candidates.pair_relation` (nested at containment 0.9 of the smaller mask).
+
+**Groups by scope and relation (front end, same for all variants).**
+
+| Scope | Groups | Nested | Touching | Overlapping | Apart |
+|---|---|---|---|---|---|
+| object (P2-02 scope) | 28,633 | 66 % | 19 % | 8 % | 8 % |
+| floor (`room\|N`) | 16,896 | 91 % | 1 % | 6 % | 3 % |
+| structural (walls, doors, windows, ceilings) | 43,619 | 73 % | 6 % | 5 % | 16 % |
+
+- Object groups span 69 types and are mostly large furniture: Bed 4,782, Painting 3,366, Sofa 2,301, DiningTable
+  2,175, Television 2,121, Chair 2,024, ArmChair 1,834, CounterTop 1,749.
+- Nested object pairs by size ratio (smaller over larger mask): ≥ 0.5 48 %, 0.2 to 0.5 25 %, 0.05 to 0.2 23 %,
+  < 0.05 4 % (24,859 pairs). About half are two masks of nearly the same extent; about a quarter is a piece below a
+  fifth of the whole.
+- Per house, object groups range from 42 to 2,628 (median 572); 40 of 43 houses have at least 100.
+
+**What the runs do with a group** (groups whose label already had a carrier record, that is a record with that
+label as strict majority, before the frame).
+
+| Variant | Object: one piece to a carrier | Object: several pieces to different carriers | Winner = X1 keeper (object) | Object piece folds |
+|---|---|---|---|---|
+| frozen | 9,286 | 16,880 (63 % of 26,802) | 58.6 % | 6,286 dedup |
+| O | 15,819 | 11,765 (42 %) | 60.4 % | 5,420 dedup + 13,103 MERGE |
+| OG | 8,557 | 19,203 (68 %) | 57.5 % | 7,331 dedup + 1,962 MERGE |
+
+**Floor.** 44,278 frames see a floor; 56 % of them have two or more floor fragments (6+ in 592 frames). At the end of
+the frozen run the 173 rooms have 1,491 records holding floor evidence and 479 records whose majority is a floor
+(2.8 per room); 172 rooms have more than one holder, and the largest holder of each room holds 86 % of its floor
+evidence. O and OG leave this nearly unchanged (holders 1,549 and 1,544, largest-holder share 87 %), and raise the
+floor-majority records to 752 and 733; their MERGE acts on the object scope.
+
+**Reading.** (1) Most same-frame pieces of one object are nested, and half of the nested pairs are two masks of
+nearly the same extent; small parts inside a whole are a minority. (2) In most groups the memory already holds two
+or more records of the same object, and both pieces bind to them; this persists under the truth-gated oracle OG,
+so duplicate records are carried across frames, not only created within one. (3) When only one piece binds, it is
+the training label's X1 keeper in about 58 % of groups, so the inference choice and the training label disagree in
+about four groups of ten. (4) The floor is split within frames and is also held by several records per room at the
+end; the object oracles do not change it. These are counts on validation, one seed and one front end, without
+intervals. They feed only PLAN Section 10.2 (P2-04) as context; P2-04 takes no threshold or rule from them, and no
+P2-03b item changes.
+
+**Status.** Implemented and run as registered; descriptive. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
