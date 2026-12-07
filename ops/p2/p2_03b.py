@@ -599,16 +599,20 @@ def cmd_report(args: argparse.Namespace) -> int:
         block: dict[str, Any] = {"rows": rows}
         block["rules" if front == "instance" else "column"] = (report.evaluate_rules(rows) if front == "instance"
                                                               else report.sam2_column(rows))
-        amortization, recall_miss = {}, []
+        amortization, recall_miss, excluded = {}, [], []
         for job in jobs:
             path = Path(job["out"])
             if job["arm"] in HEAD_SET_OF:
                 amortization[job["job_id"]] = report.amortization(common.load_json_gz(path / "candidates.json.gz"),
                                                                   common.load_json_gz(path / "labels.json.gz"),
                                                                   common.load_json_gz(path / "decisions.json.gz"))
-            recall_miss.append(common.load_json(path / "p2_job.json")["observer"]["summary"].get("recall_miss", {}))
+            summary = common.load_json(path / "p2_job.json")["observer"]["summary"]
+            recall_miss.append(summary.get("recall_miss", {}))
+            excluded.append(summary.get("excluded_shared_key", {}))
         block["amortization"] = {"per_job": amortization, "total": report.sum_counts(amortization.values())}
         block["recall_miss"] = report.sum_counts(recall_miss)
+        # records with a shared evidence key get no split or hc_s candidate: distinct records per job, summed
+        block["excluded_shared_key"] = report.sum_counts(excluded)
         train = require_step(Path(args.out), f"train_t1_{front}")
         houses = train["houses"]
         gap = {}

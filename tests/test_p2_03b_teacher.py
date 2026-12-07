@@ -38,6 +38,14 @@ class TeacherLabels(unittest.TestCase):
         missed = teacher.recall_miss(rows, labels, ledger, closed=[])
         self.assertEqual(missed["B1"]["merge_needed"], 0)  # b has no strict majority (mug, bowl)
         self.assertEqual(missed["B1"]["split_needed"], 1)
+        # review of 2026-12-07, item 7: a conflated record sharing an evidence key is its own recall_miss cause
+        no_split = [r for r in rows if r["type"] != "split"]
+        shared = teacher.recall_miss(no_split, labels, ledger, closed=[], shared=[b])
+        self.assertEqual((shared["B1"]["split_recall_miss_excluded_shared_key"],
+                          shared["B1"]["split_recall_miss_no_candidate"]), (1, 0))
+        plain = teacher.recall_miss(no_split, labels, ledger, closed=[])
+        self.assertEqual((plain["B1"]["split_recall_miss_excluded_shared_key"],
+                          plain["B1"]["split_recall_miss_no_candidate"]), (0, 1))
         self.assertEqual(teacher.merge_label([run.key("f1", "fragment:0001")], [run.key("f2", "fragment:0002")],
                                              run.labels)["positive"], True)
 

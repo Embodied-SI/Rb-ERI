@@ -165,6 +165,11 @@ class SplitCandidates(unittest.TestCase):
         memory = {**run.memory, "entities": [run.memory["entities"][0], twin]}
         rows = cands.generate(memory, run.fragments, cp=cands.CpTable(), relations={}, s1_mode="all_pairs", types=("split",))
         self.assertEqual(rows, [])
+        # review of 2026-12-07, item 7: the exclusion is reported per type
+        self.assertEqual(cands.shared_exclusions(memory, closed=[], types=("split", "hc_s", "merge")),
+                         {"split": sorted([e, "entity:twin"]), "hc_s": []})
+        self.assertEqual(cands.shared_exclusions(memory, closed=[e], types=("split",)), {"split": ["entity:twin"]})
+        self.assertEqual(cands.shared_exclusions(run.memory, closed=[], types=("split",)), {"split": []})
 
     def test_the_generator_reads_no_label(self) -> None:
         parameters = set(inspect.signature(cands.generate).parameters)

@@ -286,6 +286,7 @@ class ArmObserver(obs.Observer):
         self.relations: dict[tuple[str, str, str], str] = {}
         self.closed: set[str] = set()
         self.successors: set[str] = set()
+        self.excluded_shared: dict[str, set[str]] = {}
         self.sealed: list[dict[str, Any]] = []
         self.labels_by_tick: dict[int, dict[str, Any]] = {}
         self.decisions_by_tick: dict[int, dict[str, Any]] = {}
@@ -321,10 +322,15 @@ class ArmObserver(obs.Observer):
         self.counts["candidates"] += len(rows)
         for row in rows:
             self.counts[f"candidates:{row['type']}"] += 1
+        excluded = cands.shared_exclusions(memory, closed=self.closed, types=self.types)
+        for kind, ids in excluded.items():  # record-ticks; distinct records in ``excluded_shared_key``
+            self.counts[f"excluded_shared_key:{kind}"] += len(ids)
+            self.excluded_shared.setdefault(kind, set()).update(ids)
         labels = None
         if self.label_rows:  # after the seal
             labels = teacher.label_rows(rows, memory, self.labels)
-            misses = teacher.recall_miss(rows, labels, self.ledger, closed=self.closed)
+            misses = teacher.recall_miss(rows, labels, self.ledger, closed=self.closed,
+                                         shared=cands.shared_ids(memory))
             self.labels_by_tick[tick] = {"seal": self.sealed[-1]["seal"], "labels": labels, "recall_miss": misses}
         if self.reading is not None:
             self.reading.repair_tick(self, memory=memory, tick=tick, rows=rows)
@@ -392,6 +398,7 @@ class ArmObserver(obs.Observer):
                 "positives": dict(sorted(positives.items())), "recall_miss": dict(sorted(misses.items())),
                 "executed": dict(sorted(executed.items())), "amortization": dict(sorted(agreement.items())),
                 "closed_records": len(self.closed), "successors": len(self.successors),
+                "excluded_shared_key": {kind: len(ids) for kind, ids in sorted(self.excluded_shared.items())},
                 "last_seal": self.sealed[-1]["seal"] if self.sealed else None}
 
     def outputs(self) -> dict[str, Any]:

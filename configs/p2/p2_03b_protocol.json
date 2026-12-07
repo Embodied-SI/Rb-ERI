@@ -77,7 +77,7 @@
     },
     "head_set_rule": "item 7 names two heads per front end (SPLIT with HC-S, MERGE with HC-M); item 10 gives B1 F features only, so each front end trains the pair twice: set B1 on split and merge rows with the F columns, set HC on all rows with every column",
     "feature_decimals": 6,
-    "closed_rule": "a record a P2-03b repair closed is never a candidate again, even if the frozen runner reactivates it; a record sharing an evidence key with another memory entity gets no split-type candidate",
+    "closed_rule": "a record a P2-03b repair closed is never a candidate again, even if the frozen runner reactivates it; a record sharing an evidence key with another memory entity gets no split-type candidate (split, hc_s); the records so excluded are reported per front end and type (excluded_shared_key) and listed in recall_miss as split_recall_miss_excluded_shared_key (review of 2026-12-07, item 7)",
     "seal": "per repair tick, sha256 over (previous seal, tick, sha256 of the canonical rows), written before the teacher labels the rows"
   },
   "heads": {

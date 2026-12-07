@@ -159,6 +159,7 @@ class ArmRuns(unittest.TestCase):
         summary = json.loads(json.dumps(run.observer.summary()))
         self.assertEqual(summary["positives"], {"split": 1})
         self.assertEqual(summary["executed"], {})
+        self.assertEqual(summary["excluded_shared_key"].get("split"), 0)
 
     def run_split(self, initialisation: str) -> tuple[FakeRunner, str]:
         run = FakeRunner("T_B1", initialisation=initialisation)

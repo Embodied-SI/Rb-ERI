@@ -21,6 +21,9 @@ Candidate types (item 5):
   is dormant or retracted, or active within 1.0 m; a candidate if the carried cell's score is >= tau*.
 - ``hc_s`` on a record REACTIVATEd in the last 10 ticks (tick - reactivation <= 10, as the HC-M age) whose evidence since the
   reactivation scores below tau* against its evidence before it (same cell); partition: before against since.
+Records sharing an evidence key with another entity get no ``split`` or ``hc_s`` candidate (a partition of a shared
+fragment is undefined); ``shared_exclusions`` lists, per type, the records so excluded at a tick, which the observer
+reports per front end and ``p2_03b_teacher.recall_miss`` lists as its own cause (review of 2026-12-07, item 7).
 More than ``RUNAWAY_CANDIDATES`` rows in one tick fails the job (``P2CandidatesError("runaway_candidates")``).
 
 Cells (P2-02h items 4 and 5, applied to records).  Q are the query record's views (its evidence fragments), A the
@@ -329,8 +332,7 @@ class Record:
                 "state_retracted": float(state == "retracted")}
 
     def last_reactivation(self) -> int | None:
-        ticks = [int(v["opened_at"]) for v in self.entity["versions"] if v["opened_by"] == "reactivate"]
-        return max(ticks) if ticks else None
+        return last_reactivation(self.entity)
 
     def breaks(self) -> list[int]:
         return sorted(int(v["opened_at"]) for v in self.entity["versions"] if v["opened_by"] in ("retract", "reactivate"))
@@ -586,15 +588,52 @@ def eligible_records(memory: Mapping[str, Any], fragments: Mapping[str, Mapping[
     """Records of the memory that are not closed (by ID order), and the IDs whose evidence another entity also holds."""
 
     shut = {str(c) for c in closed}
+    shared = shared_ids(memory)
+    records = [Record(e, fragments, cp) for e in sorted(memory["entities"], key=lambda e: str(e["entity_id"]))
+               if str(e["entity_id"]) not in shut]
+    return records, shared
+
+
+def shared_ids(memory: Mapping[str, Any]) -> set[str]:
+    """IDs of the entities whose evidence another entity also holds."""
+
     holders: dict[str, int] = {}
     for entity in memory["entities"]:
         for item in entity["evidence"]:
             key = evidence_key(item)
             holders[key] = holders.get(key, 0) + 1
-    shared = {str(e["entity_id"]) for e in memory["entities"] if any(holders[evidence_key(i)] > 1 for i in e["evidence"])}
-    records = [Record(e, fragments, cp) for e in sorted(memory["entities"], key=lambda e: str(e["entity_id"]))
-               if str(e["entity_id"]) not in shut]
-    return records, shared
+    return {str(e["entity_id"]) for e in memory["entities"] if any(holders[evidence_key(i)] > 1 for i in e["evidence"])}
+
+
+def last_reactivation(entity: Mapping[str, Any]) -> int | None:
+    ticks = [int(v["opened_at"]) for v in entity["versions"] if v["opened_by"] == "reactivate"]
+    return max(ticks) if ticks else None
+
+
+def shared_exclusions(memory: Mapping[str, Any], *, closed: Iterable[str], types: Sequence[str] = TYPES
+                      ) -> dict[str, list[str]]:
+    """Per split-type candidate type in ``types``, the records not closed that ``generate`` skips at this tick only
+    because they share an evidence key: every such record for ``split``; for ``hc_s``, those that would otherwise be
+    checked (REACTIVATEd within the window, with evidence before and since the reactivation)."""
+
+    tick = int(memory["tick"])
+    shut = {str(c) for c in closed}
+    shared = sorted(rid for rid in shared_ids(memory) if rid not in shut)
+    by_id = {str(e["entity_id"]): e for e in memory["entities"]}
+    out: dict[str, list[str]] = {}
+    if "split" in types:
+        out["split"] = shared
+    if "hc_s" in types:
+        hc_s = []
+        for rid in shared:
+            reactivated = last_reactivation(by_id[rid])
+            if reactivated is None or tick - reactivated > HC_REACTIVATION_WINDOW_TICKS:
+                continue
+            ticks = [int(item["tick"]) for item in by_id[rid]["evidence"]]
+            if any(t < reactivated for t in ticks) and any(t >= reactivated for t in ticks):
+                hc_s.append(rid)
+        out["hc_s"] = hc_s
+    return out
 
 
 def generate(memory: Mapping[str, Any], fragments: Mapping[str, Mapping[str, Any]], *, cp: CpTable,
@@ -704,6 +743,6 @@ __all__ = [
     "B1_TYPES", "C_FEATURES", "CELLS", "CpTable", "ENCODING", "FEATURES", "HEAD_SETS", "HcRanking", "MERGE_TYPES",
     "P2CandidatesError", "RELATIONS", "RUNAWAY_CANDIDATES", "Record", "S1_MODES", "SCHEMA_VERSION", "SPLIT_TYPES", "SYMPTOMS",
     "TYPES", "cell_scores", "eligible_records", "encoding_of", "frame_relations", "generate", "hc_partner", "is_young",
-    "jumps", "older_younger", "pair_relation", "protocol_constants", "relation_of", "rows_sha256", "same_frame_pairs",
-    "seal_rows", "split_partitions", "two_means_seeded", "validate_protocol", "verify_chain",
+    "jumps", "last_reactivation", "older_younger", "pair_relation", "protocol_constants", "relation_of", "rows_sha256", "same_frame_pairs",
+    "seal_rows", "shared_exclusions", "shared_ids", "split_partitions", "two_means_seeded", "validate_protocol", "verify_chain",
 ]

@@ -12,7 +12,10 @@ and never adds, drops or reorders a candidate.  ``labels`` are the frozen teache
 - ``recall_miss`` (P2-02 oracle needs, P2-03b-P item 6): a conflated record (two or more in-scope instances) with no
   split-type candidate; and a lineage of an instance held as the strict majority of two or more records (the
   ``p2_02_oracle.merge_groups`` lineages other than the canonical) with no merge-type candidate pairing it with another
-  lineage of that instance.  Counted per candidate-type set (B1: split and merge; all four types).
+  lineage of that instance.  Counted per candidate-type set (B1: split and merge; all four types).  A conflated record
+  that shares an evidence key with another entity gets no split-type candidate by construction; such misses are
+  listed as their own cause, ``split_recall_miss_excluded_shared_key``, beside ``split_recall_miss_no_candidate``
+  (review of 2026-12-07, item 7).
 
 Example.  Record r holds mug, mug, mug, bowl, bowl (in-scope majority mug, 3 fragments in place).  Partition
 {mug, mug, mug} | {bowl, bowl}: 5 in place, gain 2, positive.  Partition {mug, bowl} | {mug, mug, bowl}: 2 in place
@@ -91,13 +94,15 @@ def label_rows(rows: Sequence[Mapping[str, Any]], memory: Mapping[str, Any], lab
 
 
 def recall_miss(rows: Sequence[Mapping[str, Any]], labels_by_id: Mapping[str, Mapping[str, Any]],
-                ledger: errors.IdentityLedger, *, closed: Iterable[str]) -> dict[str, Any]:
+                ledger: errors.IdentityLedger, *, closed: Iterable[str], shared: Iterable[str] = ()) -> dict[str, Any]:
     """Repairs the P2-02 oracle would make at this tick that no candidate offers (see the module docstring).
 
     ``offered_positive`` also asks for a positive candidate.  The ledger must be at the tick the rows were generated.
+    ``shared`` are the records sharing an evidence key (``p2_03b_candidates.shared_ids``).
     """
 
     shut = {str(c) for c in closed}
+    sharing = {str(r) for r in shared}
     out: dict[str, Any] = {}
     for name, types in (("B1", cands.B1_TYPES), ("all", cands.TYPES)):
         chosen = [r for r in rows if r["type"] in types]
@@ -122,6 +127,9 @@ def recall_miss(rows: Sequence[Mapping[str, Any]], labels_by_id: Mapping[str, Ma
             "merge_needed": needed, "merge_offered": offered, "merge_offered_positive": offered_positive,
         }
         out[name]["split_recall_miss"] = out[name]["split_needed"] - out[name]["split_offered"]
+        excluded = sum(1 for rid in conflated if rid not in split_on and rid in sharing)
+        out[name]["split_recall_miss_excluded_shared_key"] = excluded
+        out[name]["split_recall_miss_no_candidate"] = out[name]["split_recall_miss"] - excluded
         out[name]["merge_recall_miss"] = needed - offered
     return out
 
