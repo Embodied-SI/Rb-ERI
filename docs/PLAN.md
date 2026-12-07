@@ -808,8 +808,8 @@ P2-03a-2 to P2-03a-6 and P2-03b-2M do not run and P2-03b uses the frozen memory;
 #### P2-S4 Test set and paper (not authorized)
 
 The second-paper test set from unused ProcTHOR-10K houses (D-225-P3, planned) and the paper. Composition (surface
-grouping, layering, part composition) is P2-04, designed after P2-03 (user: 「等 P2-03 后再说」); its inputs are
-recorded in Section 10.1 together with P2-02 SAM 2.1 readings and P2-02f.
+grouping, layering, part composition) is P2-04: its design inputs are in Section 10.1 and its protocol, approved on
+2026-12-07 and planned as a third paper, in Section 10.2 (DECISIONS P2-04-P).
 
 ### 10.1 P2-04 design inputs (planned, not authorized)
 
