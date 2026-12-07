@@ -4425,3 +4425,31 @@ opened once after P2-03a and P2-03b are frozen.
 - **Effects.** No threshold, label, split, recipe or budget changes. Item 9 adds HC-S candidates only for
   reactivations on a repair tick; items 6, 7, 16 and 21 change reported quantities and stop conditions. The changes
   are committed on `claude/p2-03b-0` with tests and reviewed as a diff before the branch is merged (D-059).
+
+### P2-03a-P small-only entity breakdown (approved by the user, 2026-12-07)
+
+- **Request.** On the pilot reading (LOG-324) the user asked whether the extra MS-P entities are pieces of textures or
+  of objects; the answer so far was an inference from the means (node precision −0.065, 524 small-only entities of
+  which 379 dormant). The user, 2026-12-07: 「分解一下」.
+- **Stage.** Outside the P2 chain: an input to P2-04 (PLAN Section 10.1) and to the stated limitation of the second
+  paper. Descriptive; it changes no P2-03b item, threshold or rule, and reopens no P2-03a decision.
+- **Data.** The 20 evaluation episodes of the pilot (P2-dev 41 to 60, seed 7), arms MS-P and F-P. The pilot audits
+  kept only the final-memory digest, so each frozen-scope pilot audit is replayed from its own job spec (only `out`,
+  `job_id` and `our_commit` change); the replay must reproduce the pilot's `final_memory_digest`, else the job fails.
+  The replay keeps the final memory, the evaluator's fragment labels, the fragments below 196 px and each object's
+  largest private region. No validation or test file is read.
+- **Definitions.** Label counts of an entity: labels of its evidence that name an in-scope object
+  (`p2_02_errors.in_scope_instance`); majority: their strict majority (the first paper's entity identity rule).
+  Small-only: every evidence fragment below 196 px. Large record of X: an entity with majority X holding a fragment of
+  196 px or more. Classes of a small-only entity, exclusive and in this order: `no_label`; `structural` (labels, none
+  in scope); `mixed` (no strict majority); `duplicate_of_large` (another entity is a large record of its majority X);
+  `duplicate_of_small` (other entities of X, all small-only); `sole_below_floor` (no other entity of X; X never reaches
+  196 px in the run); `sole_above_floor` (no other entity of X; X reaches 196 px).
+- **Reported.** Class counts by end state, majority type, the largest region of X (bins 64 to 127, 128 to 195, 196 or
+  more), evidence count; impure entities per class; for MS-P `sole_above_floor`, whether F-P holds a record of the
+  object; intruders (in-scope labelled fragments of an entity with majority X whose label is not X) by fragment size,
+  for both arms. No threshold.
+- **Code and compute.** New files only (`src/identity_revision/p2_03p_breakdown.py`, `ops/p2/p2_03p_breakdown.py`,
+  `ops/p2/p2_03p_breakdown_job.py`, `tests/test_p2_03p_breakdown.py`), reviewed by the user before any run (D-059).
+  40 replays of about 2 to 3 CPU-minutes each on the pilot host (westb), after its P2-03b side-file run; the export
+  `results/p2_03p_breakdown_<commit>.json`.
