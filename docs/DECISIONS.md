@@ -5098,6 +5098,12 @@ review (D-059) and every run still need their own go.
   Estimate, not measured: 2 to 3 CPU-hours, peak about 0.7 to 1.0 GiB per job.
 - **Effects.** Descriptive, on P2-dev only. No P2-03b code, threshold or job changes until the (a)/(b) ruling; the
   SAM 2.1 ceilings wait.
+- **Reading and ruling (2026-12-07; LOG-329).** The house rule is met in 58 of 58 P2-dev houses (1,078 of 10,214
+  `carrier` object pairs alive at the end with cosine ≥ 0.6; `reborn` could fire on 40). The user, on the approval
+  sentence 「同帧重复记录取 (a)：P2-03b 不改，问题交给 P2-04 GROUP；westc 解除暂停，跑 SAM 2.1 的 ceilings（只跑 T-B1）」:
+  「Yes, take (a)」. P2-03b is unchanged; co-visible duplicate records are a P2-04 problem (records holding several
+  same-frame pieces, GROUP). The westc hold is lifted: `ceilings --part hc` runs SAM 2.1 T-B1 only (no HC cell is
+  carried, ruling of 2026-12-07 on HC); `checks --part hc` does not run.
 
 ## D-224-REV: Validation diagnostics for the review of the SCI draft (proposed 2026-12-07; append-only section)
 
