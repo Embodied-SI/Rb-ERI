@@ -30,8 +30,9 @@ Mechanism checks (item 11):
   positives of each head coming from at least 15 training houses;
 - imitation sufficiency: a head of the same recipe fitted to the rule arm's acceptance (``p2_03b_arms.decide("rule",
   ...)``, a per-row function of the sealed row) reaches class-balanced agreement >= 0.99 on the training houses
-  (0.95 to 0.99 partial; below 0.95 a ruling).  When the rule accepts every row of a head (the B1 heads: the rule
-  accepts every split and merge candidate) the target has one class and the status is ``single_class``.
+  (0.95 to 0.99 partial; below 0.95 a ruling).  When the rule accepts (or refuses) every row of a head (the B1 heads:
+  the rule accepts every split and merge candidate) the target has one class: the status is ``not_applicable`` with
+  the reason, neither a pass nor a failure, and triggers no ruling (review of 2026-12-07, item 6).
 """
 
 from __future__ import annotations
@@ -85,7 +86,7 @@ def recipe() -> dict[str, Any]:
             "accept_probability": arms.ACCEPT_PROBABILITY,
             "coverage": {"positives_per_head": COVERAGE_POSITIVES_PER_HEAD, "hc_positives": COVERAGE_HC_POSITIVES,
                          "training_houses": COVERAGE_TRAINING_HOUSES},
-            "imitation": {"pass": IMITATION_PASS, "partial": IMITATION_PARTIAL}}
+            "imitation": {"pass": IMITATION_PASS, "partial": IMITATION_PARTIAL, "one_class": IMITATION_ONE_CLASS}}
 
 
 def validate_protocol(protocol: Mapping[str, Any]) -> None:
@@ -393,9 +394,14 @@ def class_balanced_agreement(predicted: Sequence[bool], wanted: Sequence[bool]) 
     return sum(rates) / len(rates)
 
 
+IMITATION_ONE_CLASS = ("not_applicable: the rule arm accepts (or refuses) every row of the head (the B1 heads); neither a "
+                       "pass nor a failure, no ruling (review of 2026-12-07, item 6); below the partial bound on any "
+                       "other head the train step stops with exit 3 for a ruling")
+
+
 def imitation_status(agreement: float | None) -> str:
     if agreement is None:
-        return "single_class"
+        return "not_applicable"
     if agreement >= IMITATION_PASS:
         return "pass"
     return "partial" if agreement >= IMITATION_PARTIAL else "ruling"
@@ -411,7 +417,9 @@ def imitation(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequence
         accepted = int(rows["y"].sum())
         entry: dict[str, Any] = {"rows": int(rows["y"].shape[0]), "rule_accepted": accepted}
         if accepted in (0, rows["y"].shape[0]):
-            entry.update({"agreement": None, "status": "single_class"})
+            which = "accepts" if accepted else "refuses"
+            entry.update({"agreement": None, "status": "not_applicable",
+                          "reason": f"the rule arm {which} every {head} row of the {head_set} set: the target has one class"})
         else:
             payload = train_head(train_groups, select_groups, head_set=head_set, head=head, seed=seed, target="rule",
                                  epochs=epochs)
@@ -421,8 +429,8 @@ def imitation(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequence
             entry.update({"agreement": agreement, "status": imitation_status(agreement), "best_epoch": payload["best_epoch"]})
         report["heads"][head] = entry
     statuses = [entry["status"] for entry in report["heads"].values()]
-    order = ("ruling", "partial", "pass", "single_class")
-    report["status"] = next((s for s in order if s in statuses), "single_class")
+    order = ("ruling", "partial", "pass", "not_applicable")
+    report["status"] = next((s for s in order if s in statuses), "not_applicable")
     return report
 
 

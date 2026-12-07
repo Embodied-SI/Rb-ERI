@@ -516,9 +516,12 @@ def cmd_train(args: argparse.Namespace) -> int:
         train, select = heads.split_groups(r0, train_houses=houses["training"], select_houses=houses["selection"])
         receipt["coverage"] = {s: heads.coverage(train, s) for s in sets}
         receipt["imitation"] = {s: heads.imitation(train, select, head_set=s, seed=DEV_SEED) for s in sets}
-        if any(c["status"] != "pass" for c in receipt["coverage"].values()) and not args.accept_checks:
+        failed = [f"coverage {s}" for s, c in receipt["coverage"].items() if c["status"] != "pass"]
+        # imitation: below 0.95 a ruling; partial is reported; not_applicable (one-class target) is neither
+        failed += [f"imitation {s}" for s, c in receipt["imitation"].items() if c["status"] == "ruling"]
+        if failed and not args.accept_checks:
             common.write_json(step_path(Path(args.out), f"checks_train_{front}"), receipt)
-            say("coverage below the registered floor: a ruling is needed (rerun with --accept-checks once ruled)")
+            say(f"{', '.join(failed)} failed: a ruling is needed (rerun with --accept-checks once ruled)")
             return 3
         tasks = [{"head_set": s, "seed": DEV_SEED, "train": train, "select": select,
                   "path": str(heads_path(args, front, "t0", s, DEV_SEED))} for s in sets]

@@ -100,7 +100,8 @@
     },
     "imitation": {
       "pass": 0.99,
-      "partial": 0.95
+      "partial": 0.95,
+      "one_class": "not_applicable: the rule arm accepts (or refuses) every row of the head (the B1 heads); neither a pass nor a failure, no ruling (review of 2026-12-07, item 6); below the partial bound on any other head the train step stops with exit 3 for a ruling"
     }
   },
   "side": {

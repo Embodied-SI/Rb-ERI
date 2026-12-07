@@ -157,11 +157,12 @@ class Checks(unittest.TestCase):
         self.assertEqual(report["status"], "ruling")
         self.assertNotIn("hc_positives", heads.coverage(groups, "B1"))
 
-    def test_imitation_is_single_class_for_b1_and_learns_the_hc_m_rank(self) -> None:
+    def test_imitation_is_not_applicable_for_b1_and_learns_the_hc_m_rank(self) -> None:
         houses = [f"t{n}" for n in range(3)]
         b1 = separable_groups(houses)
         report = heads.imitation(b1, [], head_set="B1", epochs=2)
-        self.assertEqual(report["status"], "single_class")
+        self.assertEqual(report["status"], "not_applicable")
+        self.assertIn("accepts every split row", report["heads"]["split"]["reason"])
         hc = []
         for house in houses:
             for tick in range(6):
@@ -169,7 +170,7 @@ class Checks(unittest.TestCase):
                 rows += [row(f"{house}|{tick}|s{n}", "split", signal=0.5) for n in range(2)]
                 hc.append(group(house, tick * 10, rows, set()))
         report = heads.imitation(hc, [], head_set="HC", epochs=20)
-        self.assertEqual(report["heads"]["split"]["status"], "single_class")
+        self.assertEqual(report["heads"]["split"]["status"], "not_applicable")
         self.assertEqual(report["heads"]["merge"]["rule_accepted"], 36)
         self.assertEqual(report["heads"]["merge"]["status"], "pass")
         self.assertEqual(report["status"], "pass")
@@ -180,6 +181,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(heads.imitation_status(0.995), "pass")
         self.assertEqual(heads.imitation_status(0.96), "partial")
         self.assertEqual(heads.imitation_status(0.9), "ruling")
+        self.assertEqual(heads.imitation_status(None), "not_applicable")
 
 
 class Protocol(unittest.TestCase):
