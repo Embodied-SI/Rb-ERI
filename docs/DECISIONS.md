@@ -5164,3 +5164,12 @@ review (D-059) and every run still need their own go.
   `results/vsmt_lean_review_idc_paths_<commit>.json` and `results/vsmt_lean_review_runtime_<commit>.json`.
 - **Effects.** Descriptive validation readings for the SCI draft. If C1 or C3 fails, the paper keeps the current
   sentence that the failure cannot be traced and reports no runtime figure from this run.
+- **Approved (2026-12-07).** The user approved the protocol and the code (button reply "Approve, run after P2");
+  the code was merged into `main` at `70205bf`. Execution rules fixed with the approval:
+  1. Part A starts on westc when the P2 jobs running there have exited and the inputs are fetched; `plan` (REV-1)
+     must list no problem.
+  2. `paths` (REV-3) starts after a passed `trial` (REV-2) whose predicted CPU-hours are at most 400; a failed C1 in
+     the trial or a larger prediction stops the run for the user.
+  3. Part B runs only on an idle host (the one-minute load rule), before or after part A, never beside it.
+  4. Each step is started and watched from the session; engineering failures are fixed and resumed without asking,
+     and any change to a registered value waits for the user.
