@@ -1,0 +1,4273 @@
+{
+ "step": "P2-02i instance",
+ "code": {
+  "commit": "a837cd79969c5e7cd5dae2c03ba6ae55efb5cc2e",
+  "dirty": false
+ },
+ "written_utc": "2026-12-07T05:44:30Z",
+ "episodes": 60,
+ "hc": {
+  "events": 91,
+  "houses": 39,
+  "event_status": {
+   "no_repair_tick": 3,
+   "no_young_holder": 47,
+   "young_holder": 41
+  },
+  "rule": {
+   "baseline": {
+    "cell": "FP-R0",
+    "tau": 0.6,
+    "events": 91,
+    "recall": 5,
+    "fa_cross": 5,
+    "fa_same": 1,
+    "fa_structural": 0,
+    "rank1": 67,
+    "shares": {
+     "recall": 0.054945054945054944,
+     "fa_cross": 0.054945054945054944,
+     "fa_same": 0.01098901098901099,
+     "fa_structural": 0.0,
+     "rank1": 0.7362637362637363
+    }
+   },
+   "minimum_gain": 0.1,
+   "cells": {
+    "FP-R1": {
+     "tau_star": 0.65,
+     "events": 91,
+     "recall": 5,
+     "fa_cross": 2,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 66,
+     "shares": {
+      "recall": 0.054945054945054944,
+      "fa_cross": 0.02197802197802198,
+      "fa_same": 0.01098901098901099,
+      "fa_structural": 0.0,
+      "rank1": 0.7252747252747253
+     },
+     "recall_gain": {
+      "point": 0.0,
+      "lower_bound_one_sided": -0.034482758620689655,
+      "upper_bound_one_sided": 0.034883720930232565
+     },
+     "cell_recall": {
+      "point": 0.054945054945054944,
+      "lower_bound_one_sided": 0.021739130434782608,
+      "upper_bound_one_sided": 0.09375
+     },
+     "baseline_recall": {
+      "point": 0.054945054945054944,
+      "lower_bound_one_sided": 0.021739130434782608,
+      "upper_bound_one_sided": 0.09278350515463918
+     },
+     "houses": 39,
+     "carried": false
+    },
+    "FP-R2": {
+     "tau_star": 0.65,
+     "events": 91,
+     "recall": 4,
+     "fa_cross": 2,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 64,
+     "shares": {
+      "recall": 0.04395604395604396,
+      "fa_cross": 0.02197802197802198,
+      "fa_same": 0.0,
+      "fa_structural": 0.0,
+      "rank1": 0.7032967032967034
+     },
+     "recall_gain": {
+      "point": -0.01098901098901099,
+      "lower_bound_one_sided": -0.044444444444444446,
+      "upper_bound_one_sided": 0.020408163265306117
+     },
+     "cell_recall": {
+      "point": 0.04395604395604396,
+      "lower_bound_one_sided": 0.011627906976744186,
+      "upper_bound_one_sided": 0.07692307692307693
+     },
+     "baseline_recall": {
+      "point": 0.054945054945054944,
+      "lower_bound_one_sided": 0.021739130434782608,
+      "upper_bound_one_sided": 0.09278350515463918
+     },
+     "houses": 39,
+     "carried": false
+    },
+    "CP-R0": {
+     "tau_star": 0.6,
+     "events": 91,
+     "recall": 11,
+     "fa_cross": 2,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 66,
+     "shares": {
+      "recall": 0.12087912087912088,
+      "fa_cross": 0.02197802197802198,
+      "fa_same": 0.02197802197802198,
+      "fa_structural": 0.0,
+      "rank1": 0.7252747252747253
+     },
+     "recall_gain": {
+      "point": 0.06593406593406594,
+      "lower_bound_one_sided": 0.027777777777777776,
+      "upper_bound_one_sided": 0.10891089108910891
+     },
+     "cell_recall": {
+      "point": 0.12087912087912088,
+      "lower_bound_one_sided": 0.0684931506849315,
+      "upper_bound_one_sided": 0.1782178217821782
+     },
+     "baseline_recall": {
+      "point": 0.054945054945054944,
+      "lower_bound_one_sided": 0.021739130434782608,
+      "upper_bound_one_sided": 0.09278350515463918
+     },
+     "houses": 39,
+     "carried": false
+    },
+    "CP-R1": {
+     "tau_star": 0.55,
+     "events": 91,
+     "recall": 12,
+     "fa_cross": 5,
+     "fa_same": 4,
+     "fa_structural": 0,
+     "rank1": 67,
+     "shares": {
+      "recall": 0.13186813186813187,
+      "fa_cross": 0.054945054945054944,
+      "fa_same": 0.04395604395604396,
+      "fa_structural": 0.0,
+      "rank1": 0.7362637362637363
+     },
+     "recall_gain": {
+      "point": 0.07692307692307693,
+      "lower_bound_one_sided": 0.027777777777777776,
+      "upper_bound_one_sided": 0.13043478260869568
+     },
+     "cell_recall": {
+      "point": 0.13186813186813187,
+      "lower_bound_one_sided": 0.07766990291262135,
+      "upper_bound_one_sided": 0.19230769230769232
+     },
+     "baseline_recall": {
+      "point": 0.054945054945054944,
+      "lower_bound_one_sided": 0.021739130434782608,
+      "upper_bound_one_sided": 0.09278350515463918
+     },
+     "houses": 39,
+     "carried": false
+    },
+    "CP-R2": {
+     "tau_star": 0.6,
+     "events": 91,
+     "recall": 9,
+     "fa_cross": 3,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 65,
+     "shares": {
+      "recall": 0.0989010989010989,
+      "fa_cross": 0.03296703296703297,
+      "fa_same": 0.01098901098901099,
+      "fa_structural": 0.0,
+      "rank1": 0.7142857142857143
+     },
+     "recall_gain": {
+      "point": 0.04395604395604396,
+      "lower_bound_one_sided": 0.0,
+      "upper_bound_one_sided": 0.08888888888888888
+     },
+     "cell_recall": {
+      "point": 0.0989010989010989,
+      "lower_bound_one_sided": 0.04878048780487805,
+      "upper_bound_one_sided": 0.15463917525773196
+     },
+     "baseline_recall": {
+      "point": 0.054945054945054944,
+      "lower_bound_one_sided": 0.021739130434782608,
+      "upper_bound_one_sided": 0.09278350515463918
+     },
+     "houses": 39,
+     "carried": false
+    }
+   },
+   "carried": [],
+   "tau_star": {}
+  },
+  "grid": {
+   "FP-R0": [
+    {
+     "tau": 0.4,
+     "events": 91,
+     "recall": 15,
+     "fa_cross": 16,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.45,
+     "events": 91,
+     "recall": 14,
+     "fa_cross": 16,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.5,
+     "events": 91,
+     "recall": 11,
+     "fa_cross": 13,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.55,
+     "events": 91,
+     "recall": 7,
+     "fa_cross": 9,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.6,
+     "events": 91,
+     "recall": 5,
+     "fa_cross": 5,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.65,
+     "events": 91,
+     "recall": 3,
+     "fa_cross": 3,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.7,
+     "events": 91,
+     "recall": 1,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.75,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.8,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.85,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.9,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 67
+    }
+   ],
+   "FP-R1": [
+    {
+     "tau": 0.4,
+     "events": 91,
+     "recall": 15,
+     "fa_cross": 17,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.45,
+     "events": 91,
+     "recall": 13,
+     "fa_cross": 16,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.5,
+     "events": 91,
+     "recall": 13,
+     "fa_cross": 13,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.55,
+     "events": 91,
+     "recall": 11,
+     "fa_cross": 10,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.6,
+     "events": 91,
+     "recall": 8,
+     "fa_cross": 7,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.65,
+     "events": 91,
+     "recall": 5,
+     "fa_cross": 2,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.7,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.75,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.8,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.85,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.9,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 66
+    }
+   ],
+   "FP-R2": [
+    {
+     "tau": 0.4,
+     "events": 91,
+     "recall": 14,
+     "fa_cross": 21,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 64
+    },
+    {
+     "tau": 0.45,
+     "events": 91,
+     "recall": 14,
+     "fa_cross": 18,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 64
+    },
+    {
+     "tau": 0.5,
+     "events": 91,
+     "recall": 12,
+     "fa_cross": 14,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 64
+    },
+    {
+     "tau": 0.55,
+     "events": 91,
+     "recall": 9,
+     "fa_cross": 11,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 64
+    },
+    {
+     "tau": 0.6,
+     "events": 91,
+     "recall": 8,
+     "fa_cross": 6,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 64
+    },
+    {
+     "tau": 0.65,
+     "events": 91,
+     "recall": 4,
+     "fa_cross": 2,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 64
+    },
+    {
+     "tau": 0.7,
+     "events": 91,
+     "recall": 2,
+     "fa_cross": 1,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 64
+    },
+    {
+     "tau": 0.75,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 64
+    },
+    {
+     "tau": 0.8,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 64
+    },
+    {
+     "tau": 0.85,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 64
+    },
+    {
+     "tau": 0.9,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 64
+    }
+   ],
+   "CP-R0": [
+    {
+     "tau": 0.4,
+     "events": 91,
+     "recall": 15,
+     "fa_cross": 18,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.45,
+     "events": 91,
+     "recall": 15,
+     "fa_cross": 17,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.5,
+     "events": 91,
+     "recall": 14,
+     "fa_cross": 14,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.55,
+     "events": 91,
+     "recall": 12,
+     "fa_cross": 7,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.6,
+     "events": 91,
+     "recall": 11,
+     "fa_cross": 2,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.65,
+     "events": 91,
+     "recall": 8,
+     "fa_cross": 2,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.7,
+     "events": 91,
+     "recall": 7,
+     "fa_cross": 0,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.75,
+     "events": 91,
+     "recall": 2,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.8,
+     "events": 91,
+     "recall": 2,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.85,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 66
+    },
+    {
+     "tau": 0.9,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 66
+    }
+   ],
+   "CP-R1": [
+    {
+     "tau": 0.4,
+     "events": 91,
+     "recall": 16,
+     "fa_cross": 16,
+     "fa_same": 5,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.45,
+     "events": 91,
+     "recall": 15,
+     "fa_cross": 15,
+     "fa_same": 5,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.5,
+     "events": 91,
+     "recall": 15,
+     "fa_cross": 14,
+     "fa_same": 5,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.55,
+     "events": 91,
+     "recall": 12,
+     "fa_cross": 5,
+     "fa_same": 4,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.6,
+     "events": 91,
+     "recall": 11,
+     "fa_cross": 2,
+     "fa_same": 4,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.65,
+     "events": 91,
+     "recall": 10,
+     "fa_cross": 0,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.7,
+     "events": 91,
+     "recall": 7,
+     "fa_cross": 0,
+     "fa_same": 2,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.75,
+     "events": 91,
+     "recall": 4,
+     "fa_cross": 0,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.8,
+     "events": 91,
+     "recall": 2,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.85,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 67
+    },
+    {
+     "tau": 0.9,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 67
+    }
+   ],
+   "CP-R2": [
+    {
+     "tau": 0.4,
+     "events": 91,
+     "recall": 13,
+     "fa_cross": 21,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 65
+    },
+    {
+     "tau": 0.45,
+     "events": 91,
+     "recall": 13,
+     "fa_cross": 19,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 65
+    },
+    {
+     "tau": 0.5,
+     "events": 91,
+     "recall": 12,
+     "fa_cross": 16,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 65
+    },
+    {
+     "tau": 0.55,
+     "events": 91,
+     "recall": 9,
+     "fa_cross": 7,
+     "fa_same": 3,
+     "fa_structural": 0,
+     "rank1": 65
+    },
+    {
+     "tau": 0.6,
+     "events": 91,
+     "recall": 9,
+     "fa_cross": 3,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 65
+    },
+    {
+     "tau": 0.65,
+     "events": 91,
+     "recall": 8,
+     "fa_cross": 0,
+     "fa_same": 1,
+     "fa_structural": 0,
+     "rank1": 65
+    },
+    {
+     "tau": 0.7,
+     "events": 91,
+     "recall": 8,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 65
+    },
+    {
+     "tau": 0.75,
+     "events": 91,
+     "recall": 4,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 65
+    },
+    {
+     "tau": 0.8,
+     "events": 91,
+     "recall": 2,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 65
+    },
+    {
+     "tau": 0.85,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 65
+    },
+    {
+     "tau": 0.9,
+     "events": 91,
+     "recall": 0,
+     "fa_cross": 0,
+     "fa_same": 0,
+     "fa_structural": 0,
+     "rank1": 65
+    }
+   ]
+  },
+  "views": {
+   "targets": {
+    "FP-R0@0.6": {
+     "cell": "FP-R0",
+     "tau": 0.6
+    }
+   },
+   "views_held": {
+    "1": {
+     "events": 8,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 0,
+       "fa_cross": 2,
+       "fa_same": 0,
+       "recall_share": 0.0,
+       "fa_cross_share": 0.25,
+       "fa_same_share": 0.0
+      }
+     }
+    },
+    "2-3": {
+     "events": 26,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 3,
+       "fa_cross": 3,
+       "fa_same": 1,
+       "recall_share": 0.11538461538461539,
+       "fa_cross_share": 0.11538461538461539,
+       "fa_same_share": 0.038461538461538464
+      }
+     }
+    },
+    "4-6": {
+     "events": 7,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 2,
+       "fa_cross": 0,
+       "fa_same": 0,
+       "recall_share": 0.2857142857142857,
+       "fa_cross_share": 0.0,
+       "fa_same_share": 0.0
+      }
+     }
+    },
+    "7-11": {
+     "events": 0,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 0,
+       "fa_cross": 0,
+       "fa_same": 0,
+       "recall_share": null,
+       "fa_cross_share": null,
+       "fa_same_share": null
+      }
+     }
+    },
+    "other": {
+     "events": 0,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 0,
+       "fa_cross": 0,
+       "fa_same": 0,
+       "recall_share": null,
+       "fa_cross_share": null,
+       "fa_same_share": null
+      }
+     }
+    },
+    "none": {
+     "events": 50,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 0,
+       "fa_cross": 0,
+       "fa_same": 0,
+       "recall_share": 0.0,
+       "fa_cross_share": 0.0,
+       "fa_same_share": 0.0
+      }
+     }
+    }
+   },
+   "frames_elapsed": {
+    "1": {
+     "events": 0,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 0,
+       "fa_cross": 0,
+       "fa_same": 0,
+       "recall_share": null,
+       "fa_cross_share": null,
+       "fa_same_share": null
+      }
+     }
+    },
+    "2-3": {
+     "events": 12,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 1,
+       "fa_cross": 2,
+       "fa_same": 1,
+       "recall_share": 0.08333333333333333,
+       "fa_cross_share": 0.16666666666666666,
+       "fa_same_share": 0.08333333333333333
+      }
+     }
+    },
+    "4-6": {
+     "events": 9,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 2,
+       "fa_cross": 2,
+       "fa_same": 0,
+       "recall_share": 0.2222222222222222,
+       "fa_cross_share": 0.2222222222222222,
+       "fa_same_share": 0.0
+      }
+     }
+    },
+    "7-11": {
+     "events": 20,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 2,
+       "fa_cross": 1,
+       "fa_same": 0,
+       "recall_share": 0.1,
+       "fa_cross_share": 0.05,
+       "fa_same_share": 0.0
+      }
+     }
+    },
+    "other": {
+     "events": 0,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 0,
+       "fa_cross": 0,
+       "fa_same": 0,
+       "recall_share": null,
+       "fa_cross_share": null,
+       "fa_same_share": null
+      }
+     }
+    },
+    "none": {
+     "events": 50,
+     "cells": {
+      "FP-R0@0.6": {
+       "recall": 0,
+       "fa_cross": 0,
+       "fa_same": 0,
+       "recall_share": 0.0,
+       "fa_cross_share": 0.0,
+       "fa_same_share": 0.0
+      }
+     }
+    }
+   }
+  }
+ },
+ "decision": {
+  "front_end": "instance",
+  "decision": "ruling",
+  "cell": null,
+  "tau_star": null,
+  "reason": "CP-R1 is not carried",
+  "carried": []
+ },
+ "pairs": {
+  "frame": {
+   "nested": {
+    "same_instance": 0,
+    "different_instances": 0,
+    "ambiguous": 0
+   },
+   "overlapping": {
+    "same_instance": 0,
+    "different_instances": 0,
+    "ambiguous": 0
+   },
+   "touching": {
+    "same_instance": 0,
+    "different_instances": 1192253,
+    "ambiguous": 0
+   },
+   "apart": {
+    "same_instance": 0,
+    "different_instances": 2338903,
+    "ambiguous": 0
+   }
+  },
+  "record": {
+   "nested": {
+    "same_instance": 0,
+    "different_instances": 0,
+    "ambiguous": 0
+   },
+   "overlapping": {
+    "same_instance": 0,
+    "different_instances": 0,
+    "ambiguous": 0
+   },
+   "touching": {
+    "same_instance": 0,
+    "different_instances": 35113,
+    "ambiguous": 0
+   },
+   "apart": {
+    "same_instance": 0,
+    "different_instances": 24733,
+    "ambiguous": 0
+   }
+  }
+ },
+ "s1": {
+  "same_instance_pairs": 0,
+  "different_instance_pairs": 59846,
+  "excluded_same_share": null,
+  "kept_different_share": 0.41327741202419543,
+  "s1_mode": "all_pairs",
+  "stands": false,
+  "gating": false
+ },
+ "events": [
+  {
+   "episode_id": "procthor10k-0.1.2-train-00086",
+   "object": "Laptop|surface|7|46",
+   "tick": 494,
+   "reappearance_key": "988eb24de53c8deac16e7f14c3998a9be523355007b91eeb4c35e85167556993|fragment:0010",
+   "type": "Laptop",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 500,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 500,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00086",
+   "object": "Statue|surface|4|10",
+   "tick": 553,
+   "reappearance_key": "8ec63333352288088a821cb4dc53aed4e20f09d045e08cc1875aecb13091dba8|fragment:0000",
+   "type": "Statue",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 560,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 560,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00086",
+   "object": "Book|surface|4|12",
+   "tick": 621,
+   "reappearance_key": "38374e0dd67f703b791bdb01c2fe82ff6205523f868d356e2f25fe3a88cb2676|fragment:0009",
+   "type": "Book",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 630,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 630,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00086",
+   "object": "Vase|surface|4|8",
+   "tick": 621,
+   "reappearance_key": "38374e0dd67f703b791bdb01c2fe82ff6205523f868d356e2f25fe3a88cb2676|fragment:0001",
+   "type": "Vase",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 630,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 630,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00118",
+   "object": "Pillow|8|0|1",
+   "tick": 680,
+   "reappearance_key": "154698d152c371b3dada6705ec98f8fd0d78b8426ed0c43082384ca510c0a59e|fragment:0000",
+   "type": "Pillow",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 690,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 680,
+     "young_holder": null,
+     "top": {}
+    },
+    {
+     "tick": 690,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00343",
+   "object": "Bowl|surface|6|25",
+   "tick": 1043,
+   "reappearance_key": "5b4758bfcc1ab8f85c7db20f22e235f97e7bcbde9ccbe6219a18ba0686527a0d|fragment:0004",
+   "type": "Bowl",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1050,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1050,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00343",
+   "object": "Box|surface|7|33",
+   "tick": 1286,
+   "reappearance_key": "6daf02e54efdaa6eae6ab5967f63060633f9cceb7e9dceff67026dff33589846|fragment:0002",
+   "type": "Box",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1290,
+    "holder": "entity:75723a4cb5b01358",
+    "views_held": 4,
+    "frames_elapsed": 5
+   },
+   "trace": [
+    {
+     "tick": 1290,
+     "young_holder": "entity:75723a4cb5b01358",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:3f1c8e59b7f4f9e8",
+       "score": 0.443421,
+       "class": "same_type"
+      },
+      "FP-R1": {
+       "partner": "entity:3f1c8e59b7f4f9e8",
+       "score": 0.476371,
+       "class": "same_type"
+      },
+      "FP-R2": {
+       "partner": "entity:f3cb62d9fb451557",
+       "score": 0.516306,
+       "class": "same_type"
+      },
+      "CP-R0": {
+       "partner": "entity:8f60fb31680daf36",
+       "score": 0.555872,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:8f60fb31680daf36",
+       "score": 0.65099,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:8f60fb31680daf36",
+       "score": 0.628772,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00343",
+   "object": "Mug|surface|6|23",
+   "tick": 1452,
+   "reappearance_key": "ca57a826eca65f4561448e62e465a2ee54e73c0a60e5808256fd7e45c0696105|fragment:0003",
+   "type": "Mug",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1460,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1460,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00536",
+   "object": "SprayBottle|surface|5|2",
+   "tick": 504,
+   "reappearance_key": "7f4092c63914fb652301ab4b7546efdbabb2c488cb4c5efbdf42f6e640053bb5|fragment:0006",
+   "type": "SprayBottle",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 510,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 510,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00536",
+   "object": "Laptop|surface|9|16",
+   "tick": 594,
+   "reappearance_key": "a1af7dd6202c2e2e776c9f2dd6094b04856b859e6e9356b9a59a203afdf5b30c|fragment:0012",
+   "type": "Laptop",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 600,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 600,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00536",
+   "object": "Statue|surface|4|0",
+   "tick": 672,
+   "reappearance_key": "dfa8533ba9b27a893d2461d55865cce509e4ce56dece9fdf253362d86f345d46|fragment:0000",
+   "type": "Statue",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 680,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 680,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00624",
+   "object": "RemoteControl|surface|4|8",
+   "tick": 1057,
+   "reappearance_key": "33c2e50941e2fe766fa244fe5f7d8ce0ec78e1e3ee948abb09b6eb45b962bda3|fragment:0000",
+   "type": "RemoteControl",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1060,
+    "holder": "entity:e421eb642ffd1afa",
+    "views_held": 2,
+    "frames_elapsed": 4
+   },
+   "trace": [
+    {
+     "tick": 1060,
+     "young_holder": "entity:e421eb642ffd1afa",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:c2ba2918b83fc31f",
+       "score": 0.454656,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:c2ba2918b83fc31f",
+       "score": 0.55079,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:c2ba2918b83fc31f",
+       "score": 0.521933,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:c2ba2918b83fc31f",
+       "score": 0.45747,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:c2ba2918b83fc31f",
+       "score": 0.512117,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:c2ba2918b83fc31f",
+       "score": 0.470405,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00624",
+   "object": "Bottle|surface|8|26",
+   "tick": 1083,
+   "reappearance_key": "95674c824d3f8a6af0e887760507e205729db9b5ad66667c197f07da89638fad|fragment:0004",
+   "type": "Bottle",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1090,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1090,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00749",
+   "object": "Book|surface|4|2",
+   "tick": 1104,
+   "reappearance_key": "c3ef17a53347e2a28305993cdb3f1320cfb3a55c4b1af1fc7d3bdb7ba7665779|fragment:0002",
+   "type": "Book",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1110,
+    "holder": "entity:a90ba27698b25d95",
+    "views_held": 3,
+    "frames_elapsed": 7
+   },
+   "trace": [
+    {
+     "tick": 1110,
+     "young_holder": "entity:a90ba27698b25d95",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:15348d70b1921e94",
+       "score": 0.545738,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:15348d70b1921e94",
+       "score": 0.558603,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:15348d70b1921e94",
+       "score": 0.61439,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:15348d70b1921e94",
+       "score": 0.707938,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:15348d70b1921e94",
+       "score": 0.773781,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:15348d70b1921e94",
+       "score": 0.729362,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00968",
+   "object": "Pan|surface|6|22",
+   "tick": 832,
+   "reappearance_key": "309326861ec8b02001a9fe67d99c55dcc647186bc0dc4550be4394be54f6c851|fragment:0005",
+   "type": "Pan",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 840,
+    "holder": "entity:3e1cbf5a3f676ab6",
+    "views_held": 3,
+    "frames_elapsed": 9
+   },
+   "trace": [
+    {
+     "tick": 840,
+     "young_holder": "entity:3e1cbf5a3f676ab6",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:90ae59a5d71662b2",
+       "score": 0.654863,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:90ae59a5d71662b2",
+       "score": 0.622319,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:90ae59a5d71662b2",
+       "score": 0.622319,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:90ae59a5d71662b2",
+       "score": 0.383949,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:e1c91428843a5a02",
+       "score": 0.404296,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:aeb1736d2f465a14",
+       "score": 0.403998,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00968",
+   "object": "Pillow|4|0|1",
+   "tick": 1168,
+   "reappearance_key": "33681ca1658240cb80f606bae91a228c4e9419c75f9d2fefcbcd396b69c40060|fragment:0002",
+   "type": "Pillow",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1170,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1170,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00968",
+   "object": "SoapBottle|surface|5|20",
+   "tick": 1428,
+   "reappearance_key": "ec25b07b34262f040c407ccac19bf813c1b286f20c491ad1ad7212b157e2e257|fragment:0011",
+   "type": "SoapBottle",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1430,
+    "holder": "entity:1d3c2b66c1aea94e",
+    "views_held": 1,
+    "frames_elapsed": 3
+   },
+   "trace": [
+    {
+     "tick": 1430,
+     "young_holder": "entity:1d3c2b66c1aea94e",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:0b97a7383834a0ad",
+       "score": 0.658842,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:0b97a7383834a0ad",
+       "score": 0.658842,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:0b97a7383834a0ad",
+       "score": 0.592083,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:0b97a7383834a0ad",
+       "score": 0.507869,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:0b97a7383834a0ad",
+       "score": 0.507869,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:0b97a7383834a0ad",
+       "score": 0.578124,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00968",
+   "object": "DishSponge|surface|5|21",
+   "tick": 1507,
+   "reappearance_key": "9f845e6bfe4cd3acba2af4d7a2fc9c925d5a1e60d9a16994ea09fa52abb72acb|fragment:0000",
+   "type": "DishSponge",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1510,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1510,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-01025",
+   "object": "Book|surface|2|3",
+   "tick": 332,
+   "reappearance_key": "e327987de957dc797e147fca3c990e60c8e034714e383ab6b6c97356e9dd2da6|fragment:0006",
+   "type": "Book",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 340,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 340,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-01871",
+   "object": "Mug|surface|2|1",
+   "tick": 644,
+   "reappearance_key": "a9da87496a515137e9a3a3de76f4f45497385a8618419600602eb96344938971|fragment:0002",
+   "type": "Mug",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 650,
+    "holder": "entity:8db7f8a2f9210ad7",
+    "views_held": 1,
+    "frames_elapsed": 7
+   },
+   "trace": [
+    {
+     "tick": 650,
+     "young_holder": "entity:8db7f8a2f9210ad7",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:ad16e32bc8ab317f",
+       "score": 0.312278,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:ad16e32bc8ab317f",
+       "score": 0.312278,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:63e154a4df88c36e",
+       "score": 0.455733,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:28cd684e8eb0b442",
+       "score": 0.390451,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:28cd684e8eb0b442",
+       "score": 0.390451,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:ad16e32bc8ab317f",
+       "score": 0.418751,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-01871",
+   "object": "Pot|surface|2|8",
+   "tick": 782,
+   "reappearance_key": "deb3cf321aeccc7ae8bea3343bbe83619b2c8affe10b2cd47e84b82df703bc3f|fragment:0006",
+   "type": "Pot",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 790,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 790,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02151",
+   "object": "AlarmClock|surface|6|12",
+   "tick": 970,
+   "reappearance_key": "5915bf9d63fccd9d5c524b6f2eae28aa91dfa1449c37852769616f0f3aa352f3|fragment:0003",
+   "type": "AlarmClock",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 980,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 970,
+     "young_holder": null,
+     "top": {}
+    },
+    {
+     "tick": 980,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02151",
+   "object": "Candle|surface|7|28",
+   "tick": 1198,
+   "reappearance_key": "fbb8ace264155543353c920098225ff4a17e3fb45954c9b15e58e1fe538ff5a7|fragment:0006",
+   "type": "Candle",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1200,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1200,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02500",
+   "object": "Bottle|surface|6|26",
+   "tick": 841,
+   "reappearance_key": "52b31f045eb2580150d323a5f2f8805e2cc98dd4aa23cce972f76db1fd16c1f9|fragment:0005",
+   "type": "Bottle",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 850,
+    "holder": "entity:0508b6e41d0ba886",
+    "views_held": 3,
+    "frames_elapsed": 10
+   },
+   "trace": [
+    {
+     "tick": 850,
+     "young_holder": "entity:0508b6e41d0ba886",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:99cfa272ed98171e",
+       "score": 0.475947,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:99cfa272ed98171e",
+       "score": 0.488281,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:ee72eb7ab4427ac9",
+       "score": 0.481945,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:7317c8844bef3c86",
+       "score": 0.526493,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:7317c8844bef3c86",
+       "score": 0.536957,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:8f3b6dd845d78b74",
+       "score": 0.55269,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02500",
+   "object": "Vase|surface|4|11",
+   "tick": 1056,
+   "reappearance_key": "92a2e92753f8a5223a1a31a09bc61bd7283c1fe6a4b179ad7e21856c217dc5e0|fragment:0008",
+   "type": "Vase",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1060,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1060,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02593",
+   "object": "SprayBottle|surface|3|10",
+   "tick": 418,
+   "reappearance_key": "17e294a03f1333f514738e09ed505a44c5703c143d22345490021f28c7db4af9|fragment:0001",
+   "type": "SprayBottle",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 420,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 420,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02859",
+   "object": "SoapBottle|surface|2|21",
+   "tick": 962,
+   "reappearance_key": "0d1764c024e7975592ba13ed61a812311e143e44e1e735b2efe1e5842dec0941|fragment:0008",
+   "type": "SoapBottle",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 970,
+    "holder": "entity:141162221d0fa02d",
+    "views_held": 2,
+    "frames_elapsed": 9
+   },
+   "trace": [
+    {
+     "tick": 970,
+     "young_holder": "entity:141162221d0fa02d",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:f1586682c9a9a86b",
+       "score": 0.574597,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:f1586682c9a9a86b",
+       "score": 0.578191,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:bd30b3c0555e6ba7",
+       "score": 0.55737,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:0b930f4897e5c68f",
+       "score": 0.611032,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:0b930f4897e5c68f",
+       "score": 0.704125,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:0b930f4897e5c68f",
+       "score": 0.719924,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02859",
+   "object": "ToiletPaper|surface|3|26",
+   "tick": 1494,
+   "reappearance_key": "ece4e7c7401182e08f77ee3b677ecbd54cdd7f88fe4a5f453ed6432dfb099a28|fragment:0006",
+   "type": "ToiletPaper",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1500,
+    "holder": "entity:b6f2eaf1c706c626",
+    "views_held": 3,
+    "frames_elapsed": 7
+   },
+   "trace": [
+    {
+     "tick": 1500,
+     "young_holder": "entity:b6f2eaf1c706c626",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:a73469699a4b017f",
+       "score": 0.648757,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:a73469699a4b017f",
+       "score": 0.693777,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:a73469699a4b017f",
+       "score": 0.693777,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:a73469699a4b017f",
+       "score": 0.844692,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:a73469699a4b017f",
+       "score": 0.795567,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:a73469699a4b017f",
+       "score": 0.795567,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "object": "Book|surface|6|23",
+   "tick": 944,
+   "reappearance_key": "78d22a95f081eb5e667076f1911bd0b8d38deaf7397a02cf03ae25b78e08948b|fragment:0006",
+   "type": "Book",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 950,
+    "holder": "entity:c88c0d98e8e3a067",
+    "views_held": 5,
+    "frames_elapsed": 7
+   },
+   "trace": [
+    {
+     "tick": 950,
+     "young_holder": "entity:c88c0d98e8e3a067",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:7c08d94195550e87",
+       "score": 0.507829,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:ad3a7f1340b8c48b",
+       "score": 0.514353,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:7c08d94195550e87",
+       "score": 0.54891,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:7fc444c9f714ef7e",
+       "score": 0.40846,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:7c08d94195550e87",
+       "score": 0.444164,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:0db9f5d63a2e19dc",
+       "score": 0.463201,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "object": "Statue|surface|8|47",
+   "tick": 1042,
+   "reappearance_key": "543bb7488dcbfdadd8354e40e26a160719bf7e58b3597cabf374c393efb60e45|fragment:0005",
+   "type": "Statue",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1050,
+    "holder": "entity:c97e41491dfedb53",
+    "views_held": 3,
+    "frames_elapsed": 9
+   },
+   "trace": [
+    {
+     "tick": 1050,
+     "young_holder": "entity:c97e41491dfedb53",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:00ada21d98cf0a55",
+       "score": 0.593683,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:00ada21d98cf0a55",
+       "score": 0.652683,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:00ada21d98cf0a55",
+       "score": 0.683467,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:00ada21d98cf0a55",
+       "score": 0.716279,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:00ada21d98cf0a55",
+       "score": 0.698338,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:00ada21d98cf0a55",
+       "score": 0.708447,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "object": "AlarmClock|surface|4|1",
+   "tick": 1305,
+   "reappearance_key": "2d8d1b3db6edb0282b78d637d16439c91d266eed3257738c3fc4f4fefd23b6bf|fragment:0005",
+   "type": "AlarmClock",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1310,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1310,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "object": "Bowl|surface|8|59",
+   "tick": 1490,
+   "reappearance_key": "6220793d9a2bedcbb0710a09a693325c2f577aa2a3cb90424b3945283f6252f5|fragment:0002",
+   "type": "Bowl",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1500,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1490,
+     "young_holder": null,
+     "top": {}
+    },
+    {
+     "tick": 1500,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "object": "Cup|surface|8|42",
+   "tick": 1745,
+   "reappearance_key": "2f79a2ce5252c240c1a05b8398b8f2a60e2096af24fc4a13cf06ec7012edced4|fragment:0006",
+   "type": "Cup",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1750,
+    "holder": "entity:eb8f2cebdb8aefdf",
+    "views_held": 2,
+    "frames_elapsed": 6
+   },
+   "trace": [
+    {
+     "tick": 1750,
+     "young_holder": "entity:eb8f2cebdb8aefdf",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:2e349345bb71caaf",
+       "score": 0.549974,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:2e349345bb71caaf",
+       "score": 0.502243,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:2e349345bb71caaf",
+       "score": 0.555713,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:2e349345bb71caaf",
+       "score": 0.582535,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:2e349345bb71caaf",
+       "score": 0.552938,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:2e349345bb71caaf",
+       "score": 0.556472,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03700",
+   "object": "Bowl|surface|7|59",
+   "tick": 769,
+   "reappearance_key": "6e3aec122ca7f29a7e4739bf976862da140cd65256a61cc4ea2f7a8f51695994|fragment:0000",
+   "type": "Bowl",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 770,
+    "holder": "entity:4b01882e8168aa85",
+    "views_held": 1,
+    "frames_elapsed": 2
+   },
+   "trace": [
+    {
+     "tick": 770,
+     "young_holder": "entity:4b01882e8168aa85",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:9209629ffe2bde5f",
+       "score": 0.576501,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:9209629ffe2bde5f",
+       "score": 0.576501,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:9209629ffe2bde5f",
+       "score": 0.61229,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:047ccac1ffb2cddb",
+       "score": 0.482148,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:047ccac1ffb2cddb",
+       "score": 0.482148,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:9209629ffe2bde5f",
+       "score": 0.399021,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03700",
+   "object": "Laptop|surface|7|46",
+   "tick": 859,
+   "reappearance_key": "17a9256a3fd245bc2bf4cbec6c54650d69594cc55ed828acb7985aaba309bf1b|fragment:0005",
+   "type": "Laptop",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 860,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 860,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03700",
+   "object": "Pan|surface|6|27",
+   "tick": 952,
+   "reappearance_key": "db38c71c35f2f140de97ec665d5487ca16988871b32dcb4845f397eef955bcf5|fragment:0003",
+   "type": "Pan",
+   "status": "no_repair_tick",
+   "views": {
+    "repair_tick": null,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": []
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04466",
+   "object": "Plate|surface|2|10",
+   "tick": 222,
+   "reappearance_key": "ce32946ba389e90c50ed6fe2a29f66cb0ddfafb91a0bd3a04ce1ba4e758de3b9|fragment:0000",
+   "type": "Plate",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 230,
+    "holder": "entity:2511af3927c4ea98",
+    "views_held": 3,
+    "frames_elapsed": 9
+   },
+   "trace": [
+    {
+     "tick": 230,
+     "young_holder": "entity:2511af3927c4ea98",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:754c790796dafd36",
+       "score": 0.276899,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:754c790796dafd36",
+       "score": 0.339972,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:754c790796dafd36",
+       "score": 0.400954,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:d1cea6feb9d9f8bc",
+       "score": 0.209052,
+       "class": "structural"
+      },
+      "CP-R1": {
+       "partner": "entity:d1cea6feb9d9f8bc",
+       "score": 0.276777,
+       "class": "structural"
+      },
+      "CP-R2": {
+       "partner": "entity:754c790796dafd36",
+       "score": 0.329781,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04521",
+   "object": "Plate|surface|4|21",
+   "tick": 1926,
+   "reappearance_key": "882aafcdb16649934fb1e769962ff32428471ee5182b1b83a7ebf440d91d0e25|fragment:0001",
+   "type": "Plate",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1930,
+    "holder": "entity:f4962481c36d4719",
+    "views_held": 3,
+    "frames_elapsed": 5
+   },
+   "trace": [
+    {
+     "tick": 1930,
+     "young_holder": "entity:f4962481c36d4719",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:dcdde8273ee9061b",
+       "score": 0.632157,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:dcdde8273ee9061b",
+       "score": 0.624084,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:7d36024131c3c904",
+       "score": 0.622337,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:86f91782b42d04a3",
+       "score": 0.66831,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:86f91782b42d04a3",
+       "score": 0.634779,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:86f91782b42d04a3",
+       "score": 0.615616,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04521",
+   "object": "RemoteControl|surface|8|44",
+   "tick": 1977,
+   "reappearance_key": "09a4c978a0a0c0d377dc381be6838c95bee1f6629d1746e76b0a05b8c63cd7c3|fragment:0007",
+   "type": "RemoteControl",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1980,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1980,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04755",
+   "object": "Vase|surface|6|20",
+   "tick": 1078,
+   "reappearance_key": "212d900a283af3f471b5514663ce510a3fd9448170d56f1847bf8c15d26a1fd3|fragment:0001",
+   "type": "Vase",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1080,
+    "holder": "entity:4347c76028c0045b",
+    "views_held": 2,
+    "frames_elapsed": 3
+   },
+   "trace": [
+    {
+     "tick": 1080,
+     "young_holder": "entity:4347c76028c0045b",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:6a7f4081f52d7420",
+       "score": 0.470553,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:6a7f4081f52d7420",
+       "score": 0.503144,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:6a7f4081f52d7420",
+       "score": 0.531525,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:87bf59e5d2b0f7d8",
+       "score": 0.55675,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:87bf59e5d2b0f7d8",
+       "score": 0.538113,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:6a7f4081f52d7420",
+       "score": 0.537287,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04755",
+   "object": "DeskLamp|surface|9|44",
+   "tick": 1137,
+   "reappearance_key": "156a7c5b1646e69c5de1cb1db404ce0d7f0909b3e11f69f8e5e0c04ff6d7fab2|fragment:0000",
+   "type": "DeskLamp",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1140,
+    "holder": "entity:ce0eced0467c6da7",
+    "views_held": 2,
+    "frames_elapsed": 4
+   },
+   "trace": [
+    {
+     "tick": 1140,
+     "young_holder": "entity:ce0eced0467c6da7",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:3a3f4357d0dd09ee",
+       "score": 0.65287,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:3a3f4357d0dd09ee",
+       "score": 0.636779,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:3a3f4357d0dd09ee",
+       "score": 0.714053,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:3a3f4357d0dd09ee",
+       "score": 0.842809,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:3a3f4357d0dd09ee",
+       "score": 0.842582,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:3a3f4357d0dd09ee",
+       "score": 0.775055,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04755",
+   "object": "Laptop|surface|6|16",
+   "tick": 1151,
+   "reappearance_key": "d8acb8c2ffd27cc96562a6780c19d0143f10d8511405debcbe002df93f5d3606|fragment:0000",
+   "type": "Laptop",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1160,
+    "holder": "entity:7758506adb0ec7bf",
+    "views_held": 2,
+    "frames_elapsed": 10
+   },
+   "trace": [
+    {
+     "tick": 1160,
+     "young_holder": "entity:7758506adb0ec7bf",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:d9d26a53bd61419d",
+       "score": 0.451731,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:d9d26a53bd61419d",
+       "score": 0.439506,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:d9d26a53bd61419d",
+       "score": 0.462195,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:d9d26a53bd61419d",
+       "score": 0.526625,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:d9d26a53bd61419d",
+       "score": 0.530106,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:2178e2d409ed80ac",
+       "score": 0.530982,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04755",
+   "object": "Statue|surface|6|17",
+   "tick": 1274,
+   "reappearance_key": "2bf94fea1aad17a226f69b30595c8506333402c073e0bb78a71f6d49b24e5117|fragment:0006",
+   "type": "Statue",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1280,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1280,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04755",
+   "object": "Statue|surface|4|9",
+   "tick": 1531,
+   "reappearance_key": "05ca6c12ffbff42fc3de31bbb9f0b6223db345202f2198dac249eb40c47de45c|fragment:0001",
+   "type": "Statue",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1540,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1540,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04982",
+   "object": "Pillow|6|3|2",
+   "tick": 1161,
+   "reappearance_key": "4bdb5620f0b89ebba73a1be00da1cb4b1f252faf252821439c085e0b257a11fe|fragment:0003",
+   "type": "Pillow",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1170,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1170,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04982",
+   "object": "Pillow|surface|9|41",
+   "tick": 1164,
+   "reappearance_key": "13a951361cc1dd1f1f9603161dd2ad6d8a2b5989939f9e849dc590d5336901f2|fragment:0003",
+   "type": "Pillow",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1170,
+    "holder": "entity:189ce442e3096193",
+    "views_held": 6,
+    "frames_elapsed": 7
+   },
+   "trace": [
+    {
+     "tick": 1170,
+     "young_holder": "entity:189ce442e3096193",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:d7715aedad16cd56",
+       "score": 0.709843,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:d7715aedad16cd56",
+       "score": 0.691609,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:d7715aedad16cd56",
+       "score": 0.724695,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:d7715aedad16cd56",
+       "score": 0.735292,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:d7715aedad16cd56",
+       "score": 0.73712,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:d7715aedad16cd56",
+       "score": 0.722765,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04982",
+   "object": "Bread|surface|8|33",
+   "tick": 1391,
+   "reappearance_key": "28c5352f3447352445512fd09f26da73d1aa565c2de6c45cd2b34c8d3eff9534|fragment:0004",
+   "type": "Bread",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1400,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1400,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05044",
+   "object": "Pillow|6|0|1",
+   "tick": 1145,
+   "reappearance_key": "98a7cd0fea6f73a4d3207fc44c78fc9b7fdcb7144dafab1340b071e675b7e3a9|fragment:0007",
+   "type": "Pillow",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1150,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1150,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05044",
+   "object": "Bowl|surface|4|0",
+   "tick": 1199,
+   "reappearance_key": "9a7e8a1b7b26e0eb0041af16acdbd046d3480da57358faac0c55ca800fc089b8|fragment:0002",
+   "type": "Bowl",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1200,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1200,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05051",
+   "object": "AlarmClock|surface|4|11",
+   "tick": 471,
+   "reappearance_key": "e71086228d1c6de277a12d8a8a77d806f7d8bd2116af673384a396e0681b8025|fragment:0002",
+   "type": "AlarmClock",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 480,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 480,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05051",
+   "object": "Vase|surface|9|46",
+   "tick": 552,
+   "reappearance_key": "856f8f5aeec25656ca8cd1c19aefc619a1586f38805ef73fa49c8f254c861944|fragment:0010",
+   "type": "Vase",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 560,
+    "holder": "entity:3cf3028f0c740097",
+    "views_held": 5,
+    "frames_elapsed": 9
+   },
+   "trace": [
+    {
+     "tick": 560,
+     "young_holder": "entity:3cf3028f0c740097",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:063a68d420b78b76",
+       "score": 0.36358,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:f976aa0430c3517d",
+       "score": 0.408272,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:dd8b9c63486f682e",
+       "score": 0.397642,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:f976aa0430c3517d",
+       "score": 0.481011,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:f976aa0430c3517d",
+       "score": 0.514456,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:f976aa0430c3517d",
+       "score": 0.537338,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05093",
+   "object": "Mug|surface|6|83",
+   "tick": 1865,
+   "reappearance_key": "c7a722e598f1dfd92efde35d72f746a57ce25b8777129648e9d638ff11533fcf|fragment:0003",
+   "type": "Mug",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1870,
+    "holder": "entity:4c4e3b19aef17ef9",
+    "views_held": 1,
+    "frames_elapsed": 6
+   },
+   "trace": [
+    {
+     "tick": 1870,
+     "young_holder": "entity:4c4e3b19aef17ef9",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:75910f16feb8a04b",
+       "score": 0.499674,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:75910f16feb8a04b",
+       "score": 0.499674,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:1dbccf74f58c90ab",
+       "score": 0.422286,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:22a4c72eff02f7a3",
+       "score": 0.51047,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:22a4c72eff02f7a3",
+       "score": 0.51047,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:22a4c72eff02f7a3",
+       "score": 0.51047,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05093",
+   "object": "AlarmClock|surface|6|73",
+   "tick": 2274,
+   "reappearance_key": "0644af89c0ec1ba719d57287a275c12c3f0b45ba17d14a8cde8af8d40ccb2416|fragment:0004",
+   "type": "AlarmClock",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 2280,
+    "holder": "entity:b00d28b513edfa9b",
+    "views_held": 1,
+    "frames_elapsed": 7
+   },
+   "trace": [
+    {
+     "tick": 2280,
+     "young_holder": "entity:b00d28b513edfa9b",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:65b6d8a9a4439162",
+       "score": 0.466738,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:65b6d8a9a4439162",
+       "score": 0.466738,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:65b6d8a9a4439162",
+       "score": 0.463267,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:9dfbdd92567dec63",
+       "score": 0.660871,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:9dfbdd92567dec63",
+       "score": 0.660871,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:9dfbdd92567dec63",
+       "score": 0.531396,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05095",
+   "object": "Vase|surface|7|29",
+   "tick": 412,
+   "reappearance_key": "90f5d31dca6207af499f42ab2ea9a7d4805a5bfc0cb2d94c615d27dce5054737|fragment:0009",
+   "type": "Vase",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 420,
+    "holder": "entity:fd89f21450a1cc92",
+    "views_held": 5,
+    "frames_elapsed": 9
+   },
+   "trace": [
+    {
+     "tick": 420,
+     "young_holder": "entity:fd89f21450a1cc92",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:2eacc8c72b8dcbf3",
+       "score": 0.527365,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:2eacc8c72b8dcbf3",
+       "score": 0.664361,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:2eacc8c72b8dcbf3",
+       "score": 0.617656,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:2eacc8c72b8dcbf3",
+       "score": 0.742625,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:2eacc8c72b8dcbf3",
+       "score": 0.739548,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:2eacc8c72b8dcbf3",
+       "score": 0.800754,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05095",
+   "object": "Bowl|surface|6|17",
+   "tick": 421,
+   "reappearance_key": "ce320ab7dc0f7a3b7952aee39714f7e188cc2caffe3978369de093edc217ecef|fragment:0004",
+   "type": "Bowl",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 430,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 430,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05095",
+   "object": "Cup|surface|6|14",
+   "tick": 613,
+   "reappearance_key": "52550704f47f99510b35ebee62e23a41cf0ed097a4528ea4983bc2ffc67496fb|fragment:0007",
+   "type": "Cup",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 620,
+    "holder": "entity:1fb4e3ec8239813d",
+    "views_held": 2,
+    "frames_elapsed": 8
+   },
+   "trace": [
+    {
+     "tick": 620,
+     "young_holder": "entity:1fb4e3ec8239813d",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:a59afaef14b04433",
+       "score": 0.542409,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:0c2bf14fa36b6434",
+       "score": 0.602525,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:0c2bf14fa36b6434",
+       "score": 0.560653,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:0c2bf14fa36b6434",
+       "score": 0.583985,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:0c2bf14fa36b6434",
+       "score": 0.604945,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:0c2bf14fa36b6434",
+       "score": 0.602967,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05231",
+   "object": "Bowl|surface|6|54",
+   "tick": 984,
+   "reappearance_key": "51ce21443377ec8b47b92e5e9c3cc1c4f5f3acd6162b09fb8f245783e4d80540|fragment:0007",
+   "type": "Bowl",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 990,
+    "holder": "entity:75e55a3dd657fe49",
+    "views_held": 2,
+    "frames_elapsed": 7
+   },
+   "trace": [
+    {
+     "tick": 990,
+     "young_holder": "entity:75e55a3dd657fe49",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:24452c75ea924807",
+       "score": 0.373637,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:24452c75ea924807",
+       "score": 0.366539,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:8b8265115faa91f0",
+       "score": 0.46003,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:feb9dc8c0dbc5857",
+       "score": 0.709936,
+       "class": "same_type"
+      },
+      "CP-R1": {
+       "partner": "entity:feb9dc8c0dbc5857",
+       "score": 0.761451,
+       "class": "same_type"
+      },
+      "CP-R2": {
+       "partner": "entity:feb9dc8c0dbc5857",
+       "score": 0.672376,
+       "class": "same_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05231",
+   "object": "Pillow|surface|7|59",
+   "tick": 988,
+   "reappearance_key": "acf931bb7767b6db03feaa5c2fb00b6bb34181e4823602a10a6351476139cc82|fragment:0007",
+   "type": "Pillow",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 990,
+    "holder": "entity:b85c347120c20a7d",
+    "views_held": 3,
+    "frames_elapsed": 3
+   },
+   "trace": [
+    {
+     "tick": 990,
+     "young_holder": "entity:b85c347120c20a7d",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:8b8265115faa91f0",
+       "score": 0.683088,
+       "class": "same_type"
+      },
+      "FP-R1": {
+       "partner": "entity:8b8265115faa91f0",
+       "score": 0.681641,
+       "class": "same_type"
+      },
+      "FP-R2": {
+       "partner": "entity:8b8265115faa91f0",
+       "score": 0.57941,
+       "class": "same_type"
+      },
+      "CP-R0": {
+       "partner": "entity:081ea97ab01ca4c9",
+       "score": 0.651108,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:8b8265115faa91f0",
+       "score": 0.72872,
+       "class": "same_type"
+      },
+      "CP-R2": {
+       "partner": "entity:081ea97ab01ca4c9",
+       "score": 0.605505,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05231",
+   "object": "Statue|surface|6|50",
+   "tick": 1243,
+   "reappearance_key": "e0454f5e58751182fbc98f8dd31eaf6ee604f975fff858cb856c1bf7073153a6|fragment:0005",
+   "type": "Statue",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1250,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1250,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05231",
+   "object": "AlarmClock|surface|8|69",
+   "tick": 1528,
+   "reappearance_key": "c134bc17380ba81cc73505c3ff11c6ccd2de420e9c77520fddfe6a9cba6c9a84|fragment:0003",
+   "type": "AlarmClock",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1530,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1530,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06308",
+   "object": "Book|surface|6|30",
+   "tick": 533,
+   "reappearance_key": "75443195dd298552c731b39fe7778eb59fba54eb45a75cb352f044c125470d4b|fragment:0006",
+   "type": "Book",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 540,
+    "holder": "entity:43c880dd2ea4834b",
+    "views_held": 2,
+    "frames_elapsed": 8
+   },
+   "trace": [
+    {
+     "tick": 540,
+     "young_holder": "entity:43c880dd2ea4834b",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:c74e55b7bce0c3f5",
+       "score": 0.503722,
+       "class": "same_type"
+      },
+      "FP-R1": {
+       "partner": "entity:c74e55b7bce0c3f5",
+       "score": 0.559509,
+       "class": "same_type"
+      },
+      "FP-R2": {
+       "partner": "entity:c74e55b7bce0c3f5",
+       "score": 0.477154,
+       "class": "same_type"
+      },
+      "CP-R0": {
+       "partner": "entity:c74e55b7bce0c3f5",
+       "score": 0.477974,
+       "class": "same_type"
+      },
+      "CP-R1": {
+       "partner": "entity:c74e55b7bce0c3f5",
+       "score": 0.523479,
+       "class": "same_type"
+      },
+      "CP-R2": {
+       "partner": "entity:fd3bd7d6d4876990",
+       "score": 0.494341,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06308",
+   "object": "Book|surface|6|28",
+   "tick": 562,
+   "reappearance_key": "6353b2e9e9dee35356df948b915c6d6ab041713924a6ab710d698e1aa15e4ca7|fragment:0001",
+   "type": "Book",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 570,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 570,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06346",
+   "object": "PaperTowelRoll|surface|6|19",
+   "tick": 736,
+   "reappearance_key": "94de24d42efc217299979a01a74653e5319afd10a62f36221887216f70130e7e|fragment:0005",
+   "type": "PaperTowelRoll",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 740,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 740,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06346",
+   "object": "Plate|surface|6|12",
+   "tick": 948,
+   "reappearance_key": "9abc7f61604ad6bc2bd0c68aa01180dfc1e7541c071fb4cb3086f009d8641023|fragment:0003",
+   "type": "Plate",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 950,
+    "holder": "entity:ca4b6c1867f96629",
+    "views_held": 3,
+    "frames_elapsed": 3
+   },
+   "trace": [
+    {
+     "tick": 950,
+     "young_holder": "entity:ca4b6c1867f96629",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:2e77c819b4c99481",
+       "score": 0.668077,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:2e77c819b4c99481",
+       "score": 0.684048,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:c370692a8fdeef31",
+       "score": 0.662253,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:2e77c819b4c99481",
+       "score": 0.726971,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:2e77c819b4c99481",
+       "score": 0.805652,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:2e77c819b4c99481",
+       "score": 0.816594,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06672",
+   "object": "Laptop|surface|3|12",
+   "tick": 878,
+   "reappearance_key": "2a35e83e004ce1bd03ede8f6e05f1ab8e4c8d7e17f974d4aa60c6e22612fd81c|fragment:0007",
+   "type": "Laptop",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 880,
+    "holder": "entity:97437c6f24d8b334",
+    "views_held": 3,
+    "frames_elapsed": 3
+   },
+   "trace": [
+    {
+     "tick": 880,
+     "young_holder": "entity:97437c6f24d8b334",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:2e370041f36b6cd4",
+       "score": 0.298227,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:e4247767f3f5e892",
+       "score": 0.326742,
+       "class": "structural"
+      },
+      "FP-R2": {
+       "partner": "entity:2e370041f36b6cd4",
+       "score": 0.456144,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:2e370041f36b6cd4",
+       "score": 0.31609,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:2e370041f36b6cd4",
+       "score": 0.326009,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:2e370041f36b6cd4",
+       "score": 0.378256,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06672",
+   "object": "Laptop|surface|4|16",
+   "tick": 1065,
+   "reappearance_key": "98ee734ec865b51ad7bd70f5e74f8fc78a628ba2e6ff9bb42d2e84ca171ccd42|fragment:0002",
+   "type": "Laptop",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1070,
+    "holder": "entity:ecc7b4e063b48a2b",
+    "views_held": 3,
+    "frames_elapsed": 6
+   },
+   "trace": [
+    {
+     "tick": 1070,
+     "young_holder": "entity:ecc7b4e063b48a2b",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:e63a8d8c04d63462",
+       "score": 0.516555,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:e63a8d8c04d63462",
+       "score": 0.544427,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:e63a8d8c04d63462",
+       "score": 0.504477,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:99c235d1aa41246a",
+       "score": 0.606225,
+       "class": "same_type"
+      },
+      "CP-R1": {
+       "partner": "entity:99c235d1aa41246a",
+       "score": 0.649352,
+       "class": "same_type"
+      },
+      "CP-R2": {
+       "partner": "entity:99c235d1aa41246a",
+       "score": 0.560829,
+       "class": "same_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06760",
+   "object": "AlarmClock|surface|10|45",
+   "tick": 2369,
+   "reappearance_key": "dbceb7bf431a076343fda65a3f1afbae2c57c49d50b547968a19c986be9b7fde|fragment:0009",
+   "type": "AlarmClock",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 2370,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 2370,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06797",
+   "object": "Statue|surface|4|5",
+   "tick": 851,
+   "reappearance_key": "62d54c5716e756a2d9f6d3dda2f9eca5fce48970daa0c554a4a874f5619c8294|fragment:0000",
+   "type": "Statue",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 860,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 860,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06797",
+   "object": "Pillow|4|0|1",
+   "tick": 1118,
+   "reappearance_key": "e9da543d17229d670b768f1cf3fc6c209becbf3f94ff8242cb3dc167bf86cb7f|fragment:0002",
+   "type": "Pillow",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1120,
+    "holder": "entity:5e036cd3c7fb510a",
+    "views_held": 3,
+    "frames_elapsed": 3
+   },
+   "trace": [
+    {
+     "tick": 1120,
+     "young_holder": "entity:5e036cd3c7fb510a",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:d3537b0f4ee2ff80",
+       "score": 0.378874,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:d3537b0f4ee2ff80",
+       "score": 0.390532,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:d3537b0f4ee2ff80",
+       "score": 0.441589,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:d3537b0f4ee2ff80",
+       "score": 0.56271,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:d3537b0f4ee2ff80",
+       "score": 0.571853,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:d3537b0f4ee2ff80",
+       "score": 0.52294,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06797",
+   "object": "SprayBottle|surface|8|19",
+   "tick": 1255,
+   "reappearance_key": "5208d5a902ea8ddb87bcc235d02d6a93acb38c3f2ffa8f3d3365e72de8871727|fragment:0000",
+   "type": "SprayBottle",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1260,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1260,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06806",
+   "object": "SprayBottle|surface|2|17",
+   "tick": 1707,
+   "reappearance_key": "015165f6e9c2c4b15deff2f8243e9029a8f734ac1d9a6b2452e03e7f962a3478|fragment:0008",
+   "type": "SprayBottle",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1710,
+    "holder": "entity:041560564b50ac48",
+    "views_held": 1,
+    "frames_elapsed": 4
+   },
+   "trace": [
+    {
+     "tick": 1710,
+     "young_holder": "entity:041560564b50ac48",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:cb2037ed87151783",
+       "score": 0.648313,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:cb2037ed87151783",
+       "score": 0.648313,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:ff686ce72a5339e3",
+       "score": 0.600963,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:7f262b36bddd6143",
+       "score": 0.533668,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:7f262b36bddd6143",
+       "score": 0.533668,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:7f262b36bddd6143",
+       "score": 0.556882,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06806",
+   "object": "Box|surface|3|32",
+   "tick": 2193,
+   "reappearance_key": "76f075906951e22bd3908ae09e7567b2114deb88d33a4b7250c6c462a89df4da|fragment:0001",
+   "type": "Box",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 2200,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 2200,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07200",
+   "object": "Statue|surface|2|13",
+   "tick": 378,
+   "reappearance_key": "c1640fe087e4405c36dc12f3ebf9c8657c413e7c28d936e816723fb5dc105387|fragment:0015",
+   "type": "Statue",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 380,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 380,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07200",
+   "object": "Book|surface|2|9",
+   "tick": 387,
+   "reappearance_key": "454ed76b7ff5822b41afdd6b78b730def07166c6cb7e648a9805beab4e2d646d|fragment:0011",
+   "type": "Book",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 390,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 390,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07592",
+   "object": "AlarmClock|surface|6|28",
+   "tick": 748,
+   "reappearance_key": "ac1467eecca5a40b9b5007d8882e765d86ce738251bb248cbef9eb78ba5d64e9|fragment:0000",
+   "type": "AlarmClock",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 750,
+    "holder": "entity:4eb5d015d9002f97",
+    "views_held": 1,
+    "frames_elapsed": 3
+   },
+   "trace": [
+    {
+     "tick": 750,
+     "young_holder": "entity:4eb5d015d9002f97",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:5cf0b6ad295fe781",
+       "score": 0.424464,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:5cf0b6ad295fe781",
+       "score": 0.424464,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:4c5b5ae28518a5c7",
+       "score": 0.399924,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:4c5b5ae28518a5c7",
+       "score": 0.50705,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:4c5b5ae28518a5c7",
+       "score": 0.50705,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:1c446df14fc717b3",
+       "score": 0.525886,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07592",
+   "object": "Book|surface|8|39",
+   "tick": 867,
+   "reappearance_key": "5a98d982fa53af11a25d7da24e93773ae1b8ad6679c6ca57e42979ef1f8be5d1|fragment:0001",
+   "type": "Book",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 870,
+    "holder": "entity:884798437cc5626c",
+    "views_held": 4,
+    "frames_elapsed": 4
+   },
+   "trace": [
+    {
+     "tick": 870,
+     "young_holder": "entity:884798437cc5626c",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:c87279a0793e2ff4",
+       "score": 0.62772,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:c87279a0793e2ff4",
+       "score": 0.623252,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:c87279a0793e2ff4",
+       "score": 0.567718,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:c87279a0793e2ff4",
+       "score": 0.631454,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:93f5fde5df536de7",
+       "score": 0.644844,
+       "class": "same_type"
+      },
+      "CP-R2": {
+       "partner": "entity:93f5fde5df536de7",
+       "score": 0.599925,
+       "class": "same_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07592",
+   "object": "Mug|surface|6|30",
+   "tick": 1461,
+   "reappearance_key": "690e1ea2c32e8dcb5b5d23e0e6021e2c7d25f4adb826fc7758b08a36b6bc4886|fragment:0002",
+   "type": "Mug",
+   "status": "no_repair_tick",
+   "views": {
+    "repair_tick": null,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": []
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07605",
+   "object": "Pillow|surface|3|32",
+   "tick": 1654,
+   "reappearance_key": "b964bb4765617d0b009b3970a0552af12dd96d3d723b3574bb95f96447ccd38f|fragment:0002",
+   "type": "Pillow",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1660,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1660,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07605",
+   "object": "AlarmClock|surface|10|112",
+   "tick": 1703,
+   "reappearance_key": "9f4b67ef1263f6f42a79c8165df5047777dbc79da0c741cbfcd2b1a029061f3e|fragment:0001",
+   "type": "AlarmClock",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 1710,
+    "holder": "entity:112079f86bca9fcc",
+    "views_held": 2,
+    "frames_elapsed": 8
+   },
+   "trace": [
+    {
+     "tick": 1710,
+     "young_holder": "entity:112079f86bca9fcc",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:8d96d20d746311c3",
+       "score": 0.586609,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:8d96d20d746311c3",
+       "score": 0.569877,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:8d96d20d746311c3",
+       "score": 0.54075,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:312cb46fe55bc590",
+       "score": 0.506721,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:312cb46fe55bc590",
+       "score": 0.591652,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:716d4650699cb520",
+       "score": 0.516557,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09193",
+   "object": "Bowl|surface|7|22",
+   "tick": 471,
+   "reappearance_key": "d5a4f24c09dc351bba378e8a3da6483655d34d65c83c9997d5c470db67a95c5a|fragment:0005",
+   "type": "Bowl",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 480,
+    "holder": "entity:8ef4701ee65495af",
+    "views_held": 3,
+    "frames_elapsed": 10
+   },
+   "trace": [
+    {
+     "tick": 480,
+     "young_holder": "entity:8ef4701ee65495af",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:3e50a5e49cf697b1",
+       "score": 0.59348,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:3e50a5e49cf697b1",
+       "score": 0.626753,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:3e50a5e49cf697b1",
+       "score": 0.612718,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:e6859d52097809b0",
+       "score": 0.536213,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:3e50a5e49cf697b1",
+       "score": 0.535167,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:3e50a5e49cf697b1",
+       "score": 0.538586,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09193",
+   "object": "Pillow|surface|2|31",
+   "tick": 529,
+   "reappearance_key": "2902b9751fc20d078bd0176bbdbecaa2663df0a6e26f7d5dbb259a4dd1f0a3f2|fragment:0003",
+   "type": "Pillow",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 530,
+    "holder": "entity:a6115d3031128070",
+    "views_held": 2,
+    "frames_elapsed": 2
+   },
+   "trace": [
+    {
+     "tick": 530,
+     "young_holder": "entity:a6115d3031128070",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:280ef3991e76b9ff",
+       "score": 0.532313,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:280ef3991e76b9ff",
+       "score": 0.637541,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:280ef3991e76b9ff",
+       "score": 0.639923,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:8a4de05c8c92a917",
+       "score": 0.464178,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:280ef3991e76b9ff",
+       "score": 0.54437,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:280ef3991e76b9ff",
+       "score": 0.53605,
+       "class": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09193",
+   "object": "Apple|surface|6|10",
+   "tick": 618,
+   "reappearance_key": "9cd095083f6438fdee9e2704fcbdd7dd3e54550da7b2687dcbcb1c7ca65ed8b9|fragment:0004",
+   "type": "Apple",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 620,
+    "holder": "entity:6076b08f823f3f8a",
+    "views_held": 2,
+    "frames_elapsed": 3
+   },
+   "trace": [
+    {
+     "tick": 620,
+     "young_holder": "entity:6076b08f823f3f8a",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:e708e83f04d43dcd",
+       "score": 0.686829,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:e708e83f04d43dcd",
+       "score": 0.685516,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:e708e83f04d43dcd",
+       "score": 0.722893,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:e708e83f04d43dcd",
+       "score": 0.531861,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:e708e83f04d43dcd",
+       "score": 0.521945,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:e708e83f04d43dcd",
+       "score": 0.480038,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09193",
+   "object": "Vase|surface|2|33",
+   "tick": 690,
+   "reappearance_key": "68cbc9b3cbc4717273c7bc7d0b1e23ef1439e8b24d09ff6253e6b465a845e85a|fragment:0000",
+   "type": "Vase",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 700,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 690,
+     "young_holder": null,
+     "top": {}
+    },
+    {
+     "tick": 700,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09408",
+   "object": "Statue|surface|3|18",
+   "tick": 1110,
+   "reappearance_key": "c0d293933155e9a050af8a2212f38fa2e58976b5815029c825e50080a95dff6f|fragment:0006",
+   "type": "Statue",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 1120,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 1110,
+     "young_holder": null,
+     "top": {}
+    },
+    {
+     "tick": 1120,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09621",
+   "object": "Cup|surface|2|10",
+   "tick": 181,
+   "reappearance_key": "72ac31015b9ab75fc93214c78b057ec7b99be94c0045b668bc31f0d836724f3a|fragment:0003",
+   "type": "Cup",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 190,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 190,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09716",
+   "object": "Vase|surface|2|1",
+   "tick": 299,
+   "reappearance_key": "159797a3ab837d2b4af9f05eb6dbd4d65cfca07b03f578a5ca887a5f3944bb5b|fragment:0006",
+   "type": "Vase",
+   "status": "no_repair_tick",
+   "views": {
+    "repair_tick": null,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": []
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09801",
+   "object": "Bowl|surface|6|38",
+   "tick": 2158,
+   "reappearance_key": "a3ece36c2e8b7fa7f695ad8b28bc4616f197a6e634c078edf551ff9514d93bd9|fragment:0011",
+   "type": "Bowl",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 2160,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 2160,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09801",
+   "object": "Bowl|surface|2|3",
+   "tick": 2489,
+   "reappearance_key": "5d03c5b7562830a6a01d855be0f4dd9c1c168bcad00660460120a69267bb5026|fragment:0002",
+   "type": "Bowl",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 2490,
+    "holder": "entity:146b7f3ffe6403e0",
+    "views_held": 2,
+    "frames_elapsed": 2
+   },
+   "trace": [
+    {
+     "tick": 2490,
+     "young_holder": "entity:146b7f3ffe6403e0",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:360b02864043e238",
+       "score": 0.520308,
+       "class": "x"
+      },
+      "FP-R1": {
+       "partner": "entity:360b02864043e238",
+       "score": 0.510784,
+       "class": "x"
+      },
+      "FP-R2": {
+       "partner": "entity:360b02864043e238",
+       "score": 0.509555,
+       "class": "x"
+      },
+      "CP-R0": {
+       "partner": "entity:360b02864043e238",
+       "score": 0.609772,
+       "class": "x"
+      },
+      "CP-R1": {
+       "partner": "entity:360b02864043e238",
+       "score": 0.613381,
+       "class": "x"
+      },
+      "CP-R2": {
+       "partner": "entity:7b3744aa0ae78190",
+       "score": 0.528327,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09801",
+   "object": "Book|surface|7|58",
+   "tick": 2868,
+   "reappearance_key": "da070646b5093b3901726d80ee740c9b615ef4e206c466969eb2cb7a7eae5390|fragment:0003",
+   "type": "Book",
+   "status": "no_young_holder",
+   "views": {
+    "repair_tick": 2870,
+    "holder": null,
+    "views_held": null,
+    "frames_elapsed": null
+   },
+   "trace": [
+    {
+     "tick": 2870,
+     "young_holder": null,
+     "top": {}
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09879",
+   "object": "Box|surface|4|16",
+   "tick": 420,
+   "reappearance_key": "dde058eb867d331bf5c3cc8640fda019fad822e5c4fb464425b9d2d220c1fb8e|fragment:0001",
+   "type": "Box",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 430,
+    "holder": "entity:0b00e3f1c0a2fe48",
+    "views_held": 6,
+    "frames_elapsed": 11
+   },
+   "trace": [
+    {
+     "tick": 420,
+     "young_holder": "entity:0b00e3f1c0a2fe48",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:d432c448599a2066",
+       "score": 0.513606,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:d432c448599a2066",
+       "score": 0.513606,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:d432c448599a2066",
+       "score": 0.496564,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:a96b80ec764e654f",
+       "score": 0.579427,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:a96b80ec764e654f",
+       "score": 0.579427,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:a96b80ec764e654f",
+       "score": 0.529578,
+       "class": "other_type"
+      }
+     }
+    },
+    {
+     "tick": 430,
+     "young_holder": "entity:0b00e3f1c0a2fe48",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:d432c448599a2066",
+       "score": 0.565531,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:d432c448599a2066",
+       "score": 0.575632,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:d432c448599a2066",
+       "score": 0.562967,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:a96b80ec764e654f",
+       "score": 0.543701,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:a96b80ec764e654f",
+       "score": 0.579427,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:a96b80ec764e654f",
+       "score": 0.529578,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09879",
+   "object": "SprayBottle|surface|5|19",
+   "tick": 519,
+   "reappearance_key": "be23786977f6b166656327f8b5d4bb58fd1fd470bbc89316db51a858c2e31383|fragment:0002",
+   "type": "SprayBottle",
+   "status": "young_holder",
+   "views": {
+    "repair_tick": 520,
+    "holder": "entity:0e2c8769f69fac86",
+    "views_held": 1,
+    "frames_elapsed": 2
+   },
+   "trace": [
+    {
+     "tick": 520,
+     "young_holder": "entity:0e2c8769f69fac86",
+     "top": {
+      "FP-R0": {
+       "partner": "entity:a4d46851811613fc",
+       "score": 0.380926,
+       "class": "other_type"
+      },
+      "FP-R1": {
+       "partner": "entity:a4d46851811613fc",
+       "score": 0.380926,
+       "class": "other_type"
+      },
+      "FP-R2": {
+       "partner": "entity:a4d46851811613fc",
+       "score": 0.385516,
+       "class": "other_type"
+      },
+      "CP-R0": {
+       "partner": "entity:0c9821d9bf0e749d",
+       "score": 0.381545,
+       "class": "other_type"
+      },
+      "CP-R1": {
+       "partner": "entity:0c9821d9bf0e749d",
+       "score": 0.381545,
+       "class": "other_type"
+      },
+      "CP-R2": {
+       "partner": "entity:e9eac596eac35fb1",
+       "score": 0.396212,
+       "class": "other_type"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
