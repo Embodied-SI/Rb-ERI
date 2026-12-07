@@ -55,6 +55,8 @@
  },
  "derived": {
   "status": "proposed by the implementer; P2-04-P names the control (Section 6 item 5) but not its constants",
+  "approved": false,
+  "approval_rule": "set to true, with the date of the ruling in status, when the user rules on the constants; p2_04.py run refuses before that",
   "vertical_axis": 1,
   "present_states": [
    "active",
