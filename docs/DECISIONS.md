@@ -5356,3 +5356,9 @@ review (D-059) and every run still need their own go.
   control, by a separate ruling that cites this gate and the P2-02 bounds of LOG-320. If it fails, B1 is a negative
   result on both front ends and the D-B1 readings decide whether a registered revision is tried. The D-B1 `read
   --front-end sam2` may run after this entry.
+- **Code review (2026-12-07).** Branch `p2/c-b1-sam2-gate`, commit `ec9c0fb` on `e32ab76`: new files only
+  (`configs/p2/p2_03b_gate_sam2.json`, `ops/p2/p2_03b_gate_sam2.py`, `tests/test_p2_03b_gate_sam2.py`, 8 tests;
+  `ops/p2/p2_03b.py` unchanged). It refuses before reading any metric unless all 58 T_B1-b and observe jobs are
+  done and matched and every observe job records no executed edit; the gate reads 0.088 from the configuration
+  (comparison tolerance 1e-12). The user: 「Approve gate reader」. It runs on westc after the SAM 2.1 ceiling jobs
+  finish, with `--export`.
