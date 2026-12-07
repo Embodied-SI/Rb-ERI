@@ -720,7 +720,7 @@ P2-S2 Development choices on P2-dev (P2-03a-P pilot; P2-03b-1 C side files; P2-0
   ↓   freeze record (DECISIONS)
 P2-S3 Formal runs (P2-03b-3 to P2-03b-5; P2-03a-2 to P2-03a-6 not run, pilot ruling)
   ↓
-P2-S4 Second-paper test set and paper (not authorized); P2-04 composition (Section 10.1)
+P2-S4 Second-paper test set and paper (not authorized); P2-04 composition, a third paper (Section 10.2)
 ```
 
 **Stage rules.**
@@ -877,3 +877,22 @@ can; how recency and habit combine is open; a look-alike group needs a definitio
 or same type and colour); evaluation would move from instance identity to a group-level search cost (the first
 paper's retrieval success is per instance); and the second paper's scope (D-225) is identity revision. Figures of ten
 events and of SAM 2.1 pieces (not versioned): `outputs/data-source-review/p2_02_hc_merge_examples/`.
+
+### 10.2 P2-04 composition layer (protocol approved 2026-12-07; nothing implemented)
+
+Protocol: DECISIONS "P2-04-P" (Q1 to Q10 and Q11 approved by the user on 2026-12-07). P2-04 adds edges between memory
+nodes as an overlay that leaves the node memory byte for byte unchanged: `on` (support and layering, truth from
+`parent_receptacle` and the intervention log) and `part_of` (`___k` parts above the instance on both front ends; SAM
+2.1 pieces through the folded object view; surface grouping reported only). By Q10 it is planned as a third paper,
+reviewed again after P2-04-0 and the P2-03b report. Each step needs its code reviewed (D-059) and its own go; compute
+figures are estimates that trials replace.
+
+| Step | Preconditions | Content | Output | Status |
+|---|---|---|---|---|
+| P2-04-0 inventory and truth | P2-S2 freeze record; its code reviewed | truth edge tables, observable counts, structural records per room, rug-like types, SAM 2.1 whole coverage, the O-E bound and the fold and compose oracles on P2-dev (CPU, about 90 to 120 CPU-h) | `results/p2_04_inventory_<commit>.json`; checks 1 to 3 | planned |
+| P2-04-1 code | P2-04-0 read | edge store and executor, pair features, candidates and seal, teacher, heads, arms, report | reviewed commits | planned |
+| P2-04-2 ceilings | P2-04-1 | ceilings and checks 4 to 6 on P2-dev (about 60 CPU-h) | checks evaluated | planned |
+| P2-04-3 harvest and train | P2-04-2; the P2-03b report fixes the base memory | r0, t0, r1, t1 per front end (about 250 to 350 CPU-h) | checks 7 to 9; training receipts with per-epoch losses | planned |
+| P2-04-4 validation | P2-04-3 | validation arms (about 250 to 400 CPU-h) | job receipts | planned |
+| P2-04-5 report | P2-04-4 | `results/p2_04_<commit>.json` | R-E, R-P, R-C evaluated | planned |
+| P2-04-F1, P2-04-K, P2-04-X | their own rulings | multi-level SAM 2.1 cache (optional, GPU); external knowledge base (round 2); 3RScan with 3DSSG (round 2) | per step | planned |
