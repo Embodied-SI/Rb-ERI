@@ -5243,6 +5243,10 @@ review (D-059) and every run still need their own go.
   its freeze record do not wait for this reading. Whether its code goes in as a reviewed `ops/p2` entry (D-059) or as
   an exploratory script with an exported result is decided by the user before it runs. An amendment to the
   base-memory row of P2-04-P that mentions the absorbed fate was offered and is not ruled.
+- **Code form, ruled 2026-12-07.** The user: 「R-a 读数代码用探索性脚本」. The reading is an exploratory script under
+  `outputs/data-source-review/`, run read-only on westc, with its result exported to `results/` with provenance. It
+  is not a reviewed `ops/p2` entry: it decides only whether a base-memory proposal is written, and a proposal would
+  recompute its evidence with reviewed code.
 
 ### Ruling on 2026-12-07: C-B1 fails on instance; diagnose on P2-dev before any further choice (approved by the user)
 
@@ -5292,3 +5296,34 @@ review (D-059) and every run still need their own go.
 - **Effects.** No P2-S3 run and no freeze record before the ruling that follows D-B1. The SAM 2.1 P2-02i reading and
   the P2-dev co-visible count continue on westc. The D-B1 code is new and follows D-059 (written on a branch, reviewed
   by the user, then run).
+
+### Ruling on 2026-12-07: SAM 2.1 P2-02i, history continuity dropped from the second paper (approved by the user)
+
+- **Reading (LOG-328; `results/p2_02i_sam2_a837cd7.json`).** P2-dev, SAM 2.1, seed 7, 82 events in 37 houses. No
+  cell is carried: the best recall gain over FP-R0 at 0.60 is +0.024 (CP-R2 at τ* 0.65, lower bound −0.024),
+  against the frozen +0.10. s1 is `off`.
+- **Options presented.** (a) Drop history continuity; HC is reported as a negative P2-dev reading on both front ends;
+  no SAM 2.1 HC arm. (b) Revise HC first (young-record age, repair cadence) with a protocol amendment, a P2-dev rerun
+  of P2-02i and a new review. (c) Carry the best cell regardless (breaks the frozen +0.10; not recommended).
+- **Ruling.** The user, 2026-12-07, in the session that drives the P2-S2 chain: 「HC的去留我取a」, with a separate
+  session to review the paper's claims.
+- **Effects.** Neither front end has an HC arm; C-HC is reported as not run and R-HC is not evaluated. `ceilings
+  --part hc` runs only T-B1 on SAM 2.1, after the ruling on co-visible duplicate records. The second paper's claim
+  narrows to learned SPLIT and MERGE, which now depends on D-B1 and the SAM 2.1 T-B1 ceiling; the claim review
+  takes these readings as input.
+
+### Review on 2026-12-07: D-B1 code (approved by the user)
+
+- **Scope.** Branch `p2/d-b1-diagnosis`, commit `96fc025` on `0c79657`: new files only (`configs/p2/p2_03b_d_b1.json`,
+  `src/identity_revision/p2_03b_d_b1.py`, `ops/p2/p2_03b_d_b1.py`, `tests/test_p2_03b_d_b1.py`, 12 tests). OG runs by
+  the P2-02 job code under a byte-identity guard on ten P2-02 files against `5d5da89`; `read --front-end
+  instance|sam2` classifies on T_B1's own trajectory; the OG headline is on instance only. Estimate 8.5 CPU-h for
+  OG.
+- **Flagged at review.** (1) On s1 `all_pairs`, a same-frame pair with no candidate, and any `recall_miss` mismatch
+  against the job's own labels, is listed in `consistency.anomalies` and the read exits 3. (2) A T_B1 SPLIT keeps
+  the closed record's evidence, so every successor shares keys with it and never gets another SPLIT candidate; a
+  partial split stays partial. The `T_B1-b` observers count 73,680 record-ticks excluded for a shared key (1,147
+  distinct records) and 31,898 split `recall_miss` record-ticks from that exclusion (exploratory, record-tick
+  units, not events).
+- **Ruling.** The user, 2026-12-07: 「D-B1 代码评审通过（含分类修订），合并后在 westc 跑 OG 和 instance 读数」. The
+  implementer's class amendment above is confirmed. `read --front-end sam2` waits for the SAM 2.1 T-B1 ceilings.
