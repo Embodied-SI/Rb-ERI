@@ -4425,3 +4425,41 @@ opened once after P2-03a and P2-03b are frozen.
 - **Effects.** No threshold, label, split, recipe or budget changes. Item 9 adds HC-S candidates only for
   reactivations on a repair tick; items 6, 7, 16 and 21 change reported quantities and stop conditions. The changes
   are committed on `claude/p2-03b-0` with tests and reviewed as a diff before the branch is merged (D-059).
+
+### Review on 2026-12-07: P2-02f code interpretations (approved by the user)
+
+- **Scope.** P2-02f (PLAN Section 10, row P2-02f, approved 2026-12-06; outside the P2 stage chain, an input to
+  P2-04 only). Commits `990d7e6` (core `src/identity_revision/p2_02f_pieces.py`) and `a5be8a8` (job
+  `ops/p2/p2_02f_job.py`, entry `ops/p2/p2_02f.py`), main merged into the branch at `8823f9a`, and `e7d04cd`: the
+  mask relation is taken from `p2_03b_candidates.pair_relation` (P2-03b-P item 15) instead of a second, identical
+  copy. Branch `claude/focused-haslett-5e28df`. The implementer listed 13 readings the PLAN row leaves open.
+- **Ruling.** The user, 2026-12-07: 「按推荐批准」.
+  1. The reading stays on validation (SAM 2.1, seed 7, variants frozen, O and OG), the only SAM 2.1 P2-02 jobs.
+     Because the ruling of 2026-12-07 on P2-03b takes SAM 2.1 design readings from P2-dev, two constraints are
+     recorded: P2-04 sets no threshold, rule or selection from P2-02f numbers, and P2-04's evaluation does not rest
+     on validation alone. Alternative not taken: read P2-dev once P2-02i has SAM 2.1 replays there (code change;
+     frozen only, no O or OG).
+  2. Labels are P2-02's teacher dominance keys (share ≥ 0.5); a SAM 2.1 fragment with no majority instance has no
+     label and joins no group, so part-and-whole cases are undercounted. The fragment counts show the gap.
+  3. The X1 keeper is the X1 order over the whole group (the history log has no recall sets); reported as an
+     approximation of the teacher's per-entity order.
+  4. A group takes its closest pair relation (nested, overlapping, touching, apart); pairs are also counted.
+  5. A winner is judged only in groups whose label had a carrier before the tick; first sightings are `no_carrier`.
+  6. A carrier is a record whose strict-majority label before the tick is the piece's label; a bind into a
+     split-closed record counts as `other`.
+  7. Folds are `dedup` or `merge` (oracle MERGE, subtype OM); one row per fold and scope with the closest relation;
+     object-scope folds must equal P2-02's `part_whole_double_folds` (mechanism check).
+  8. Scopes: `object` (P2-02 in scope), `floor` (`room|N`), `structural` (the rest, including objects spawned after
+     the reload; the name is kept and the report says so).
+  9. Floor: `room|N` pieces per frame in bins 1, 2, 3, 4-5, 6+; at the end of a run, per room, the holding records,
+     the records it is the strict majority of and the largest holder's share.
+  10. Nested pairs by size ratio: < 0.05, 0.05-0.2, 0.2-0.5, ≥ 0.5.
+  11. `fragments_without_label` is reported, not a failing check.
+  12. No trial subcommand; workers sized by P2-02's 2.5 GiB per worker, peak RSS recorded per job receipt.
+  13. Counts by object type are added: groups, group outcomes and folds by the ProcTHOR type prefix of the label
+      (`0d80755`), so that single types (a remote, a cup) can be read directly.
+- **Effects.** Descriptive only; no P2-03b item, threshold, label, split or budget changes. The type column is new
+  code and is reviewed as a diff before the branch is merged (D-059). No run is scheduled: the job reads the
+  released P2-02 audit paths of the host that ran P2-02, so the host (the GPU host, or the CPU-only host with the
+  validation SAM 2.1 cache and raw episodes at the same paths) is chosen before the run. Estimate, not measured:
+  about 44,000 validation frames, about 1 to 6 CPU-h.
