@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-07: co-visible duplicate records hold on P2-dev (LOG-329)** — SAM 2.1 `carrier` object pairs alive at the end with cosine ≥ 0.6 occur in 58 of 58 houses (1,078 of 10,214 pairs); the (a)/(b) ruling on a co-visible MERGE symptom is pending.
+
 **2026-12-07: P2-02i carries no HC cell on either front end (LOG-328)** — best recall gain over FP-R0 is +0.077 on instance (CP-R1, lower bound +0.028) and +0.024 on SAM 2.1 (CP-R2, lower bound −0.024), against the frozen +0.10; instance has no HC arm, SAM 2.1 awaits a ruling.
 
 **2026-12-07: C-B1 fails on instance (LOG-327)** — the teacher deciding B1's public candidates on P2-dev (seed 7) gains +0.018 IDF1 over frozen (lower bound +0.014), below the frozen +0.05; no training starts. Ruled 2026-12-07: the read-only diagnosis D-B1 on P2-dev comes first.
@@ -6832,3 +6834,32 @@ which rested on SAM 2.1 alone after the instance ruling, awaits the user's rulin
 
 **Status.** Implemented and run as registered; no cell carried. Nothing under T1 `test/*` or T2 `s3-05-run/*` was
 read.
+
+### LOG-329: P2-02f on P2-dev: co-visible duplicate records hold in all 58 houses (2026-12-07; descriptive, outside the chain)
+
+**Run.** `ops/p2/p2_02f.py dev-run` and `dev-report` on westc, code `9e48cfc` (clean), reading the P2-03b
+`p2-02i --front-end sam2` observe jobs (`a837cd7`, frozen memory `dea8c20`, seed 7) of the 58 usable P2-dev episodes
+(65,634 frames). Trial on train-09801, then 58 jobs; mechanism checks passed (labels recomputed from the private
+frames equal the history labels in all 65,634 frames; 21,964 logged deduplication cosines reproduced; no illegal
+atom). Export `results/p2_02f_p2_dev_9e48cfc.json`, sha256
+`6b6fd0f712e6a8370ce1f84ff7891f5ef599af7205444c3b4b6c1cd96ddf76b1` (equal on westc).
+
+| Scope (population `carrier`) | Pairs | Folded together | Folded elsewhere | Alive at end | Alive, cosine ≥ 0.6 at first repair tick |
+|---|---|---|---|---|---|
+| object | 10,214 | 4,263 | 4,618 | 1,333 | 1,078 (10.6 %) |
+| floor | 5,913 | | | 554 | 430 (7.3 %) |
+| structural | 61,933 | | | 21,418 | 19,781 (31.9 %) |
+
+- House rule (DECISIONS, ruling on co-visible duplicate records, item 6, fixed before the run): `carrier` object
+  pairs alive at the end with cosine ≥ 0.6 occur in 58 of 58 houses; **met**. The phenomenon of LOG-326 holds on
+  P2-dev.
+- `reborn` could fire on 40 of the 10,214 `carrier` object pairs (state condition alone: 402), so the existing MERGE
+  symptoms reach almost none of them, as the ruling's trigger said.
+- Most pairs do not stay: the frozen deduplication folds 42 % of them back together and 45 % end with one piece
+  folded into another record. The 1,078 surviving gated pairs are the population a co-visible MERGE symptom
+  (option (b)) would address.
+
+**Outcome.** The rule decides only that the phenomenon holds; the (a)/(b) choice is the user's. `ceilings --part hc`
+(now SAM 2.1 T-B1 only, ruling of 2026-12-07 on HC) waits for it.
+
+**Status.** Implemented and run as registered; descriptive. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
