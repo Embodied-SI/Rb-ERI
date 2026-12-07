@@ -5220,7 +5220,8 @@ review (D-059) and every run still need their own go.
 - **Reading R-a (planned; descriptive; no pass line, no threshold set).**
   1. Data: instance front end, the 60 P2-dev episodes, the seed-7 P2-02i observe jobs and the P2-03b-1 `side.npz` CP
      descriptors; for item 4 below, the B1 public candidates sealed by the P2-03b-2 `ceilings --part b1` instance
-     jobs (P2-dev, seed 7), read after they exit. No replay, no new run; T1 validation and test are not read.
+     jobs (P2-dev, seed 7): the `T_B1-b` jobs, successor initialisation (b) as chosen by `checks_b1`
+     (`steps/checks_b1.json`). No replay, no new run; T1 validation and test are not read.
   2. Population: every REACTIVATE and BIND whose target record's owner has no fragment in the frame. Owner is the
      record's majority private instance over its earlier keys. The 91-event subset is reported separately.
   3. Label: the D-224 teacher label of that decision. Where a decision carries none, the count is reported and the
