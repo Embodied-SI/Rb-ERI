@@ -16,7 +16,9 @@ Terms.
   - ``overlapping``: 0 < c < 0.9;
   - ``touching``: disjoint, and a 4-neighbour of a pixel of A is in B;
   - ``apart``: otherwise.
-  A group takes the first relation in that order that any of its pairs has.
+  The relation itself is ``p2_03b_candidates.pair_relation`` (the one definition shared with P2-03b-0 and P2-02i,
+  P2-03b-P item 15); this module adds the containment, IoU and size ratio.  A group takes the first relation in that
+  order that any of its pairs has.
 - X1 keeper: the piece first in the teacher's X1 order (pixels on the labelled instance, then pixel count, then
   fragment ID; ``lean_teacher.association_targets``, D-224-X ruling X1).  The teacher applies X1 only to pieces
   labelled towards the same recalled entity.  The history log has no recall sets, so the keeper here is the X1 order
@@ -49,11 +51,12 @@ from typing import Any, Iterable, Mapping, Sequence
 import numpy as np
 
 from identity_revision import p2_02_errors as errors
+from identity_revision import p2_03b_candidates as cands
 from vsmt import lean_teacher as lt
 
 SCHEMA_VERSION = "p2-02f-pieces-v1"
-NESTED_MIN_CONTAINMENT = 0.9
-RELATIONS = ("nested", "overlapping", "touching", "apart")
+NESTED_MIN_CONTAINMENT = cands.NESTED_MIN_CONTAINMENT
+RELATIONS = cands.RELATIONS
 SCOPES = ("object", "floor", "structural")
 OUTCOMES = ("carrier", "other", "birth", "uncommitted")
 GROUP_OUTCOMES = ("no_carrier", "one_to_carrier", "several_to_carriers", "none_to_carrier")
@@ -93,33 +96,18 @@ def ratio_bin(ratio: float) -> str:
 # one frame: piece groups and their geometry
 # --------------------------------------------------------------------------
 
-def _touching(a: np.ndarray, b: np.ndarray) -> bool:
-    grown = a.copy()
-    grown[1:, :] |= a[:-1, :]
-    grown[:-1, :] |= a[1:, :]
-    grown[:, 1:] |= a[:, :-1]
-    grown[:, :-1] |= a[:, 1:]
-    return bool(np.logical_and(grown, b).any())
-
-
 def pair_relation(a: np.ndarray, b: np.ndarray) -> dict[str, Any]:
-    """Relation, containment, IoU and size ratio of two non-empty masks of one frame."""
+    """Relation (``p2_03b_candidates.pair_relation``), containment, IoU and size ratio of two non-empty masks of one
+    frame."""
 
+    try:
+        relation = cands.pair_relation(a, b)
+    except cands.P2CandidatesError as exc:  # mask_shape_mismatch, mask_empty
+        raise P2PiecesError(str(exc)) from exc
     a, b = np.asarray(a, dtype=bool), np.asarray(b, dtype=bool)
-    _require(a.shape == b.shape, "mask_shape_mismatch")
     size_a, size_b = int(a.sum()), int(b.sum())
-    _require(size_a > 0 and size_b > 0, "mask_empty")
     inter = int(np.logical_and(a, b).sum())
-    containment = inter / min(size_a, size_b)
-    if containment >= NESTED_MIN_CONTAINMENT:
-        relation = "nested"
-    elif inter > 0:
-        relation = "overlapping"
-    elif _touching(a, b):
-        relation = "touching"
-    else:
-        relation = "apart"
-    return {"relation": relation, "containment": containment, "iou": inter / (size_a + size_b - inter),
+    return {"relation": relation, "containment": inter / min(size_a, size_b), "iou": inter / (size_a + size_b - inter),
             "size_ratio": min(size_a, size_b) / max(size_a, size_b)}
 
 
