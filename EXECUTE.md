@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-07: C-B1 fails on instance (LOG-327)** — the teacher deciding B1's public candidates on P2-dev (seed 7) gains +0.018 IDF1 over frozen (lower bound +0.014), below the frozen +0.05; no training starts. Ruled 2026-12-07: the read-only diagnosis D-B1 on P2-dev comes first.
+
 **2026-12-07: P2-03a-P pilot undecided (LOG-324)** — on P2-dev 41 to 60 (seed 7, mechanism checks passed) MS
 raises expanded-scope node F1 by +0.046 (lower bound +0.029) but lowers frozen-scope node F1 by −0.024 (upper bound
 −0.010), with node precision −0.065 and IDF1 −0.040 (upper bound −0.022); HC at episode end +0.25. Ruled 2026-12-07:
@@ -6749,3 +6751,38 @@ intervals. They feed only PLAN Section 10.2 (P2-04) as context; P2-04 takes no t
 P2-03b item changes.
 
 **Status.** Implemented and run as registered; descriptive. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-327: P2-03b-2 instance ceilings on westc; C-B1 fails (2026-12-07)
+
+**Run.** P2-03b-2 `ceilings --part b1` and `checks --part b1` on the CPU-only host westc (32 vCPU, cgroup
+memory.max 60 GiB, 20 workers), code `a837cd7` (clean), frozen memory `dea8c20`. P2-dev, instance, seed 7: 60
+episodes × successor initialisations (a) and (b), 120 jobs, all succeeded; `checks_b1` written 2026-12-07T07:45:18Z,
+exit 3. Export: `results/p2_03b_checks_b1_instance_a837cd7.json` (sha256
+`baf59b8e14c33461e1333dce6e8b137b39c787823975280da499ce74c32d9597`), the step file `steps/checks_b1.json` copied
+unchanged; the run receipt `steps/run_ceilings_b1.json` stays on westc.
+
+| Reading | Value |
+|---|---|
+| Item 8, false RETRACTs of successors | (a) 183, (b) 8 |
+| Item 8, ceiling means IDF1 / node F1 | (a) 0.910 / 0.874, (b) 0.911 / 0.876; within the 0.005 margin; (b) chosen |
+| C-B1, T-B1 minus frozen IDF1 (60 houses, 10,000 draws, seed 20261205) | +0.018, one-sided 95 % lower bound +0.014 |
+| C-B1 minimum | +0.05 with lower bound > 0: **fails** |
+
+**Exploratory counts (not registered; read from the 60 `T_B1-b` jobs).** Candidates: 452,078 SPLIT and 133,432
+MERGE over 6,934 decision ticks. Teacher positives: 679 SPLIT and 127 MERGE. Executed: 630 SPLIT and 125 MERGE. For
+scale only: on validation OG made 5,280 merges over 215 instance runs (LOG-320), about 25 per run, against about 2
+MERGEs per job here; the sets differ and P2-dev has no OG run.
+
+**Reading (hypotheses, bounded by what this run shows).** The teacher deciding B1's public candidates recovers
++0.018 IDF1, against +0.100 for OG minus frozen on validation (LOG-320). The two numbers are on different sets, so
+the size of the gap on P2-dev is not known. Under the teacher rule of P2-03b-P item 6 a SPLIT is positive only when
+its public partition places more fragments with their own majority instance; OG executes the oracle's own
+partition behind the public symptom gate. A partition miss in B1's public candidates is therefore one candidate
+cause, besides symptom timing and gains lost later. This run does not separate them.
+
+**Outcome.** By the stop rule of item 11 no training starts. The user ruled 2026-12-07 (DECISIONS, ruling on C-B1):
+diagnosis D-B1 on P2-dev first, read-only, then a ruling between dropping instance B1 and a registered revision of
+the candidates or teacher. The instance P2-02i reading (ruling of 2026-12-07, no instance HC arm) is logged
+separately with its export.
+
+**Status.** Implemented and run as registered; C-B1 failed. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.

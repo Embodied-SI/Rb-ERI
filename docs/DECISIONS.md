@@ -5243,3 +5243,36 @@ review (D-059) and every run still need their own go.
   its freeze record do not wait for this reading. Whether its code goes in as a reviewed `ops/p2` entry (D-059) or as
   an exploratory script with an exported result is decided by the user before it runs. An amendment to the
   base-memory row of P2-04-P that mentions the absorbed fate was offered and is not ruled.
+
+### Ruling on 2026-12-07: C-B1 fails on instance; diagnose on P2-dev before any further choice (approved by the user)
+
+- **Reading (P2-03b-P item 11, LOG-327; `results/p2_03b_checks_b1_instance_a837cd7.json`).** P2-dev, instance, seed
+  7, 60 houses, frozen memory. T-B1 minus frozen IDF1 +0.018, one-sided lower bound +0.014, below the frozen minimum
+  +0.05. `checks_b1` exit 3: "stop before training and ask for a ruling". Item 8 chose successor initialisation (b)
+  (false RETRACTs of successors 8 against 183 under (a); ceilings within the 0.005 margin).
+- **Options presented.** (a) No B1 training on instance; B1 reported as a negative P2-dev reading. (b) Train anyway and
+  let R-B1 decide on validation (not recommended: a ceiling of +0.018 against the R-B1 point of half of OG minus
+  frozen, about +0.05, all but fixes the outcome, and it breaks the stop rule of item 11). (c) Diagnose on P2-dev
+  first, read-only, and rule after the reading.
+- **Ruling.** The user, 2026-12-07, in the session that drives the P2-S2 chain: 「Diagnose first (c)」, on the
+  approval sentence 「C-B1 失败按 (c)：先在 P2-dev frozen 记忆上补跑 OG，把 OG 的修复对到 B1 候选上，分成候选漏召回、teacher
+  判负、执行后被抵消三类，只读，不读验证集；读完再裁决」.
+- **Diagnosis D-B1 (planned; descriptive; no threshold).**
+  1. Inputs: P2-dev, instance, seed 7, the frozen memory. OG on P2-dev (the P2-02 variant with the frozen
+     first-paper symptom constants; P2-02 ran only frozen on P2-dev) or, if the P2-03b rule arm reproduces OG's
+     gated repairs on the same sealed candidates, that arm; the code states which and why. The `T_B1-b` ceilings
+     jobs (candidates, labels, decisions, histories). No validation, `test/*` or `s3-05-run/*` read.
+  2. Headline: OG minus frozen IDF1 and node F1 on P2-dev, beside T-B1 minus frozen, so the gap is read on one set.
+  3. Each OG repair (SPLIT and MERGE, record and tick) falls into exactly one class: no B1 candidate on that record
+     within the tick window (`recall_miss`, split by the symptom that OG fired and B1 did not); a candidate exists
+     but its public partition or pair differs from OG's (partition miss, with the share of fragments it places
+     correctly); a matching candidate labelled negative by the teacher; labelled positive but not executed; executed
+     and its gain lost by the end of the episode. IDF1 contribution is attributed per class where the jobs allow.
+  4. Also reported: the positive rate of the teacher on B1 candidates by type (exploratory counts of the `T_B1-b`
+     jobs: 679 positive of 452,078 SPLIT candidates, 127 of 133,432 MERGE; 630 SPLITs and 125 MERGEs executed).
+  5. Use: the reading decides between dropping instance B1 (option (a)) and a registered revision of the B1
+     candidates or teacher (a protocol amendment, then the ceilings and C-B1 again on P2-dev, thresholds unchanged).
+     It sets no threshold and does not change P2-03b-P by itself.
+- **Effects.** No P2-S3 run and no freeze record before the ruling that follows D-B1. The SAM 2.1 P2-02i reading and
+  the P2-dev co-visible count continue on westc. The D-B1 code is new and follows D-059 (written on a branch, reviewed
+  by the user, then run).

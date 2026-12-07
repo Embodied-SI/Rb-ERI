@@ -1,0 +1,55 @@
+{
+ "check": "C-B1 and item 8",
+ "initialisation": {
+  "successor_false_retracts": {
+   "a": 183,
+   "b": 8
+  },
+  "ceiling_means": {
+   "a": {
+    "idf1": 0.9101951706032456,
+    "node_f1": 0.8735171908945074
+   },
+   "b": {
+    "idf1": 0.9107735561643544,
+    "node_f1": 0.875601784807831
+   }
+  },
+  "within_margin": {
+   "idf1": true,
+   "node_f1": true
+  },
+  "margin": 0.005,
+  "chosen": "b",
+  "note": "under (b) the OG bound of R-B1 is re-measured on validation with (b)"
+ },
+ "c_b1": {
+  "check": "C-B1",
+  "metric": "idf1",
+  "arm": "T_B1",
+  "control": "frozen",
+  "minimum_gain": 0.05,
+  "lower_bound_above": 0.0,
+  "reading": {
+   "metric": "idf1",
+   "arm": "T_B1",
+   "control": "frozen",
+   "houses": 60,
+   "mean_advantage": 0.018269299554211325,
+   "lower_bound_one_sided": 0.014492860501751014,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 0,
+   "excluded_houses": []
+  },
+  "passed": false,
+  "on_failure": "stop before training and ask for a ruling"
+ },
+ "passed": false,
+ "code": {
+  "commit": "a837cd79969c5e7cd5dae2c03ba6ae55efb5cc2e",
+  "dirty": false
+ },
+ "written_utc": "2026-12-07T07:45:18Z"
+}
