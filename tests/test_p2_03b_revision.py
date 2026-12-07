@@ -410,6 +410,72 @@ class LedgerCompaction(unittest.TestCase):
         self.assertEqual(unique, packed.records[packed_id].births)
         self.assertEqual(dict(plain.event_counts), dict(packed.event_counts))
 
+    def test_close_tick_compacts(self) -> None:
+        from identity_revision import p2_02_errors as errors
+
+        keys = {"f0|x": self.A, "f1|x": self.B}
+        ledger = revision.CompactingLedger(keys)
+        record = ledger._new_record("r0")
+        for key in keys:
+            ledger._hold(record, key)
+        birth = {"tick": 1, "instance": self.A, "subtype": "F1"}
+        record.events, record.births = [(2, "C3"), (1, "C1"), (1, "C1")], [birth, dict(birth)]
+        ledger._refresh(record)
+        ledger.last_tick = 2
+        ledger.close_tick(2)
+        self.assertEqual((record.events, record.births), ([(1, "C1"), (2, "C3")], [birth]))
+        self.assertIsInstance(ledger, errors.IdentityLedger)
+
+
+class ReplayCompaction(unittest.TestCase):
+    """``analyse_compacting`` (engineering, 2026-12-08): the end-of-run replay reads as the plain ``analyse_run``."""
+
+    def plain_and_compacted(self, run: Runner) -> tuple[dict, dict]:
+        from unittest import mock
+
+        from identity_revision import p2_02_errors as errors
+
+        compacted = run.analysis()
+        self.assertIs(errors.IdentityLedger.__name__, "IdentityLedger")
+        with mock.patch.object(revision, "analyse_compacting", errors.analyse_run):
+            plain = run.analysis()
+        return json.loads(json.dumps(plain)), json.loads(json.dumps(compacted))
+
+    def test_same_reading_as_the_plain_replay(self) -> None:
+        run = Runner("T_B1", "archived")
+        split_at_tick_4(run)
+        conflate_mug_successor(run)
+        plain, compacted = self.plain_and_compacted(run)
+        self.assertEqual(plain, compacted)
+
+        run = Runner("T_B1", "revivable")
+        revive_closed_record(run, split_at_tick_4(run))
+        plain, compacted = self.plain_and_compacted(run)
+        self.assertEqual(plain, compacted)
+
+        run = Runner("OG", "archived", initialisation="a")
+        split_at_tick_4(run)
+        plain, compacted = self.plain_and_compacted(run)
+        self.assertEqual(plain, compacted)
+
+    def test_the_ledger_class_is_restored(self) -> None:
+        from unittest import mock
+
+        from identity_revision import p2_02_errors as errors
+
+        original = errors.IdentityLedger
+        seen = []
+
+        def failing(*args, **kwargs):
+            seen.append(errors.IdentityLedger)
+            raise RuntimeError("replay failed")
+
+        with mock.patch.object(errors, "analyse_run", failing):
+            with self.assertRaises(RuntimeError):
+                revision.analyse_compacting([], labels={})
+        self.assertEqual(seen, [revision.CompactingLedger])
+        self.assertIs(errors.IdentityLedger, original)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -390,6 +390,10 @@ def classify_job(history: Mapping[str, Any], candidates: Sequence[Mapping[str, A
                 closed.add(str(edit["closed"]))
             else:
                 ledger.apply_merge(tick, str(edit["canonical"]), [str(s) for s in edit["sources"]])
+        if closure != "kept" and edits.get(tick):  # engineering, 2026-12-08: see p2_03b_revision.compact_ledger
+            from identity_revision import p2_03b_revision as revision
+
+            revision.compact_ledger(ledger)
     # the loss check and the end snapshot
     losses = []
     for tick in ticks:

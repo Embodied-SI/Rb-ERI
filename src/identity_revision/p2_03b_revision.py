@@ -168,6 +168,31 @@ def compact_ledger(ledger: errors.IdentityLedger) -> None:
             record.births = kept
 
 
+class CompactingLedger(errors.IdentityLedger):
+    """``IdentityLedger`` that applies ``compact_ledger`` at every ``close_tick`` (engineering, 2026-12-08)."""
+
+    def close_tick(self, tick: int) -> None:
+        compact_ledger(self)
+        super().close_tick(tick)
+
+
+def analyse_compacting(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    """``p2_02_errors.analyse_run`` with its replay ledger compacted at every tick (engineering, 2026-12-08).
+
+    ``analyse_run`` replays the whole run on a fresh ledger after the episode, and that replay repeats the doubling
+    ``compact_ledger`` removes during the run (the second failure on westc: train-00624 reached 17 GiB in the replay
+    after a run that had stayed near 1 GiB).  ``p2_02_errors`` is not edited; the module's ledger class is swapped for
+    the duration of the call and restored afterwards.  No reading changes (``compact_ledger``).
+    """
+
+    original = errors.IdentityLedger
+    errors.IdentityLedger = CompactingLedger
+    try:
+        return errors.analyse_run(*args, **kwargs)
+    finally:
+        errors.IdentityLedger = original
+
+
 # --------------------------------------------------------------------------
 # ownership (variant revivable)
 # --------------------------------------------------------------------------
@@ -441,7 +466,7 @@ class RevisedArmObserver(arms.ArmObserver):
         """``analyse_run`` of the closed loop; the ledger is checked against the final memory and the archive."""
 
         _require(not open_loop, "revised_arm_has_no_open_loop")
-        return errors.analyse_run(
+        return analyse_compacting(
             transaction_log, labels=self.labels, totals=self.totals, recall_by_tick=self.recall_births,
             oracle_edits_by_tick=self.edits_by_tick, continuity_events=self.events, pre_move_keys=self.pre_move_keys,
             max_pre_move_pixels=self.max_pre_move_pixels, final_memory=memory_with_archive(self.final_memory, self.archive))
@@ -512,7 +537,7 @@ class ArchivingOracleObserver(obs.Observer):
 
     def analyse(self, transaction_log: Sequence[Mapping[str, Any]], *, open_loop: bool = False) -> dict[str, Any]:
         _require(not open_loop, "archiving_oracle_has_no_open_loop")
-        return errors.analyse_run(
+        return analyse_compacting(
             transaction_log, labels=self.labels, totals=self.totals, recall_by_tick=self.recall_births,
             oracle_edits_by_tick=self.edits_by_tick, continuity_events=self.events, pre_move_keys=self.pre_move_keys,
             max_pre_move_pixels=self.max_pre_move_pixels, final_memory=memory_with_archive(self.final_memory, self.archive))
@@ -539,6 +564,7 @@ def observer(revision: Mapping[str, Any], **kwargs: Any) -> obs.Observer:
 
 
 __all__ = ["ARMS", "ArchivingOracleObserver", "GATE_VARIANT", "LINEAGES", "MERGE_CONDITIONS", "ORACLE_ARM", "Ownership",
-           "P2RevisionError", "RevisedArmObserver", "SCHEMA_VERSION", "SECOND_PASS_STAGE", "SECOND_PASS_TYPES", "VARIANTS",
-           "archive_closed", "compact_ledger", "history_after", "memory_with_archive", "merge_condition", "merge_misses", "observer",
+           "CompactingLedger", "P2RevisionError", "RevisedArmObserver", "SCHEMA_VERSION", "SECOND_PASS_STAGE",
+           "SECOND_PASS_TYPES", "VARIANTS", "analyse_compacting", "archive_closed", "compact_ledger", "history_after",
+           "memory_with_archive", "merge_condition", "merge_misses", "observer",
            "owned_entity", "protocol_constants", "validate_protocol"]

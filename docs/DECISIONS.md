@@ -5560,3 +5560,27 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Relaunch.** All revision jobs run again at the fix commit (the failed and stopped job directories are set aside by
   `--retry-failed`, nothing is deleted).
 
+
+### Engineering fix on 2026-12-08: the end-of-run replay of the revision round (no reading changes)
+
+- **Failure.** At `0693b4f` the revision jobs held near 1 GiB through the episode, but the longer episodes were still
+  killed (exit -9 without a receipt) near their end: instance `archived` ceilings 14 succeeded and 19 failed before
+  the stop, SAM 2.1 (Segment Anything Model 2.1) `archived` ceilings 54 succeeded and 4 failed (train-00624, -03700,
+  -07605, -07306). The rounds were stopped at 03:57 CST; the jobs killed by the stop are failures of the stop, not of
+  the code.
+- **Cause.** `p2_02_errors.analyse_run` replays the whole run on a fresh `IdentityLedger` after the episode, and that
+  replay repeats the doubling of `events` and `births` that `compact_ledger` removes during the run (faulthandler
+  stacks of train-06806: `analyse_run` -> `apply_log_record` -> `_fold` -> `_absorb`; a diagnostic run of SAM 2.1
+  train-00624 outside the job tree reached 17 GiB in the replay). The D-B1 reader replays the same edits in
+  `p2_03b_d_b1.classify_job`.
+- **Fix.** `p2_03b_revision.analyse_compacting` calls `analyse_run` with the module's ledger class swapped for
+  `CompactingLedger`, which applies `compact_ledger` at every `close_tick`, and restores the class afterwards, also on
+  an exception. Both revised observers (the T-B1 arm and OG) analyse through it. `classify_job` compacts its ledger
+  after the edits of a tick when the closure is `archived` or `revivable`; the registered (`kept`) reading is
+  unchanged. `p2_02_errors` is untouched. New tests check that the replay of three revision scenarios (archived with a
+  second split, revivable with a revival, OG) gives the same analysis as the plain `analyse_run`, that the class is
+  restored after a failing replay, and that `close_tick` compacts.
+- **Authority.** As for the first fix: the user, 2026-12-07, 「好，如果EXIT不是0你及时修改」.
+- **Commit mix.** Jobs that succeeded at `0693b4f` are kept and not rerun: the fix changes memory use only, and the
+  tests show identical analyses. The failed and stopped jobs run again at the fix commit (`--retry-failed` sets the old
+  directories aside; nothing is deleted). The LOG entry of the round lists the jobs run at each commit.
