@@ -10,8 +10,9 @@ Status: **protocol approved by the user on 2026-12-07; nothing is implemented or
 - **Not yet recorded on `main`.** This file sits on branch `claude/cool-clarke-06cfd5`. It does not change
   `docs/DECISIONS.md`, `docs/PLAN.md`, `docs/METHOD.md` or `docs/DATA.md`; the approved text is to be entered into
   DECISIONS as section P2-04-P and the stage rows into PLAN Section 10 by the session that owns `main`.
-- **One item the approval does not settle** (found after it, Section 2 item 1): the truth of `on` needs a read of the
-  provenance surface, which is a ruling of its own.
+- **Q11, approved separately (2026-12-07).** The truth of `on` needs a read of the provenance surface (found after
+  the first approval, Section 2 item 1). The user: 「按推荐批准 Q11」. The P2-04 truth builder may read
+  `provenance/object_table.json` of an episode, and no other provenance file, after the candidate seal.
 - **Changes after the approval** (facts only; no option, threshold or rule changed): the breakdown reading of LOG-325
   is entered in Section 3 item 4; the location of the object table is entered in Section 2 item 1.
 
@@ -96,7 +97,7 @@ All truth is private and is read only by the teacher and the evaluator, after th
      `parent_receptacle` and the full `parentReceptacles` list per object, to `provenance/object_table.json`
      (`ops/vsmt/lean_s1_02a_pilot.py`, ruling 52). The provenance surface is audit only (DATA Section 3); the
      intervention log is on the private surface. The truth build therefore needs a **new read entry: that one
-     provenance file, read by the truth builder only, after the candidate seal** (pending ruling). Whether the
+     provenance file, read by the truth builder only, after the candidate seal** (approved as Q11 on 2026-12-07). Whether the
      released `raw/<episode>.tar` items of T1 and T3 contain the provenance directory is not visible in the release
      manifests and is checked on the host in P2-04-0. Without this read, the initial `on` truth is unavailable and
      only edges created by `move` and `add` interventions have truth.
@@ -502,9 +503,10 @@ their generation.
 Approved on 2026-12-07 (「全按推荐批准」): Q1 to Q10 as recommended. The approval covers the protocol only; code
 review (D-059) and every run still need their own go.
 
-## Pending after the approval
+## After the approval
 
-- **Q11 Read entry for the `on` truth (new, Section 2 item 1).** Recommended: the P2-04 truth builder may read
+- **Q11 Read entry for the `on` truth (new, Section 2 item 1; approved as recommended on 2026-12-07, 「按推荐批准
+  Q11」).** Recommended: the P2-04 truth builder may read
   `provenance/object_table.json` of an episode, and no other provenance file, after the candidate seal; the read is
   logged per episode with the file digest, and no candidate, feature or model reader gains access. Alternatives:
   (i) no provenance read: `on` truth exists only for edges created by `move` and `add` interventions (the
@@ -512,5 +514,9 @@ review (D-059) and every run still need their own go.
   (ii) rebuild the table by reloading each house in the simulator (as the ruling-45 geometry supplement did): no
   provenance read, but a simulator pass over every episode and a dependence on the reload matching the generation.
   Effect: the recommendation costs no compute and widens the evaluator's read boundary by one file per episode.
+  To enter with the record: DATA Section 3 states the provenance surface as audit only, so the DECISIONS entry of
+  P2-04-P names this read as an exception limited to the P2-04 truth builder, and the builder's tests check that it
+  opens no other provenance file. If the released `raw/<episode>.tar` items lack the provenance directory, the read
+  has no file to open and the question returns to the user with alternative (ii).
 - **Recording.** The approved text has to be entered into DECISIONS (section P2-04-P) and PLAN Section 10 on `main`
   by the session that owns `main`; this branch changes neither file.
