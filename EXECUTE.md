@@ -6656,3 +6656,40 @@ work and cache roots (code review choice 4).
 
 **Status.** Implemented and run once as registered; mechanism checks passed; decision undecided. Whether P2-03a-2
 runs waits for the user's ruling (PLAN P2-S2).
+
+### LOG-325: Breakdown of the P2-03a-P pilot's small-only entities (2026-12-07; descriptive, outside the chain)
+
+**Registration.** DECISIONS "P2-03a-P small-only entity breakdown" (768da15); code merged at `0374bf2`, run at
+`49bcc44` on westb (worktree `/root/Rb-ERI-p203pb`). Each frozen-scope pilot audit of the 20 evaluation houses
+(P2-dev 41 to 60, seed 7) was replayed from its own spec for MS-P and F-P; all 40 replays reproduced the pilot's
+`final_memory_digest`. Export `results/p2_03p_breakdown_49bcc44.json` (sha256 `58a7d9f8…ff8d3`).
+
+**Classes of the 524 small-only MS-P entities.**
+
+| Class | Count | Share | End state dormant | Main types |
+|---|---|---|---|---|
+| `sole_below_floor` (an object the frozen memory cannot see) | 143 | 27 % | 92 | RemoteControl 13, CellPhone 12, CreditCard 9, ToiletPaper 9, Candle 8 |
+| `duplicate_of_large` (the object also has a record with a fragment ≥ 196 px) | 158 | 30 % | 134 | Dresser 55, Chair 20, Painting 13, DiningTable 11, Bed 9 |
+| `duplicate_of_small` | 14 | 3 % | 10 | — |
+| `sole_above_floor` (the object reaches 196 px; MS-P has only this small record) | 66 | 13 % | 29 | TVStand 23, ShelvingUnit 13, Dresser 12 |
+| `structural` (walls, floors, doors and other unscored labels only) | 134 | 26 % | 109 | — |
+| `mixed` (no strict majority) | 9 | 2 % | 5 | — |
+
+- Of the 66 `sole_above_floor` objects, F-P holds a record of 27 and none of 39.
+- Every majority object had a recorded size (`majorities_without_visibility` 0). Of the 143 `sole_below_floor`
+  objects, 73 never exceed 127 px and 70 reach 128 to 195 px.
+- Intruders (in-scope labelled fragments whose label is not their entity's majority): small fragments 3,538 of
+  39,886 (8.9 %) under MS-P; large fragments 5,430 of 81,558 (6.7 %) under MS-P and 5,716 of 84,697 (6.7 %) under F-P.
+
+**Reading.** About a quarter of the small-only entities are small objects the 196 px memory never holds (remote
+controls, phones, cards: the expanded-scope recall gain of ΔA1). The rest are costs: duplicates of larger objects
+seen from afar or occluded, mostly furniture and mostly dormant at the end (33 %); records of unscored structural
+pieces (26 %); and small records of large objects (13 %). Small fragments bound into records are wrong more often
+than large ones (8.9 % against 6.7 %), while the large-fragment intrusion rate is unchanged against F-P; this is
+consistent with the B³ precision loss of LOG-324 coming from the small fragments themselves. These are counts on one
+seed and 20 houses, without intervals; they bound the pilot's reading and change no P2-03b item. For P2-04 (PLAN
+Section 10.1) they suggest that small pieces of known objects should attach to an existing record rather than open
+one.
+
+**Status.** Implemented and run as registered; descriptive. Nothing under T1 `test/*` or T2 `s3-05-run/*`, and no
+validation file, was read.
