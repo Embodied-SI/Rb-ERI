@@ -5273,6 +5273,22 @@ review (D-059) and every run still need their own go.
   5. Use: the reading decides between dropping instance B1 (option (a)) and a registered revision of the B1
      candidates or teacher (a protocol amendment, then the ceilings and C-B1 again on P2-dev, thresholds unchanged).
      It sets no threshold and does not change P2-03b-P by itself.
+- **Amendment on 2026-12-07 (implementer's design, confirmed by the driving session; for the user's confirmation at
+  code review).** A check of the code (`p2_03b_candidates`, `p2_03b_teacher`, `p2_02_oracle`) shows that B1's public
+  candidates use OG's own symptoms and constants, except that records sharing an evidence key get no SPLIT
+  candidate; that a candidate equal to OG's partition or pair is a teacher positive by construction; and that OG's
+  closed-loop records stop matching T_B1-b's after the first edit. Items 2 and 3 are therefore read as follows. (A)
+  OG on P2-dev: 60 jobs by the unchanged P2-02 job code under its own output root, listed in a D-B1 config (the
+  P2-02 protocol file is not changed), refused unless the P2-02 job, observer, oracle and error modules are
+  byte-identical to `5d5da89` (check E2 passed); OG minus frozen and T-B1 minus frozen with the house bootstrap of
+  item 11. (B) On T_B1-b's own trajectory, each conflated record at each decision tick falls into exactly one class:
+  (0) no public symptom, outside the OG-gated population; (1) symptom but excluded for a shared key (`recall_miss`);
+  (2) candidates, none positive (partition miss, with the best share of keys placed); (3) positive, not executed;
+  (4) executed and complete; (5) executed, partial. For (4) and (5), whether the gain is lost by the episode end;
+  for MERGE, pairs needed, offered, positive and executed, and the cascade of same-instance pairs blocked by a still
+  conflated lineage. (C) OG's own splits, merges and merges fed by split successors. IDF1 is not attributed per class
+  from closed-loop jobs; a fragment-count proxy is reported instead. (A) and (B) come from different trajectories and
+  are not summed. B to E take the front end as an argument, so the SAM 2.1 ceilings can be read the same way.
 - **Effects.** No P2-S3 run and no freeze record before the ruling that follows D-B1. The SAM 2.1 P2-02i reading and
   the P2-dev co-visible count continue on westc. The D-B1 code is new and follows D-059 (written on a branch, reviewed
   by the user, then run).
