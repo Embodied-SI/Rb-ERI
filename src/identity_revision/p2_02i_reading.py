@@ -37,9 +37,11 @@ same-instance pairs and keeps at least 80 % of the different-instance pairs; oth
 (``s1_decision``).  Both tables are reported.
 
 (c) Views at the repair tick (amendment of 2026-12-07; descriptive only).  For each event, r is the last repair tick
-of the window [t, t + 10]; ``views_held`` is the number of distinct frame ticks in [t, r] at which the record holding
-the reappearance key at r has evidence, and ``frames_elapsed`` = r - t + 1.  The hook stores, at every repair tick,
-each eligible record's keys of the last 11 ticks (``recent``) for this.  ``views_breakdown`` reports recall, FA_x and
+of the window [t, t + 10]; the holder is the young holder of (a) at r (the record recall reads; smallest ID when two
+young records hold the key); ``views_held`` is the number of distinct frame ticks in [t, r] at which it has evidence,
+and ``frames_elapsed`` = r - t + 1.  An event without a young holder at r goes to the ``none`` bin of both quantities
+(review of 2026-12-07, item 21).  The hook stores, at every repair tick, each eligible record's keys of the last 11
+ticks (``recent``) for this.  ``views_breakdown`` reports recall, FA_x and
 same-type FA of every carried cell at its tau* and of the baseline FP-R0 at 0.60, binned by each quantity separately
 (``VIEW_BINS``), with event counts per bin.  It feeds neither tau*, the carry rule, ``hc_young_max_age_ticks`` nor the
 repair cadence.
@@ -213,16 +215,19 @@ def event_rows(events: Sequence[Mapping[str, Any]], ticks: Sequence[Mapping[str,
 
 
 def views_at_repair_tick(window: Sequence[Mapping[str, Any]], *, start: int, key: str) -> dict[str, Any]:
-    """(c): at the last repair tick r of the window, the record holding ``key`` (smallest ID when shared), the distinct
-    frame ticks of its evidence in [start, r] and r - start + 1.  None where there is no repair tick or no holder."""
+    """(c): at the last repair tick r of the window, the young holder of ``key`` (as in ``event_rows``), the distinct
+    frame ticks of its evidence in [start, r] and r - start + 1.  None where there is no repair tick or no young holder
+    at r; an older record holding the key is not read."""
 
     if not window:
         return {"repair_tick": None, "holder": None, "views_held": None, "frames_elapsed": None}
     last = max(window, key=lambda entry: int(entry["tick"]))
     r = int(last["tick"])
-    recent = last.get("recent") or {}
-    holder = next((rid for rid, block in sorted(recent.items()) if key in block["keys"]), None)
-    held = None if holder is None else len({int(t) for t in recent[holder]["ticks"] if start <= int(t) <= r})
+    holder = next((rid for rid, block in sorted(last["young"].items()) if key in block["keys"]), None)
+    if holder is None:
+        return {"repair_tick": r, "holder": None, "views_held": None, "frames_elapsed": None}
+    block = (last.get("recent") or {})[holder]
+    held = len({int(t) for t in block["ticks"] if start <= int(t) <= r})
     return {"repair_tick": r, "holder": holder, "views_held": held, "frames_elapsed": r - start + 1}
 
 

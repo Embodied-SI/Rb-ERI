@@ -170,20 +170,23 @@ class ViewsAtRepairTick(unittest.TestCase):
         return {cell: {"partner": "e0", "score": score, "majority": majority} for cell in gallery.CELLS}
 
     def ticks(self) -> list:
-        # repair ticks 100, 110, 120; e1 holds key "a" (event at the non-repair tick 109), e2 holds key "b" (event at the
-        # repair tick 110) with two views in tick 112, so its distinct frame ticks in [110, 120] are 110, 112, 115
+        # repair ticks 100, 110, 120; young e1 holds key "a" (event at the non-repair tick 109), young e2 holds key "b"
+        # (event at the repair tick 110) with two views in tick 112, so its distinct frame ticks in [110, 120] are 110,
+        # 112, 115; the older e0 also holds "b" (not young, so not read) and alone holds "c"
         return [
             {"tick": 100, "young": {}, "recent": {}},
             {"tick": 110, "young": {"e1": {"keys": ["a", "a2"], "top": self.top(0.9, MUG)}},
              "recent": {"e1": {"keys": ["a0", "a", "a2"], "ticks": [108, 109, 110]}, "e2": {"keys": ["b"], "ticks": [110]}}},
             {"tick": 120, "young": {"e2": {"keys": ["b", "b2", "b3", "b4"], "top": self.top(0.9, BOWL)}},
-             "recent": {"e2": {"keys": ["b", "b2", "b3", "b4"], "ticks": [110, 112, 112, 115]}}},
+             "recent": {"e0": {"keys": ["b", "c", "c2"], "ticks": [110, 118, 119]},
+                        "e2": {"keys": ["b", "b2", "b3", "b4"], "ticks": [110, 112, 112, 115]}}},
         ]
 
     def test_last_repair_tick_views_and_frames(self) -> None:
         events = [{"object": MUG, "tick": 109, "reappearance_key": "a"},
                   {"object": MUG, "tick": 110, "reappearance_key": "b"},
-                  {"object": MUG, "tick": 125, "reappearance_key": "c"},
+                  {"object": MUG, "tick": 125, "reappearance_key": "late"},
+                  {"object": MUG, "tick": 118, "reappearance_key": "c"},
                   {"object": MUG, "tick": 95, "reappearance_key": "gone"}]
         rows = {row["tick"]: row for row in reading.event_rows(events, self.ticks(), episode_id="ep")}
         self.assertEqual(rows[109]["views"], {"repair_tick": 110, "holder": "e1", "views_held": 2, "frames_elapsed": 2})
@@ -191,8 +194,11 @@ class ViewsAtRepairTick(unittest.TestCase):
         self.assertEqual(rows[125]["views"], {"repair_tick": None, "holder": None, "views_held": None,
                                               "frames_elapsed": None})
         self.assertEqual(rows[95]["views"]["repair_tick"], 100)  # last repair tick of [95, 105]
-        self.assertIsNone(rows[95]["views"]["holder"])
-        self.assertEqual(rows[95]["views"]["frames_elapsed"], 6)
+        self.assertEqual((rows[95]["views"]["holder"], rows[95]["views"]["frames_elapsed"]), (None, None))
+        # only the older e0 holds "c": no young holder at 120, so the event goes to the none bins
+        self.assertEqual(rows[118]["views"], {"repair_tick": 120, "holder": None, "views_held": None,
+                                              "frames_elapsed": None})
+        self.assertEqual(rows[118]["status"], "no_young_holder")
         self.assertEqual([reading.view_bin(v) for v in (1, 2, 3, 4, 6, 7, 11, 12, None)],
                          ["1", "2-3", "2-3", "4-6", "4-6", "7-11", "7-11", "other", "none"])
 
