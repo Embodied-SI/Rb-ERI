@@ -6792,8 +6792,8 @@ separately with its export.
 ### LOG-328: P2-02i on westc; no HC cell is carried on either front end (2026-12-07)
 
 **Run.** P2-03b-P item 13 on the CPU-only host westc, code `a837cd7` (clean), frozen memory `dea8c20`, P2-dev, seed
-7: open-loop observe replays of the frozen memory with HC observe-only, then the per-front-end report (instance
-15:4x CST; SAM 2.1 report 16:56:13 CST, 58 of 58 observe jobs succeeded). Exports (commit `2fab733`): the step files
+7: open-loop observe replays of the frozen memory with HC observe-only, then the per-front-end report (instance 60
+episodes; SAM 2.1 58 of 58 observe jobs succeeded, report written 2026-12-07T08:56:13Z). Exports (commit `2fab733`): the step files
 `steps/p2_02i_<front>.json` copied unchanged, because P2-03b has no exporter for P2-02i; item 13 named a single
 file and there are two.
 - `results/p2_02i_instance_a837cd7.json`, sha256 `11c74763280dd5791df3d7ecfac9105d4ce2af1e20e534a39d318f024473fac5`.
