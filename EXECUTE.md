@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-08: B1 revision round merged, not run** — by the ruling of 2026-12-07 (D1 to D5) one registered B1 execution revision (P2-03b-P amendment R1: gate variant `archived`, E1 + E4b; `revivable` reported) runs on P2-dev on both front ends with the C-B1 lines unchanged; code reviewed and merged at `f71d5a0`, primary-front-end rule fixed before any revised reading; no job has run.
+
 **2026-12-07: C-B1 fails on SAM 2.1 too (LOG-332)** — T-B1 gains +0.020 IDF1 over frozen on P2-dev (lower bound +0.014) against the registered +0.088; D-B1 on SAM 2.1 shows the instance pattern (revived closed records 1b and shared-key exclusions 1a dominate; MERGE offered on 580 of 151,218 needed record-ticks). B1 is a negative result on both front ends; drop or registered revision is the user's choice.
 
 **2026-12-07: D-B1 on instance (LOG-330)** — on P2-dev OG gains +0.098 IDF1 over frozen while T-B1 gains +0.018; the missing repairs sit mostly in records closed by B1's own splits but revived (1b) and successors excluded for sharing keys with them (1a), and MERGE candidates reach 127 of 26,278 needed record-ticks.
