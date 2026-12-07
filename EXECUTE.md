@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-08: P2-04 `on` is a truth-build defect (LOG-334)** — the object table P2-04 reads holds pickupable objects only, so every receptacle parent falls out; `on` readings of LOG-333 are void, the composition and `part_of` edge readings stand; fix planned, not made.
+
 **2026-12-08: P2-04-0 done (LOG-333)** — on SAM 2.1 P2-dev, compose minus fold is −0.032 IDF1 and −0.011 node F1, so Stage B is not proposed; H-C proceeds only through node F1 (compose − frozen +0.034, lower bound +0.021). `part_of` passes the edge bound on both front ends. `on` has no scorable truth: 2,487 of 2,656 parents lie outside the object table.
 
 **2026-12-08: B1 revision round merged, not run** — by the ruling of 2026-12-07 (D1 to D5) one registered B1 execution revision (P2-03b-P amendment R1: gate variant `archived`, E1 + E4b; `revivable` reported) runs on P2-dev on both front ends with the C-B1 lines unchanged; code reviewed and merged at `f71d5a0`, primary-front-end rule fixed before any revised reading; no job has run.
@@ -7086,3 +7088,37 @@ the truth build has not been checked. The same question applies to the `part_of`
 P2-04-1 and any change to the paper's line wait for the user's ruling.
 
 **Status.** Run as registered (K1). Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-334: P2-04-0 `on` and `part_of`-base readings come from a truth-build defect (2026-12-08; read-only check)
+
+**Check.** A read-only check, approved by the user on 2026-12-08 (「on可以现在查」), of the code and of one P2-04-0
+episode on westc (train-00086); nothing was rerun. The cause, with the code lines below, was verified by me.
+
+**Cause.** The episode's `provenance/object_table.json` holds pickupable objects only
+(`ops/vsmt/lean_s1_02a_pilot.py`, the writer filters `for o in objects if o["pickupable"]`). P2-04 treats this table as
+the set of objects that exist.
+- `on`: `p2_04_truth.py` sets `known` to the table IDs, so every parent receptacle (CounterTop, Dresser, TVStand,
+  Bed and so on) counts as `parent_not_in_table`. Destinations count as `destination_not_in_table` for the same
+  reason, and moves as `source_differs_from_table`. In train-00086, 51 of 53 objects lose their parent; the parents
+  are real instances (all five sampled keys are in the episode's `object_geometry.json`), and none is a structural
+  type.
+- The 8 scored edges over the 60 houses are the only pickupable-on-pickupable pairs (seven Pencil on Box, one Statue
+  on Plate). `truth_all` 12,987 is these edges summed over the frames of their 7 houses.
+- `part_of` bases: `base_in_table` tests the base against the same pickupable table, so it is 0 by construction
+  (bases are furniture). `base_is_a_key` (base among the episode's keys) holds for all 1,028 parts, so the
+  `part_of` truth itself is sound; only the check's reference set is wrong.
+
+**What changes and what stands.**
+- Wrong: the `on` readings of checks 1 to 3 (truth digests, budgets, edge bound) and check 1's `part_of` base
+  share.
+- Stand: `part_of` edges, the composition readings of check 3 (fold, compose, Stage B not proposed, H-C by node
+  F1), and the mechanism checks.
+
+**Fix (planned; not made).** In `on_truth`, test parents and destinations against the episode's keys (the geometry
+table the job already reads), not the pickupable table. Score check 1's `part_of` base share against the same keys,
+which needs a recorded amendment of P2-04-P Section 7 item 1, because the protocol says "object table". The P2-04-0
+instance jobs would run again for the `on` budgets and bound (the edges are counted during the replay). Code review
+first (D-059).
+
+**Not verified.** Whether the geometry table covers every parent in all 60 houses (one house checked); why the 8
+scored edges never become observable; the SAM 2.1 tables in detail (same pattern).
