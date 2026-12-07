@@ -11,7 +11,7 @@ Subcommands, in order:
           and disk rules are P2-02's.  Refused unless
           - the P2-S2 freeze record ``configs/p2/p2_03b_freeze.json`` exists with status ``approved`` (P2-04-P Section
             9 item 5), and
-          - the ``derived`` block of the protocol is marked approved (its constants are the implementer's proposal).
+          - the ``derived`` block of the protocol is marked approved (ruling R1 of 2026-12-07).
           Exit 0 complete, 1 incomplete (rerun resumes), 3 when a job failed a mechanism check (its outputs are kept).
           ``--episode`` (repeatable) and ``--front-end`` limit the run; a later run without them resumes.
           ``--p2-02-out`` adds the integrity check of the instance frozen jobs against the released P2-02 P2-dev jobs
@@ -65,7 +65,8 @@ SCHEMA_VERSION = "p2-04-inventory-v1"
 SPLIT = "p2_dev"
 #: The variant the P2-02 pool orders jobs by (it knows P2-02's variants only); the job's own is ``p4_variant``.
 POOL_VARIANT = "frozen"
-#: Readings the report states beside the numbers (the implementer's readings of P2-04-P, open for ruling).
+#: Readings the report states beside the numbers (rulings R1 and R3 to R5 of 2026-12-07 on the implementer's readings
+#: of P2-04-P; recorded in the protocol's ``status.rulings``).
 READING_NOTES = {
     "house": "one P2-dev episode is one house; budgets and the bootstrap count episodes",
     "budget_edges": "distinct scored truth edges that became observable (both ends in scope and at least "
@@ -120,8 +121,8 @@ def run_conditions(protocol: dict[str, Any]) -> dict[str, Any]:
     if freeze.get("status") != condition["required_status"]:
         raise common.EntryRefusal(f"{condition['freeze_record']} has status {freeze.get('status')}, not {condition['required_status']}")
     if protocol["derived"].get("approved") is not True:
-        raise common.EntryRefusal("the derived rule of the protocol is not approved: its constants are the implementer's "
-                                  "proposal and need a ruling before any run")
+        raise common.EntryRefusal("the derived rule of the protocol is not approved: its constants need a ruling before "
+                                  "any run")
     return {"freeze_record": condition["freeze_record"], "freeze_sha256": common.file_sha256(path), "derived_approved": True}
 
 

@@ -5,10 +5,17 @@
   "implemented": true,
   "verified": "unit tests on stand-ins only",
   "run": false,
-  "open_for_ruling": [
-   "derived",
-   "interpretations listed in the P2-04-0 review note"
-  ]
+  "code_review": "pending (D-059)",
+  "rulings": {
+   "date": "2026-12-07",
+   "approval": "the user approved R1 to R6 as recommended (to be entered in DECISIONS P2-04-P by the main session)",
+   "R1": "the derived control: variants and constants of the block `derived`",
+   "R2": "Q11 wording: the truth builder opens provenance/object_table.json itself and takes the intervention log (provenance/interventions.json, provenance/window_verdicts.json) through the frozen reader",
+   "R3": "piece pair (same strict-majority in-scope instance and a common frame), transitive membership, the bridge rule, the object view of compose with the fold's field rules",
+   "R4": "the edge metric and the budget readings stated in the report's notes",
+   "R5": "the pure-records column of Section 2 item 5 (c) is left to P2-04-1",
+   "R6": "the four pending-reading places of P2-04-P are filled from results/p2_02f_0f5cec6.json; no threshold changes"
+  }
  },
  "run_condition": {
   "rule": "P2-04-P Section 9 item 5: no P2-04 run before the P2-S2 freeze record",
@@ -41,8 +48,8 @@
  ],
  "truth": {
   "object_table": "provenance/object_table.json",
-  "read_rule": "Q11: the truth builder reads this one provenance file, after the candidate seal; the file digest is logged per job; no candidate, feature or model reader opens it",
-  "interventions": "the frozen node audit's own reader (cache_runner_read_interventions), as every P2-02 job",
+  "read_rule": "Q11 with ruling R2 (2026-12-07): the truth builder opens this one provenance file itself, after the candidate seal; the file digest is logged per job; no candidate, feature or model reader opens it",
+  "interventions": "provenance/interventions.json and provenance/window_verdicts.json through the frozen node audit's own reader (cache_runner_read_interventions), as every P2-02 job (ruling R2)",
   "min_pixels": 196
  },
  "inventory": {
@@ -54,9 +61,9 @@
   ]
  },
  "derived": {
-  "status": "proposed by the implementer; P2-04-P names the control (Section 6 item 5) but not its constants",
-  "approved": false,
-  "approval_rule": "set to true, with the date of the ruling in status, when the user rules on the constants; p2_04.py run refuses before that",
+  "status": "approved by the user on 2026-12-07 (ruling R1); proposed by the implementer, as P2-04-P names the control (Section 6 item 5) but not its constants",
+  "approved": true,
+  "approval_rule": "p2_04.py run refuses unless approved is true; a change of these constants needs a new ruling",
   "vertical_axis": 1,
   "present_states": [
    "active",
