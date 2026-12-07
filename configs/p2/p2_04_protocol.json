@@ -18,8 +18,8 @@
   }
  },
  "run_condition": {
-  "rule": "P2-04-P Section 9 item 5: no P2-04 run before the P2-S2 freeze record",
-  "freeze_record": "configs/p2/p2_03b_freeze.json",
+  "rule": "P2-04-P Section 9 item 5 as amended by ruling K1 of 2026-12-07: P2-04-0 runs on the K1 run record instead of the P2-S2 freeze record",
+  "freeze_record": "configs/p2/p2_04_run_k1.json",
   "required_status": "approved"
  },
  "base": {

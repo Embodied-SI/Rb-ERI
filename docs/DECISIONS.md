@@ -5362,3 +5362,24 @@ review (D-059) and every run still need their own go.
   done and matched and every observe job records no executed edit; the gate reads 0.088 from the configuration
   (comparison tolerance 1e-12). The user: 「Approve gate reader」. It runs on westc after the SAM 2.1 ceiling jobs
   finish, with `--export`.
+
+### Ruling on 2026-12-07: K1, P2-04-0 runs before the P2-S2 freeze record (approved by the user)
+
+- **Context.** The claims review of 2026-12-07 (session "Review what paper two can still claim", item K1). The user
+  first said 「P2-04得看看有没有收益再说吧」: read the composition bound before any change of the paper's line, with no
+  new protocol drafted. P2-04-P Section 9 item 1 makes the frozen memory P2-04's base when C-B1 fails, so P2-04-0
+  does not depend on the open P2-S2 choices.
+- **Ruling.** The user, 2026-12-07, in the claims-review session (verified in its transcript): 「批准 K1，现在排队跑
+  P2-04-0」, on the sentence 「批准 K1：P2-04-0 不再等 P2-S2 冻结记录，以 frozen 记忆为底座在 westc 上跑，只读检查 3 的界」.
+- **Amendment of P2-04-P Section 9 item 5.** P2-04-0 may run before the P2-S2 freeze record, on the frozen P2-dev
+  memory. P2-04-1 and later steps still wait for their own rulings. Section 8 item 3 (host order) stands: on westc
+  P2-04-0 starts after the D-B1 OG jobs and the SAM 2.1 ceiling jobs, with its registered trial (the largest
+  episode alone per front end) first.
+- **Implementation (mechanical).** `configs/p2/p2_04_run_k1.json` is the approved run record that
+  `run_condition.freeze_record` of `configs/p2/p2_04_protocol.json` now names; `ops/p2/p2_04.py` is unchanged (its
+  refusal text still names the freeze record); `tests/test_p2_04_entry.py::test_run_conditions` follows the new
+  record (all P2-04 test modules pass). No reading, variant, threshold or check changes.
+- **Decision reading.** Check 3 (SAM 2.1, compose against fold: IDF1 ≥ +0.05, node F1 ≥ +0.02, stage B node F1 ≥
+  +0.01, lower bounds > 0), frozen in P2-04-P Section 7. Checks 1 and 2 are reported. The registered estimate is 90
+  to 120 CPU-h on P2-dev, because every job is a full replay of the frozen memory (fold and compose re-run the
+  episode with the composition edits), not a read of stored outputs.

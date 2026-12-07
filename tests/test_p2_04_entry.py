@@ -281,10 +281,13 @@ class Stage(Tree):
             self.jobs(episode=["no-such-episode"])
 
     def test_run_conditions(self) -> None:
-        with self.assertRaisesRegex(common.EntryRefusal, "no P2-04 run before the P2-S2 freeze record"):
-            p2_04.run_conditions(self.protocol)  # the repository holds no freeze record yet
-        freeze = self.root / "freeze.json"
+        # ruling K1 of 2026-12-07: the repository's run record is the approved K1 record
+        self.assertEqual(p2_04.run_conditions(self.protocol)["freeze_record"], "configs/p2/p2_04_run_k1.json")
         protocol = copy.deepcopy(self.protocol)
+        protocol["run_condition"]["freeze_record"] = str(self.root / "missing.json")
+        with self.assertRaisesRegex(common.EntryRefusal, "no P2-04 run before the P2-S2 freeze record"):
+            p2_04.run_conditions(protocol)
+        freeze = self.root / "freeze.json"
         protocol["run_condition"]["freeze_record"] = str(freeze)
         common.write_json(freeze, {"status": "draft"})
         with self.assertRaisesRegex(common.EntryRefusal, "has status draft"):

@@ -1,0 +1,10 @@
+{
+  "schema_version": "p2-04-run-record-v1",
+  "status": "approved",
+  "record": "K1: P2-04-0 runs before the P2-S2 freeze record, on the frozen P2-dev memory",
+  "decision": "DECISIONS, 'Ruling on 2026-12-07: K1, P2-04-0 runs before the P2-S2 freeze record'",
+  "user": "批准 K1，现在排队跑 P2-04-0",
+  "approved_sentence": "批准 K1：P2-04-0 不再等 P2-S2 冻结记录，以 frozen 记忆为底座在 westc 上跑，只读检查 3 的界",
+  "base_memory": "frozen (P2-04-P Section 9 item 1: the base when C-B1 fails)",
+  "decision_reading": "check 3, the SAM 2.1 compose against fold upper bound; checks 1 and 2 are reported"
+}
