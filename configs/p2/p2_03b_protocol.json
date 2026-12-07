@@ -34,7 +34,7 @@
     "hc_young_max_age_ticks": 10,
     "hc_active_radius_m": 1.0,
     "hc_reactivation_window_ticks": 10,
-    "runaway_candidates": 10000,
+    "runaway_candidates": 50000,
     "nested_min_containment": 0.9,
     "cells": ["FP-R0", "FP-R1", "FP-R2", "CP-R0", "CP-R1", "CP-R2"],
     "features": {

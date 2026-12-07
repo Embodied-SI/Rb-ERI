@@ -4186,7 +4186,8 @@ opened once after P2-03a and P2-03b are frozen.
      score is at least the front end's memory-level τ* from P2-02i (a).
    - **HC-S (reactivation split-off)**: a record REACTIVATEd within the last 10 ticks whose evidence since the
      reactivation scores below τ* against its mean before it (same cell); partition: evidence since against before.
-   - Runaway guard: a tick with more than 10,000 candidates fails the job.
+   - Runaway guard: a tick with more than 50,000 candidates fails the job (10,000 until the ruling of 2026-12-07
+     on the runaway guard, below).
 6. **Teacher labels** (private; existing candidates only; a repair the oracle needs that no candidate offers is a
    `recall_miss`).
    - SPLIT and HC-S: positive if the partition raises the number of the record's in-scope fragments that lie in a part
@@ -5383,3 +5384,20 @@ review (D-059) and every run still need their own go.
   +0.01, lower bounds > 0), frozen in P2-04-P Section 7. Checks 1 and 2 are reported. The registered estimate is 90
   to 120 CPU-h on P2-dev, because every job is a full replay of the frozen memory (fold and compose re-run the
   episode with the composition edits), not a read of stored outputs.
+
+### Ruling on 2026-12-07: the P2-03b runaway guard is raised to 50,000 (approved by the user)
+
+- **Context.** 57 of the 58 SAM 2.1 ceiling jobs (T_B1-b and observe, westc, `a837cd7`) succeeded. The job
+  `ceilings/sam2/p2_dev/procthor10k-0.1.2-train-00968/s7/T_B1-b` failed with `runaway_candidates:430:11235`: tick 430
+  offered 11,235 candidates, above the guard of 10,000. The guard is an engineering stop against a runaway process,
+  not a scientific threshold; no other job reached it. The SAM 2.1 C-B1 gate reader refuses until all 58 jobs are done,
+  so no SAM 2.1 B1 metric has been read.
+- **Ruling.** The user, 2026-12-07: 「Raise guard, rerun one」, on the recommendation to raise the guard to 50,000 in
+  code and configuration together, rerun only the failed job, and then run the gate reader with the registered line of
+  +0.088 unchanged.
+- **Implementation (mechanical).** `RUNAWAY_CANDIDATES` in `src/identity_revision/p2_03b_candidates.py` and
+  `candidates.runaway_candidates` in `configs/p2/p2_03b_protocol.json` become 50,000 (the protocol check compares them).
+  Candidate generation, teacher labels and arms are unchanged below the guard, so the 57 done jobs are kept and only
+  the failed job runs again (`ceilings --part hc --retry-failed`, the failed directory set aside as `.failed-N`). The
+  SAM 2.1 ceiling set therefore mixes two code commits that differ only in this constant; the LOG entry names both.
+
