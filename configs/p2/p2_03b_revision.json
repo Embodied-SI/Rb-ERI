@@ -1,7 +1,7 @@
 {
   "schema_version": "p2-03b-revision-v1",
   "decision": "DECISIONS, 'Ruling on 2026-12-07: one B1 execution revision round; P2-03b-P amendment R1' (the user: 「按推荐批准」, on items D1 to D5 of docs/reviews/2026-12-07_p2_d_b1_revision_options.md)",
-  "status": "implemented, not run: code reviewed by the user on 2026-12-08 (「代码评审通过」); the readers stay closed until primary_front_end_ruling is recorded",
+  "status": "implemented, not run: code reviewed by the user on 2026-12-08 (「代码评审通过」); the primary-front-end rule was ruled on 2026-12-08, before any job of the round ran",
   "set": "p2_dev",
   "seed": 7,
   "front_ends": [
@@ -56,7 +56,7 @@
     "before_reading": "the primary-front-end rule (claims review J2) is ruled before any revised ceiling is read; the gate subcommand refuses until this file names that ruling under primary_front_end_ruling",
     "not_in_this_round": "no recurrent or attention mechanism (item D4); S2 or G is reconsidered after the revised D-B1 reading"
   },
-  "primary_front_end_ruling": null,
+  "primary_front_end_ruling": "DECISIONS, 'Ruling on 2026-12-08: the primary-front-end rule of paper two's B1, fixed before the revised ceilings are read' (the user: 「按推荐裁定」): each front end is judged by its own C-B1 gate; SAM 2.1 is primary if and only if its gate passes, else instance is primary if its gate passes, else B1 is a negative result",
   "jobs": {
     "phase": "revision",
     "initialisation": "b",

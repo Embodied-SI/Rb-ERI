@@ -5497,6 +5497,42 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Code review (2026-12-08).** The user reviewed the four commits `b80d7b6..f6ffde2` of the branch and replied
   「代码评审通过」. The review covers the code as listed under Implementation; it is not a ruling on the primary
   front end and does not start a run. No job of the round has run, and no revised ceiling has been read.
-- **Open before the run.** The merge of the branch into `main` (a fast-forward from `0822d70`); the ruling on
-  the primary front end (D5), recorded under `primary_front_end_ruling` of `configs/p2/p2_03b_revision.json`
-  before any reader runs; the host order on westc, which other runs hold.
+- **Open before the run.** The merge of the branch into `main` (a fast-forward from `0822d70`); the host order on
+  westc, which other runs hold. The ruling on the primary front end (D5) is the next entry.
+
+### Ruling on 2026-12-08: the primary-front-end rule of paper two's B1, fixed before the revised ceilings are read (approved by the user)
+
+- **Why now.** Item D5 of the ruling of 2026-12-07 and item J2 of the claims review of 2026-12-07 ask for this
+  rule before any revised ceiling is read, so that the primary front end is not chosen after seeing the numbers.
+  At the time of this ruling no job of the revision round had run on either front end, and no revised T-B1, OG
+  or D-B1 reading existed.
+- **Ruling.** The user, 2026-12-08: 「按推荐裁定」, on the sentence 「主前端规则按推荐：各自过门，SAM 2.1 过门才可为主」
+  and its recommendation 「两套前端各自按自己的门判定；SAM 2.1 过门才可登记为主前端，否则 instance 为主、SAM 2.1
+  作报告列；都不过则 B1 按负结果报告」.
+- **Rule.** Each front end is judged by its own registered C-B1 gate on the revised T-B1 under `archived`
+  (instance +0.05, SAM 2.1 +0.088, one-sided 95 % house-bootstrap lower bound above 0; amendment R1 item 7).
+  The gates are not pooled and neither line moves.
+
+  | SAM 2.1 gate | instance gate | primary front end of B1 | other front end |
+  | --- | --- | --- | --- |
+  | pass | pass | SAM 2.1 | instance, comparison column |
+  | pass | fail | SAM 2.1 | instance, reported as a negative reading with both ceilings |
+  | fail | pass | instance | SAM 2.1, reported as a negative reading with both ceilings |
+  | fail | fail | none: B1 is a negative result on both front ends | both reported |
+
+  The user's sentence says SAM 2.1 may be primary only if its gate passes. It is recorded here as a fixed mapping
+  (SAM 2.1 is primary whenever its gate passes), which is the implementer's reading, so that no choice is left
+  after the reading; the user can correct this row before the round runs.
+- **Disclosure.** The rule was fixed after both front ends had failed C-B1 with the registered executor
+  (instance +0.018, LOG-330; SAM 2.1 +0.020, LOG-332) and after the D-B1 classes of both had been read, and
+  before any job of the revision round ran. The failed C-B1 readings of the registered executor stay in the
+  paper beside the revised ones, unchanged, at unchanged thresholds.
+- **Limits.** The rule decides which front end may carry B1's claim after the round; it is not a claim. C-B1 is
+  a P2-dev ceiling gate (seed 7); R-B1 on validation is unchanged and is read only for a front end whose gate
+  passed. The requirements of a primary SAM 2.1 column in P2-S3 (five seeds and the two-level bootstrap of
+  ruling 82-1, claims review J2; about 110 to 170 CPU-h of validation seeds by that review's estimate) are not
+  part of this ruling and are registered, with their budget, before P2-S3 if the SAM 2.1 gate passes.
+- **Implementation.** `primary_front_end_ruling` of `configs/p2/p2_03b_revision.json` names this entry, which
+  opens the `gate` and `d-b1` readers of `ops/p2/p2_03b_revision.py`; `gate` still refuses until the two
+  ceiling sets and the OG set of a front end are done. The readers report each front end's gate; the mapping
+  above is applied when the readings are recorded, by the table and not by code.

@@ -60,6 +60,8 @@ class Entry(unittest.TestCase):
         self.config = common.load_json(entry.CONFIG_PATH)
         self.ruled = copy.deepcopy(self.config)
         self.ruled["primary_front_end_ruling"] = "DECISIONS, a ruling named by the test"
+        self.unruled = copy.deepcopy(self.config)
+        self.unruled["primary_front_end_ruling"] = None
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
@@ -95,7 +97,7 @@ class Entry(unittest.TestCase):
         config = entry.load_config()
         self.assertEqual(config["gates"]["instance"]["minimum_gain"], 0.05)
         self.assertEqual(config["gates"]["sam2"]["minimum_gain"], 0.088)
-        self.assertIsNone(config["primary_front_end_ruling"])            # not ruled yet: the readers refuse
+        self.assertIn("Ruling on 2026-12-08", config["primary_front_end_ruling"])   # ruled before any reading
         for front, line in (("instance", 0.04), ("sam2", 0.08)):         # a moved line is refused
             moved = copy.deepcopy(config)
             moved["gates"][front]["minimum_gain"] = line
@@ -108,8 +110,8 @@ class Entry(unittest.TestCase):
 
     def test_readers_refuse_before_the_primary_front_end_ruling(self) -> None:
         self.write(0.10)
-        self.assertEqual(self.run_entry(["gate"], config=self.config), 2)
-        self.assertEqual(self.run_entry(["d-b1", "--variant", "archived"], config=self.config), 2)
+        self.assertEqual(self.run_entry(["gate"], config=self.unruled), 2)
+        self.assertEqual(self.run_entry(["d-b1", "--variant", "archived"], config=self.unruled), 2)
         self.assertFalse((self.out / "steps" / "revision_gate_sam2.json").exists())
 
     def test_pass_and_what_is_reported_beside_the_gate(self) -> None:
