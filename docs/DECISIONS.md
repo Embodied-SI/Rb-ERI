@@ -5173,3 +5173,26 @@ review (D-059) and every run still need their own go.
   3. Part B runs only on an idle host (the one-minute load rule), before or after part A, never beside it.
   4. Each step is started and watched from the session; engineering failures are fixed and resumed without asking,
      and any change to a registered value waits for the user.
+
+### Ruling on 2026-12-07: P2-02i instance, no cell carried, no instance HC arm (approved by the user)
+
+- **Reading (P2-03b-P item 13 (a), instance; westc, `a837cd7`; report `steps/p2_02i_instance.json` on westc, not yet
+  exported).** P2-dev, seed 7, 91 ruling 102-0 events in 39 houses. No cell is carried. Baseline FP-R0 at 0.60: recall
+  5 of 91 (5.5 %). Best cell CP-R1 at τ* 0.55: recall 12 of 91 (13.2 %), gain +0.077 with a one-sided lower bound of
+  +0.028, below the frozen 0.10; cross-type false acceptance 5, same-type 4. CP-R0 gives +0.066. In 47 events no
+  young record holds the reappearance key at the repair tick and 3 events have no repair tick, so recall is capped at
+  41 of 91 (about 45 %). Whether the 47 reappearance fragments went to the right older record, to a wrong one or to
+  none is not separated by this reading. Item 13 (b) on instance: no same-instance same-frame pairs, s1 stays
+  `all_pairs`.
+- **Options presented.** (a) No instance HC arm; HC reported as a negative P2-dev reading. (b) Carry CP-R1 at 0.55
+  regardless (breaks the frozen 0.10; not recommended). (c) Revise HC first (young-record age, repair cadence), with a
+  protocol amendment, a P2-dev rerun of P2-02i and a new review.
+- **Ruling.** The user, 2026-12-07, in the session that drives the P2-S2 chain: 「P2-02i instance 取 (a)：instance 不跑
+  HC 臂，HC 按 P2-dev 负结果报告」.
+- **Effects.** The instance column runs B1 only (learned SPLIT and MERGE). Instance HC is reported as a negative P2-dev
+  reading, with the cap of 41 of 91 events. `checks --part hc` has no instance T-HC rows and refuses, so C-HC is
+  reported as not run; R-HC is not evaluated on instance. `ceilings --part hc` runs only the SAM 2.1 arms (T-B1, and
+  T-HC if the SAM 2.1 report carries a cell), and stays held for the ruling on co-visible duplicate records. The
+  history-continuity claim of the second paper rests on SAM 2.1 alone or is dropped; this is decided with the SAM 2.1
+  reading. Under the P2-04-P base-memory table the instance front end falls in the row "R-B1 passes, R-HC fails",
+  base memory B1, provided C-B1 and R-B1 pass.
