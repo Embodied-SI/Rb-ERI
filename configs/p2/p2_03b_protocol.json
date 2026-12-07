@@ -1,0 +1,170 @@
+{
+  "schema_version": "p2-03b-protocol-v1",
+  "decision": "DECISIONS, section P2-03b-P (approved 2026-12-07 with amendments); read with D-225, D-225-P and D-225-P3",
+  "status": "planned: code delivered in P2-03b-0, reviewed by the user before any run (D-059)",
+  "frozen": {
+    "commit": "dea8c20f58144882752f2bc3936b87fd6568ef45",
+    "commit_role": "S3-04 freeze commit; cache reader, runner, teacher and node audit run from a clean detached worktree of it",
+    "node_audit": "ops/vsmt/lean_s2_05_node_audit.py",
+    "arm": "VSMT-lean",
+    "descriptor": "reid_projection:vitb14",
+    "heads_file": "weights_grouped.json",
+    "dedup_period_ticks": 10,
+    "front_ends": {
+      "instance": {"mask_source": "simulator_instance_masks", "config_index": 8, "config": {"tau_r": 0.8}},
+      "sam2": {"mask_source": "sam2", "config_index": 2, "config": {"tau_r": 0.25}}
+    }
+  },
+  "memory": {
+    "rule": "the frozen 196 px memory on both front ends (instance configuration 8, SAM 2.1 configuration 2): the user's P2-03a-P pilot ruling of 2026-12-07 stops the full P2-03a and skips P2-03b-2M (item 3 had MS on the instance front end if P2-03a passed)",
+    "kinds": ["frozen"],
+    "ms": "never wired; a freeze record naming another memory is refused"
+  },
+  "candidates": {
+    "schema_version": "p2-03b-candidates-v1",
+    "types": ["split", "merge", "hc_m", "hc_s"],
+    "symptoms": ["s1", "s2", "s3"],
+    "s1_modes": ["all_pairs", "apart_only", "off"],
+    "s1_mode": {"instance": "all_pairs", "sam2": "apart_only", "sam2_rule": "apart_only unless P2-02i (b) drops s1, then off"},
+    "jump_m": 1.0,
+    "two_means_cosine_max": 0.6,
+    "two_means_min_fragments": 2,
+    "merge_cosine_min": 0.6,
+    "merge_centroid_max_m": 1.0,
+    "hc_young_max_age_ticks": 10,
+    "hc_active_radius_m": 1.0,
+    "hc_reactivation_window_ticks": 10,
+    "runaway_candidates": 10000,
+    "nested_min_containment": 0.9,
+    "cells": ["FP-R0", "FP-R1", "FP-R2", "CP-R0", "CP-R1", "CP-R2"],
+    "features": {
+      "split": ["is_hc_s", "sym_s1", "sym_s2", "sym_s3", "part_small", "part_large", "f_part_cosine", "cp_part_cosine",
+                "largest_jump_m", "pairs_nested", "pairs_overlapping", "pairs_touching", "pairs_apart", "interleaving",
+                "evidence_count", "age_ticks", "ticks_since_last_seen", "missed_count", "state_active", "state_dormant",
+                "state_retracted", "f_r0", "carried"],
+      "merge": ["is_hc_m", "sym_never_together", "sym_reborn",
+                "older_evidence_count", "older_age_ticks", "older_ticks_since_last_seen", "older_missed_count",
+                "older_state_active", "older_state_dormant", "older_state_retracted",
+                "younger_evidence_count", "younger_age_ticks", "younger_ticks_since_last_seen", "younger_missed_count",
+                "younger_state_active", "younger_state_dormant", "younger_state_retracted",
+                "centroid_distance_m", "f_mean_cosine", "cp_r0", "carried", "younger_is_young", "competitors_at_tau",
+                "rank_of_older"]
+    },
+    "head_sets": {
+      "B1": {"types": ["split", "merge"],
+             "split": ["sym_s1", "sym_s2", "sym_s3", "part_small", "part_large", "f_part_cosine", "largest_jump_m",
+                       "pairs_nested", "pairs_overlapping", "pairs_touching", "pairs_apart", "interleaving", "evidence_count",
+                       "age_ticks", "ticks_since_last_seen", "missed_count", "state_active", "state_dormant",
+                       "state_retracted", "f_r0"],
+             "merge": ["sym_never_together", "sym_reborn",
+                       "older_evidence_count", "older_age_ticks", "older_ticks_since_last_seen", "older_missed_count",
+                       "older_state_active", "older_state_dormant", "older_state_retracted",
+                       "younger_evidence_count", "younger_age_ticks", "younger_ticks_since_last_seen", "younger_missed_count",
+                       "younger_state_active", "younger_state_dormant", "younger_state_retracted",
+                       "centroid_distance_m", "f_mean_cosine"]},
+      "HC": {"types": ["split", "merge", "hc_m", "hc_s"],
+             "split": ["is_hc_s", "sym_s1", "sym_s2", "sym_s3", "part_small", "part_large", "f_part_cosine", "cp_part_cosine",
+                       "largest_jump_m", "pairs_nested", "pairs_overlapping", "pairs_touching", "pairs_apart", "interleaving",
+                       "evidence_count", "age_ticks", "ticks_since_last_seen", "missed_count", "state_active", "state_dormant",
+                       "state_retracted", "f_r0", "carried"],
+             "merge": ["is_hc_m", "sym_never_together", "sym_reborn",
+                       "older_evidence_count", "older_age_ticks", "older_ticks_since_last_seen", "older_missed_count",
+                       "older_state_active", "older_state_dormant", "older_state_retracted",
+                       "younger_evidence_count", "younger_age_ticks", "younger_ticks_since_last_seen", "younger_missed_count",
+                       "younger_state_active", "younger_state_dormant", "younger_state_retracted",
+                       "centroid_distance_m", "f_mean_cosine", "cp_r0", "carried", "younger_is_young", "competitors_at_tau",
+                       "rank_of_older"]}
+    },
+    "head_set_rule": "item 7 names two heads per front end (SPLIT with HC-S, MERGE with HC-M); item 10 gives B1 F features only, so each front end trains the pair twice: set B1 on split and merge rows with the F columns, set HC on all rows with every column",
+    "feature_decimals": 6,
+    "closed_rule": "a record a P2-03b repair closed is never a candidate again, even if the frozen runner reactivates it; a record sharing an evidence key with another memory entity gets no split-type candidate (split, hc_s); the records so excluded are reported per front end and type (excluded_shared_key) and listed in recall_miss as split_recall_miss_excluded_shared_key (review of 2026-12-07, item 7)",
+    "seal": "per repair tick, sha256 over (previous seal, tick, sha256 of the canonical rows), written before the teacher labels the rows"
+  },
+  "heads": {
+    "schema_version": "p2-03b-heads-v1",
+    "heads": ["split", "merge"],
+    "hidden": 128,
+    "epochs": 20,
+    "learning_rate": 0.001,
+    "learning_rate_min": 1e-05,
+    "weight_decay": 0.0001,
+    "gradient_clip": 1.0,
+    "threads": 1,
+    "std_floor": 1e-08,
+    "seeds": [7, 19, 31, 43, 59],
+    "accept_probability": 0.5,
+    "selection": "the epoch of the lowest selection-house loss (ties to the earlier epoch); a head with no selection rows stops the train step with exit 3 for a ruling, never selecting on the training loss (review of 2026-12-07, item 16)",
+    "coverage": {
+      "positives_per_head": 200,
+      "hc_positives": 100,
+      "training_houses": 15
+    },
+    "imitation": {
+      "pass": 0.99,
+      "partial": 0.95,
+      "one_class": "not_applicable: the rule arm accepts (or refuses) every row of the head (the B1 heads); neither a pass nor a failure, no ruling (review of 2026-12-07, item 6); below the partial bound on any other head the train step stops with exit 3 for a ruling"
+    }
+  },
+  "side": {
+    "constants": {
+      "schema_version": "p2-03b-side-v1",
+      "min_crop_pixels": 196,
+      "statuses": ["crop", "full_frame", "small", "small_ms", "refused"],
+      "front_ends": ["instance", "sam2"],
+      "raw_width": 768,
+      "projected_width": 128
+    },
+    "rule": "one crop pass (P2-01 item 4) for every fragment of at least 196 px whose crop window is smaller than the frame; C = F for full-frame windows, fragments below 196 px and crops the pooling floor refused; small_ms (MS-cache C of small fragments) never occurs, the MS memory not being wired; C·P through the front end's frozen ReID head",
+    "episodes": "results/vsmt_lean_s3_03_inputs_10f7013.json",
+    "splits": {
+      "train": "episodes.<front end>.train of the episodes file (instance 252, SAM 2.1 249); training and selection houses",
+      "validation": "episodes.<front end>.validation of the episodes file (43)",
+      "p2_dev": "the 60 P2-dev episodes of the P2-02 protocol, read from the train roots"
+    },
+    "restore": {
+      "raw": {
+        "train": "vsmt_outputs/s3-02-3f6ef1d/train",
+        "validation": "vsmt_outputs/s3-02-3f6ef1d/validation"
+      },
+      "cache": {
+        "instance": {
+          "train": "vsmt_caches/s3-02-instance-3f6ef1d/train",
+          "validation": "vsmt_caches/s3-02-instance-3f6ef1d/validation"
+        },
+        "sam2": {
+          "train": "vsmt_caches/s3-02-sam2-3f6ef1d/train",
+          "validation": "vsmt_caches/s3-02-sam2-3f6ef1d/validation"
+        }
+      },
+      "reid": {
+        "instance": "vsmt_private/lean-s1-04-diagnostics-oracle-caa50c7/reid_head_vitb14.json",
+        "sam2": "vsmt_private/exports/reid_head_vitb14_154776d.json"
+      }
+    },
+    "outputs": "<out>/side/<front end>/<split>/<episode>/side.npz, with plan.json.gz, f.npz, c.npz and one receipt per phase",
+    "workers": {
+      "plan": "CPU pool over episodes, min(vCPU, (RAM - 8 GiB) / 1.5 GiB)",
+      "encode": "one GPU process, data-loader workers = the CPU worker count, crops of consecutive frames batched",
+      "seal": "CPU pool over episodes, one torch thread each"
+    }
+  },
+  "p2_02i": {
+    "constants": {
+      "schema_version": "p2-02i-reading-v1",
+      "window_ticks": 10,
+      "cells": ["FP-R0", "FP-R1", "FP-R2", "CP-R0", "CP-R1", "CP-R2"],
+      "tau_grid": [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9],
+      "baseline_cell": "FP-R0",
+      "baseline_tau": 0.6,
+      "minimum_gain": 0.1,
+      "instance_cell": "CP-R1",
+      "s1_exclude_same_min": 0.5,
+      "s1_keep_different_min": 0.8,
+      "view_bins": [[1, 1], [2, 3], [4, 6], [7, 11]]
+    },
+    "runs": "the frozen memory of P2-dev, seed 7, in the observe arm with the P2-02i reading hook: instance by replaying the P2-02 P2-dev frozen jobs, SAM 2.1 by new frozen replays (configuration 2) from T3 train/sam2_cache/ for the usable P2-dev episodes; C side files of P2-dev per front end",
+    "events": "ruling 102-0 events of the run (object, tick, reappearance key)",
+    "views_at_repair_tick": "amendment of 2026-12-07, descriptive only: per event, r = the last repair tick in [t, t + 10]; views_held = distinct frame ticks in [t, r] of the young holder of the reappearance key at r (the record recall reads); frames_elapsed = r - t + 1; an event without a young holder at r goes to the none bin of both quantities; recall, FA_x and same-type FA of every carried cell at tau* and of FP-R0 at 0.60 per bin of each quantity; feeds neither tau*, the carry rule, hc_young_max_age_ticks nor the repair cadence",
+    "outputs": "<out>/p2-02i/<front end>/<episode>/reading.json.gz; the report exports results/p2_02i_<commit7>.json"
+  }
+}
