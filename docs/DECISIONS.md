@@ -4375,3 +4375,24 @@ opened once after P2-03a and P2-03b are frozen.
   1050 CPU-h (about 2.9 to 3.1 days on 14 workers), about 435 of them for SAM 2.1. The P2-03b-0 code on branch
   `claude/p2-03b-0` already builds r1 this way (`ops/p2/p2_03b.py`, `harvest_jobs`, `cmd_train`); it is reviewed with
   the rest of P2-03b-0 (D-059).
+
+### Ruling on 2026-12-07: P2-03a-P pilot, the full P2-03a does not run (approved by the user)
+
+- **Evidence.** LOG-324, `results/p2_03a_pilot_e6a1bea.json` (code `e6a1bea`, mechanism checks passed, seed 7, P2-dev
+  41 to 60). ΔA1 = +0.046 (one-sided 95 % bounds +0.029, +0.061); ΔA2 = −0.024 (−0.040, −0.010): undecided under
+  P2-03a-P item 6. Frozen-scope node precision −0.065; IDF1 −0.040 and B³ precision −0.041 (upper bounds below 0;
+  both do not depend on the scope); HC at episode end +0.25 (lower bound +0.017).
+- **Options put to the user.** (1) No full P2-03a; P2-03b keeps the 196 px memory. (2) Five seeds of the pilot (82-1)
+  before ruling, about 20 hours of host time. (3) The full P2-03a with MS only, about one GPU-day of cache and about
+  550 CPU-hours.
+- **Ruling.** The user, 2026-12-07: 「不跑，保留196px」 (option 1).
+  1. P2-03a-2 to P2-03a-6 do not run; MS-F does not run. P2-03b-2M is skipped. P2-03b and the history-continuity
+     design use the frozen 196 px memory (PLAN P2-S3: "If the user's pilot ruling stops P2-03a").
+  2. The pilot is reported as a negative pilot reading of D-225 scope item (a) on one seed: MS adds node recall on
+     the expanded scope but costs identity purity of the existing records. Objects that never reach 196 px stay a
+     stated limitation of the second paper.
+  3. Kept, not deleted: the pilot outputs under `/root/autodl-tmp/p2_runs/p2-03a-pilot/`, the 70-episode MS cache in
+     the P2-03a work and cache roots, and the stopped full-cache plan receipts.
+- **Effects.** No threshold, rule or claim of D-225-P3 changes; the full P2-03a is not run. The P2-S2 freeze record
+  lists this ruling. A later design that admits small fragments differently (for example without BIRTH) would be a new
+  proposal and is not registered.

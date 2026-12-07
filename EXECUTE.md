@@ -12,8 +12,8 @@
 
 **2026-12-07: P2-03a-P pilot undecided (LOG-324)** — on P2-dev 41 to 60 (seed 7, mechanism checks passed) MS
 raises expanded-scope node F1 by +0.046 (lower bound +0.029) but lowers frozen-scope node F1 by −0.024 (upper bound
-−0.010), with node precision −0.065 and IDF1 −0.040 (upper bound −0.022); HC at episode end +0.25. The user rules
-whether the full P2-03a runs.
+−0.010), with node precision −0.065 and IDF1 −0.040 (upper bound −0.022); HC at episode end +0.25. Ruled 2026-12-07:
+the full P2-03a does not run; P2-03b keeps the 196 px memory.
 
 **2026-12-07: P2-02h carries the crop descriptor (LOG-323)** — on P2-dev (91 events, 39 houses) the best single
 crop-descriptor view within 10 frames (CP-R1) reaches 0.6 against the pre-move mean in 62 events against the frozen
