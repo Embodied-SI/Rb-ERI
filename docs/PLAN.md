@@ -25,9 +25,10 @@ final result table and the stage chain P2-S0 to P2-S4 (reorganised on 2026-12-07
 P2-S1, feasibility and bounds, is closed: P2-01 (LOG-319), P2-02 (LOG-320; check K failed on G3, P2-03b runs branch
 B1), P2-02g (LOG-321) and P2-02h (LOG-323; CP-R1 at τ 0.60 is the cosine-side candidate for history continuity).
 **Current execution point: P2-S2 on P2-dev.** The P2-03a-P pilot is done (LOG-324, undecided); by the user's ruling
-of 2026-12-07 the full P2-03a does not run and P2-03b keeps the 196 px memory. The P2-03b-0 code
-(P2-03b-P approved on 2026-12-07 with amendments; in progress, reviewed by the user before any run); the P2-dev fetch
-for P2-02i on the CPU-only host (data only). P2-02f is paused.
+of 2026-12-07 the full P2-03a does not run and P2-03b keeps the 196 px memory. The P2-03b-0 code is reviewed
+(DECISIONS, 5a83a14) and merged at `a014af6`. P2-03b-1 is running: the P2-dev C side files of the instance front end
+on the GPU host, then SAM 2.1; the P2-dev inputs of P2-02i are staged and verified on the CPU-only host. Next: P2-02i,
+then the P2-03b-2 ceilings and checks C-B1 and C-HC, then the freeze record. P2-02f is paused.
 The first paper's plan above is unchanged.
 
 ## 1. Final goal and overall chain
@@ -685,7 +686,9 @@ receipts use them. The protocols are in DECISIONS: D-225, D-225-P, D-225-P3, P2-
 ### 10.0 Final result table, stage chain and stages
 
 **Questions.** (1) P2-03a: does admitting instance regions of at least 64 px, with the crop descriptor C below 196 px,
-raise node F1 of the frozen Rb-ERI memory (rules A1 and A2 of D-225-P3)? (2) P2-03b: can a small learned head that
+raise node F1 of the frozen Rb-ERI memory (rules A1 and A2 of D-225-P3)? Answered by the pilot only: undecided
+(LOG-324), and by the user's ruling of 2026-12-07 the full P2-03a does not run; it is reported as a negative pilot
+reading and small objects stay a stated limitation. (2) P2-03b: can a small learned head that
 decides public SPLIT and MERGE candidates at the deduplication tick recover part of the OG bound on IDF1 (branch B1,
 rule R-B1), and do cross-move candidates scored with C recover history continuity (HC) that B1 leaves (rule R-HC)?
 
@@ -700,13 +703,13 @@ reported column). Columns: IDF1, node F1, HC@10 and B³ precision, plus the repo
 | rule+HC | public B1, HC-M, HC-S | rule | rule control | P2-03b-4 |
 | B1+HC | public B1, HC-M, HC-S | learned heads, F and C features | method with HC; gate R-HC | P2-03b-4 |
 | T-B1, T-HC | public, as B1 and B1+HC | teacher (private truth) | public ceiling, reported only | P2-03b-4 |
-| OG | private: truth-gated records, registered public symptoms | oracle | optimistic upper bound | P2-02d; re-measured under successor initialisation (b) or the MS memory |
+| OG | private: truth-gated records, registered public symptoms | oracle | optimistic upper bound | P2-02d; re-measured under successor initialisation (b) |
 | O | private | oracle | full oracle bound | P2-02d |
 
 O and OG are bounds; their only role in a gate is the target of R-B1 (point estimate at least half of OG − frozen).
-The public ceilings are never used for a decision. The memory is MS if P2-03a passes A1 and A2, else frozen (instance);
-SAM 2.1 always uses the frozen memory of configuration 2. P2-03a reports its own table: node F1 of MS against the
-frozen memory on the expanded (≥ 64 px) and frozen scopes, with the ablation MS-F.
+The public ceilings are never used for a decision. The memory is the frozen 196 px memory (instance configuration 8;
+SAM 2.1 configuration 2), by the pilot ruling of 2026-12-07. P2-03a has no formal table; the pilot reading of LOG-324
+(node F1 of MS against the frozen memory on both scopes, P2-dev 41 to 60, seed 7) is reported as a negative pilot.
 
 ```text
 P2-S0 Contracts (D-225, D-225-P, D-225-P3, P2-03a-P, P2-03b-P; code P2-00, P2-03a-0, P2-03b-0)
@@ -715,7 +718,7 @@ P2-S1 Feasibility and bounds (P2-01, P2-02; diagnostics P2-02g, P2-02h)         
   ↓
 P2-S2 Development choices on P2-dev (P2-03a-P pilot; P2-03b-1 C side files; P2-02i; P2-03b-2 ceilings)
   ↓   freeze record (DECISIONS)
-P2-S3 Formal runs (P2-03a-2 to P2-03a-6, then P2-03b-3 to P2-03b-5)
+P2-S3 Formal runs (P2-03b-3 to P2-03b-5; P2-03a-2 to P2-03a-6 not run, pilot ruling)
   ↓
 P2-S4 Second-paper test set and paper (not authorized); P2-04 composition (Section 10.1)
 ```
@@ -748,7 +751,7 @@ Gate: the user's approval of each protocol and review of its code (D-059).
 | P2-03a-0 code | small-fragment cache builder and merger with a new seal; runner and training wrappers on the `dea8c20` worktree; evaluator scope switch through the P2 observer; tests for M1 to M3 | reviewed commits | reviewed 2026-12-06; merged at `3439985` |
 | P2-03a-P | pilot of multi-scale admission on P2-dev, protocol and code (`ops/p2/p2_03p.py` cache, train, audit, report) | DECISIONS P2-03a-P | approved 2026-12-07; merged at `49f522a` |
 | P2-03b-P | P2-03b with the history-continuity repair and the SAM 2.1 column, items 1 to 16 and Q1 to Q8 | DECISIONS P2-03b-P | approved 2026-12-07 with two amendments (P2-02i memory-level on both front ends; public ceilings on validation) |
-| P2-03b-0 code | new files only: P2-02i reading, C side files, public candidates and seal, labeller, trainer, arm observer, ceilings, report, stage entry | reviewed commits | in progress on branch `claude/p2-03b-0`; review by the user pending |
+| P2-03b-0 code | new files only: P2-02i reading, C side files, public candidates and seal, labeller, trainer, arm observer, ceilings, report, stage entry | reviewed commits | reviewed 2026-12-07 (21 readings, five changed; DECISIONS `5a83a14`); merged at `a014af6` |
 
 #### P2-S1 Feasibility and bounds (closed 2026-12-07)
 
@@ -780,16 +783,15 @@ P2-03b-2 needs P2-02i, whose τ* defines the HC candidates of both front ends.
 | P2-03a-1 fetch | P2-03a-0 reviewed; data disk 450 GiB (peak about 400 GiB) | the remaining T3 train episodes (raw, instance cache, geometry); also the input of P2-S3 | digest receipts | used by the pilot |
 | P2-03a-3 trial | P2-03a-1; trial episodes cached | M2 replay on one validation episode (an identity check, no choice); M4 one train episode end to end | M2 identical; timing receipt | needed by the pilot's train step; continued on the server when the full cache was stopped |
 | P2-03a-P pilot | P2-03a-1; trial episodes cached; P2-03a-3 for the train step | MS cache of 70 T3 train episodes; MS-P and F-P heads trained on P2-dev 1 to 40 plus 10 selection houses (seed 7); audits on P2-dev 41 to 60, both scopes, released heads as reference | `results/p2_03a_pilot_<commit>.json`; go, undecided or stop by the frozen pilot rule; the user rules whether P2-03a-2 runs | done 2026-12-07 (LOG-324): undecided (ΔA1 +0.046, ΔA2 −0.024; checks passed); `results/p2_03a_pilot_e6a1bea.json`; ruled 2026-12-07: the full P2-03a does not run; P2-03b keeps the 196 px memory (DECISIONS) |
-| P2-03b-1 C side files | P2-03b-0 reviewed; GPU free | C and C·P for fragments of at least 196 px whose crop window is smaller than the frame, T3 train and T1 validation, per front end (the validation files are read only in P2-S3) | sealed per episode | planned |
-| P2-02i memory-level reading | P2-03b-0 reviewed; P2-dev C side files; T3 `train/sam2_cache/` for P2-dev (about 14 GiB) | open-loop replays of the frozen P2-dev memory (seed 7, instance and SAM 2.1) with the candidate generator observing; (a) the six cells on HC-M candidates of the memory's records; (b) SAM 2.1 same-frame pair relations | `results/p2_02i_*_<commit>.json`; CP-R1 re-checked on instance; the SAM 2.1 cell and τ*; whether the SAM 2.1 s1 rule stands; recall and FA_x by views held at the repair tick (reported, amendment of 2026-12-07) | planned; the P2-dev fetch is under way on the CPU-only host (data only) |
+| P2-03b-1 C side files | P2-03b-0 reviewed; GPU free | C and C·P for fragments of at least 196 px whose crop window is smaller than the frame, T3 train and T1 validation, per front end (the validation files are read only in P2-S3) | sealed per episode | running 2026-12-07: P2-dev, instance on the GPU host, then SAM 2.1; train and validation after P2-S2 |
+| P2-02i memory-level reading | P2-03b-0 reviewed; P2-dev C side files; T3 `train/sam2_cache/` for P2-dev (about 14 GiB) | open-loop replays of the frozen P2-dev memory (seed 7, instance and SAM 2.1) with the candidate generator observing; (a) the six cells on HC-M candidates of the memory's records; (b) SAM 2.1 same-frame pair relations | `results/p2_02i_*_<commit>.json`; CP-R1 re-checked on instance; the SAM 2.1 cell and τ*; whether the SAM 2.1 s1 rule stands; recall and FA_x by views held at the repair tick (reported, amendment of 2026-12-07) | planned; P2-dev inputs staged on the CPU-only host (118 caches verified, 241 HF digests equal); waits on the P2-dev side files |
 | P2-03b-2 ceilings | P2-03b-1; P2-02i | T-B1 under successor initialisations (a) and (b) and T-HC on the frozen P2-dev memory (instance, seed 7); SAM 2.1 ceilings (reported) | C-B1 (IDF1 ≥ +0.05, lower bound > 0) and C-HC (HC@10 ≥ +0.10, lower bound > 0) evaluated; the initialisation chosen by item 8 | planned |
 
 #### P2-S3 Formal runs
 
-Question: do MS and the learned repairs beat their controls on validation under the registered gates? Gate: A1 and A2
-(P2-03a); imitation, coverage and integrity checks (P2-03b-P item 11); R-B1, then R-HC (item 12). P2-03a runs first
-because its result fixes the memory of P2-03b. If the user's pilot ruling stops P2-03a, P2-03a-2 to P2-03a-6 do not
-run and P2-03b uses the frozen memory.
+Question: do the learned repairs beat their controls on validation under the registered gates? Gate: imitation,
+coverage and integrity checks (P2-03b-P item 11); R-B1, then R-HC (item 12). By the user's pilot ruling of 2026-12-07,
+P2-03a-2 to P2-03a-6 and P2-03b-2M do not run and P2-03b uses the frozen memory; the rows are kept for the record.
 
 | Step | Preconditions | Content and writes | Success marker | Status |
 |---|---|---|---|---|
@@ -799,7 +801,7 @@ run and P2-03b uses the frozen memory.
 | P2-03a-6 report | P2-03a-5 | `results/p2_03a_*_<commit>.json` | A1 and A2 evaluated as registered; the memory of P2-03b fixed | not run (pilot ruling of 2026-12-07) |
 | P2-03b-2M ceilings on MS | P2-03a-6 passed (MS memory) | C-B1 and C-HC repeated on the MS memory of P2-dev (MS heads, seed 7), same thresholds | both checks evaluated before r0 | skipped: frozen memory (pilot ruling of 2026-12-07) |
 | P2-03b-3 harvest and train | P2-S2 freeze record; the memory fixed; P2-03b-2M if MS | r0, t0, r1, t1 per front end (r1 once per head set: B1 with the t0 B1 heads, B1+HC with the t0 HC heads; instance t1 5 seeds, SAM 2.1 seed 7) | imitation and coverage checks; training receipts with per-epoch losses | planned |
-| P2-03b-4 validation | P2-03b-3 | arms rule, B1, rule+HC, B1+HC (instance 5 seeds, SAM 2.1 seed 7); frozen jobs of P2-02 reused; OG re-measured under (b) or the MS memory; public ceilings T-B1 and T-HC (instance, 5 seeds, reported only) | all job receipts | planned |
+| P2-03b-4 validation | P2-03b-3 | arms rule, B1, rule+HC, B1+HC (instance 5 seeds, SAM 2.1 seed 7); frozen jobs of P2-02 reused; OG re-measured under (b) if chosen; public ceilings T-B1 and T-HC (instance, 5 seeds, reported only) | all job receipts | planned |
 | P2-03b-5 report | P2-03b-4 | `results/p2_03b_*_<commit>.json` | R-B1, then R-HC, evaluated as registered; SAM 2.1 column reported | planned |
 
 #### P2-S4 Test set and paper (not authorized)
