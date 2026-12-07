@@ -10,6 +10,24 @@
 
 ## 当前看板
 
+**2026-12-07: P2-03a-P pilot undecided (LOG-324)** — on P2-dev 41 to 60 (seed 7, mechanism checks passed) MS
+raises expanded-scope node F1 by +0.046 (lower bound +0.029) but lowers frozen-scope node F1 by −0.024 (upper bound
+−0.010), with node precision −0.065 and IDF1 −0.040 (upper bound −0.022); HC at episode end +0.25. Ruled 2026-12-07:
+the full P2-03a does not run; P2-03b keeps the 196 px memory.
+
+**2026-12-07: P2-02h carries the crop descriptor (LOG-323)** — on P2-dev (91 events, 39 houses) the best single
+crop-descriptor view within 10 frames (CP-R1) reaches 0.6 against the pre-move mean in 62 events against the frozen
+rule's 42 (gain +0.22, lower bound +0.14), with cross-type false acceptance in 17 events against 28; CP-R0 and CP-R2
+are also carried at τ* 0.60, full-frame single views and galleries are not. Same-type false acceptance rises from 10
+to 18 events. Design candidates for the history-continuity ruling, not claims.
+
+**2026-12-07: exploratory reading of the P2-02g misses (LOG-322; not registered)** — in 21 distinct validation
+events that failed the MERGE cosine gate, a single later view reaches 0.6 against the pre-move views in 7 within
+10 frames and the best view pair in 10, the running mean in 2; 6 of the 10 that never reach it had pre-move
+views of at most 300 px. 2 of 13 conflations pair objects of one type. Input to P2-02h on P2-dev.
+
+**2026-12-06: P2-02g attributes OG's history-continuity misses (LOG-321)** — of the 164 events O keeps and OG misses at 10 frames, 96 fail the MERGE cosine gate (0.6) and 46 leave the reappearance in a record of another majority; the extra RETRACTs under SPLIT target split successors (75 % of OG's). Descriptive; all 93 probed replays equal their released jobs.
+
 **2026-12-06: P2-02 passes G1 to G3; check K fails on G3 (LOG-320)** — on validation the oracle SPLIT/MERGE bound is +0.108 IDF1, +0.085 node F1 and +0.760 HC@10 (lower bounds +0.094, +0.075, +0.665); repairs gated by the registered public symptoms keep 93 % and 64 % of the first two but 23 % of HC@10, so P2-03b's branch waits for the user's ruling (registered text: B2).
 
 **2026-12-06: P2-01 passes in S1 and S2 (LOG-319)** — crop re-encoding raises rank-1 cross-view success over full-frame pooling by 0.23 (S1) and 0.15 (S2), lower bounds 0.22 and 0.14, 59 houses; decision `floor_proposal` (64 px); `train-06346` excluded after check E1 by ruling. P2-02 running.
@@ -6397,3 +6415,244 @@ setting the four thread variables to 1, after a diagnostic rerun reproduced S3-0
 **Status.** Implemented and run; the stop rule and check K are evaluated once as registered. P2-03b waits for the
 user's ruling on check K. The host powers off after this export is pulled; P2-03a and P2-02f run on a clone with a
 450 GiB data disk.
+
+### LOG-321: P2-02g on AutoDL; OG's history-continuity misses attributed, extra RETRACTs located (2026-12-06)
+
+**Run.** P2-02g (ruling of 2026-12-06 on check K) on the host of LOG-320, whose data disk was expanded to 450 GiB in
+place (no clone). `plan` and `retracts` (read only), the 93 probed OG replays (14 workers, largest episode first)
+and `report`, all at `7eed636` on the frozen `dea8c20` worktree; replays 20:18 to 21:13 CST, 12.6 CPU-h (plan 12.3,
+the released OG run time), peak 1.1 GiB per job. The replays ran from a detached worktree at `7eed636`
+(`/root/Rb-ERI-p202g`) because `/root/Rb-ERI` was serving the P2-03a-1 fetch. Mechanism checks pass: all 93 probed
+replays equal their released OG jobs (final memory digest, trajectory, per-event history continuity, oracle journal);
+2,916 SPLIT and 4,805 MERGE symptom reads were re-derived from their inputs with no inconsistency; every selected
+event has a probed tick. Export `results/p2_02g_7eed636.json` (sha256 `8e1574f85edb…`).
+
+**Events.** Validation, instance front end, 5 seeds, 250 history-continuity (HC) events of ruling 102-0. At 10
+frames after the reappearance O keeps 244 and OG 81 (80 both, 1 OG only); 164 events are kept by O and missed by OG.
+At the end of the episode OG keeps 135; 110 events are still missed (all among the 164).
+
+**Attribution.** First match in the registered order on the last probed deduplication tick up to the horizon; X is
+the moved object, a lineage the records whose strict majority is X.
+
+| Category | 10 frames | End |
+|---|---|---|
+| Reappearance key not committed | 0 | 0 |
+| Reappearance record not in X's lineage | 46 | 26 |
+| No pre-move record in X's lineage | 7 | 6 |
+| Every (reappearance, pre-move) pair below MERGE cosine 0.6 | 96 | 73 |
+| Cosine >= 0.6 on a pair, but neither `never_together` nor `reborn` | 15 | 5 |
+| Other, or no probed tick | 0 | 0 |
+| Events | 164 | 110 |
+
+- The cosine gate accounts for 59 % of the misses at 10 frames and 66 % at the end. Over the 111 events with a
+  candidate pair at 10 frames, the best pair's descriptor-mean cosine has median 0.53 (quartiles 0.39, 0.56) and its
+  centroids lie a median 5.2 m apart (quartiles 3.1, 7.5 m).
+- In all 46 `reappearance_not_in_lineage` events at 10 frames (26 at the end) the reappearance record was conflated
+  and OG examined it, but found no SPLIT symptom, so the reappearance key stayed in a record whose majority is not X.
+- In the 15 geometry-or-state events the best pair was more than 1.0 m apart in 15 (`never_together` fails) and
+  neither record was retracted or dormant in 14 (`reborn` fails).
+- 54 of the 164 events missed at 10 frames are kept by the end (late repair, as LOG-320 noted).
+
+**RETRACT atoms by target origin** (215 runs per variant; first-paper FRR counts summed over the runs):
+
+| Variant | RETRACT atoms | SPLIT successor | Split-closed | MERGE canonical | Untouched | False / judged |
+|---|---|---|---|---|---|---|
+| frozen | 577 | 0 | 0 | 0 | 577 | 186 / 570 |
+| O | 1,336 | 889 | 24 | 14 | 409 | 915 / 1,305 |
+| OS | 5,305 | 4,779 | 39 | 0 | 487 | 4,454 / 5,120 |
+| OM | 532 | 0 | 0 | 18 | 514 | 182 / 524 |
+| OG | 2,137 | 1,605 | 15 | 2 | 515 | 1,604 / 2,060 |
+
+The extra RETRACT decisions under SPLIT target SPLIT successors (67 % of O's atoms, 75 % of OG's, 90 % of OS's);
+RETRACTs of records the oracle never touched stay at 409 to 515, below frozen's 577. A retracted successor is a
+median 38 ticks old in O (34 in OG, 19 in OS). The FRR rise of LOG-320 therefore comes from the runner retracting
+oracle-split successors; the export does not split the false retracts by origin.
+
+**Reading limits.** Descriptive input to the P2-03b design under branch B1; validation only. The symptom constants
+are the frozen first-paper ones (not tuned); each event is charged to its first matching category on one tick, so a
+second cause that also holds is not counted. No threshold was set from these numbers. Nothing under T1 `test/*` or
+T2 `s3-05-run/*` was read.
+
+**Events, all kept.** The first run at `6b80173` (20:11 CST) failed all 93 probed jobs within seconds: the replay
+passed the released spec's audit arguments unchanged, so the frozen node audit tried to write into the released
+job's `audit/` directory and refused ("audit exists"). Nothing in the released P2-02 outputs changed (`plan` at
+`7eed636` re-checked every released O and OG receipt against its digests). Fixed in `7eed636`: `replay_spec_of`
+points the audit at the probe's own job directory and refuses any argument still naming the released one. The rerun
+set the 93 failed job directories aside (`OG.failed-1`); the first run's log and record are kept as
+`run.failed-6b80173-audit-root.{log,json}`. `plan` and `retracts` were redone at `7eed636`; they equal the `6b80173`
+files (kept as `*.6b80173.*`) except for the code commit, the write time and the worker snapshot.
+
+**Status.** Implemented and run once as registered. P2-03b waits for P2-03a, whose inputs are being completed on
+the same host.
+
+### LOG-322: Exploratory reading of the P2-02g misses: later views, conflation partners, SPLIT cluster sizes (2026-12-07; not registered)
+
+**Run.** Read-only scripts on the P2-02 host over the released P2-02 OG jobs (validation, instance front end), the
+P2-02g attribution rows and probes, and the S3-02 validation instance caches. Descriptors are the cached
+`descriptor_vitb14` through the frozen instance-mask ReID head (`lean_reid_head.project_with`), the space of the
+MERGE gate. One seed per distinct event; views are fragments labelled with the object (truth, private), not the
+memory's records. Not a registered reading: no threshold, rule or claim rests on it. It served the user's discussion
+of 2026-12-07 and the P2-02h proposal (DECISIONS, ruling of 2026-12-07). Scripts (not versioned):
+`outputs/data-source-review/p2_02_hc_merge_examples/scripts/`; output `/root/autodl-tmp/p2-viz/diag_ab.json` on the
+P2-02 host.
+
+**Cosine misses (21 distinct events; the 96 event-seeds of LOG-321 at 10 frames).** Reference: the mean of the moved
+object's pre-move views (median 7 views; largest view median 608 px). Query: its views from the reappearance frame
+on (median 4 within 10 frames). The later scan stops after frame t + 10 once 40 views are collected, or at the
+episode end.
+
+| Rule (cosine >= 0.6) | Within 10 frames | By the end of the scan |
+|---|---|---|
+| Running mean of the new views against the pre-move mean | 2 | 9 |
+| Any single new view against the pre-move mean | 7 | 11 |
+| Best (pre-move view, new view) pair | 10 | not read |
+
+- The first new view scores a median 0.459 against the pre-move mean; 2 of the 21 first views touch the frame border.
+  Single views that reach 0.6 within 10 frames do so 0 to 3 frames after the reappearance.
+- 10 events never reach 0.6 with any single view in the scan. In 6 of them the largest pre-move view has at most
+  300 px, one or two 14 px patches of the 224 px DINOv2 input, so the frozen descriptor is mostly context.
+- Negatives in the same 10 frames: 2,108 fragments of other labels; 3 reach 0.6 against the pre-move mean (0.605 to
+  0.612: a pepper shaker and two bowls); no wall, floor, door, window or ceiling fragment does.
+
+**Conflations (13 distinct events: 11 `reappearance_not_in_lineage`, 2 `pre_move_not_in_lineage`).** Two pair the
+moved object with an object of its own type (two bowls; two tissue boxes). Eleven pair different types; in most the
+moved object was placed next to another object and its reappearance was attached to that object's dormant record.
+
+**SPLIT 2-means test on the 46 `reappearance_not_in_lineage` event-seeds.** The frozen symptom needs both clusters
+with at least 2 fragments and a cluster-mean cosine below 0.6. In 11 the cosine is below 0.6 but one cluster holds a
+single fragment (the newcomer); in 3 a cluster holds one fragment and the cosine is at least 0.6; in 32 both clusters
+hold at least 2 fragments and the cosine is at least 0.6.
+
+**Figures (not versioned).** Ten per-frame event figures (OG and O atoms on the first, last and largest pre-move
+frames and the reappearance frame) and one figure of SAM 2.1 same-frame pieces:
+`outputs/data-source-review/p2_02_hc_merge_examples/`.
+
+**Reading limits.** Validation only; 21 and 13 events, one seed each; truth-labelled views, not the memory's records
+(whose means may hold other objects' evidence); the "by the end" column is truncated by the scan. P2-02h asks the same question
+on P2-dev with a registered rule, so no threshold is set from validation. Nothing under T1 `test/*` or T2
+`s3-05-run/*` was read.
+
+### LOG-323: P2-02h on AutoDL; the crop descriptor carries three cells, full-frame views and galleries none (2026-12-07)
+
+**Run.** P2-02h (DECISIONS: ruling of 2026-12-07 and the P2-02h section, items 1 to 11; code approved by the user
+and merged at `73430b3`) on the P2-02 host (RTX 4080 SUPER, 16 vCPU, 62 GiB), from a detached worktree
+`/root/Rb-ERI-p202h` at `3ec4e2b` (clean), because `/root/Rb-ERI` serves P2-03a. Trial on `train-02969`, the first
+P2-dev episode in manifest order with an event: plan 170 s, encode 51 s wall for 8,533 crops (1.2 GiB GPU memory),
+score 4 s. Run 2026-12-06 23:29 to 23:54 CST (25 min wall), largest episode first: plan 6,452 CPU-s on 14 workers,
+encode 1,034 s in one GPU process with 14 loader workers, score 91 s on 14 workers; 60 of 60 episodes succeeded, none
+retried. 69,613 frames, 433,253 labelled views (item 9 estimated 684,000 over every tick; only ticks up to the last
+event plus 10 are read), 0 unlabelled fragments, 194,641 crop passes. Output 2.1 GiB under
+`/root/autodl-tmp/p2-02h-out`. Export `results/p2_02h_3ec4e2b.json` (sha256 `194c6e55f3a4…`).
+
+**Mechanism checks.** K1 passed: every pre-move and reappearance key matched its views; 91 of 91 registered events
+found and scored. K2 passed: cache seals and frame digests verified in plan and encode. K3: 194,641 crop views, no
+pooling-floor refusal, so no fallback to F.
+
+**Events.** 91 events in 39 of the 60 houses; X's largest pre-move view is below 392 px in 25 and at least 392 px in
+66. Medians at k = 10: 4 query views; eligible competitors 1 of the same type, 82 of other types, 43 structural.
+
+**Registered rule** (k = 10; baseline FP-R0 at 0.60; τ* = smallest grid value with cross-type false acceptance
+FA_x at most the baseline's 28 events; carried at a recall gain of at least 0.10 with a one-sided 95 % lower bound
+above 0; house-cluster bootstrap, 39 houses, 10,000 draws, seed 20261205). Counts are events of 91. FA_x counts an
+event once if an other-type or structural competitor reaches τ; rank-1 does not depend on τ.
+
+| Cell | τ* | Recall | Gain (one-sided 95 % bounds) | FA_x | FA same type | FA structural | Rank-1 | Carried |
+|---|---|---|---|---|---|---|---|---|
+| FP-R0 (baseline) | 0.60 | 42 (0.46) | — | 28 | 10 | 0 | 43 | — |
+| FP-R1 | 0.65 | 37 (0.41) | −0.055 (−0.111, 0.000) | 13 | 11 | 0 | 45 | no |
+| FP-R2 | 0.65 | 32 (0.35) | −0.110 (−0.179, −0.045) | 14 | 8 | 0 | 44 | no |
+| CP-R0 | 0.60 | 56 (0.62) | +0.154 (+0.080, +0.233) | 15 | 16 | 0 | 55 | yes |
+| CP-R1 | 0.60 | 62 (0.68) | +0.220 (+0.138, +0.308) | 17 | 18 | 0 | 59 | yes |
+| CP-R2 | 0.60 | 54 (0.59) | +0.132 (+0.043, +0.222) | 20 | 21 | 0 | 54 | yes |
+
+τ* = 0.60 is frozen for CP-R0, CP-R1 and CP-R2 for any later reading (item 7).
+
+- The gain comes with the crop descriptor. With F, single views (R1) and the gallery (R2) exceed the baseline's FA_x
+  at 0.60 (36 and 30 events), so τ* moves to 0.65 and recall falls below the baseline; FP-R2's upper bound is below
+  0. With C, FA_x at 0.60 is 15 to 20 events, below the baseline's 28, so τ* stays at 0.60.
+- Under C, R1 (best single view against the pre-move mean) leads; R2 (best pair against the 8-view gallery) adds
+  false acceptances of both kinds over R1 (cross type 20 against 17, same type 21 against 18) and loses recall.
+- Same-type false acceptance rises from 10 events (baseline) to 16 to 21 under C. It is reported and does not enter
+  the rule (approved leniency for look-alikes).
+- Strata at τ*: below 392 px, 11 of 25 (baseline) against 18 of 25 (CP-R1); from 392 px, 31 of 66 against 44 of 66.
+- Offset curve at τ*: CP-R1 reaches 0.60 in 45 events on the reappearance frame alone (k = 0), 59 by k = 3 and 62
+  from k = 6; the baseline in 29 at k = 0 and 42 from k = 7. The mean rule FP-R0 is not monotone in k (41 events at
+  k = 5, 40 at k = 6).
+- At τ* under CP-R1, 17 events still hold an other-type competitor and 18 a same-type competitor at 0.60 or above,
+  and X ranks first in 59; a cosine threshold alone does not settle reactivation in these events.
+
+**Reading limits.** P2-dev only (train split), descriptive with a registered selection rule; five cells compared
+without a multiplicity correction, so a carried cell is a design candidate, not a claim. Galleries and queries are
+truth-labelled fragments of the instance front end, not the memory's records, whose means may hold other objects'
+evidence (LOG-321, LOG-322); no memory-level effect is shown. Recall counts X's own score at τ and does not require X
+to beat its competitors; rank-1 is the separate reading, and neither is the memory's decision rule. SAM 2.1
+fragments, fragments below 196 px and the location belief are not covered (item 11). No threshold other than the
+frozen τ* was set; validation was not read. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+**Events, all kept.** No failure. The trial outputs are kept under `trial/`; the engineering smoke test of
+2026-12-07 (CPU only, not registered, scores not read) under `/root/autodl-tmp/p2-viz/p2_02h_smoke/`.
+
+**Status.** Implemented and run once as registered. The carried cells and their τ* go to the history-continuity
+design ruling (item 7). The GPU was released at 23:54 CST for P2-03a-2.
+
+### LOG-324: P2-03a-P pilot on AutoDL; decision undecided, MS loses identity precision on the frozen scope (2026-12-07)
+
+**Run.** P2-03a-P (DECISIONS: P2-03a-P items 1 to 10 and the code review of 2026-12-07; code merged at `49f522a`,
+review recorded at `e6a1bea`) on the P2-02 host (16 vCPU by cgroup, 62 GiB), from a detached worktree
+`/root/Rb-ERI-p203p` at `e6a1bea` (clean), frozen worktree at `dea8c20`. Cache 01:04 to 03:40 CST (12 workers);
+train 03:43 to 08:06 (setup, r0 100 jobs, t0, r1 100 jobs, t1; 13 derived workers for passes, one single-thread
+process per training); audit 08:09 to 09:22 (120 jobs, 13 workers); report 09:27. About 8.3 hours of host time
+against the estimate of 15 (item 8). 0 failed jobs in any stage. Export `results/p2_03a_pilot_e6a1bea.json` (sha256
+`944e942262ba…`).
+
+**Mechanism checks (item 7), all passed.** Cache M1 and M3 on 70 of 70 episodes (81,022 frames identical and pure;
+186,925 small fragments); trial M2 and M4 passed; both trainings succeeded with heads present; the round-0 and
+round-1 pass roots of both arms hold exactly the 50 training and selection episodes; scope consistency identical in
+60 of 60 arm-episode pairs (equal final memory and trajectory digests across the two scopes).
+
+**Registered rule (points; item 6).** Node F1, MS-P − F-P, 20 evaluation houses (P2-dev 41 to 60), house bootstrap
+10,000 draws, seed 20261205, one-sided 95 % bounds.
+
+| Reading | MS-P | F-P | Released (reference) | MS-P − F-P (bounds) |
+|---|---|---|---|---|
+| Node F1, expanded scope (ΔA1) | 0.821 | 0.775 | 0.783 | **+0.046** (+0.029, +0.061) |
+| Node F1, frozen scope (ΔA2) | 0.809 | 0.833 | 0.842 | **−0.024** (−0.040, −0.010) |
+| Node precision, frozen | 0.765 | 0.831 | 0.842 | −0.065 (−0.087, −0.046) |
+| Node recall, frozen | 0.860 | 0.836 | 0.844 | +0.024 (+0.008, +0.038) |
+| Node precision, expanded | 0.786 | 0.831 | 0.842 | −0.045 (−0.067, −0.025) |
+| Node recall, expanded | 0.861 | 0.727 | 0.734 | +0.134 (+0.117, +0.150) |
+| IDF1, frozen | 0.825 | 0.864 | 0.871 | −0.040 (−0.059, −0.022) |
+| B³ precision, frozen | 0.800 | 0.841 | 0.847 | −0.041 (−0.066, −0.018) |
+| B³ recall, frozen | 0.889 | 0.918 | 0.923 | −0.029 (−0.043, −0.015) |
+| HC@10 | 0.328 | 0.178 | 0.328 | +0.150 (−0.050, +0.344) |
+| HC at episode end | 0.428 | 0.178 | 0.328 | +0.250 (+0.017, +0.472) |
+| False retraction rate | 0.134 | 0.205 | 0.224 | −0.070 (−0.127, −0.013) |
+| Missing residual rate | 0.156 | 0.087 | 0.100 | +0.069 (−0.013, +0.143) |
+| Retrieval success | 0.394 | 0.344 | 0.361 | +0.050 (−0.111, +0.217) |
+
+ΔA1 = +0.046 > 0 and ΔA2 = −0.024 lies in [−0.03, −0.01): **decision undecided**; the user rules (item 6).
+
+- The upper bound of ΔA2 (−0.0104) is below the go margin of −0.01; the whole interval lies in or below the band.
+- The loss on the frozen scope is a loss of precision (−0.065) with a smaller gain in recall (+0.024). Part of it
+  is by construction: entities of objects that never reach 196 px are unmatched on the frozen scope.
+- IDF1 and B³ precision and recall do not depend on the scope (F-P equal on both, MS-P within 0.001) and fall by
+  0.029 to 0.041 with upper bounds below 0: the small fragments also cost identity purity of the existing records,
+  not only unmatched new nodes.
+- Small-only entities: 26.2 per house under MS-P (524 in 20 houses; 145 active and 379 dormant at episode end), none
+  under F-P and released. Whether they are matched is not in the frozen outputs (code review choice 1).
+- F-P against released: node F1 −0.009 (−0.015, −0.004) on the frozen scope; training on 50 houses instead of 240
+  costs about 0.01.
+- History continuity and false retraction move in MS-P's favour, but HC@10 rests on few events per house and its
+  interval contains 0; HC at episode end has a lower bound of +0.017.
+
+**Reading limits.** One seed (7); training variation is not measured (82-1), and the band exists for that reason
+(item 6). P2-dev train-split houses only; validation and SAM 2.1 were not read; MS-F was not run (item 10). Fifteen
+readings are reported without a multiplicity correction; only ΔA1 and ΔA2 enter the rule. Nothing under T1 `test/*`
+or T2 `s3-05-run/*` was read.
+
+**Events, all kept.** No failure. The full P2-03a-2 cache plan receipts stopped on 2026-12-07 stay as recorded.
+Outputs under `/root/autodl-tmp/p2_runs/p2-03a-pilot/` (logs, runs, jobs, steps); the pilot cache sits in the P2-03a
+work and cache roots (code review choice 4).
+
+**Status.** Implemented and run once as registered; mechanism checks passed; decision undecided. Whether P2-03a-2
+runs waits for the user's ruling (PLAN P2-S2).

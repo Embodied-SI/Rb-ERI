@@ -3891,3 +3891,537 @@ opened once after P2-03a and P2-03b are frozen.
      the released history logs; which of them were false is not available per atom.
   5. Instance front end only (the primary reading); SAM 2.1 is not probed.
 - **Approval.** The user, 2026-12-06: 「审核通过，合入」.
+
+### Ruling on 2026-12-07: history continuity after P2-02g (approved by the user)
+
+- **Readings.** P2-02g (LOG-321): of the 164 events O keeps and OG misses at 10 frames, 96 fail the MERGE cosine gate
+  (0.6), 46 stay in a conflated record that OG does not split, 15 fail `never_together` and `reborn` on a far move.
+  Exploratory reading LOG-322 (not registered): a single later view or the best view pair reaches 0.6 in more of the
+  cosine events than the running mean does; small pre-move views dominate the events that never reach it; 2 of 13
+  conflations pair objects of one type.
+- **The user's conceptions (recorded in PLAN section 10.1).**
+  1. Cross-view misses: judge over the frames after the reappearance; a view that matches later counts. A partial
+     view keeps the texture while the shape changes, but a partial white object may match a wall.
+  2. Look-alikes (identical or nearly identical objects of one type): treated leniently. REACTIVATE the closest
+     record and record the look-alike group; BIRTH and BIND are kept. For a later object search, a location belief
+     per group ("electron cloud"): each placement adds weight to its place, a new place starts low, the search visits
+     high weights first. Added by the user on 2026-12-07: 「看到的物品和之前的那个相似度越高，权重越靠近1，如果和之前的一样那就直接1加到对应的那个节点里面，如果只是形状像纹理不像或者其他阈值，越低越靠近0」.
+  3. Failures of the symptom rules on far moves: not pursued.
+- **Ruling.** The user, 2026-12-07: 「三点记入 PLAN 10.1；B2 先在 P2-dev 上做视角库和 crop 描述子的检查（代码先审）；电子云只记录，等 P2-03 后再议。」
+  1. The three conceptions are recorded in PLAN section 10.1.
+  2. The history-continuity question (the B2 question of the ruling on check K) starts with P2-02h (below): a check
+     on P2-dev of a view gallery and the crop descriptor, descriptive with a registered selection rule. The code is
+     reviewed by the user before any run (D-059).
+  3. The location belief is recorded only and discussed after P2-03. PLAN section 10.1 lists what must be settled
+     first: ProcTHOR's moves are random feasible placements, so habits can be neither learned nor shown on the
+     current data; a look-alike group needs a definition fixed before evaluation; the metric would be a group-level
+     search cost; D-225 is scoped to identity revision.
+  4. P2-03b stays on branch B1 (ruling on check K). Nothing here changes P2-03a or P2-03b.
+- **Effects.** No run, threshold or claim changes now. P2-02h reads P2-dev only and needs about one GPU-hour.
+
+### P2-02h: cross-move re-identification by view gallery and crop descriptor (proposed 2026-12-07; reviewed with the code)
+
+1. **Question.** When a moved object X reappears at tick t, do its views in ticks t to t + 10 match its views before
+   t more often than the frozen descriptor-mean rule does, if single views (a gallery) or the crop descriptor C are
+   compared, and what does that cost in matches to other objects?
+2. **Sample.** P2-dev: 60 episodes, one per house; the 91 events of ruling 102-0 in the released seed-7 frozen P2-02
+   jobs. `train-06346` is kept: its P2-01 exclusion concerned recomputing full-frame descriptors on the P2-01 GPU,
+   and P2-02h reads full-frame descriptors from the sealed cache. Validation and test are not read.
+3. **Views.** The frozen front end's cached fragments (instance masks, at least 196 px), each labelled by the P2-02
+   job's `labels` (private truth). A_o(t): the views of label o at ticks before t. Gallery G_o(t): from A_o(t),
+   largest pixel count first (ties: earlier tick), a view is taken if its tick is at least 10 from every view taken,
+   up to 8 (the P2-01 frame cap and gap). Query Q_k: X's views at ticks t to t + k, k = 0 to 10. Competitors: every
+   other label with a view before t, classed as same type as X (type = the label's first field), other type, or
+   structural (wall, room or floor, door, window, ceiling). A competitor with a view in a frame that holds a view of
+   Q_k is not eligible at k: two fragments of one frame are two objects, as `never_together` assumes.
+4. **Descriptors.** FP: the cached `descriptor_vitb14` through the frozen instance-mask ReID head, as the memory holds
+   it. CP: the P2-01 crop descriptor C (item 4 of P2-01) through the same head. For a fragment whose crop window is
+   the whole frame, C is the cached descriptor. A crop refused by the pooling floor falls back to F and is counted.
+5. **Rules (score s_o(k) of label o at offset k).** R0: cosine(mean over A_o, mean over Q_k), the memory's mean rule
+   on truth-clean evidence. R1: the largest cosine(q, mean over A_o) over q in Q_k. R2: the largest cosine(q, g) over
+   q in Q_k and g in G_o. Six cells: {FP, CP} x {R0, R1, R2}. Means are taken over projected vectors, as
+   `descriptor_mean` is.
+6. **Readings (at k = 10 unless stated).** Recall(τ): share of events with s_X(10) >= τ. Cross-type false
+   acceptance FA_x(τ): share of events in which an eligible competitor of another type, or a structural one, scores
+   at least τ; same-type false acceptance is reported beside it and does not enter the rule (look-alikes are treated
+   leniently, item 2 of the ruling). Rank-1: s_X above every eligible competitor. Grid: τ = 0.40 to 0.90 in steps of
+   0.05. Offset curve: share of events with s_X(k) >= τ at each k. Stratum: X's largest pre-move view below 392 px
+   (P2-01 bin R1) or larger. Statistics: house-cluster bootstrap (one episode per house), 10,000 draws, seed
+   20261205, one-sided 95 % bounds.
+7. **Registered selection rule.** Baseline: FP-R0 at τ = 0.60 (the frozen MERGE gate). For each other cell, τ* is
+   the smallest grid value at which FA_x does not exceed the baseline's FA_x. A cell is carried to the
+   history-continuity design if its recall at τ* exceeds the baseline recall by at least 0.10 with a one-sided 95 %
+   lower bound above 0 (paired by event). The export freezes τ* of every carried cell for any later reading. If no
+   cell is carried, the cosine side of history continuity is not pursued with these descriptors, and the design
+   ruling decides what follows. Five cells are compared without a multiplicity correction: a carried cell is a design
+   candidate, not a claim.
+8. **Mechanism checks (frozen here, ruling 88).** K1: every pre-move key of X in the P2-02 history is a cached
+   fragment labelled X at a tick before t, and every reappearance key is a view of X at tick t (so A_X and Q_0 are
+   never empty); any failure stops the report. K2: the cache seal of every episode verifies and the frame digests
+   equal the P2-02 history's. K3: crop fallbacks are reported per size bin.
+9. **Compute.** About 684,000 labelled fragments on P2-dev; a crop pass only where the crop window is smaller than the
+   frame (P2-01: tight-box side below 75 px). One GPU process with data-loader workers vCPU - 2; CPU pools for
+   planning and scoring. A trial on the first P2-dev episode measures the rate first; the estimate is below one
+   GPU-hour on the P2-02 host's RTX 4080 SUPER.
+10. **Code.** `src/identity_revision/p2_02h_gallery.py`, `ops/p2/p2_02h.py`, `configs/p2/p2_02h_protocol.json` and
+    tests; new files only, reviewed before any run.
+11. **Not covered.** The memory's records (the galleries here are truth-clean); SAM 2.1 fragments; fragments below
+    196 px; the location belief.
+
+### Review on 2026-12-07: P2-02h code (approved by the user)
+
+- **Code.** Branch `claude/p2-02h`, commits `11710d7` (scoring module `src/identity_revision/p2_02h_gallery.py`,
+  protocol `configs/p2/p2_02h_protocol.json`, 18 tests) and `5c65878` (stage entry `ops/p2/p2_02h.py` with `trial`,
+  `run` and `report`, 7 tests), merged into `main` at `73430b3`. New files only; all P2 test modules pass.
+- **Approved as proposed.** The P2-02h section above (items 1 to 11) holds as written, including the choice put to
+  the user: τ* is constrained by cross-type false acceptance only; same-type false acceptance is reported and does not
+  enter the rule. Alternative offered: all three classes in the constraint.
+- **Implementation choices the section did not pin.** Only ticks up to the last event plus 10 are read. The trial
+  takes the first P2-dev episode in manifest order whose history holds an event (`train-06630`, the first, has none).
+  An event failing K1 is not scored and the report then applies no rule (exit 3).
+- **Engineering smoke test before the review** (CPU only, not the registered trial, scores not read): on
+  `train-02969` the plan phase found 5 events, no K1 or K2 failure, 18,724 views of which 8,533 need a crop pass, and
+  took 170 s on one worker.
+- **Approval.** The user, 2026-12-07: "Approve as is".
+
+### Ruling on 2026-12-07: P2-02h outcome for the history-continuity design (approved by the user)
+
+- **Evidence.** LOG-323, `results/p2_02h_3ec4e2b.json` (P2-dev, 91 events, 39 houses, truth-labelled views). Under
+  the registered rule CP-R0, CP-R1 and CP-R2 are carried with τ* = 0.60; FP-R1 and FP-R2 are not. CP-R1: recall 62
+  against the baseline's 42 (gain +0.22, lower bound +0.14), cross-type false acceptance 17 events against 28,
+  same-type 18 against 10.
+- **Options put to the user.** (1) Register CP-R1 at τ = 0.60 as the cosine-side candidate and draft the design after
+  the P2-03a report. (2) Draft now, computing C offline for the frozen memory's validation fragments (a crop pass
+  beside P2-03a-2 on the same GPU). (3) Re-read with all three false-acceptance classes in the constraint (a rule
+  changed after the reading; not recommended).
+- **Ruling.** The user, 2026-12-07: 「同意推荐」 (option 1).
+  1. CP-R1 at τ = 0.60 is the candidate for the cosine side of a history-continuity repair: the best single view of
+     the reappearing object, over its reappearance frame and the next frames, under the crop descriptor C, against
+     the mean of a pre-move record's views. CP-R0 and CP-R2 stay recorded as carried; τ* of all three is frozen
+     (P2-02h item 7). A design candidate, not a claim.
+  2. The design proposal is drafted after the P2-03a report (P2-03a-6) and reviewed before any code (D-059). It is
+     checked on the memory's records on P2-dev before any validation reading.
+  3. Nothing runs now; no threshold, run or claim changes.
+- **Correction to the reason given with option 1.** The recommendation said that P2-03a decides whether the memory
+  holds C. Under D-225-P3 item 2 the MS cache gives C only to fragments below 196 px; fragments of at least 196 px
+  keep F byte for byte. The CP cells of P2-02h used C on fragments of at least 196 px whose crop window is smaller
+  than the frame (45 % of P2-dev views; 194,641 crop passes, 1,034 GPU-s). The proposal therefore needs its own crop
+  pass for those fragments in the caches it reads, or a cache that stores them, and states the cost. Waiting for
+  P2-03a still holds: its result decides which records (with or without small fragments) the repair acts on, and
+  P2-03a-2 occupies the GPU.
+- **Points the proposal must settle.** Where C of the larger fragments is stored; how the events with a competitor at
+  0.60 or above are resolved (17 cross type and 18 same type under CP-R1: rank among candidates, geometry, or the
+  look-alike group of PLAN section 10.1); how the repair relates to branch B1 of P2-03b.
+
+### Ruling on 2026-12-07: stage P2-03a behind a pilot (approved by the user)
+
+- **The user's question (2026-12-07).** 「那不是重复了好多无用功嘛，非得全部评测嘛，你批判性地看一下，我的想法是先不要猴急地建全部的，一开始这个修改了几何的目前在建立CACHE，得看效果吧，先在一些小数据上面试试，如果这个不如CP-R1的小数据那就用CP-R1啊」
+- **Review.**
+  1. D-225-P3 item 4 registers engineering checks only (M1 to M4). No effect is read before the full MS and MS-F
+     caches (about one day, about 180 GiB) and the trainings and audits (about 550 CPU-hours), against the rule of
+     2026-09-23 that the pilot is the cheap checkpoint. This was missed when D-225-P3 was drafted.
+  2. A1 is weak by construction: on P2-dev, 520 objects reach 64 px but never 196 px (item 1), and the frozen arm
+     cannot detect them, so a gain on the expanded scope is nearly automatic. A2 and the precision of entities built
+     from small fragments only carry the risk.
+  3. MS-F only attributes a gain of MS; it has no use if MS does not pass.
+  4. MS and CP-R1 are not alternatives. MS covers objects the 196 px memory never admits (node F1); CP-R1 re-identifies
+     a moved object whose fragments the memory already holds (history continuity), and it is not yet a memory method.
+     P2-03a changes the admission floor, not the geometry or the depth rule.
+- **Options put to the user.** (1) Stop the full cache; a pilot on P2-dev first, MS-F deferred until MS passes.
+  (2) Continue, MS only (MS-F deferred). (3) Continue as registered.
+- **Ruling.** The user, 2026-12-07: 「停下改 pilot」 (option 1).
+  1. The full P2-03a-2 cache (293 episodes, started 00:19 CST) was stopped by hand at 00:37 CST in its plan phase.
+     The finished plan receipts (32 train episodes) are kept; the log is kept as `cache_full.log.stopped-pilot-1`;
+     nothing was deleted. The cache of the two trial episodes (`train-06630`, `train-00269`) and the registered
+     trial (M2, M4) continue, since the pilot needs them too.
+  2. P2-03a-P (below) runs before any full cache. Its code is reviewed by the user before any run (D-059).
+  3. The full P2-03a (D-225-P3 items 1 to 9, rule A1 and A2 unchanged) runs only after the user has ruled on the
+     pilot report; MS-F runs only after MS passes A1 and A2.
+- **Correction.** The recommendation estimated the pilot at about half a day. With the trainings on the pilot houses
+  and three audited arms it is about 15 hours of host time (item 8 below).
+- **Effects.** No threshold, rule, arm or claim of D-225-P3 changes; the order of work does. P2-03b and the
+  history-continuity design wait for the pilot report and, after a go, for the full P2-03a report.
+
+### P2-03a-P: pilot of multi-scale admission on P2-dev (proposed 2026-12-07; reviewed with the code)
+
+1. **Question.** With cost heads retrained on the same houses by the frozen recipe, does MS keep the node F1 of the
+   196 px memory on the frozen scope and raise it on the expanded scope? A direction check that decides whether the
+   full P2-03a runs; not evidence for D-225.
+2. **Houses (S3 train manifest order, fixed before any reading).** Training: P2-dev episodes 1 to 40 (training houses
+   of ruling 104-1 1a). Checkpoint selection: the first 10 succeeded selection-house episodes (manifest positions 240
+   and later; the frozen trainer's best-so-far rule needs selection houses, and P2-dev holds none). Evaluation:
+   P2-dev episodes 41 to 60. Validation and test are not read.
+3. **Arms.** MS-P (MS cache) and F-P (frozen cache), each trained by the frozen S3-03 commands (setup, r0, t0, r1, t1)
+   on the 50 training and selection episodes, seed 7 for t0 and t1. Reference, reported only: the released S3-03
+   seed-7 heads on the frozen cache (trained on all 240 training houses, so in-sample on the evaluation houses).
+4. **Audits.** Evaluation episodes x {MS-P, F-P, released} x {frozen, expanded} scope, seed 7, configuration 8, the
+   frozen evaluator through the P2-03a scope switch. The audit reads the train manifest split (`--manifest-split
+   train`, which the frozen node audit accepts); its command is otherwise the S3-03 one.
+5. **Readings.** Node F1 (primary column) per scope: ΔA1 = expanded-scope MS-P − F-P, ΔA2 = frozen-scope MS-P − F-P;
+   node precision and recall; entities built from small fragments only (count, share matched); IDF1 and HC@10 per
+   scope; house bootstrap over the 20 evaluation houses (10,000 draws, seed 20261205, one-sided 95 %), reported.
+6. **Pilot rule (frozen here; a recommendation for the user's ruling).**
+   - Go: ΔA2 ≥ −0.01 and ΔA1 > 0 (points). Recommend the full P2-03a with MS only; MS-F after MS passes.
+   - Undecided: ΔA2 in [−0.03, −0.01) with ΔA1 > 0. Reported with the bootstrap and the small-only entities; the
+     user rules. One seed cannot show training variation (82-1), and the A2 margin of −0.02 lies in this band.
+   - Stop: ΔA2 < −0.03, or ΔA1 ≤ 0. Recommend no full run; P2-03b keeps the 196 px front end; reported as a negative
+     pilot reading of D-225 scope item (a).
+7. **Mechanism checks (frozen here).** M1 and M3 on every pilot cache episode; M2 and M4 from the registered trial;
+   no training diverged; scope consistency (the two scope audits of one arm and episode have equal final memory and
+   trajectory digests). A failed check stops the pilot and is reported.
+8. **Compute (estimate; the trial's rates replace it).** 70 episodes, about 78,000 frames (24 % of the full cache):
+   plan partly done; encode about 1 GPU-hour; write and check MS about 2.5 hours; passes r0 and r1 for two arms
+   about 50 CPU-hours; trainings t0 and t1 for two arms, one thread each, about 4 hours wall; 120 audits about 28
+   CPU-hours. About 15 hours of host time on 16 vCPU; about 25 GiB of disk. No MS-F cache.
+9. **Code (new files only, reviewed before any run).** A pilot entry `ops/p2/p2_03p.py` (cache of the pilot episodes,
+   training on the pilot rows, audits on the train split, report), `configs/p2/p2_03p_protocol.json` and tests;
+   `ops/p2/p2_03a.py`, `ops/p2/p2_03_job.py` and every frozen file stay unchanged.
+10. **Not covered.** MS-F, five seeds, validation, SAM 2.1, and the history-continuity repair.
+
+### Review on 2026-12-07: P2-03a-P code (approved by the user)
+
+- **Code.** Branch `claude/p2-03a-p`, commits `007b08a` (pilot module `src/identity_revision/p2_03p_pilot.py`,
+  protocol `configs/p2/p2_03p_protocol.json` with the explicit house lists, 11 tests) and `77b2afd` (entry
+  `ops/p2/p2_03p.py` with `cache`, `train`, `audit` and `report`, job wrapper `ops/p2/p2_03p_job.py`, 17 tests), merged
+  into `main` at `49f522a`. New files only; all 235 P2 tests pass. Not run on data before the review.
+- **Implementation choices the P2-03a-P section did not pin.**
+  1. Item 5 lists the share of small-only entities that are matched; the frozen outputs do not carry it, so the
+     report gives small-only entities by state (counts) only. Alternative offered: new code reading the node audit's
+     matching, with a second review.
+  2. Bounds: `lean_teacher.gate_metric` with the single seed 7 (a house bootstrap); the upper bound is minus the lower
+     bound of control minus arm on the same draws. One exclusion list per metric and scope over the three runs.
+  3. The evaluation houses are train-split episodes: the frozen run context carries them in its validation slot with
+     the train roots, and `p2_03p_job.py` changes only `--manifest-split validation` to `train` in the command
+     `RunContext.audit` builds.
+  4. The pilot cache is written to the P2-03a work and cache roots, so a later full P2-03a reuses the 70 episodes.
+  5. Pilot jobs run through the P2-03a pool with `p2_03a.JOB_SCRIPT` swapped to `p2_03p_job.py` for the pool run only.
+  6. An added mechanism check: the round-0 and round-1 pass roots of both arms hold exactly the 50 training and
+     selection episodes (the frozen trainer reads every episode under them).
+- **Approval.** The user, 2026-12-07: 「批准合并推送」 (the recommended option, counts by state).
+
+### Ruling on 2026-12-07: P2-03b and the history-continuity repair drafted now (approved by the user)
+
+- **The user's questions (2026-12-07).** After P2-03b had been described as independent of the P2-03a result:
+  「那既然没有依赖的话那CP-R1的设计什么时候应用，现在就可以进行这些的设计代码嘛」; on front ends:
+  「既然现在用的都是实例的完美分割，到时候可以适配真实前端嘛」 and 「CP-R1是实例搞出来的，会不会SAM2.1里面CP-R2会更好呢？毕竟前端不一样了」.
+- **Review.**
+  1. The two reasons for drafting the history-continuity proposal after the P2-03a report (ruling on the P2-02h
+     outcome) no longer hold: the memory (MS or frozen) can be a parameter of the protocol, and the GPU is free (the
+     full P2-03a-2 cache is stopped; the pilot trains on CPU). The P2-03a result still selects the memory P2-03b runs on.
+  2. Gains measured on instance masks did not carry over to SAM 2.1 unchanged in the first paper (test identity
+     continuity over AssocOnly +0.108 on instance masks, −0.020 on SAM 2.1; LOG-306). On SAM 2.1 the OG symptoms keep
+     less of the O bound than on instance masks (IDF1 0.67, node F1 0.39, HC@10 0.18 against 0.93, 0.64, 0.23;
+     LOG-320), and the digest-only same-frame SPLIT symptom fires on part-and-whole records (validation, seed 7,
+     frozen: 6,286 part-whole folds against 2,013 different-instance same-frame folds).
+  3. P2-02h did not cover SAM 2.1 (its item 11). SAM 2.1 views of one object differ in extent, so comparing single
+     stored views (R2) may do better than comparing with their mean (R1), or worse through more competitor pieces.
+- **Ruling.** The user, 2026-12-07: 「按推荐起草」, on the recommendation 「03b 加 CP-R1，改 12-07 的顺序；SAM 2.1
+  作报告列，规则按前端区分；SAM 用 P2-dev 的 SAM 版 02h 选 R1 或 R2」.
+  1. The P2-03b protocol supplement and the history-continuity repair are drafted now as one proposal (P2-03b-P
+     below). This replaces item 2 of the ruling on the P2-02h outcome ("drafted after the P2-03a report"); the repair
+     is still checked on the memory's records on P2-dev before any validation reading (check C-HC below).
+  2. SAM 2.1 is a reported column of P2-03b with front-end-specific symptoms; its design readings come from P2-dev,
+     not from validation.
+  3. The SAM 2.1 history-continuity cell is chosen by a SAM 2.1 version of P2-02h on P2-dev (P2-02i below) under the
+     registered P2-02h selection rule.
+  4. P2-02f stays paused at the user's request (「02f先停一下」, 2026-12-07); its code is unreviewed and unmerged.
+- **Effects.** Nothing runs until the proposal and its code are approved (D-059). No threshold of D-225-P3 changes;
+  the B1 rule is unchanged.
+
+### P2-03b-P: protocol supplement of P2-03b with the history-continuity repair and the SAM 2.1 column (approved 2026-12-07 with amendments)
+
+- **Approval (2026-12-07).** The user: 「P2-03b-P 全按推荐批准，02i 改为记忆层读数（两种前端），P2-03b-4 加报
+  validation 公开上限（5 个 seed）」, after asking whether CP-R1 shares OG's reliance on truth. Q1 to Q8 as proposed.
+  Amendments, written into the items below: (1) item 13, P2-02i reads candidates generated from the memory's own
+  records on P2-dev for both front ends, instead of truth-labelled views, and re-checks CP-R1 on instance; (2) item
+  12, the public ceilings T-B1 and T-HC are reported on validation (instance, 5 seeds) after the t1 heads are
+  frozen. Q8: the user rented a CPU-only instance on 2026-12-07.
+- **Why the amendment.** OG examines only records the truth lists as conflated and pairs of one truth lineage, and
+  P2-02h scored truth-labelled views; both are idealised by design and stay valid as bounds, but neither shows what
+  public candidates built from the memory's records reach. C-B1 covers this for B1; the amended P2-02i covers it for
+  the HC candidates, including their false acceptances, before any training or validation reading.
+
+1. **Question.** Can a small learned head that decides public SPLIT and MERGE candidates at the deduplication tick
+   recover part of the OG bound on IDF1 (branch B1, registered in D-225-P3), and does adding cross-move candidates
+   scored with the crop descriptor C recover history continuity (HC) that B1 leaves?
+2. **Facts it rests on (code read on 2026-12-07).**
+   - OG's candidate sets are private: SPLIT is tried only on records the truth ledger lists as conflated, MERGE only
+     on pairs of one truth lineage, and the SPLIT partition is the truth partition (`p2_02_oracle.py`: `split_plan`,
+     `merge_groups`). B1 therefore needs public candidate sets and public partitions, which P2-02 did not measure.
+   - Public state at the tick, per record: state, projected descriptor mean and count, best view, centroid, box,
+     observation count, last-seen tick, missed count, evidence (frame digest, fragment, tick) and versions (birth = the
+     first version); per fragment the executor fields (`FragmentStore`). The history logs do not keep fragment
+     features, so candidate features are written during replays.
+   - Oracle SPLIT successors copy the closed record's existence history but restart their observation counts
+     (`inherit_history`), which breaks an invariant of frozen runs (observation count ≥ matches since birth + 1).
+     Together with their own last-seen ticks and surface points, this is a candidate explanation, not checked, for the
+     runner retracting successors (LOG-321).
+   - P2-02h stored raw F and C only for labelled views up to the last event plus 10 frames, in 39 P2-dev episodes; the
+     memory needs C for every fragment.
+   - Houses (ruling 104-1 1a): instance 205 training houses (230,035 frames) and 47 selection houses (49,433); SAM 2.1
+     202 and 47. P2-dev consists of 60 training houses.
+3. **Memory.** As D-225-P3: MS if P2-03a passes, else frozen (instance, configuration 8, τ_r 0.8). SAM 2.1 always
+   uses the frozen memory of configuration 2 (τ_r 0.25) with the SAM 2.1 ReID head (`154776d`) and cost heads (T0
+   `weights/sam2`). The frozen runner and evaluator run in the `dea8c20` worktree through the P2 observer; no frozen
+   byte changes.
+4. **C side files.** One crop pass (P2-01 item 4, through the front end's frozen ReID head) for every fragment of at
+   least 196 px whose crop window is smaller than the frame, in T3 train and T1 validation, per front end; raw C and
+   C·P per fragment keyed `<digest>|<fragment_id>`, sealed per episode. Fragments whose crop window is the frame use
+   F (C = F, P2-01). Under the MS memory the small fragments keep their MS-cache C.
+5. **Public candidates at each repair tick** (every 10 frames, after the deterministic deduplication, as P2-02;
+   written and sealed before any label is read).
+   - **SPLIT (OG symptoms, frozen constants)**, on every record that is not closed: s1 two fragments of one frame; s2
+     consecutive evidence more than 1.0 m apart without an intervening RETRACT or REACTIVATE; s3 2-means (the P2-02
+     function) with cluster-mean cosine < 0.6 and at least 2 fragments per cluster. Proposed partition per firing
+     symptom: s3 its 2-means clusters; s1 2-means seeded by the same-frame pair; s2 the evidence before against after
+     the largest jump. Each (record, partition) is one candidate.
+   - **SAM 2.1 s1** counts only same-frame pairs that are apart: not nested (containment below 0.9 of the smaller
+     mask) and not touching (no 4-neighbour contact); masks are public. Checked by P2-02i (b).
+   - **MERGE (OG symptoms)**: pairs of records that are not closed, with projected descriptor-mean cosine ≥ 0.6, and
+     either never in one frame with centroids within 1.0 m, or one retracted or dormant and the other born after its
+     last-seen tick.
+   - **HC-M (cross-move merge)**: a young record Y (age at most 10 ticks) and an older record A that shares no frame
+     with Y and is dormant or retracted (any distance) or active within 1.0 m. Score: the front end's carried cell
+     (instance CP-R1: the largest cosine over Y's views of C·P against the mean C·P of A's evidence); a candidate if the
+     score is at least the front end's memory-level τ* from P2-02i (a).
+   - **HC-S (reactivation split-off)**: a record REACTIVATEd within the last 10 ticks whose evidence since the
+     reactivation scores below τ* against its mean before it (same cell); partition: evidence since against before.
+   - Runaway guard: a tick with more than 10,000 candidates fails the job.
+6. **Teacher labels** (private; existing candidates only; a repair the oracle needs that no candidate offers is a
+   `recall_miss`).
+   - SPLIT and HC-S: positive if the partition raises the number of the record's in-scope fragments that lie in a part
+     whose majority instance is their own.
+   - MERGE and HC-M: positive if both records have the same in-scope majority instance.
+   - SAM 2.1: fragment labels by dominant instance (share ≥ 0.5, D-225-P item 4); ambiguous fragments count for no
+     instance.
+7. **Heads and decision.** Two heads per front end (SPLIT with HC-S; MERGE with HC-M), each of the frozen
+   architecture (field-wise encoding, log1p counts standardised on the training houses, Linear-128, GELU, Linear-128,
+   GELU, Linear-1), binary cross-entropy with positives weighted by negatives over positives on the training houses.
+   Public features: candidate type and firing symptoms; cluster sizes; cluster-mean cosine under F and, in the HC
+   arms, under C·P; largest jump; same-frame pair count and, on SAM 2.1, pair relations; interleaving of the two parts
+   in time; evidence count, age, ticks since last seen, missed count and state of each record; centroid distance;
+   F-mean cosine, CP-R0 and the carried cell's score; the number of Y's competitors at or above τ* and A's rank among
+   them. Decision: sigmoid(logit) ≥ 0.5, no tuning. Per tick, accepted SPLITs first, then MERGEs greedily by score and
+   one to one (a record joins at most one accepted MERGE per tick).
+8. **Successor initialisation (chosen on P2-dev before training).** (a) Inherit the closed record's existence history,
+   as P2-02. (b) Recompute each successor's existence history and counters from its own evidence. Both run in the
+   ceiling T-B1 on P2-dev; (b) is used if it has fewer false RETRACTs of successors and its IDF1 and node-F1 ceilings
+   are each at most 0.005 below those of (a); else (a). Under (b) the OG bound of the B1 rule is re-measured on
+   validation with (b).
+9. **Training (the frozen recipe of ruling 99-1, adapted).** r0: candidates and labels harvested from replays of the
+   frozen memory (seed 7) on the training and selection houses; t0: one training (seed 7); r1: harvest with the t0
+   heads acting on the memory (seed 7); t1: five trainings (seeds 7, 19, 31, 43, 59) on the r0 and r1 rows. 20 epochs,
+   AdamW (weight decay 1e-4), cosine learning rate 1e-3 to 1e-5, gradient-norm clip 1.0, one thread, checkpoint at the
+   lowest held-out loss on the selection houses. Head seed s runs with memory seed s. Instance and SAM 2.1 heads are
+   trained separately; SAM 2.1 trains t1 with seed 7 only.
+10. **Arms (validation, 43 episodes; instance 5 seeds, SAM 2.1 seed 7).** frozen (the P2-02 frozen jobs, reused);
+    rule (B1 candidates, all executed, MERGE greedily by F cosine); B1 (learned, B1 candidates, F features); rule+HC
+    (adds HC-M at rank 1 and HC-S by the rule); B1+HC (learned, all candidates, F and C features).
+11. **Mechanism checks (ruling 88; thresholds frozen here).**
+    - C-B1, decision ceiling (P2-dev, instance, seed 7): the teacher deciding B1's public candidates (T-B1) minus
+      frozen, IDF1 ≥ +0.05 (half the validation OG bound of LOG-320) with house-bootstrap lower bound > 0. On failure,
+      stop before training and ask for a ruling.
+    - C-HC, the check on the memory's records required by the ruling on the P2-02h outcome: T-HC (the teacher on all
+      candidates) minus T-B1, HC@10 ≥ +0.10 with lower bound > 0, on the 91 P2-dev events. On failure the HC arms
+      pause for a ruling.
+    - Imitation sufficiency: a head fitted to the rule arm's decisions reaches class-balanced agreement ≥ 0.99 on the
+      training houses (0.95 to 0.99 reported as partial; below 0.95 a ruling).
+    - Coverage: in r0 at least 200 positive rows per head and at least 100 HC-M or HC-S positives, over at least 15
+      training houses; below that the head or the HC arms pause for a ruling.
+    - Integrity: candidate rows sealed before labels; the rule arm with every candidate refused reproduces the frozen
+      job; a replayed job reproduces its receipt.
+    - Reported: recall_miss and amortization error per candidate type; r1 − r0 on the selection houses (the open- and
+      closed-loop gap); SAM 2.1 ceilings.
+    - The ceilings run on the frozen memory of P2-dev. If P2-03b uses the MS memory, C-B1 and C-HC are repeated on the
+      MS memory of P2-dev (MS heads, seed 7) before r0, with the same thresholds.
+12. **Rules (validation, instance; two-level house × seed bootstrap with 82-1 through `gate_metric`, 10,000 draws,
+    seed 20261205, one-sided 95 %; fixed sequence R-B1, then R-HC).**
+    - R-B1 (D-225-P3, unchanged): B1 − frozen IDF1 lower bound > 0 and point ≥ half of OG − frozen on the same memory;
+      node F1, B1 − frozen, lower bound > −0.02.
+    - R-HC: (B1+HC) − B1 HC@10 lower bound > 0 and point ≥ +0.10; IDF1, node F1 and B³ precision of (B1+HC) − B1 each
+      with lower bound > −0.02.
+    - Reported, not gating: the rule arms, HC@end, identity continuity, MRR, FRR, retrieval success, B³ recall, wrong
+      merges by type (same type, other type, structural) and recall_miss; the SAM 2.1 column with the same quantities
+      and a house bootstrap only.
+    - Public ceilings on validation (amendment of 2026-12-07): T-B1 and T-HC, instance, 5 seeds, run after the t1 heads
+      are frozen; reported beside O and OG as the decomposition (oracle bound, public ceiling, learned), never used for
+      a decision.
+13. **P2-02i: memory-level reading on P2-dev, both front ends (amended 2026-12-07; after the P2-03b-0 review and the
+    P2-dev C side files, before the ceilings; open loop, descriptive, with registered selection rules; its outputs,
+    the cell, τ* and the s1 decision per front end, are inputs of the later steps, not code changes; validation not
+    read).**
+    - Runs: the frozen memory of P2-dev, seed 7, with the P2-03b candidate generator observing only (no repair):
+      instance by replaying the P2-02 P2-dev frozen jobs; SAM 2.1 by new frozen replays (configuration 2) from T3
+      `train/sam2_cache/` for the usable P2-dev episodes (about 14 GiB). Truth only judges candidates.
+    - (a) For each ruling 102-0 event of object X at tick t, over the repair ticks up to t + 10, the HC-M candidates
+      built from the memory's records under each of the six cells {FP, CP} × {R0, R1, R2}. Recall(τ): share of events
+      in which a record holding X's reappearance fragment has its top-ranked candidate, at score ≥ τ, in a record whose
+      majority is X. Cross-type false acceptance FA_x(τ): share of events in which such a record has a top-ranked
+      candidate at score ≥ τ whose majority is of another type or structural; same-type false acceptance is reported.
+      Baseline: FP-R0 at 0.60 (the memory's mean rule). τ*, the carry rule and the statistics as P2-02h items 6 and 7.
+    - Instance: the HC arms proceed with CP-R1 at its memory-level τ* if CP-R1 is carried and no other cell is carried
+      with a larger recall gain; otherwise they pause for a ruling. SAM 2.1: the carried cell with the largest recall
+      gain at its τ* (ties: R0, R1, R2 in that order); if none is carried, the SAM 2.1 column runs no HC arm.
+    - (b) Same-frame pairs of SAM 2.1 fragments by relation (nested, overlapping, touching, apart; the rules of
+      item 5) and by label (same instance, different instances, ambiguous). The SAM 2.1 s1 rule stands if it excludes
+      at least 50 % of same-instance pairs and keeps at least 80 % of different-instance pairs; otherwise the SAM 2.1
+      column drops s1. Either way the reading is reported.
+14. **Steps and compute (estimates; trials replace them).** P2-02i: 14 GiB fetch, replays about 11 CPU-h instance and
+    20 SAM 2.1. Public ceilings on validation (amendment): about 95 CPU-h. C side files: about 1.2 M crops per front end over T3 and validation, about 4 GPU-hours, plus the
+    SAM 2.1 train cache (60 GiB, 46 GiB beyond P2-dev). Ceilings on P2-dev: about 45 CPU-h instance, 50 SAM 2.1.
+    Harvests r0 and r1: about 115 CPU-h instance, 195 SAM 2.1. Trainings under 2 CPU-h. Validation arms: about 190
+    CPU-h instance (4 arms × 5 seeds), 65 SAM 2.1 (4 arms, seed 7). Re-measures: OG under (b) about 30 CPU-h; O and
+    OG on the MS memory about 75. In all about 820 to 900 CPU-h (about 2.4 to 2.7 days on 14 workers), about 340 of
+    them for SAM 2.1; about 80 GiB of new disk.
+15. **Code (P2-03b-0; new files only, reviewed before any run, D-059).** P2-02i reading (P2-02h scoring with a
+    front-end parameter, and the same-frame relation functions of the unmerged P2-02f core, reviewed with this code);
+    C side-file builder; candidate generator and sealer; labeller; trainer; arm observer (rule and learned repairs
+    through the P2 observer); ceilings; report. `src/vsmt`, `ops/vsmt` and `configs/vsmt` stay unchanged.
+16. **Not covered.** Composition (P2-04); the location belief; far moves of active records beyond 1.0 m; the
+    second-paper test set.
+
+#### Items Q1 to Q8 (proposed; alternatives)
+
+- **Q1 SPLIT partitions.** Proposed: one public partition per firing symptom (item 5). Alternative: 2-means only
+  (fewer candidates; records with s1 or s2 but no 2-means separation get none).
+- **Q2 Labels.** Proposed: item 6. Alternative: a SPLIT is positive only if its partition equals the truth partition
+  (stricter, fewer positives).
+- **Q3 Successor initialisation.** Proposed: chosen on P2-dev by item 8. Alternative: keep (a) without the check.
+- **Q4 Training pool.** Proposed: harvests from memory seed 7, rounds r0 and r1 (item 9). Alternative: seed-paired
+  harvests (each head seed from its own memory seed; about 460 more CPU-h on instance).
+- **Q5 Decision.** Proposed: fixed threshold 0.5, greedy and one to one per tick. Alternative: a threshold chosen on
+  the selection houses by IDF1.
+- **Q6 Multiplicity.** Proposed: R-B1, then R-HC, in a fixed sequence. Alternative: Bonferroni, each at one-sided
+  97.5 %, independent of the order.
+- **Q7 SAM 2.1 column.** Proposed: SAM 2.1 heads trained on SAM 2.1 rows, seed 7, s1 gated by geometry, the HC cell
+  from P2-02i. Alternative: the instance heads applied to SAM 2.1 (a transfer reading; saves about 195 CPU-h).
+- **Q8 Host.** Proposed: the P2-03a host after the pilot (and after the full P2-03a if it runs), plus one CPU-only
+  instance for the harvests and audits. Alternative: the one host only (about two days longer).
+
+### Ruling on 2026-12-07: P2 stage chain (approved by the user)
+
+- **The user's request (2026-12-07).** After the P2-02h, P2-02i and P2-03a-P additions: 「拜托参考一下S1-S3的链路好吧，那个
+  PLAN多完善」, and on whether P2-02i is still meaningful once OG is kept: 「另一个对话说OG可以保留，那你用已经改了的02i
+  选出的东西不是瞎搞嘛」.
+- **Review.**
+  1. PLAN section 10 had grown one step at a time (P2-02f to P2-02i, the pilot P2-03a-P, two amendments of
+     P2-03b-P). One table mixed contracts, diagnostics and formal steps; its status column carried history; the final
+     result table of the second paper was written nowhere in PLAN; the order "P2-03a fixes the memory, then P2-03b"
+     was implied by preconditions only.
+  2. OG and P2-02i belong to different rows of the final table. OG repairs with private candidate sets (records the
+     truth lists as conflated, pairs of one truth lineage, truth partitions) and is the optimistic upper bound. P2-02i
+     chooses the scoring cell and τ* of the public HC candidates on P2-dev from the memory's own records; it neither
+     reads nor changes OG. CP-R1 has not yet been used in any memory run.
+- **Ruling.** The user, 2026-12-07: 「按方案 A 重排」.
+  1. PLAN section 10 is reorganised as a final result table (Section 10.0) and the stages P2-S0 contracts and code,
+     P2-S1 feasibility and bounds (closed 2026-12-07), P2-S2 development choices on P2-dev, P2-S3 formal runs and P2-S4
+     test set and paper. Step IDs stay as labels.
+  2. Mapping of the step IDs:
+
+     | Step IDs | Stage |
+     |---|---|
+     | D-225, D-225-P, P2-00, D-225-P3, P2-03a-0, P2-03a-P (protocol and code), P2-03b-P, P2-03b-0 | P2-S0 |
+     | P2-01a to P2-01d, P2-02a to P2-02e, P2-02g, P2-02h | P2-S1 |
+     | P2-02f | outside the chain: input to P2-04 (PLAN Section 10.1) only; paused |
+     | P2-03a-1, P2-03a-3, P2-03a-P run, P2-03b-1, P2-02i, P2-03b-2 | P2-S2 |
+     | P2-03a-2, P2-03a-4 to P2-03a-6, P2-03b-2M (C-B1 and C-HC on the MS memory, item 11), P2-03b-3 to P2-03b-5 | P2-S3 |
+     | second-paper test set, paper, P2-04 | P2-S4 |
+
+  3. P2-S2 ends with a freeze record: a DECISIONS entry listing the user's pilot ruling, the HC cell and τ* per front
+     end, the SAM 2.1 s1 mode, the successor initialisation and the C-B1 and C-HC values, citing the result exports.
+     No P2-S3 run starts before it. This collects the outputs P2-03b-P item 13 already names as inputs of later steps;
+     it adds no value or rule.
+  4. A new diagnostic is proposed only with its stage and the frozen item or gate it can change; after the freeze
+     record, diagnostics are descriptive and change no frozen item without a ruling recorded here.
+- **Alternatives not taken.** (B) add a stage column to the existing table; (C) leave section 10 as it was.
+- **Effects.** Documentation only. No threshold, rule, split, budget, compute estimate or code changes; D-225-P,
+  D-225-P3, P2-03a-P and P2-03b-P are unchanged. PLAN Section 10.1 keeps its heading and anchor.
+
+### Amendment on 2026-12-07: P2-02i reports views available at the repair tick (approved by the user)
+
+- **The user's idea (2026-12-07).** 「因为余弦不够高有可能是第二次碰到的时候的视角问题只能看到一部分所以余弦很低，所以往后看几
+  帧……如果几帧里面发现可以就重新接受」. This is the HC-M candidate of P2-03b-P item 5 with the cell CP-R1: the best
+  single view of the young record against the old record's mean, accepted by a later MERGE.
+- **Finding.** Repairs run only at the deduplication ticks (every 10 frames), and HC@10 is judged at t + 10
+  (`p2_02_errors.analyse_run`). A record holding an event's reappearance key therefore has between about 2 and 10
+  frames of views at the last repair tick in [t, t + 10], set by the phase of t; with t on a repair tick the record is
+  checked twice, with 1 and 11 frames. P2-02h scored the best view over all 11 offsets k = 0..10, so it assumed the
+  full window and is optimistic on this point. P2-02i already scores only the views held at each repair tick.
+- **Ruling.** The user, 2026-12-07: 「加报告列」 (option A).
+  1. P2-02i (P2-03b-P item 13 (a)) adds a reported breakdown. Per ruling 102-0 event, at the last repair tick r in
+     [t, t + 10]: `views_held`, the number of distinct frames of evidence of the record holding the reappearance key
+     from t to r; `frames_elapsed` = r − t + 1. Recall(τ*) and FA_x(τ*) of each front end's carried cell and of the
+     baseline FP-R0 at 0.60 are reported in the bins 1, 2 to 3, 4 to 6, 7 to 11 of each quantity, with event counts.
+  2. Descriptive only: no threshold, cell rule, young window (`hc_young_max_age_ticks` 10) or repair cadence changes.
+     Whether to widen the young window (option B) or to check young records at every frame (option C) is decided after
+     the P2-02i report, within P2-S2 and before its freeze record; this breakdown is the evidence for that decision.
+- **Effects.** One reported table in the P2-02i export; no extra replay or compute. The code change goes into the
+  P2-02i reading module of P2-03b-0 and is reviewed with it (D-059).
+
+### Amendment on 2026-12-07: P2-03b r1 harvest runs once per head set (approved by the user)
+
+- **Question (raised while writing P2-03b-0).** P2-03b-P item 9 says "r1: harvest with the t0 heads acting on the
+  memory" without saying which heads act when there are two head sets (B1, HC).
+- **Ruling.** The user, 2026-12-07: 「跑两次」.
+  1. r1 runs two arms per front end on the training and selection houses (memory seed 7): B1 with the t0 B1 heads and
+     B1+HC with the t0 HC heads. The t1 trainings of a head set use r0 plus the r1 rows of its own arm; the reported
+     r1 − r0 held-out loss gap uses the same rows. Each head set is trained on states it produces itself, so the R-HC
+     comparison of B1+HC against B1 does not give B1 off-policy rows. Without HC (no cell chosen by P2-02i for a front
+     end) r1 runs B1 only.
+  2. Alternative not taken: r1 with B1+HC only, the B1 heads taking that harvest's SPLIT and MERGE rows (off-policy
+     for B1; saves the compute below).
+- **Effects.** No threshold, label, split or recipe changes. Item 14: harvests r0 and r1 rise from about 115 to about
+  170 CPU-h on instance and from about 195 to about 290 on SAM 2.1; the total from about 820 to 900 to about 970 to
+  1050 CPU-h (about 2.9 to 3.1 days on 14 workers), about 435 of them for SAM 2.1. The P2-03b-0 code on branch
+  `claude/p2-03b-0` already builds r1 this way (`ops/p2/p2_03b.py`, `harvest_jobs`, `cmd_train`); it is reviewed with
+  the rest of P2-03b-0 (D-059).
+
+### Ruling on 2026-12-07: P2-03a-P pilot, the full P2-03a does not run (approved by the user)
+
+- **Evidence.** LOG-324, `results/p2_03a_pilot_e6a1bea.json` (code `e6a1bea`, mechanism checks passed, seed 7, P2-dev
+  41 to 60). ΔA1 = +0.046 (one-sided 95 % bounds +0.029, +0.061); ΔA2 = −0.024 (−0.040, −0.010): undecided under
+  P2-03a-P item 6. Frozen-scope node precision −0.065; IDF1 −0.040 and B³ precision −0.041 (upper bounds below 0;
+  both do not depend on the scope); HC at episode end +0.25 (lower bound +0.017).
+- **Options put to the user.** (1) No full P2-03a; P2-03b keeps the 196 px memory. (2) Five seeds of the pilot (82-1)
+  before ruling, about 20 hours of host time. (3) The full P2-03a with MS only, about one GPU-day of cache and about
+  550 CPU-hours.
+- **Ruling.** The user, 2026-12-07: 「不跑，保留196px」 (option 1).
+  1. P2-03a-2 to P2-03a-6 do not run; MS-F does not run. P2-03b-2M is skipped. P2-03b and the history-continuity
+     design use the frozen 196 px memory (PLAN P2-S3: "If the user's pilot ruling stops P2-03a").
+  2. The pilot is reported as a negative pilot reading of D-225 scope item (a) on one seed: MS adds node recall on
+     the expanded scope but costs identity purity of the existing records. Objects that never reach 196 px stay a
+     stated limitation of the second paper.
+  3. Kept, not deleted: the pilot outputs under `/root/autodl-tmp/p2_runs/p2-03a-pilot/`, the 70-episode MS cache in
+     the P2-03a work and cache roots, and the stopped full-cache plan receipts.
+- **Effects.** No threshold, rule or claim of D-225-P3 changes; the full P2-03a is not run. The P2-S2 freeze record
+  lists this ruling. A later design that admits small fragments differently (for example without BIRTH) would be a new
+  proposal and is not registered.
+
+### Review on 2026-12-07: P2-03b-0 code interpretations (approved by the user)
+
+- **Scope.** Branch `claude/p2-03b-0` (commits `ab3e616` to `0528d57`, 20 new files). The implementer listed 21
+  readings that P2-03b-P leaves open; each was checked against P2-03b-P items 5 to 14.
+- **Ruling.** The user, 2026-12-07: 「照建议批准」. Five readings change; the other sixteen stand as implemented.
+  1. Item 9 (HC-S window): a record qualifies when tick − reactivation ≤ 10, as the HC-M age of at most 10 ticks.
+     With `< 10` a REACTIVATE on a repair tick was checked only at that tick, with one frame of evidence since it.
+  2. Item 21 (P2-02i views at the repair tick): the holder is the same young record that the recall of item 11 scores;
+     events without a young holder go to the bin `none`. Before, the holder was the smallest ID among all holders, so
+     a bin's recall and its view count could come from two records.
+  3. Item 6 (imitation sufficiency): when the rule arm accepts every row of a head (the B1 heads), the check is
+     reported as not applicable with the reason; it counts neither as a pass nor as a failure and triggers no ruling.
+     The HC heads are checked as registered.
+  4. Item 7 (records sharing an evidence key with another entity get no SPLIT or HC-S candidate): kept, because a
+     partition of a shared fragment is undefined; the number of records so excluded is reported per front end and
+     candidate type, and listed as its own cause in `recall_miss`.
+  5. Item 16 (checkpoint without selection rows): the training stops and asks for a ruling instead of selecting on the
+     training loss.
+  - Standing as implemented: items 1 to 5, 8, 10 to 14 and 17 to 20 of the review note (two head sets per front end,
+    B1 on F features only; rule-arm SPLIT priority s3 > s1 > s2 and HC-S rule score 0.5; one greedy MERGE order for
+    the rule+HC arm, reported only; the s1 seed pair of lowest FP cosine; coverage counted over houses with positives;
+    the P2-02i recall on young holders; ties R0, R1, R2, then FP before CP; the gate and bootstrap readings; item 8 on
+    house-mean T-B1 ceilings, the SAM 2.1 column taking the instance choice; `cp_table` for C ≠ F rows only; MS not
+    wired, now final under the P2-03a-P pilot ruling; the SAM 2.1 harvest needs the T3 `train/sam2_cache/`, about
+    46 GiB beyond P2-dev). Item 15 is the r1 ruling above.
+- **Effects.** No threshold, label, split, recipe or budget changes. Item 9 adds HC-S candidates only for
+  reactivations on a repair tick; items 6, 7, 16 and 21 change reported quantities and stop conditions. The changes
+  are committed on `claude/p2-03b-0` with tests and reviewed as a diff before the branch is merged (D-059).
