@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-07: P2-02i carries no HC cell on either front end (LOG-328)** — best recall gain over FP-R0 is +0.077 on instance (CP-R1, lower bound +0.028) and +0.024 on SAM 2.1 (CP-R2, lower bound −0.024), against the frozen +0.10; instance has no HC arm, SAM 2.1 awaits a ruling.
+
 **2026-12-07: C-B1 fails on instance (LOG-327)** — the teacher deciding B1's public candidates on P2-dev (seed 7) gains +0.018 IDF1 over frozen (lower bound +0.014), below the frozen +0.05; no training starts. Ruled 2026-12-07: the read-only diagnosis D-B1 on P2-dev comes first.
 
 **2026-12-07: P2-03a-P pilot undecided (LOG-324)** — on P2-dev 41 to 60 (seed 7, mechanism checks passed) MS
@@ -6786,3 +6788,47 @@ the candidates or teacher. The instance P2-02i reading (ruling of 2026-12-07, no
 separately with its export.
 
 **Status.** Implemented and run as registered; C-B1 failed. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-328: P2-02i on westc; no HC cell is carried on either front end (2026-12-07)
+
+**Run.** P2-03b-P item 13 on the CPU-only host westc, code `a837cd7` (clean), frozen memory `dea8c20`, P2-dev, seed
+7: open-loop observe replays of the frozen memory with HC observe-only, then the per-front-end report (instance
+15:4x CST; SAM 2.1 report 16:56:13 CST, 58 of 58 observe jobs succeeded). Exports (commit `2fab733`): the step files
+`steps/p2_02i_<front>.json` copied unchanged, because P2-03b has no exporter for P2-02i; item 13 named a single
+file and there are two.
+- `results/p2_02i_instance_a837cd7.json`, sha256 `11c74763280dd5791df3d7ecfac9105d4ce2af1e20e534a39d318f024473fac5`.
+- `results/p2_02i_sam2_a837cd7.json`, sha256 `e73279eda5b00183921428cf462928b4004ce992226d6710382e5eab6bc663cd`.
+
+| Front end | Events (houses) | Event status: young holder / none / no repair tick | Baseline FP-R0 at 0.60, recall |
+|---|---|---|---|
+| instance | 91 (39) | 41 / 47 / 3 | 5 (5.5 %) |
+| SAM 2.1 | 82 (37) | 51 / 28 / 3 | 4 (4.9 %) |
+
+Recall gain over the baseline (point, one-sided lower bound; frozen minimum +0.10 with lower bound > 0) at each
+cell's τ*:
+
+| Cell | instance τ*, recall, gain | SAM 2.1 τ*, recall, gain |
+|---|---|---|
+| FP-R1 | 0.65, 5, +0.000 (−0.034) | 0.60, 5, +0.012 (0.000) |
+| FP-R2 | 0.65, 4, −0.011 (−0.044) | 0.65, 3, −0.012 (−0.048) |
+| CP-R0 | 0.60, 11, +0.066 (+0.028) | 0.70, 2, −0.024 (−0.067) |
+| CP-R1 | 0.55, 12, +0.077 (+0.028) | 0.70, 4, +0.000 (−0.050) |
+| CP-R2 | 0.60, 9, +0.044 (0.000) | 0.65, 6, +0.024 (−0.024) |
+
+- No cell is carried on either front end. Instance decision "ruling" (CP-R1 not carried); SAM 2.1 decision
+  `no_hc_arm`.
+- s1 (item 13 (b)): instance has no same-instance same-frame pairs and stays `all_pairs`. On SAM 2.1 the rule does
+  not stand (it would exclude 61 % of the 189,462 same-instance pairs and keep 57 % of the 110,854
+  different-instance pairs), so s1 is `off`.
+- Class correction for instance (DECISIONS, ruling on class D): the 47 events without a young holder are 17 class C,
+  28 class D and 2 without a carrier; the population HC could repair is 33 events, of which CP-R1 recalled 12.
+- On SAM 2.1, 51 events have a young holder at the repair tick, yet no cell recalls more than 6: the pre-event
+  records are not found by any descriptor cell, which is a stronger failure than on instance. This is read on the
+  frozen memory only.
+
+**Outcome.** Instance: ruled 2026-12-07, no instance HC arm (DECISIONS). SAM 2.1: the history-continuity claim,
+which rested on SAM 2.1 alone after the instance ruling, awaits the user's ruling. The westc chain holds before
+`ceilings --part hc` and `checks --part hc`.
+
+**Status.** Implemented and run as registered; no cell carried. Nothing under T1 `test/*` or T2 `s3-05-run/*` was
+read.
