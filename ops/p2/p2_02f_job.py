@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""P2-02f: the SAM 2.1 pieces of one validation episode (seed 7) in its own process, read with the frozen ``dea8c20`` code.
+"""P2-02f: the SAM 2.1 pieces of one episode (seed 7) in its own process, read with the frozen ``dea8c20`` code.
 
-Started by ``p2_02f.py run`` as ``python -X utf8 ops/p2/p2_02f_job.py --spec <job dir>/job_spec.json``.  Descriptive;
-the method is ``src/identity_revision/p2_02f_pieces.py``.  Nothing is replayed through the runner: the job reads the
-released P2-02 jobs and the episode's cache and private frames.
+Started by ``p2_02f.py run`` (validation) or ``p2_02f.py dev-run`` (P2-dev) as
+``python -X utf8 ops/p2/p2_02f_job.py --spec <job dir>/job_spec.json``.  Descriptive; the method is
+``src/identity_revision/p2_02f_pieces.py`` (and ``p2_02f_covisible.py`` on P2-dev).  Nothing is replayed through the
+runner: the job reads the released runs' history logs and the episode's cache and private frames.  The order of work
+below is the validation mode; the P2-dev mode follows it with the differences stated after it.
 
 Order of work:
 1. sys.path as in ``p2_02_job`` (the frozen worktree first, which must be clean at the registered commit).
@@ -22,6 +24,33 @@ Order of work:
    (groups, outcomes, folds, floor holdings) and ``receipt.json``.  A failed mechanism check (step 3 or 4) fails the
    job; its outputs are kept for inspection.
 
+P2-dev mode (spec ``"reading": "p2_dev"``; task of 2026-12-07, option (c)).  The input is the P2-03b ``p2-02i``
+observe job of the episode (SAM 2.1, seed 7, frozen memory; ``ops/p2/p2_03b_job.py``), the only variant P2-dev has.
+Step 2 checks its receipt and digests, that it is the observe arm of phase p2_02i on P2-dev for this episode, seed and
+deduplication period, that its history log has one record per frame and no oracle edit, and that its own integrity
+check (when it names a reference) held; every read path must pass the D-225-P boundary and must not name the
+validation set.  Step 3 also projects every fragment's descriptor as the runner does
+(``lean_s2_01_runner.reid_projector`` and ``lean_runner.assignment_frame`` with the observe job's --descriptor and
+--weights).  Step 4 replays the one history log with the observe job's analysis as the reproduction check, then
+``p2_02f_covisible.read_run`` reads the co-visible duplicate pairs.  Outputs add ``covisible.json.gz`` (pair rows and
+replay checks).  Checks that need a second variant drop out (``DEV_CHECKS_DROPPED``); the co-visible replay checks
+are added.
+
+Example P2-dev output (the two-frame fixture of ``tests/test_p2_02f_dev.py``: a mug in two apart pieces bound into the
+two records e1 and e2 that both carry it).  A row of ``covisible.json.gz``::
+
+  {"population": "carrier", "records": ["e1", "e2"], "label": "Mug|3|4", "scope": "object", "type": "Mug",
+   "first_tick": 2, "covisible_ticks": 1, "relation": "apart", "size_ratio": 1.0, "shape": "apart",
+   "cosine_first_repair": 0.750714, "cosine_tick": 2, "cosine_bin": "0.6-0.8", "gate": "pass",
+   "reborn_could_fire": false, "reborn_state": false, "first_reborn_tick": null, "fate": "alive_at_end", "end_tick": null}
+
+and the ``covisible`` block of ``pieces.json`` (abridged)::
+
+  {"pairs": {"any:floor": 1, "any:object": 1, "carrier:object": 1},
+   "pairs_by_fate_gate": {"any:floor:folded_together:pass": 1, "any:object:alive_at_end:pass": 1,
+                          "carrier:object:alive_at_end:pass": 1},
+   "reborn_could_fire": {"any:floor:False": 1, "any:object:False": 1, "carrier:object:False": 1}, ...}
+
 Example spec::
 
   {"job_id": "validation/sam2/procthor10k-0.1.2-train-00269/s7/pieces", "episode_id": "procthor10k-0.1.2-train-00269",
@@ -30,6 +59,15 @@ Example spec::
                 "O": "...", "OG": "..."},
    "out": "/root/autodl-tmp/p2-02f-out/jobs/validation/sam2/procthor10k-0.1.2-train-00269/s7/pieces",
    "frozen_root": "/root/p2-frozen-dea8c20", "frozen_commit": "dea8c20f...", "mask_source": "sam2",
+   "our_commit": "<commit>"}
+
+Example P2-dev spec::
+
+  {"job_id": "p2_dev/sam2/procthor10k-0.1.2-train-09801/s7/pieces", "reading": "p2_dev",
+   "episode_id": "procthor10k-0.1.2-train-09801", "seed": 7, "frames": 3299, "variants": ["frozen"],
+   "released": {"frozen": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_02i/sam2/p2_dev/procthor10k-0.1.2-train-09801/s7/observe"},
+   "out": "/root/autodl-tmp/p2-02f-out/jobs/p2_dev/sam2/procthor10k-0.1.2-train-09801/s7/pieces",
+   "frozen_root": "/root/p2-frozen-dea8c20", "frozen_commit": "dea8c20f...", "mask_source": "sam2", "dedup_period": 10,
    "our_commit": "<commit>"}
 """
 
@@ -51,11 +89,24 @@ import p2_02_job  # noqa: E402  (imports nothing from vsmt at module level)
 SCHEMA_VERSION = "p2-02f-job-v1"
 SUMMARY_FILE = "pieces.json"
 GROUPS_FILE = "groups.json.gz"
+COVISIBLE_FILE = "covisible.json.gz"
 RECEIPT_FILE = p2_02_job.RECEIPT_FILE
 #: Audit arguments the three released specs must share (step 2).
 SHARED_AUDIT_FLAGS = ("--cache-root", "--episode-root", "--episode-id", "--mask-source")
 #: Frame checks that must be 0 (step 3).
 FRAME_CHECKS = ("label_mismatch", "labels_differ_across_variants", "labels_without_fragment")
+DEV_READING = "p2_dev"
+#: The P2-03b job a P2-dev reading reads: phase, arm, split and the manifest split of its audit.
+DEV_OBSERVE = {"phase": "p2_02i", "arm": "observe", "split": "p2_dev", "manifest_split": "train"}
+#: Audit arguments the P2-dev reading takes from the observe job's spec.
+DEV_AUDIT_FLAGS = (*SHARED_AUDIT_FLAGS, "--descriptor", "--weights", "--manifest-split")
+#: Checks of the validation reading that drop out on P2-dev, and why.
+DEV_CHECKS_DROPPED = {
+    "labels_differ_across_variants": "one variant (frozen): P2-dev has no O or OG run; the count is always 0",
+    "frame_digests_across_variants": "one history log, nothing to compare it with",
+    "released_p2_02_jobs": "P2-dev SAM 2.1 has no P2-02 job; the P2-03b observe job's receipt, digests, analysis and "
+                           "own integrity check stand in for them",
+}
 
 Frame = tuple[int, Mapping[str, Any], Mapping[str, Any], Mapping[str, Any], Any]
 
@@ -76,6 +127,15 @@ def prepare_frozen(spec: Mapping[str, Any]) -> Any:
         raise common.EntryRefusal(f"the frozen worktree is at {head['commit']} (dirty {head['dirty']}), "
                                   f"not clean at {spec['frozen_commit']}")
     return common
+
+
+def log_digests(common: Any, variant: str, run: Mapping[str, Any]) -> list[str]:
+    """The frame digests of a history log that has one record per frame of its receipt, ticks 1, 2, ..."""
+
+    log = sorted(run["history"]["transaction_log"], key=lambda r: int(r["tick"]))
+    if [int(r["tick"]) for r in log] != list(range(1, len(log) + 1)) or len(log) != int(run["receipt"]["frames"]):
+        raise common.EntryRefusal(f"the {variant} history log has {len(log)} records for {run['receipt']['frames']} frames")
+    return [str(r["frame_digest"]) for r in log]
 
 
 def released_inputs(common: Any, spec: Mapping[str, Any]) -> dict[str, Any]:
@@ -105,10 +165,7 @@ def released_inputs(common: Any, spec: Mapping[str, Any]) -> dict[str, Any]:
         raise common.EntryRefusal(f"the released audits read {shared['--episode-id']} ({shared['--mask-source']})")
     digests = None
     for variant, run in runs.items():
-        log = sorted(run["history"]["transaction_log"], key=lambda r: int(r["tick"]))
-        if [int(r["tick"]) for r in log] != list(range(1, len(log) + 1)) or len(log) != int(run["receipt"]["frames"]):
-            raise common.EntryRefusal(f"the {variant} history log has {len(log)} records for {run['receipt']['frames']} frames")
-        mine = [str(r["frame_digest"]) for r in log]
+        mine = log_digests(common, variant, run)
         if digests is not None and mine != digests:
             raise common.EntryRefusal(f"the {variant} history log names other frames than the {variants[0]} log")
         digests = mine
@@ -116,6 +173,88 @@ def released_inputs(common: Any, spec: Mapping[str, Any]) -> dict[str, Any]:
     episode_root = Path(shared["--episode-root"])
     common.refuse_paths([cache_dir, episode_root], reader="p2_02f_job")
     return {"runs": runs, "cache_dir": cache_dir, "episode_root": episode_root, "frame_digests": digests}
+
+
+def dev_boundary(common: Any, paths: Iterable[Any]) -> None:
+    """The D-225-P boundary, and no path of the P2-dev reading may name the validation set."""
+
+    items = [Path(p) for p in paths if p is not None]
+    common.refuse_paths(items, reader="p2_02f_job")
+    named = [str(p) for p in items if "validation" in p.parts]
+    if named:
+        raise common.EntryRefusal(f"the P2-dev reading refuses paths of the validation set: {named}")
+
+
+def released_dev_inputs(common: Any, spec: Mapping[str, Any]) -> dict[str, Any]:
+    """Step 2 of the P2-dev mode: the P2-03b observe job of the episode, checked."""
+
+    path = Path(spec["released"]["frozen"])
+    dev_boundary(common, [path])
+    receipt_path = path / RECEIPT_FILE
+    receipt = common.load_json(receipt_path)
+    if not common.receipt_succeeded(receipt_path, list((receipt.get("outputs") or {}).keys())):
+        raise common.EntryRefusal(f"the observe job {path} has no succeeded receipt with matching digests")
+    observe = common.load_json(path / "job_spec.json")
+    expected = {"phase": DEV_OBSERVE["phase"], "arm": DEV_OBSERVE["arm"], "front_end": spec["front_end"],
+                "split": DEV_OBSERVE["split"], "episode_id": spec["episode_id"], "seed": int(spec["seed"]),
+                "dedup_period": int(spec["dedup_period"])}
+    found = {name: observe.get(name) for name in expected}
+    if found != expected:
+        raise common.EntryRefusal(f"{path} holds {found}, not {expected}")
+    flags = {flag: audit_flag(observe["audit_argv"], flag) for flag in DEV_AUDIT_FLAGS}
+    if (flags["--episode-id"], flags["--mask-source"], flags["--manifest-split"]) \
+            != (spec["episode_id"], spec["mask_source"], DEV_OBSERVE["manifest_split"]):
+        raise common.EntryRefusal(f"the observe audit read {flags['--episode-id']} ({flags['--mask-source']}, "
+                                  f"manifest split {flags['--manifest-split']})")
+    job = common.load_json(path / p2_02_job.JOB_FILE)
+    integrity = job.get("integrity")
+    if integrity is not None and not integrity.get("final_memory_identical"):
+        raise common.EntryRefusal(f"the observe job {path} did not end in its reference job's final memory")
+    run = {"dir": str(path), "spec": observe, "receipt": receipt, "job": job,
+           "history": common.load_json_gz(path / p2_02_job.HISTORY_FILE)}
+    if run["history"].get("oracle_edits_by_tick"):
+        raise common.EntryRefusal(f"the observe job {path} logs oracle edits; the observe arm executes none")
+    digests = log_digests(common, "frozen", run)
+    cache_dir = Path(flags["--cache-root"]) / spec["episode_id"]
+    episode_root, weights = Path(flags["--episode-root"]), Path(flags["--weights"])
+    dev_boundary(common, [cache_dir, episode_root, weights])
+    return {"runs": {"frozen": run}, "cache_dir": cache_dir, "episode_root": episode_root, "frame_digests": digests,
+            "descriptor": flags["--descriptor"], "weights": weights}
+
+
+def frozen_projection(descriptor: str, weights: Path, *, mask_source: str) -> Callable[[Mapping[str, Any]], dict[str, list[float]]]:
+    """Cache frame -> fragment ID -> the descriptor the runner gives the memory (the frozen ReID projection; the
+    weights digest is checked against the one pinned for the mask source)."""
+
+    import lean_s2_01_runner as s2_01
+    from vsmt import lean_runner as lr
+
+    projector, _ = s2_01.reid_projector(descriptor, str(weights), mask_source=mask_source, device="cpu")
+
+    def project(frame: Mapping[str, Any]) -> dict[str, list[float]]:
+        view = lr.assignment_frame(frame, descriptor=descriptor, projector=projector, entity_geometry_by_id={})
+        return {str(f["fragment_id"]): list(f["descriptor"]) for f in view["fragments"]}
+
+    return project
+
+
+def with_descriptors(frames: Iterable[Frame], project: Callable[[Mapping[str, Any]], Mapping[str, Sequence[float]]],
+                     store: dict[str, Any]) -> Iterator[Frame]:
+    """The frames unchanged, storing each fragment's projected descriptor under its evidence key on the way."""
+
+    import numpy as np
+
+    from identity_revision import p2_02_errors as errors
+
+    for item in frames:
+        frame = item[1]
+        digest = str(frame["frame_digest"])
+        vectors = project(frame)
+        if sorted(vectors) != sorted(str(f["fragment_id"]) for f in frame["fragments"]):
+            raise RuntimeError(f"the projection of frame {digest[:12]} does not name the frame's fragments")
+        for fragment_id, vector in vectors.items():
+            store[errors.evidence_key(digest, fragment_id)] = np.asarray(vector, dtype=np.float64)
+        yield item
 
 
 def episode_frames(cache_dir: Path, episode_root: Path, *, mask_source: str, frames: int) -> Iterator[Frame]:
@@ -241,6 +380,55 @@ def run_pieces(spec: Mapping[str, Any], *, frames: Callable[[Mapping[str, Any]],
             "outputs": {name: common.file_sha256(out / name) for name in (SUMMARY_FILE, GROUPS_FILE)}}
 
 
+def run_dev(spec: Mapping[str, Any], *, frames: Callable[[Mapping[str, Any]], Iterable[Frame]] | None = None,
+            project: Callable[[Mapping[str, Any]], Mapping[str, Sequence[float]]] | None = None) -> dict[str, Any]:
+    """The P2-dev mode, steps 1 to 5; ``frames`` and ``project`` replace the frozen readers and projection (tests)."""
+
+    common = prepare_frozen(spec)
+    if spec.get("reading") != DEV_READING or list(spec["variants"]) != ["frozen"]:
+        raise common.EntryRefusal(f"the P2-dev mode reads the frozen variant only, not {spec['variants']}")
+    from identity_revision import p2_02f_covisible as cov
+    from identity_revision import p2_02f_pieces as pieces
+
+    started = time.time()
+    inputs = released_dev_inputs(common, spec)
+    run = inputs["runs"]["frozen"]
+    if project is None:
+        project = frozen_projection(inputs["descriptor"], inputs["weights"], mask_source=str(spec["mask_source"]))
+    source = frames(inputs) if frames is not None else episode_frames(
+        inputs["cache_dir"], inputs["episode_root"], mask_source=str(spec["mask_source"]), frames=len(inputs["frame_digests"]))
+    descriptors: dict[str, Any] = {}
+    scan = scan_frames(with_descriptors(source, project, descriptors), labels={"frozen": run["history"]["labels"]},
+                       frame_digests=inputs["frame_digests"])
+    scan_seconds = time.time() - started
+    table = pieces.pair_table(scan["groups"])
+    replay = pieces.replay_run(run["history"], groups=scan["groups"], table=table, released_analysis=run["job"]["analysis"])
+    covisible = cov.read_run(run["history"], outcomes=replay["outcomes"], groups=scan["groups"], descriptors=descriptors,
+                             period=int(spec["dedup_period"]))
+    runs_passed = {"frozen": pieces.run_checks_passed(replay["checks"])}
+    covisible_passed = cov.checks_passed(covisible["checks"])
+    out = Path(spec["out"])
+    summary = {
+        "schema_version": pieces.SCHEMA_VERSION, "covisible_schema": cov.SCHEMA_VERSION, "reading": DEV_READING,
+        "job_id": spec["job_id"], "episode_id": spec["episode_id"], "seed": int(spec["seed"]),
+        "frames": len(inputs["frame_digests"]), "variants": ["frozen"],
+        "released": {"frozen": {"dir": run["dir"], "code_commit": str(run["receipt"]["code_commit"]),
+                                "final_memory_digest": run["job"]["first_paper"]["final_memory_digest"]}},
+        "frame_summary": pieces.summarise_frames(scan["groups"], scan["floor_per_frame"], scan["fragments"]),
+        "frame_checks": scan["checks"], "runs": {"frozen": pieces.summarise_run(replay)}, "runs_passed": runs_passed,
+        "covisible": cov.summarise(covisible), "covisible_passed": covisible_passed,
+        "checks_dropped": DEV_CHECKS_DROPPED,
+        "checks_passed": scan["passed"] and runs_passed["frozen"] and covisible_passed}
+    common.write_json(out / SUMMARY_FILE, summary)
+    common.write_json_gz(out / GROUPS_FILE, {"groups": scan["groups"], "runs": {
+        "frozen": {key: replay[key] for key in ("outcomes", "folds", "floor")}}})
+    common.write_json_gz(out / COVISIBLE_FILE, covisible)
+    return {"reading": DEV_READING, "frames": summary["frames"], "groups": len(scan["groups"]),
+            "pairs": len(covisible["pairs"]), "checks_passed": summary["checks_passed"], "frame_checks": scan["checks"],
+            "runs_passed": runs_passed, "covisible_passed": covisible_passed, "scan_seconds": round(scan_seconds, 1),
+            "outputs": {name: common.file_sha256(out / name) for name in (SUMMARY_FILE, GROUPS_FILE, COVISIBLE_FILE)}}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--spec", required=True)
@@ -251,12 +439,14 @@ def main(argv: list[str] | None = None) -> int:
                "code_commit": spec["our_commit"], "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     started = time.time()
     try:
-        receipt.update(run_pieces(spec))
+        receipt.update(run_dev(spec) if spec.get("reading") == DEV_READING else run_pieces(spec))
         if receipt["checks_passed"]:
             receipt["status"] = "succeeded"
         else:  # step 5: the outputs stay for inspection, the job counts as failed
             receipt.update({"status": "failed", "error": "a mechanism check failed: frame checks "
-                                                         f"{receipt['frame_checks']}, runs {receipt['runs_passed']}"})
+                                                         f"{receipt['frame_checks']}, runs {receipt['runs_passed']}"
+                                                         + (f", co-visible replay {receipt['covisible_passed']}"
+                                                            if "covisible_passed" in receipt else "")})
     except BaseException as exc:  # noqa: BLE001  (every failure is kept in the receipt)
         receipt.update({"status": "failed", "error": f"{type(exc).__name__}: {exc}", "detail": traceback.format_exc()})
     receipt.update({"wall_seconds": round(time.time() - started, 1), "peak_rss_mib": p2_02_job.peak_rss_mib(),
