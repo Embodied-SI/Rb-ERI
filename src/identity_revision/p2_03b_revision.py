@@ -142,6 +142,32 @@ def memory_with_archive(memory: Mapping[str, Any], archive: Mapping[str, Mapping
     return {**memory, "entities": [*memory["entities"], *(archive[i] for i in sorted(archive))]}
 
 
+def compact_ledger(ledger: errors.IdentityLedger) -> None:
+    """Drop exact duplicates from each live record's ``events`` and ``births`` (engineering, 2026-12-08).
+
+    ``IdentityLedger.apply_split`` copies the lineage's events (and births) to every successor and ``_fold``
+    concatenates both lists.  Under the second MERGE pass a successor merges again in the tick of its split, so a
+    lineage split and re-merged at every repair doubles its lists each time; on P2-dev train-06806 the job grew from
+    0.7 GiB to over 10 GiB within five repairs.  The ledger reads these lists only through their first element
+    (``first_event``: the least event; ``first_birth_tick``: the least tick; a successor keeps the births of its
+    plurality instance and the first of them names the BIRTH subtype), so removing exact duplicates while keeping the
+    order of the first occurrences changes no reading.  ``p2_02_errors`` is not changed (its bytes are guarded).
+    """
+
+    for record in ledger.records.values():
+        if len(record.events) > 1:
+            record.events = sorted(set(record.events))
+        if len(record.births) > 1:
+            seen: set[tuple[tuple[str, Any], ...]] = set()
+            kept = []
+            for birth in record.births:
+                key = tuple(sorted((str(k), v) for k, v in birth.items()))
+                if key not in seen:
+                    seen.add(key)
+                    kept.append(birth)
+            record.births = kept
+
+
 # --------------------------------------------------------------------------
 # ownership (variant revivable)
 # --------------------------------------------------------------------------
@@ -163,6 +189,7 @@ class Ownership:
                 self.closed_at[str(edit["closed"])] = int(tick)
             else:
                 self.ledger.apply_merge(tick, str(edit["canonical"]), [str(s) for s in edit["sources"]])
+        compact_ledger(self.ledger)
 
     def owned(self, entity_id: str) -> list[str]:
         """Own evidence keys of a live record (a closed record that was not revived is not live)."""
@@ -327,6 +354,7 @@ class RevisedArmObserver(arms.ArmObserver):
             else:
                 self.ledger.apply_merge(tick, edit["canonical"], edit["sources"])
                 self.counts["merges"] += 1
+        compact_ledger(self.ledger)
         if self.ownership is not None:
             self.ownership.apply_edits(tick, edits)
 
@@ -464,6 +492,7 @@ class ArchivingOracleObserver(obs.Observer):
         memory = state["memory"]
         result = oracle.repair(memory, self.ledger, variant="OG", fragments=self.fragments, partition_of=self.partition)
         if result["edits"]:
+            compact_ledger(self.ledger)
             self.edits_by_tick[tick] = result["edits"]
             self.journal.extend(result["journal"])
         repaired = result["memory"]
@@ -511,5 +540,5 @@ def observer(revision: Mapping[str, Any], **kwargs: Any) -> obs.Observer:
 
 __all__ = ["ARMS", "ArchivingOracleObserver", "GATE_VARIANT", "LINEAGES", "MERGE_CONDITIONS", "ORACLE_ARM", "Ownership",
            "P2RevisionError", "RevisedArmObserver", "SCHEMA_VERSION", "SECOND_PASS_STAGE", "SECOND_PASS_TYPES", "VARIANTS",
-           "archive_closed", "history_after", "memory_with_archive", "merge_condition", "merge_misses", "observer",
+           "archive_closed", "compact_ledger", "history_after", "memory_with_archive", "merge_condition", "merge_misses", "observer",
            "owned_entity", "protocol_constants", "validate_protocol"]

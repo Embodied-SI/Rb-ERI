@@ -368,5 +368,48 @@ class Pieces(unittest.TestCase):
             revision.validate_protocol({"revision": {**revision.protocol_constants(), "gate_variant": "revivable"}})
 
 
+class LedgerCompaction(unittest.TestCase):
+    """``compact_ledger`` (engineering, 2026-12-08): split then re-merge cycles must not double a lineage's lists."""
+
+    A, B, C, D = "Mug|+01.00|+00.90|+00.20", "Bowl|+01.50|+00.90|+00.20", "Cup|+02.00|+00.90|+00.20",         "Plate|+02.50|+00.90|+00.20"
+
+    def cycle(self, compact: bool, rounds: int) -> tuple[object, str]:
+        from identity_revision import p2_02_errors as errors
+
+        keys = {f"f{i}|x": label for i, label in enumerate((self.A, self.B, self.C, self.D))}
+        ledger = errors.IdentityLedger(keys)
+        record = ledger._new_record("r0")
+        for key in keys:
+            ledger._hold(record, key)
+        record.events = [(1, "C1"), (2, "C3")]
+        record.births = [{"tick": 1, "instance": self.A, "subtype": "F1"}, {"tick": 1, "instance": self.B, "subtype": "F2"}]
+        ledger._refresh(record)
+        ledger.last_tick = 5
+        current, ordinal = "r0", 0
+        for _ in range(rounds):
+            left, right = f"s{ordinal}", f"s{ordinal + 1}"
+            ordinal += 2
+            ledger.apply_split(5, current, {left: ["f0|x", "f1|x"], right: ["f2|x", "f3|x"]})
+            ledger.apply_merge(5, left, [right])
+            if compact:
+                revision.compact_ledger(ledger)
+            current = left
+        return ledger, current
+
+    def test_lists_stay_bounded_and_readings_do_not_change(self) -> None:
+        plain, plain_id = self.cycle(compact=False, rounds=8)
+        packed, packed_id = self.cycle(compact=True, rounds=8)
+        self.assertEqual(plain_id, packed_id)
+        self.assertGreater(len(plain.records[plain_id].events), 2 ** 8)  # the growth the fix removes
+        self.assertLessEqual(len(packed.records[packed_id].events), 2 + 8)
+        self.assertEqual(plain.first_event(plain_id), packed.first_event(packed_id))
+        self.assertEqual(plain.record_view(plain_id), packed.record_view(packed_id))
+        self.assertEqual(sorted(set(plain.records[plain_id].events)), packed.records[packed_id].events)
+        births = [dict(b) for b in plain.records[plain_id].births]
+        unique = [b for i, b in enumerate(births) if b not in births[:i]]
+        self.assertEqual(unique, packed.records[packed_id].births)
+        self.assertEqual(dict(plain.event_counts), dict(packed.event_counts))
+
+
 if __name__ == "__main__":
     unittest.main()

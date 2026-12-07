@@ -5536,3 +5536,27 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   opens the `gate` and `d-b1` readers of `ops/p2/p2_03b_revision.py`; `gate` still refuses until the two
   ceiling sets and the OG set of a front end are done. The readers report each front end's gate; the mapping
   above is applied when the readings are recorded, by the table and not by code.
+
+### Engineering fix on 2026-12-08: duplicate lineage lists in the revision round (no reading changes)
+
+- **Failure.** The first launch of the revision round (westc, `57f885b`, instance `archived` ceilings, 10 workers,
+  started 2026-12-07 23:03 CST) lost two jobs (train-04521, train-07605) to SIGKILL after about 24 minutes, and other
+  jobs grew past 10 GiB RSS (the registered T-B1 jobs peak near 2 GiB). The round was stopped at 23:31 CST to protect
+  P2-04-0; no revision job finished, so nothing was read.
+- **Cause (measured with a diagnostic run of train-06806 outside the job tree).** `IdentityLedger.apply_split` copies a
+  lineage's `events` and `births` to every successor and `_fold` concatenates them. The second MERGE pass (E4b)
+  merges successors of one lineage in the tick of their split, so a lineage split and re-merged at every repair
+  doubles both lists each time: from repair 57 to 62 the job went 0.74, 0.81, 0.94, 1.19, 1.70, 2.70 GiB, with the
+  memory object itself flat at about 7.5 MB.
+- **Fix.** `p2_03b_revision.compact_ledger` removes exact duplicates from each live record's `events` (sorted set) and
+  `births` (first occurrences, order kept) after every executed edit of the revised arm, of the revivable ownership
+  ledger and of OG under the archived rule. The ledger reads these lists only through their first element
+  (`first_event`, `first_birth_tick`, the BIRTH subtype of a successor), so no reading, candidate, label or threshold
+  changes; `p2_02_errors` is untouched (its bytes stay guarded). A new test runs eight split and re-merge cycles and
+  checks that the lists stay bounded while `first_event`, `record_view`, the deduplicated lists and `event_counts`
+  equal those of the uncompacted ledger.
+- **Authority.** The user, 2026-12-07: 「好，如果EXIT不是0你及时修改」 (engineering failures of the round are fixed
+  without a new ruling; a change of method, candidates, labels, thresholds or reading order would still need one).
+- **Relaunch.** All revision jobs run again at the fix commit (the failed and stopped job directories are set aside by
+  `--retry-failed`, nothing is deleted).
+
