@@ -1,8 +1,9 @@
 # P2-03b after D-B1: revision options for B1 (option analysis, 2026-12-07)
 
-Status: proposal. Nothing here is approved, implemented or run. It is an input to the ruling that follows D-B1
-(DECISIONS, "Ruling on 2026-12-07: C-B1 fails on instance", item 5, and the SAM 2.1 C-B1 gate ruling, "Use"). It
-changes no protocol, threshold or result.
+Status: the user approved items D1 to D5 as recommended on 2026-12-07 (DECISIONS, "Ruling on 2026-12-07: one B1 execution revision round; P2-03b-P amendment R1", which holds the
+binding text). This file is the option analysis that ruling cites and is kept as written for it; nothing in it has
+been run. It was an input to the ruling that follows D-B1 (DECISIONS, "Ruling on 2026-12-07: C-B1 fails on instance",
+item 5, and the SAM 2.1 C-B1 gate ruling, "Use").
 
 History of this file. The first version (commit `0940c66`) covered the instance front end only and was written
 before any SAM 2.1 B1 reading was seen; its options E1 to E6, S1 to S5 and G are unchanged here. By the user's

@@ -5401,3 +5401,98 @@ review (D-059) and every run still need their own go.
   the failed job runs again (`ceilings --part hc --retry-failed`, the failed directory set aside as `.failed-N`). The
   SAM 2.1 ceiling set therefore mixes two code commits that differ only in this constant; the LOG entry names both.
 
+
+### Ruling on 2026-12-07: one B1 execution revision round; P2-03b-P amendment R1 (approved by the user; code pending review)
+
+- **Context.** C-B1 fails on both front ends on P2-dev, seed 7: T-B1 minus frozen IDF1 is +0.018 (lower bound
+  +0.014) on instance against +0.05 (LOG-330) and +0.020 (+0.014) on SAM 2.1 against +0.088 (LOG-332). D-B1 reads
+  the same pattern on both: at the episode end 93.6 % (instance) and 94.2 % (SAM 2.1) of the misplaced in-scope
+  fragments of the records still conflated sit in classes 1b (a split-closed record, revived by the frozen runner,
+  never a candidate again) and 1a (a successor excluded for sharing the closed record's evidence keys). T-B1
+  executes every positive candidate, so it bounds any decision rule on the registered candidates and executor. The
+  option analysis is `docs/reviews/2026-12-07_p2_d_b1_revision_options.md` (items D1 to D5).
+- **Ruling.** The user, 2026-12-07: 「按推荐批准」, on the sentence 「批准 D1 至 D5 按推荐：登记一轮 B1 执行修订，
+  两套前端同用，C-B1 阈值不变；E1 + E4b 过门，E2 组作报告列；P2-dev 的 OG 按过门变体重跑并只报告，validation 的 OG
+  仅在 C-B1 通过后重测；本轮不加循环或注意力机制；至多一轮，主前端规则在读修订后的上限之前裁。先起草 P2-03b-P
+  修订稿和代码，评审后再跑。」
+- **D1 Round.** One registered revision of P2-03b-P, applied to both front ends. The C-B1 lines do not move:
+  +0.05 on instance (P2-03b-P item 11), +0.088 on SAM 2.1 (ruling on the SAM 2.1 gate), lower bound > 0, the same
+  house bootstrap.
+- **D2 Variants.** Gate variant `archived` (options E1 + E4b); variant `revivable` (E2 + E3 + E4a + E4b) runs in
+  the same round and is reported, not gating. Both are fixed here, before any run, and are the same on both front
+  ends.
+- **D3 OG.** On P2-dev OG runs under the `archived` rule on instance and, for the first time, on SAM 2.1; both are
+  reported and gate nothing. The validation OG is re-measured under the gate variant for R-B1 only if C-B1 passes
+  (the precedent of P2-03b-P item 8).
+- **D4 No learned state propagation in this round.** No recurrent or attention mechanism is added. After the
+  revised D-B1 reading, a residual in classes 0, 1c, 2 and 5 may be taken to a learned partition proposer or a graph
+  re-partition by a protocol supplement; a residual of repeated splits of the same lineage is a base-memory
+  question and belongs to the R-a ruling. Track queries are dropped.
+- **D5 Cap and reading order.** At most one revision round of the B1 candidates and executor. A front end that
+  fails C-B1 after it is reported as a negative P2-dev reading with both ceilings (before and after). The
+  primary-front-end rule (claims review J2) is ruled before any revised ceiling is read.
+
+**Amendment R1 of P2-03b-P.** It changes what happens to a split-closed record and adds a second MERGE pass. No
+symptom constant, partition rule, teacher rule, feature, head or threshold changes; the HC arms are not revised.
+
+1. **Executor, gate variant `archived` (items 8 and 10; D-225-P item 6).** A SPLIT closes the record as before
+   (version closed, state retracted, a `retract` version opened, evidence kept) and creates its successors. The
+   closed record then leaves the memory the frozen runner reads and is kept whole in the P2 archive of the run.
+   Reading of D-021 rule 1 for the B1 executor: "retracted and version closed, not physically deleted" is met by
+   the archive; a split-closed record is not offered to the runner for recall or REACTIVATE. MERGE sources already
+   leave the memory in the same way.
+2. **Eligibility, gate variant (item 5).** Every memory entity is then an ordinary record: "every record that is
+   not closed" is every memory entity, and no record shares an evidence key, so a successor is a SPLIT and MERGE
+   candidate from the next repair tick on.
+3. **Reported variant `revivable` (items 5, 8 and 10).** The closed record stays in the memory and the frozen
+   runner may revive it, as under the P2-02 oracle. Candidates are generated on the ownership view of the memory:
+   each entity with the evidence it owns, tracked from the transaction log and the executed edits without labels.
+   A closed record that was not revived owns nothing and is no candidate; a revived one is a SPLIT and MERGE
+   candidate on the evidence bound to it since the split; a successor shares no owned key with it. The view of an
+   entity that also holds provenance takes evidence, descriptor mean and count, best view and observation count
+   from a rebuild of its owned fragments by the frozen executor's functions; state, geometry, last-seen tick and
+   missed count stay as held; the version chain of a revived record starts at the split that closed it. A SPLIT of
+   such a record partitions its owned keys; the record keeps all its evidence.
+4. **Second MERGE pass, both variants (items 5 and 7).** At a tick that executed a SPLIT, MERGE candidates are
+   generated again on the memory after that execution, restricted to pairs that hold a successor of this tick.
+   They are sealed (chained after the tick's first seal), then labelled, decided (the arm's rule, one to one by
+   score) and executed under their own transaction ID. No label is read before the seal. The second-pass rows
+   depend on the first-pass decisions, as the rows of every later tick already do in closed loop. Within the first
+   pass the rule "a record split in this tick joins no MERGE" stands.
+5. **Successor initialisation (item 8).** The chosen (b) is kept. A successor still in the memory after the tick
+   starts from the evidence of its own part; a MERGE survivor keeps its own summary; a successor folded by the
+   second pass has none.
+6. **Teacher and recall miss (item 6).** Labels are unchanged; a MERGE label reads the evidence each record owns.
+   `recall_miss` is computed without the closed and shared-key exclusions, which no longer exist. New private
+   reading after the seal: for every needed MERGE that no row offers, the registered condition its pair with the
+   canonical lineage fails (cosine below 0.6; a shared frame; centroids beyond 1.0 m without `reborn`).
+7. **Gate (item 11).** C-B1 is read on T-B1 under `archived` against the frozen rows used before (instance: the
+   P2-02 frozen P2-dev jobs; SAM 2.1: the edit-free P2-02i observe jobs), at the lines of D1. The reader refuses
+   until the primary-front-end ruling is named in `configs/p2/p2_03b_revision.json` and until the two ceiling
+   sets and the OG set of the front end are all done, so the round is read once.
+8. **OG under the gate variant (D3).** The registered `p2_02_oracle.repair` with variant OG, after which the
+   records it closed leave the memory; successor initialisation (b), as the ceilings. The P2-02 files stay
+   byte-identical. The registered OG keeps closed records and stays the reading of P2-02.
+9. **Reported with the round.** The D-B1 classes of the revised jobs with the lineage of each record (original,
+   successor, revived); splits per lineage; second-pass rows, positives and executions; the MERGE misses of item 6
+   by condition; both variants; OG under `archived`; the registered ceilings beside the revised ones.
+10. **Jobs and receipts.** The registered jobs and receipts are kept and not reused: every job of the round lies
+    under `<out>/jobs/revision/` (`T_B1-b-archived`, `T_B1-b-revivable`, `OG-b-archived`), on P2-dev, seed 7.
+    Estimate: 110 to 190 CPU-h of ceilings and about 30 to 35 CPU-h of OG on westc; the second pass adds candidate
+    generation at ticks with a SPLIT, which the estimate does not include.
+
+- **Limits.** The revision is designed on the P2-dev houses on which C-B1 is read again (a third reading of P2-dev
+  seed 7 for B1). It changes structure and no constant; R-B1 on validation stays the confirmatory gate. The 94 %
+  is a fragment proxy on T-B1's trajectory, not an IDF1 share; the gain of the revision is unknown until the
+  revised ceiling is read. Under `archived` a fragment the closed record would have absorbed may also become a new
+  duplicate record, which weighs more on SAM 2.1.
+- **Implementation (planned; reviewed by the user before any run, D-059).** Branch
+  `claude/p2-d-b1-revision-options-1e9164`. New: `src/identity_revision/p2_03b_revision.py`,
+  `ops/p2/p2_03b_revision.py`, `configs/p2/p2_03b_revision.json`, `tests/test_p2_03b_revision.py`,
+  `tests/test_p2_03b_revision_entry.py`. Changed with the registered behaviour as the default:
+  `p2_03b_arms.execute` and `transaction_id` (two optional arguments), `ops/p2/p2_03b_job.py` (a spec that names a
+  revision attaches the revised observer), `p2_03b_d_b1.py` (an optional `closure` for the reading of revised
+  jobs). Not implemented: the P2-S3 harvest and training do not read second-pass rows yet; they are extended, by
+  their own review, only if C-B1 passes.
+- **Open before the run.** The user's code review; the ruling on the primary front end (D5); the host order on
+  westc, which other runs hold.
