@@ -30,6 +30,15 @@ Example.  At tick 20 record r holds mug x3 and bowl x2 (conflated, not shared) a
 negative: class ``2``, best share 2/5 when the better partition places two fragments.  If a positive candidate
 {mug x3} | {bowl x2} is executed instead: class ``4``, five keys placed; if at the episode end the bowl part has been
 merged into a mug-majority record, the loss check reports 3 of 5 retained.
+
+Revised jobs (amendment R1, ``p2_03b_revision``).  ``closure`` names the job's rule for split-closed records; the
+default ``kept`` is the registered reading, unchanged.  Under ``archived`` no memory entity is a closed record and no
+key is shared; under ``revivable`` sharing is judged on owned evidence and a revived record is a candidate again.  In
+both, classes ``1a`` and ``1b`` are empty by construction, so a record that was in them is read in the class its own
+candidates give it, and each record carries its lineage: ``original``, ``successor`` (created by a split) or
+``revived`` (a split-closed ID bound again).  Beside the classes: splits per lineage (a successor and a revived
+record count for the lineage they come from), the second-pass rows, and the failing condition of every needed MERGE
+that no row offers (written by the job).
 """
 
 from __future__ import annotations
@@ -46,6 +55,8 @@ from identity_revision import p2_03b_teacher as teacher
 
 SCHEMA_VERSION = "p2-03b-d-b1-v1"
 CLASSES = ("0", "1a", "1b", "1c", "2", "3", "4", "5")
+CLOSURES = ("kept", "archived", "revivable")
+LINEAGES = ("original", "successor", "revived")
 HEADLINE_METRICS = ("idf1", "node_f1")
 COMPARISONS = (("OG", "frozen"), ("T_B1", "frozen"), ("T_B1", "OG"))
 
@@ -82,6 +93,15 @@ def shared_entities(ledger: errors.IdentityLedger) -> set[str]:
     return {entity_id for entity_id in ids if any(holders[key] > 1 for key in held_keys(ledger, entity_id))}
 
 
+def lineage_of(ledger: errors.IdentityLedger, entity_id: str, ever_closed: Iterable[str]) -> str:
+    """``revived``: a split-closed ID that is a live record again; ``successor``: created by a split; else
+    ``original``."""
+
+    if entity_id in set(ever_closed):
+        return "revived"
+    return "successor" if entity_id in ledger.split_of else "original"
+
+
 def has_same_frame_pair(keys: Iterable[str]) -> bool:
     frames = Counter(str(key).split("|", 1)[0] for key in keys)
     return any(count >= 2 for count in frames.values())
@@ -108,15 +128,18 @@ def placed_keys(parts: Sequence[Sequence[str]], labels: Mapping[str, str | None]
 
 def read_tick(ledger: errors.IdentityLedger, *, tick: int, rows: Sequence[Mapping[str, Any]],
               labelled: Mapping[str, Any], executed: Iterable[str], closed: Iterable[str], s1_mode: str,
-              labels: Mapping[str, str | None]) -> dict[str, Any]:
+              labels: Mapping[str, str | None], closure: str = "kept") -> dict[str, Any]:
     """The reading of one repair tick on the ledger before the tick's edits (see the module docstring).
 
-    ``rows`` are the tick's sealed candidates, ``labelled`` its ``labels.json.gz`` entry (``labels`` and
-    ``recall_miss``), ``executed`` its executed candidate IDs, ``closed`` the IDs closed by earlier splits.
+    ``rows`` are the tick's sealed candidates (of the first pass), ``labelled`` its ``labels.json.gz`` entry
+    (``labels`` and ``recall_miss``), ``executed`` its executed candidate IDs (first pass), ``closed`` the IDs closed
+    by earlier splits, ``closure`` the job's rule for them.
     """
 
     _require(s1_mode in cands.S1_MODES, f"s1_mode_unknown:{s1_mode}")
-    shut = {str(c) for c in closed}
+    _require(closure in CLOSURES, f"closure_unknown:{closure}")
+    ever_closed = {str(c) for c in closed}
+    shut = ever_closed if closure == "kept" else set()  # only the registered rule excludes a closed ID for good
     done = {str(c) for c in executed}
     by_id = {row["candidate_id"]: row for row in rows if row["type"] in cands.B1_TYPES}
     _require(done <= set(by_id), f"executed_candidate_not_sealed:{tick}")
@@ -126,7 +149,7 @@ def read_tick(ledger: errors.IdentityLedger, *, tick: int, rows: Sequence[Mappin
         if row["type"] == "split":
             split_rows.setdefault(str(row["records"][0]), []).append(row)
     split_done = {str(by_id[c]["records"][0]): by_id[c] for c in sorted(done) if by_id[c]["type"] == "split"}
-    shared = shared_entities(ledger)
+    shared = shared_entities(ledger) if closure == "kept" else set()  # revised rules: no record is excluded for sharing
     records: list[dict[str, Any]] = []
     anomalies: list[dict[str, Any]] = []
     placed: list[dict[str, Any]] = []
@@ -135,12 +158,14 @@ def read_tick(ledger: errors.IdentityLedger, *, tick: int, rows: Sequence[Mappin
         total = in_scope_count(own, labels)
         misplaced = total - teacher.in_place([own], labels)
         entry: dict[str, Any] = {"record": rid, "in_scope": total, "misplaced": misplaced}
+        if closure != "kept":
+            entry["lineage"] = lineage_of(ledger, rid, ever_closed)
         if rid in shut:
             entry["class"] = "1b"
         elif rid not in split_rows:
             if rid in shared:
                 entry["class"] = "1a"
-            elif has_same_frame_pair(held_keys(ledger, rid)):
+            elif has_same_frame_pair(own if closure == "revivable" else held_keys(ledger, rid)):
                 entry["class"] = "1c"
                 if s1_mode == "all_pairs":
                     anomalies.append({"tick": tick, "record": rid, "kind": "same_frame_pair_without_candidate"})
@@ -274,23 +299,47 @@ def positive_rates(candidates: Sequence[Mapping[str, Any]], labels: Sequence[Map
     types = {row["candidate_id"]: row["type"] for entry in candidates for row in entry["candidates"]}
     labelled, positive = Counter(), Counter()
     for entry in labels:
-        for cid, label in entry["labels"].items():
-            labelled[types[cid]] += 1
-            positive[types[cid]] += int(bool(label["positive"]))
+        for block in (entry, entry.get("second_pass") or {"labels": {}}):  # second pass: revised jobs only
+            for cid, label in block["labels"].items():
+                labelled[types[cid]] += 1
+                positive[types[cid]] += int(bool(label["positive"]))
     return {kind: {"labelled": labelled[kind], "positive": positive[kind],
                    "rate": positive[kind] / labelled[kind] if labelled[kind] else None} for kind in sorted(labelled)}
 
 
-def classify_job(history: Mapping[str, Any], candidates: Sequence[Mapping[str, Any]], labels: Sequence[Mapping[str, Any]],
-                 decisions: Sequence[Mapping[str, Any]], *, s1_mode: str) -> dict[str, Any]:
-    """The D-B1 reading of one T-B1 job (``history.json.gz``, ``candidates.json.gz``, ``labels.json.gz``,
-    ``decisions.json.gz``)."""
+def splits_per_lineage(edits_by_tick: Mapping[Any, Sequence[Mapping[str, Any]]]) -> dict[str, Any]:
+    """How often each lineage is split: a successor belongs to the lineage of the record it was split from, and a
+    record closed again after a revival keeps its ID, so repeated splits of one object's records add up."""
 
+    root: dict[str, str] = {}
+    count: Counter = Counter()
+    for tick in sorted(edits_by_tick, key=int):
+        for edit in edits_by_tick[tick]:
+            if edit["kind"] != "split":
+                continue
+            origin = root.get(str(edit["closed"]), str(edit["closed"]))
+            count[origin] += 1
+            for new_id in edit["successors"]:
+                root[str(new_id)] = origin
+    histogram = Counter(count.values())
+    return {"lineages": len(count), "splits": sum(count.values()), "max": max(count.values(), default=0),
+            "histogram": {str(n): histogram[n] for n in sorted(histogram)}}
+
+
+def classify_job(history: Mapping[str, Any], candidates: Sequence[Mapping[str, Any]], labels: Sequence[Mapping[str, Any]],
+                 decisions: Sequence[Mapping[str, Any]], *, s1_mode: str, closure: str = "kept") -> dict[str, Any]:
+    """The D-B1 reading of one T-B1 job (``history.json.gz``, ``candidates.json.gz``, ``labels.json.gz``,
+    ``decisions.json.gz``).  ``closure`` is the job's rule for split-closed records (``kept``: a registered job)."""
+
+    _require(closure in CLOSURES, f"closure_unknown:{closure}")
     evidence = history["labels"]
     ledger = errors.IdentityLedger(evidence)
     recall = {int(t): v for t, v in (history.get("recall_births") or {}).items()}
     edits = {int(t): v for t, v in (history.get("oracle_edits_by_tick") or {}).items()}
-    rows_at, labels_at, decided_at = _by_tick(candidates), _by_tick(labels), _by_tick(decisions)
+    second_at = _by_tick([entry for entry in candidates if entry.get("pass") == 2])
+    _require(closure != "kept" or not second_at, "second_pass_in_a_registered_job")
+    rows_at = _by_tick([entry for entry in candidates if entry.get("pass") != 2])
+    labels_at, decided_at = _by_tick(labels), _by_tick(decisions)
     _require(set(rows_at) == set(labels_at) == set(decided_at), "repair_ticks_differ_between_files")
     _require(set(edits) <= set(rows_at), "edit_outside_a_repair_tick")
     log = sorted(history["transaction_log"], key=lambda r: int(r["tick"]))
@@ -304,10 +353,22 @@ def classify_job(history: Mapping[str, Any], candidates: Sequence[Mapping[str, A
         ledger.apply_log_record(record, recall=recall.get(tick))
         if tick in rows_at:
             reading = read_tick(ledger, tick=tick, rows=rows_at[tick]["candidates"], labelled=labels_at[tick],
-                                executed=decided_at[tick]["executed"], closed=closed, s1_mode=s1_mode, labels=evidence)
+                                executed=decided_at[tick]["executed"], closed=closed, s1_mode=s1_mode, labels=evidence,
+                                closure=closure)
             kinds = Counter(edit["kind"] for edit in edits.get(tick, ()))
             types = {row["candidate_id"]: row["type"] for row in rows_at[tick]["candidates"]}
             ran = Counter(types[c] for c in decided_at[tick]["executed"])
+            if tick in second_at:  # the second MERGE pass of a revised job
+                later = decided_at[tick].get("second_pass") or {}
+                marks = (labels_at[tick].get("second_pass") or {}).get("labels") or {}
+                _require(later.get("seal") == second_at[tick]["seal"], f"second_pass_seal_differs:{tick}")
+                sealed = {row["candidate_id"] for row in second_at[tick]["candidates"]}
+                _require(set(later["executed"]) <= sealed and set(marks) == sealed, f"second_pass_rows_differ:{tick}")
+                ran["merge"] += len(later["executed"])
+                reading["second_pass"] = {"rows": len(sealed), "positive": sum(1 for m in marks.values() if m["positive"]),
+                                          "executed": len(later["executed"])}
+            if closure != "kept":
+                reading["merge_misses"] = dict(labels_at[tick].get("merge_misses") or {})
             for kind in ("split", "merge"):
                 if kinds[kind] != ran[kind]:
                     reading["mismatches"].append({"tick": tick, "field": f"executed_{kind}", "stored": kinds[kind],
@@ -345,10 +406,15 @@ def classify_job(history: Mapping[str, Any], candidates: Sequence[Mapping[str, A
         total = in_scope_count(own, evidence)
         end.append({"record": rid, "last_class": (first.get(rid) or {}).get("last_class") or "unread", "in_scope": total,
                     "misplaced": total - teacher.in_place([own], evidence)})
-    return {"schema_version": SCHEMA_VERSION, "s1_mode": s1_mode, "repair_ticks": len(ticks), "ticks": ticks,
+        if closure != "kept":
+            end[-1]["lineage"] = lineage_of(ledger, rid, closed)
+    body = {"schema_version": SCHEMA_VERSION, "s1_mode": s1_mode, "repair_ticks": len(ticks), "ticks": ticks,
             "per_record": [first[rid] for rid in sorted(first)], "losses": losses, "end": end,
             "positive_rates": positive_rates(candidates, labels), "journal": edit_journal(edits),
             "mismatches": mismatches, "anomalies": [a for t in ticks for a in t["anomalies"]]}
+    if closure != "kept":
+        body.update({"closure": closure, "splits_per_lineage": splits_per_lineage(edits), "revivals": int(ledger.revivals)})
+    return body
 
 
 # --------------------------------------------------------------------------
@@ -377,10 +443,30 @@ def summarise(readings: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     end_by_class, end_misplaced = Counter(), Counter()
     rates_l, rates_p = Counter(), Counter()
     mismatches, anomalies = [], []
+    by_lineage: dict[str, Counter] = {name: Counter() for name in LINEAGES}
+    end_lineage: dict[str, Counter] = {name: Counter() for name in LINEAGES}
+    second, conditions, lineage_splits, revivals = Counter(), Counter(), Counter(), 0
+    revised = [episode for episode in readings if "closure" in readings[episode]]
+    _require(not revised or len(revised) == len(readings), "registered_and_revised_jobs_mixed")
+    _require(len({readings[episode]["closure"] for episode in revised}) <= 1, "closures_mixed")
     for episode in sorted(readings):
         reading = readings[episode]
+        if revised:
+            revivals += int(reading["revivals"])
+            block = reading["splits_per_lineage"]
+            lineage_splits.update({"lineages": block["lineages"], "splits": block["splits"]})
+            lineage_splits.update({f"histogram:{n}": count for n, count in block["histogram"].items()})
+            lineage_splits["max"] = max(lineage_splits["max"], block["max"])
+            for row in reading["end"]:
+                end_lineage[row["lineage"]].update({"records": 1, "misplaced": int(row["misplaced"])})
         for tick in reading["ticks"]:
+            second.update(tick.get("second_pass") or {})
+            second["ticks"] += int("second_pass" in tick)
+            conditions.update(tick.get("merge_misses") or {})
             for entry in tick["records"]:
+                if "lineage" in entry:
+                    by_lineage[entry["lineage"]].update({f"record_ticks:{entry['class']}": 1,
+                                                        f"misplaced:{entry['class']}": int(entry["misplaced"])})
                 record_ticks[entry["class"]] += 1
                 records[entry["class"]].add((episode, entry["record"]))
                 misplaced[entry["class"]] += int(entry["misplaced"])
@@ -413,7 +499,24 @@ def summarise(readings: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
         mismatches.extend({"episode": episode, **m} for m in reading["mismatches"])
         anomalies.extend({"episode": episode, **a} for a in reading["anomalies"])
     cascade["distinct_record_instances"] = len(cascade_pairs)
+    extra: dict[str, Any] = {}
+    if revised:  # amendment R1: the readings a revised job adds
+        extra = {"revision": {
+            "closure": readings[revised[0]]["closure"], "revivals": revivals,
+            "lineage": {name: {c: {"record_ticks": by_lineage[name][f"record_ticks:{c}"],
+                                   "misplaced_fragment_ticks": by_lineage[name][f"misplaced:{c}"]} for c in CLASSES}
+                        for name in LINEAGES},
+            "end_by_lineage": {name: {"records": end_lineage[name]["records"], "misplaced": end_lineage[name]["misplaced"]}
+                               for name in LINEAGES},
+            "splits_per_lineage": {"lineages": lineage_splits["lineages"], "splits": lineage_splits["splits"],
+                                   "max": lineage_splits["max"],
+                                   "histogram": {k.split(":", 1)[1]: v for k, v in sorted(
+                                       lineage_splits.items(), key=lambda item: (len(item[0]), item[0]))
+                                       if k.startswith("histogram:")}},
+            "second_pass": {name: second[name] for name in ("ticks", "rows", "positive", "executed")},
+            "merge_misses": dict(sorted(conditions.items()))}}
     return {
+        **extra,
         "episodes": len(readings),
         "classes": {c: {"record_ticks": record_ticks[c], "records": len(records[c]), "misplaced_fragment_ticks": misplaced[c]}
                     for c in CLASSES},
@@ -441,6 +544,6 @@ def headline(rows: Sequence[Mapping[str, Any]], *, seed: int = report.DEV_SEED) 
             for arm, control in COMPARISONS for metric in HEADLINE_METRICS}
 
 
-__all__ = ["CLASSES", "COMPARISONS", "HEADLINE_METRICS", "P2DiagnosisError", "SCHEMA_VERSION", "classify_job", "edit_journal",
-           "has_same_frame_pair", "headline", "held_keys", "in_scope_count", "placed_keys", "positive_rates", "read_tick",
-           "shared_entities", "sum_journals", "summarise"]
+__all__ = ["CLASSES", "CLOSURES", "COMPARISONS", "HEADLINE_METRICS", "P2DiagnosisError", "SCHEMA_VERSION", "classify_job", "edit_journal",
+           "has_same_frame_pair", "headline", "held_keys", "in_scope_count", "lineage_of", "placed_keys", "positive_rates", "read_tick",
+           "shared_entities", "splits_per_lineage", "sum_journals", "summarise"]

@@ -19,6 +19,7 @@ for item in (PROJECT_ROOT / "src", PROJECT_ROOT / "tests"):
 import test_p2_03b_arms as base  # noqa: E402  (FakeRunner, frag, the two instances)
 from identity_revision import p2_03b_arms as arms  # noqa: E402
 from identity_revision import p2_03b_candidates as cands  # noqa: E402
+from identity_revision import p2_03b_d_b1 as d_b1  # noqa: E402
 from identity_revision import p2_03b_revision as revision  # noqa: E402
 
 MUG, BOWL, X, Y, frag = base.MUG, base.BOWL, base.X, base.Y, base.frag
@@ -245,6 +246,77 @@ class Oracle(unittest.TestCase):
             revision.observer({"variant": "kept"}, arm="T_B1", **options)
         with self.assertRaises(revision.P2RevisionError):               # the HC arms are not revised
             revision.observer({"variant": "archived"}, arm="T_HC", hc_cell="CP-R1", hc_tau=0.5, **options)
+
+
+def diagnosis(run: Runner, closure: str) -> dict:
+    """The D-B1 reading of the run, from the files the job writes (through JSON, as the reader gets them)."""
+
+    files = json.loads(json.dumps({"history": run.observer.run_inputs(run.state["memory"]["transaction_log"]),
+                                   **run.observer.outputs()}))
+    return d_b1.classify_job(files["history"], files["candidates"], files["labels"], files["decisions"],
+                             s1_mode="all_pairs", closure=closure)
+
+
+class Diagnosis(unittest.TestCase):
+    def test_archived_job_with_a_second_pass(self) -> None:
+        run = Runner("T_B1", "archived")
+        run.frame("f1", [("BIRTH", frag("fragment:0001", X, 0.0), MUG), ("BIRTH", frag("fragment:0009", Y, 2.0), BOWL)])
+        e = run.entity_of("fragment:0001")
+        run.frame("f2", [("BIND", frag("fragment:0002", X, 0.05), MUG, e)])
+        run.frame("f3", [("BIND", frag("fragment:0003", Y, 2.0), BOWL, e)])
+        run.frame("f4", [("BIND", frag("fragment:0004", Y, 2.05), BOWL, e)])
+        reading = diagnosis(run, "archived")
+        self.assertEqual(reading["mismatches"], [])
+        (tick,) = reading["ticks"]
+        self.assertEqual([(r["record"], r["class"], r["lineage"]) for r in tick["records"]], [(e, "4", "original")])
+        self.assertEqual(tick["second_pass"], {"rows": 1, "positive": 1, "executed": 1})
+        self.assertEqual(tick["merge_misses"], {})
+        self.assertEqual(reading["splits_per_lineage"], {"lineages": 1, "splits": 1, "max": 1, "histogram": {"1": 1}})
+        self.assertEqual(reading["positive_rates"]["merge"], {"labelled": 1, "positive": 1, "rate": 1.0})
+        with self.assertRaises(d_b1.P2DiagnosisError):                  # a second pass is not a registered job
+            diagnosis(run, "kept")
+
+    def test_lineages_and_repeated_splits(self) -> None:
+        # archived: the mug successor is conflated again and split at tick 8 (lineage successor, two splits of e's
+        # lineage).  revivable: the revived record is split at tick 8 (lineage revived).
+        run = Runner("T_B1", "archived")
+        split_at_tick_4(run)
+        mug = conflate_mug_successor(run)
+        archived = diagnosis(run, "archived")
+        self.assertEqual(archived["mismatches"], [])
+        self.assertEqual([(r["record"], r["class"], r["lineage"]) for r in archived["ticks"][1]["records"]],
+                         [(mug, "4", "successor")])
+        self.assertEqual(archived["splits_per_lineage"], {"lineages": 1, "splits": 2, "max": 2, "histogram": {"2": 1}})
+        self.assertEqual(archived["revivals"], 0)
+
+        run = Runner("T_B1", "revivable")
+        e = split_at_tick_4(run)
+        revive_closed_record(run, e)
+        revivable = diagnosis(run, "revivable")
+        self.assertEqual(revivable["mismatches"], [])
+        self.assertEqual([(r["record"], r["class"], r["lineage"]) for r in revivable["ticks"][1]["records"]],
+                         [(e, "4", "revived")])
+        self.assertEqual(revivable["ticks"][1]["second_pass"], {"rows": 2, "positive": 2, "executed": 2})
+        self.assertEqual((revivable["revivals"], revivable["splits_per_lineage"]["max"]), (1, 2))
+
+        summary = d_b1.summarise({"ep-a": archived})["revision"]
+        self.assertEqual(summary["closure"], "archived")
+        self.assertEqual(summary["lineage"]["successor"]["4"]["record_ticks"], 1)
+        self.assertEqual(summary["lineage"]["original"]["4"]["record_ticks"], 1)
+        self.assertEqual(summary["splits_per_lineage"], {"lineages": 1, "splits": 2, "max": 2, "histogram": {"2": 1}})
+        self.assertEqual(summary["second_pass"]["ticks"], 2)
+        self.assertEqual(d_b1.summarise({"ep-a": archived})["classes"]["1a"]["record_ticks"], 0)
+        with self.assertRaises(d_b1.P2DiagnosisError):
+            d_b1.summarise({"ep-a": archived, "ep-b": revivable})
+
+    def test_registered_job_read_under_a_revised_closure_is_caught(self) -> None:
+        # a registered job that left a successor in class 1a: read as archived, the job's own recall_miss (which
+        # counted the exclusion) no longer matches, and the reading says so
+        run = Runner("T_B1", None)
+        split_at_tick_4(run)
+        conflate_mug_successor(run)
+        self.assertEqual(diagnosis(run, "kept")["mismatches"], [])
+        self.assertTrue(diagnosis(run, "archived")["mismatches"])
 
 
 class Pieces(unittest.TestCase):
