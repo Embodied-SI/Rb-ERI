@@ -219,6 +219,17 @@ class Compose(unittest.TestCase):
         self.assertLess(errors.idf1(run.observer.ledger.contingency(), run.observer.totals)["idf1"], 1.0)
         run.observer.analyse(final["transaction_log"])
 
+    def test_scorer_check_reads_the_frames_without_a_composite(self) -> None:
+        run, _, _ = self.run_compose()
+        observer = run.observer
+        self.assertEqual(observer.plain_frames, [0])  # the two records are one composite from frame 2 on
+        run.teacher.frames = [dict(frame) for frame in observer.object_eval.frames]
+        self.assertEqual(observer.object_scorer_check(run.teacher), {"frames": 1, "differing": 0, "first_differing": []})
+        run.teacher.frames[0] = {**run.teacher.frames[0], "node_prf1": {"node_f1": -1.0}}
+        self.assertEqual(observer.object_scorer_check(run.teacher)["first_differing"], [0])
+        run.teacher.frames[2] = {**run.teacher.frames[2], "node_prf1": {"node_f1": -1.0}}  # a composite frame: not read
+        self.assertEqual(observer.object_scorer_check(run.teacher)["differing"], 1)
+
     def test_filter_is_refused_outside_compose(self) -> None:
         run = FakeRunner("frozen")
         with self.assertRaisesRegex(Exception, "dedup_filter_outside_compose"):

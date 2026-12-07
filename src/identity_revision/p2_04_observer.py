@@ -20,7 +20,8 @@ By variant (``p2_04_compose.VARIANTS``):
 - ``compose``: ``dedup_filter`` is what the job installs around the frozen deduplication's candidate pairs.  After
   each frame the composites are updated and the object view of the committed memory is scored with the frozen
   per-frame functions (``p2_02_observer.OpenLoopEvaluation``); ``object_report`` aggregates them with the frozen
-  ``episode_report``.  The node memory is never edited.
+  ``episode_report``.  The node memory is never edited.  ``object_scorer_check`` compares the scorer with the frozen
+  teacher on the frames without a composite.
 """
 
 from __future__ import annotations
@@ -76,6 +77,7 @@ class CompositionObserver(obs.Observer):
         self.composites = compose.Composites() if variant == "compose" else None
         self.object_eval = obs.OpenLoopEvaluation() if variant == "compose" else None
         self.compose_counts: Counter = Counter()
+        self.plain_frames: list[int] = []
         self.private_keys: set[str] = set()
         self.first_position_after_window: dict[str, list[float]] = {}
 
@@ -119,6 +121,8 @@ class CompositionObserver(obs.Observer):
             self.compose_counts.update(compose.frame_unions(self.composites, log_record, self.ledger))
             view, node_of = compose.object_view(memory, self.composites)
             self.compose_counts["frames_with_composites"] += int(bool(node_of))
+            if not node_of:
+                self.plain_frames.append(frame_index)
             self.object_eval.frame(teacher=teacher, record=record, receipt=step["receipt"], memory=view,
                                    ledger=_NodeOwner(self.ledger, node_of), truth_table=truth_table,
                                    tracker_truth=tracker_truth)
@@ -178,6 +182,17 @@ class CompositionObserver(obs.Observer):
 
         obs._require(self.object_eval is not None, "object_view_outside_compose")
         return obs.open_loop_report(teacher, self.object_eval)
+
+    def object_scorer_check(self, teacher: Any) -> dict[str, Any]:
+        """compose: on a frame without a live composite the object view is the memory itself, so the frame the
+        object-view scorer wrote must equal the frozen teacher's in both node columns.  A difference would enter the
+        compose minus frozen comparison as an effect of the scorer."""
+
+        obs._require(self.object_eval is not None, "object_view_outside_compose")
+        differing = [index for index in self.plain_frames
+                     if any(self.object_eval.frames[index][name] != teacher.frames[index][name]
+                            for name in ("node_prf1", "node_prf1_iou"))]
+        return {"frames": len(self.plain_frames), "differing": len(differing), "first_differing": differing[:5]}
 
     def object_idf1(self) -> dict[str, Any]:
         """IDF1 of the object view: the ledger's table with each composite's rows summed (the plain table without
