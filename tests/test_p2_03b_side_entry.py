@@ -32,6 +32,10 @@ class Episodes(unittest.TestCase):
         self.assertEqual(len(entry.episodes_of(protocol, "sam2", "train")), 249)
         self.assertEqual(len(entry.episodes_of(protocol, "sam2", "validation")), 43)
         self.assertEqual(len(entry.episodes_of(protocol, "instance", "p2_dev")), 60)
+        dev_sam2 = entry.episodes_of(protocol, "sam2", "p2_dev")
+        self.assertEqual(len(dev_sam2), 58)
+        self.assertFalse({"procthor10k-0.1.2-train-05095", "procthor10k-0.1.2-train-06760"} & set(dev_sam2))
+        self.assertTrue(set(dev_sam2) <= set(entry.episodes_of(protocol, "instance", "p2_dev")))
 
     def test_paths_resolve_under_the_roots_and_test_paths_are_refused(self) -> None:
         protocol = entry.load_protocol()

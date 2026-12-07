@@ -1,0 +1,2034 @@
+{
+ "schema_version": "p2-03p-breakdown-v1",
+ "step": "P2-03a-P small-only entity breakdown",
+ "decision_record": "DECISIONS, P2-03a-P small-only entity breakdown (2026-12-07)",
+ "code": {
+  "commit": "49bcc44d7a0cbdadb6df4589271bd3d9e782f640",
+  "dirty": false
+ },
+ "pilot_result": "results/p2_03a_pilot_e6a1bea.json",
+ "scope_replayed": "frozen",
+ "seed": 7,
+ "classes": [
+  "no_label",
+  "structural",
+  "mixed",
+  "duplicate_of_large",
+  "duplicate_of_small",
+  "sole_below_floor",
+  "sole_above_floor"
+ ],
+ "jobs": {
+  "MS-P/procthor10k-0.1.2-train-00086": "dfb70a3bd8b3d58a52806a9bab760e65c0e7eec791e66f73fe3ee54ce53cf559",
+  "MS-P/procthor10k-0.1.2-train-00343": "96107f306a2f5bfaa019395b1bdb75c1b942958d54c8addbdd9364fc237fa72c",
+  "MS-P/procthor10k-0.1.2-train-00586": "ddd2f357b0a3f410026e74b02768c0f5c0424d892c7f3474c6889979d6cbe215",
+  "MS-P/procthor10k-0.1.2-train-00624": "c386713f98bc9aafc91cf52ca7b257366d84f16a4fc333bae19998e01cf7b7da",
+  "MS-P/procthor10k-0.1.2-train-02151": "555392da9a723bd004ce1f6165d56ced8a611d316c523eba995d80f11e3bc33b",
+  "MS-P/procthor10k-0.1.2-train-02450": "d3001f8100bc5f680238a29b00f549106a3cda72835bd0bbed2af70fd87fc084",
+  "MS-P/procthor10k-0.1.2-train-02593": "fce27bb76acfd097e33e77a2bde489bd8816400c4e2532a8d3ecd5c7a859f1df",
+  "MS-P/procthor10k-0.1.2-train-02859": "b1ea29454e7db5408e5362d197b143b43b50476e0809df154e490d5fac4c2934",
+  "MS-P/procthor10k-0.1.2-train-05044": "abf2fd46046abab288bb7c19187b9e504e1ba6d1d1259551a7613f6def87ec01",
+  "MS-P/procthor10k-0.1.2-train-05051": "038b3f5b8df77d3de1d712d24246bf1f1ee329e1021fd51b355e7b8675c8efe1",
+  "MS-P/procthor10k-0.1.2-train-06308": "ddd91f3ef28510fcde3d26066b395038ec9b7ab10f202f43d20a4d7d8d45d4c2",
+  "MS-P/procthor10k-0.1.2-train-06760": "fbb8570ec306f9caa347a6032db133626c56be53d15454d4cfaf53230a7ee2b6",
+  "MS-P/procthor10k-0.1.2-train-07200": "26496d17fcb5f85af28ba342b360418f520bdd25fef21afb3e52b36070c67f75",
+  "MS-P/procthor10k-0.1.2-train-07306": "3a380c642bf451ea8c7531fdb90afcc475ca21effdc958351969cbe21e22f878",
+  "MS-P/procthor10k-0.1.2-train-07592": "2251aef0cc790c0db0c7304489485e114666135df67c789708684e88ea84b563",
+  "MS-P/procthor10k-0.1.2-train-08733": "b5375c6e4706895d1ab34c984023379313ab763e948a09ba54306bc54f4d6f1d",
+  "MS-P/procthor10k-0.1.2-train-09199": "20ca11f059617967a23b5f57a7e29d23fce9919ad27322fee15f1ad15570e867",
+  "MS-P/procthor10k-0.1.2-train-09716": "939ea561ad54b78411dc2cc0d985225cc46ca7924749506f151778378918faac",
+  "MS-P/procthor10k-0.1.2-train-09801": "6e25053825ceeb31c1109529286b98795a8793ddd8c455a13619d50a3e2b936e",
+  "MS-P/procthor10k-0.1.2-train-09879": "4908f7644bb3111b101123914cfa1dcb0d3a93e0f7ed24051bb1196cb32b0c88",
+  "F-P/procthor10k-0.1.2-train-00086": "b18b1978e80610e953861391d07a735eb64260595f22fb7860cfe3f8230764a6",
+  "F-P/procthor10k-0.1.2-train-00343": "f45f389b21f853fa2f3f0380e9bc8d78819d520efd14f46450d164e060310cfb",
+  "F-P/procthor10k-0.1.2-train-00586": "08b8c9eb4bd1ebb1cb6fcbb635cd93d97f43df870648af1b55e51d9553b7c01e",
+  "F-P/procthor10k-0.1.2-train-00624": "bd4f1e314f3325b6143e202467d50a9f4bbea0b17b8198ef935075eae89082be",
+  "F-P/procthor10k-0.1.2-train-02151": "e7b71670fdd855d1da09e23e39dd39561a40837ce9a0ec34b2a0672d9bdfaa4c",
+  "F-P/procthor10k-0.1.2-train-02450": "a70c5d128beaf151d64801b092b4718a8a71c116dfb9ffb90df0003e76eda529",
+  "F-P/procthor10k-0.1.2-train-02593": "2eedb3cdb1c64140505d370d298f9ffdb03fcbf7fdd230da80972a77fa156a83",
+  "F-P/procthor10k-0.1.2-train-02859": "e67345c68caf44659924cef8dc616d3f6567712a220e94bbe994796a4f593f27",
+  "F-P/procthor10k-0.1.2-train-05044": "189302c8cf1389c40aac4460e46e901d7f271734483c431eb980b2389af33120",
+  "F-P/procthor10k-0.1.2-train-05051": "7d0b51be65a699f5b6310781e364c7d9d74360d0494784d33ddd6083e6be7fcd",
+  "F-P/procthor10k-0.1.2-train-06308": "85b338ba8b0e55b6668a586022f1594984cd2899f8644005010580531f0e9d22",
+  "F-P/procthor10k-0.1.2-train-06760": "03ff2b7b4e0bd7e381695dccdf48e1cadc63b1d693c4fc7245b3cf5f104ddef9",
+  "F-P/procthor10k-0.1.2-train-07200": "0224ec42f86d9ce34cd1ca2c283b56e70a8cf3fe34400b0d4ca2e1592ddd5e77",
+  "F-P/procthor10k-0.1.2-train-07306": "74d73fad5eab3594e2a778f1a7ba86be071499ba7e65e4b82219ba69c357a43d",
+  "F-P/procthor10k-0.1.2-train-07592": "a55e303e6fb2faa9e24f5a8fc3bc2baf1788d898b08d7c681fae727f6ce6e003",
+  "F-P/procthor10k-0.1.2-train-08733": "cbbc9f627f97964d43870ec3f6a3bfa2269d60d708ee40d1d0f5885f193520d9",
+  "F-P/procthor10k-0.1.2-train-09199": "f360935b97a708447b5e0973de0bcc39aac994d3a47e6f92b5257a95f228d4f0",
+  "F-P/procthor10k-0.1.2-train-09716": "b07721faed9e01ab3c5895fdd897cfce5785ea0eea020107ed671c42ccdd7290",
+  "F-P/procthor10k-0.1.2-train-09801": "18bd677bf6c015ed7fddbae59fc27ee3a11ed946490a337cea8468bd79bdff2d",
+  "F-P/procthor10k-0.1.2-train-09879": "c433e111d4d922eb76b2ccba7a04a69f6ad1cc5a11121aa5d4ea4e0c0d10de3d"
+ },
+ "arms": {
+  "MS-P": {
+   "total": {
+    "entities": 2979,
+    "small_only": 524,
+    "majorities_without_visibility": 0,
+    "class": {
+     "duplicate_of_large": 158,
+     "duplicate_of_small": 14,
+     "mixed": 9,
+     "sole_above_floor": 66,
+     "sole_below_floor": 143,
+     "structural": 134
+    },
+    "class_evidence": {
+     "duplicate_of_large|1": 81,
+     "duplicate_of_large|10_plus": 8,
+     "duplicate_of_large|2_3": 46,
+     "duplicate_of_large|4_9": 23,
+     "duplicate_of_small|1": 7,
+     "duplicate_of_small|10_plus": 2,
+     "duplicate_of_small|2_3": 4,
+     "duplicate_of_small|4_9": 1,
+     "mixed|2_3": 4,
+     "mixed|4_9": 5,
+     "sole_above_floor|1": 19,
+     "sole_above_floor|10_plus": 15,
+     "sole_above_floor|2_3": 7,
+     "sole_above_floor|4_9": 25,
+     "sole_below_floor|1": 9,
+     "sole_below_floor|10_plus": 34,
+     "sole_below_floor|2_3": 35,
+     "sole_below_floor|4_9": 65,
+     "structural|1": 71,
+     "structural|10_plus": 2,
+     "structural|2_3": 48,
+     "structural|4_9": 13
+    },
+    "class_size": {
+     "duplicate_of_large|196_plus": 157,
+     "duplicate_of_large|64_127": 1,
+     "duplicate_of_small|128_195": 4,
+     "duplicate_of_small|196_plus": 10,
+     "sole_above_floor|196_plus": 66,
+     "sole_below_floor|128_195": 70,
+     "sole_below_floor|64_127": 73
+    },
+    "class_state": {
+     "duplicate_of_large|active": 24,
+     "duplicate_of_large|dormant": 134,
+     "duplicate_of_small|active": 4,
+     "duplicate_of_small|dormant": 10,
+     "mixed|active": 4,
+     "mixed|dormant": 5,
+     "sole_above_floor|active": 37,
+     "sole_above_floor|dormant": 29,
+     "sole_below_floor|active": 51,
+     "sole_below_floor|dormant": 92,
+     "structural|active": 25,
+     "structural|dormant": 109
+    },
+    "class_type": {
+     "duplicate_of_large|ArmChair": 1,
+     "duplicate_of_large|Bed": 9,
+     "duplicate_of_large|Bowl": 1,
+     "duplicate_of_large|Cart": 3,
+     "duplicate_of_large|Chair": 20,
+     "duplicate_of_large|CounterTop": 3,
+     "duplicate_of_large|CreditCard": 1,
+     "duplicate_of_large|Desk": 1,
+     "duplicate_of_large|DeskLamp": 2,
+     "duplicate_of_large|DiningTable": 11,
+     "duplicate_of_large|Dresser": 55,
+     "duplicate_of_large|FloorLamp": 2,
+     "duplicate_of_large|Fridge": 3,
+     "duplicate_of_large|GarbageCan": 3,
+     "duplicate_of_large|HousePlant": 1,
+     "duplicate_of_large|Laptop": 2,
+     "duplicate_of_large|Painting": 13,
+     "duplicate_of_large|ShelvingUnit": 7,
+     "duplicate_of_large|SideTable": 3,
+     "duplicate_of_large|Sink": 3,
+     "duplicate_of_large|Sofa": 3,
+     "duplicate_of_large|Statue": 2,
+     "duplicate_of_large|TVStand": 1,
+     "duplicate_of_large|Television": 4,
+     "duplicate_of_large|TennisRacket": 1,
+     "duplicate_of_large|Toilet": 1,
+     "duplicate_of_large|Vase": 2,
+     "duplicate_of_small|CellPhone": 2,
+     "duplicate_of_small|Chair": 2,
+     "duplicate_of_small|Dresser": 4,
+     "duplicate_of_small|Laptop": 2,
+     "duplicate_of_small|ShelvingUnit": 2,
+     "duplicate_of_small|TVStand": 2,
+     "sole_above_floor|Book": 1,
+     "sole_above_floor|Box": 1,
+     "sole_above_floor|CellPhone": 1,
+     "sole_above_floor|Chair": 6,
+     "sole_above_floor|DiningTable": 2,
+     "sole_above_floor|DishSponge": 1,
+     "sole_above_floor|Dresser": 12,
+     "sole_above_floor|Knife": 1,
+     "sole_above_floor|Mug": 1,
+     "sole_above_floor|PaperTowelRoll": 1,
+     "sole_above_floor|Plate": 1,
+     "sole_above_floor|RemoteControl": 1,
+     "sole_above_floor|ShelvingUnit": 13,
+     "sole_above_floor|SoapBottle": 1,
+     "sole_above_floor|TVStand": 23,
+     "sole_below_floor|AlarmClock": 1,
+     "sole_below_floor|Apple": 2,
+     "sole_below_floor|Book": 4,
+     "sole_below_floor|Bottle": 1,
+     "sole_below_floor|Bowl": 4,
+     "sole_below_floor|ButterKnife": 1,
+     "sole_below_floor|Candle": 8,
+     "sole_below_floor|CellPhone": 12,
+     "sole_below_floor|Chair": 1,
+     "sole_below_floor|Cloth": 4,
+     "sole_below_floor|CreditCard": 9,
+     "sole_below_floor|Cup": 3,
+     "sole_below_floor|DeskLamp": 1,
+     "sole_below_floor|DishSponge": 6,
+     "sole_below_floor|Faucet": 6,
+     "sole_below_floor|Fork": 3,
+     "sole_below_floor|HousePlant": 2,
+     "sole_below_floor|KeyChain": 4,
+     "sole_below_floor|Knife": 3,
+     "sole_below_floor|Ladle": 1,
+     "sole_below_floor|Mug": 2,
+     "sole_below_floor|Newspaper": 1,
+     "sole_below_floor|PaperTowelRoll": 2,
+     "sole_below_floor|Pencil": 1,
+     "sole_below_floor|PepperShaker": 2,
+     "sole_below_floor|Pillow": 1,
+     "sole_below_floor|Plunger": 5,
+     "sole_below_floor|Potato": 5,
+     "sole_below_floor|RemoteControl": 13,
+     "sole_below_floor|SaltShaker": 2,
+     "sole_below_floor|ShelvingUnit": 2,
+     "sole_below_floor|SoapBottle": 1,
+     "sole_below_floor|Spatula": 3,
+     "sole_below_floor|Spoon": 2,
+     "sole_below_floor|SprayBottle": 4,
+     "sole_below_floor|Statue": 2,
+     "sole_below_floor|TVStand": 1,
+     "sole_below_floor|TennisRacket": 2,
+     "sole_below_floor|TissueBox": 1,
+     "sole_below_floor|ToiletPaper": 9,
+     "sole_below_floor|Tomato": 3,
+     "sole_below_floor|Vase": 3
+    },
+    "impure_small_only_with_majority": {
+     "duplicate_of_large": 13,
+     "duplicate_of_small": 2,
+     "sole_above_floor": 12,
+     "sole_below_floor": 12
+    },
+    "intruders": {
+     "large_agree": 76128,
+     "large_intruder": 5430,
+     "small_agree": 36348,
+     "small_intruder": 3538
+    },
+    "sole_above_floor_reference": {
+     "reference_has_none": 39,
+     "reference_holds_record": 27
+    }
+   },
+   "per_episode": {
+    "procthor10k-0.1.2-train-00086": {
+     "entities": 114,
+     "small_only": 17,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 5,
+       "sole_below_floor": 9,
+       "structural": 3
+      },
+      "class_state": {
+       "duplicate_of_large|dormant": 5,
+       "sole_below_floor|active": 3,
+       "sole_below_floor|dormant": 6,
+       "structural|active": 2,
+       "structural|dormant": 1
+      },
+      "class_type": {
+       "duplicate_of_large|Dresser": 2,
+       "duplicate_of_large|FloorLamp": 1,
+       "duplicate_of_large|Sink": 2,
+       "sole_below_floor|Bowl": 1,
+       "sole_below_floor|Candle": 2,
+       "sole_below_floor|Cup": 1,
+       "sole_below_floor|KeyChain": 2,
+       "sole_below_floor|RemoteControl": 1,
+       "sole_below_floor|ToiletPaper": 1,
+       "sole_below_floor|Tomato": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 5,
+       "sole_below_floor|128_195": 1,
+       "sole_below_floor|64_127": 8
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 5,
+       "sole_below_floor|2_3": 3,
+       "sole_below_floor|4_9": 6,
+       "structural|1": 3
+      }
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 929,
+      "small_intruder": 139,
+      "large_agree": 2159,
+      "large_intruder": 251
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-00343": {
+     "entities": 121,
+     "small_only": 17,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 2,
+       "duplicate_of_small": 2,
+       "sole_above_floor": 2,
+       "sole_below_floor": 6,
+       "structural": 5
+      },
+      "class_state": {
+       "duplicate_of_large|dormant": 2,
+       "duplicate_of_small|active": 2,
+       "sole_above_floor|active": 2,
+       "sole_below_floor|active": 3,
+       "sole_below_floor|dormant": 3,
+       "structural|dormant": 5
+      },
+      "class_type": {
+       "duplicate_of_large|Sofa": 1,
+       "duplicate_of_large|Vase": 1,
+       "duplicate_of_small|Laptop": 2,
+       "sole_above_floor|Box": 1,
+       "sole_above_floor|DiningTable": 1,
+       "sole_below_floor|CellPhone": 1,
+       "sole_below_floor|DeskLamp": 1,
+       "sole_below_floor|Fork": 1,
+       "sole_below_floor|RemoteControl": 1,
+       "sole_below_floor|Statue": 1,
+       "sole_below_floor|ToiletPaper": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 2,
+       "duplicate_of_small|128_195": 2,
+       "sole_above_floor|196_plus": 2,
+       "sole_below_floor|128_195": 1,
+       "sole_below_floor|64_127": 5
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 1,
+       "duplicate_of_large|2_3": 1,
+       "duplicate_of_small|1": 1,
+       "duplicate_of_small|10_plus": 1,
+       "sole_above_floor|1": 1,
+       "sole_above_floor|10_plus": 1,
+       "sole_below_floor|10_plus": 1,
+       "sole_below_floor|2_3": 2,
+       "sole_below_floor|4_9": 3,
+       "structural|1": 2,
+       "structural|2_3": 2,
+       "structural|4_9": 1
+      }
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {
+      "reference_has_none": 2
+     },
+     "intruders": {
+      "small_agree": 2679,
+      "small_intruder": 176,
+      "large_agree": 5110,
+      "large_intruder": 172
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-00586": {
+     "entities": 119,
+     "small_only": 15,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 5,
+       "sole_above_floor": 1,
+       "sole_below_floor": 3,
+       "structural": 6
+      },
+      "class_state": {
+       "duplicate_of_large|dormant": 5,
+       "sole_above_floor|active": 1,
+       "sole_below_floor|active": 1,
+       "sole_below_floor|dormant": 2,
+       "structural|active": 1,
+       "structural|dormant": 5
+      },
+      "class_type": {
+       "duplicate_of_large|DiningTable": 1,
+       "duplicate_of_large|Dresser": 1,
+       "duplicate_of_large|ShelvingUnit": 2,
+       "duplicate_of_large|Vase": 1,
+       "sole_above_floor|Knife": 1,
+       "sole_below_floor|Candle": 1,
+       "sole_below_floor|RemoteControl": 1,
+       "sole_below_floor|Tomato": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 5,
+       "sole_above_floor|196_plus": 1,
+       "sole_below_floor|128_195": 2,
+       "sole_below_floor|64_127": 1
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 3,
+       "duplicate_of_large|2_3": 2,
+       "sole_above_floor|2_3": 1,
+       "sole_below_floor|2_3": 1,
+       "sole_below_floor|4_9": 2,
+       "structural|1": 4,
+       "structural|2_3": 1,
+       "structural|4_9": 1
+      }
+     },
+     "impure_small_only_with_majority": {
+      "sole_above_floor": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 1
+     },
+     "intruders": {
+      "small_agree": 732,
+      "small_intruder": 11,
+      "large_agree": 1972,
+      "large_intruder": 48
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-00624": {
+     "entities": 163,
+     "small_only": 28,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 5,
+       "sole_above_floor": 6,
+       "sole_below_floor": 5,
+       "structural": 12
+      },
+      "class_state": {
+       "duplicate_of_large|active": 1,
+       "duplicate_of_large|dormant": 4,
+       "sole_above_floor|active": 6,
+       "sole_below_floor|active": 1,
+       "sole_below_floor|dormant": 4,
+       "structural|active": 1,
+       "structural|dormant": 11
+      },
+      "class_type": {
+       "duplicate_of_large|Bed": 1,
+       "duplicate_of_large|Chair": 1,
+       "duplicate_of_large|Dresser": 1,
+       "duplicate_of_large|Painting": 2,
+       "sole_above_floor|Dresser": 1,
+       "sole_above_floor|TVStand": 5,
+       "sole_below_floor|CellPhone": 1,
+       "sole_below_floor|Cloth": 1,
+       "sole_below_floor|CreditCard": 1,
+       "sole_below_floor|Faucet": 1,
+       "sole_below_floor|ToiletPaper": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 5,
+       "sole_above_floor|196_plus": 6,
+       "sole_below_floor|128_195": 3,
+       "sole_below_floor|64_127": 2
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 3,
+       "duplicate_of_large|4_9": 2,
+       "sole_above_floor|10_plus": 3,
+       "sole_above_floor|4_9": 3,
+       "sole_below_floor|1": 1,
+       "sole_below_floor|10_plus": 2,
+       "sole_below_floor|2_3": 1,
+       "sole_below_floor|4_9": 1,
+       "structural|1": 6,
+       "structural|2_3": 5,
+       "structural|4_9": 1
+      }
+     },
+     "impure_small_only_with_majority": {
+      "sole_above_floor": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 3,
+      "reference_holds_record": 3
+     },
+     "intruders": {
+      "small_agree": 2142,
+      "small_intruder": 86,
+      "large_agree": 4586,
+      "large_intruder": 236
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-02151": {
+     "entities": 184,
+     "small_only": 36,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 9,
+       "sole_above_floor": 2,
+       "sole_below_floor": 13,
+       "structural": 12
+      },
+      "class_state": {
+       "duplicate_of_large|dormant": 9,
+       "sole_above_floor|active": 1,
+       "sole_above_floor|dormant": 1,
+       "sole_below_floor|active": 4,
+       "sole_below_floor|dormant": 9,
+       "structural|active": 1,
+       "structural|dormant": 11
+      },
+      "class_type": {
+       "duplicate_of_large|Bed": 1,
+       "duplicate_of_large|CounterTop": 1,
+       "duplicate_of_large|Dresser": 4,
+       "duplicate_of_large|HousePlant": 1,
+       "duplicate_of_large|Painting": 1,
+       "duplicate_of_large|Television": 1,
+       "sole_above_floor|Dresser": 1,
+       "sole_above_floor|TVStand": 1,
+       "sole_below_floor|Bowl": 1,
+       "sole_below_floor|Candle": 1,
+       "sole_below_floor|CellPhone": 1,
+       "sole_below_floor|CreditCard": 1,
+       "sole_below_floor|DishSponge": 1,
+       "sole_below_floor|Faucet": 1,
+       "sole_below_floor|PaperTowelRoll": 1,
+       "sole_below_floor|Pillow": 1,
+       "sole_below_floor|RemoteControl": 1,
+       "sole_below_floor|Spatula": 1,
+       "sole_below_floor|TennisRacket": 1,
+       "sole_below_floor|ToiletPaper": 2
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 9,
+       "sole_above_floor|196_plus": 2,
+       "sole_below_floor|128_195": 8,
+       "sole_below_floor|64_127": 5
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 4,
+       "duplicate_of_large|2_3": 5,
+       "sole_above_floor|1": 2,
+       "sole_below_floor|1": 1,
+       "sole_below_floor|10_plus": 3,
+       "sole_below_floor|2_3": 2,
+       "sole_below_floor|4_9": 7,
+       "structural|1": 8,
+       "structural|2_3": 2,
+       "structural|4_9": 2
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_large": 1,
+      "sole_below_floor": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 1,
+      "reference_holds_record": 1
+     },
+     "intruders": {
+      "small_agree": 1383,
+      "small_intruder": 133,
+      "large_agree": 2918,
+      "large_intruder": 242
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-02450": {
+     "entities": 135,
+     "small_only": 21,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 5,
+       "sole_above_floor": 4,
+       "sole_below_floor": 7,
+       "structural": 5
+      },
+      "class_state": {
+       "duplicate_of_large|active": 2,
+       "duplicate_of_large|dormant": 3,
+       "sole_above_floor|active": 2,
+       "sole_above_floor|dormant": 2,
+       "sole_below_floor|active": 2,
+       "sole_below_floor|dormant": 5,
+       "structural|active": 3,
+       "structural|dormant": 2
+      },
+      "class_type": {
+       "duplicate_of_large|Cart": 1,
+       "duplicate_of_large|Chair": 1,
+       "duplicate_of_large|DiningTable": 1,
+       "duplicate_of_large|ShelvingUnit": 1,
+       "duplicate_of_large|TVStand": 1,
+       "sole_above_floor|DiningTable": 1,
+       "sole_above_floor|ShelvingUnit": 2,
+       "sole_above_floor|TVStand": 1,
+       "sole_below_floor|Bottle": 1,
+       "sole_below_floor|Fork": 1,
+       "sole_below_floor|Plunger": 1,
+       "sole_below_floor|Potato": 2,
+       "sole_below_floor|RemoteControl": 1,
+       "sole_below_floor|Statue": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 5,
+       "sole_above_floor|196_plus": 4,
+       "sole_below_floor|128_195": 2,
+       "sole_below_floor|64_127": 5
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 2,
+       "duplicate_of_large|2_3": 2,
+       "duplicate_of_large|4_9": 1,
+       "sole_above_floor|1": 3,
+       "sole_above_floor|4_9": 1,
+       "sole_below_floor|10_plus": 2,
+       "sole_below_floor|2_3": 2,
+       "sole_below_floor|4_9": 3,
+       "structural|1": 2,
+       "structural|2_3": 3
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_large": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 4
+     },
+     "intruders": {
+      "small_agree": 1787,
+      "small_intruder": 174,
+      "large_agree": 3652,
+      "large_intruder": 176
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-02593": {
+     "entities": 73,
+     "small_only": 12,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 6,
+       "mixed": 1,
+       "sole_below_floor": 2,
+       "structural": 3
+      },
+      "class_state": {
+       "duplicate_of_large|active": 1,
+       "duplicate_of_large|dormant": 5,
+       "mixed|dormant": 1,
+       "sole_below_floor|dormant": 2,
+       "structural|dormant": 3
+      },
+      "class_type": {
+       "duplicate_of_large|Chair": 2,
+       "duplicate_of_large|DiningTable": 1,
+       "duplicate_of_large|Painting": 1,
+       "duplicate_of_large|TennisRacket": 1,
+       "duplicate_of_large|Toilet": 1,
+       "sole_below_floor|CreditCard": 1,
+       "sole_below_floor|ToiletPaper": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 6,
+       "sole_below_floor|64_127": 2
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 4,
+       "duplicate_of_large|10_plus": 1,
+       "duplicate_of_large|2_3": 1,
+       "mixed|2_3": 1,
+       "sole_below_floor|1": 1,
+       "sole_below_floor|2_3": 1,
+       "structural|1": 3
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_large": 1
+     },
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 865,
+      "small_intruder": 58,
+      "large_agree": 1505,
+      "large_intruder": 61
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-02859": {
+     "entities": 215,
+     "small_only": 39,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 20,
+       "mixed": 1,
+       "sole_above_floor": 6,
+       "sole_below_floor": 9,
+       "structural": 3
+      },
+      "class_state": {
+       "duplicate_of_large|active": 2,
+       "duplicate_of_large|dormant": 18,
+       "mixed|dormant": 1,
+       "sole_above_floor|active": 4,
+       "sole_above_floor|dormant": 2,
+       "sole_below_floor|active": 1,
+       "sole_below_floor|dormant": 8,
+       "structural|active": 2,
+       "structural|dormant": 1
+      },
+      "class_type": {
+       "duplicate_of_large|ArmChair": 1,
+       "duplicate_of_large|Bed": 2,
+       "duplicate_of_large|Chair": 3,
+       "duplicate_of_large|CounterTop": 1,
+       "duplicate_of_large|DeskLamp": 1,
+       "duplicate_of_large|DiningTable": 3,
+       "duplicate_of_large|Dresser": 6,
+       "duplicate_of_large|Painting": 1,
+       "duplicate_of_large|ShelvingUnit": 1,
+       "duplicate_of_large|Statue": 1,
+       "sole_above_floor|Chair": 1,
+       "sole_above_floor|Dresser": 1,
+       "sole_above_floor|TVStand": 4,
+       "sole_below_floor|Book": 1,
+       "sole_below_floor|Bowl": 1,
+       "sole_below_floor|CellPhone": 1,
+       "sole_below_floor|Chair": 1,
+       "sole_below_floor|Cup": 1,
+       "sole_below_floor|DishSponge": 1,
+       "sole_below_floor|HousePlant": 1,
+       "sole_below_floor|SaltShaker": 1,
+       "sole_below_floor|SprayBottle": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 20,
+       "sole_above_floor|196_plus": 6,
+       "sole_below_floor|128_195": 3,
+       "sole_below_floor|64_127": 6
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 11,
+       "duplicate_of_large|10_plus": 1,
+       "duplicate_of_large|2_3": 4,
+       "duplicate_of_large|4_9": 4,
+       "mixed|2_3": 1,
+       "sole_above_floor|1": 1,
+       "sole_above_floor|10_plus": 2,
+       "sole_above_floor|2_3": 1,
+       "sole_above_floor|4_9": 2,
+       "sole_below_floor|1": 1,
+       "sole_below_floor|10_plus": 1,
+       "sole_below_floor|2_3": 2,
+       "sole_below_floor|4_9": 5,
+       "structural|1": 2,
+       "structural|2_3": 1
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_large": 1,
+      "sole_below_floor": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 4,
+      "reference_holds_record": 2
+     },
+     "intruders": {
+      "small_agree": 3619,
+      "small_intruder": 239,
+      "large_agree": 7769,
+      "large_intruder": 260
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-05044": {
+     "entities": 177,
+     "small_only": 38,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 11,
+       "sole_above_floor": 5,
+       "sole_below_floor": 7,
+       "structural": 15
+      },
+      "class_state": {
+       "duplicate_of_large|active": 4,
+       "duplicate_of_large|dormant": 7,
+       "sole_above_floor|active": 3,
+       "sole_above_floor|dormant": 2,
+       "sole_below_floor|active": 3,
+       "sole_below_floor|dormant": 4,
+       "structural|active": 2,
+       "structural|dormant": 13
+      },
+      "class_type": {
+       "duplicate_of_large|Bowl": 1,
+       "duplicate_of_large|Chair": 1,
+       "duplicate_of_large|Dresser": 7,
+       "duplicate_of_large|Fridge": 1,
+       "duplicate_of_large|GarbageCan": 1,
+       "sole_above_floor|Chair": 1,
+       "sole_above_floor|Dresser": 1,
+       "sole_above_floor|RemoteControl": 1,
+       "sole_above_floor|TVStand": 2,
+       "sole_below_floor|AlarmClock": 1,
+       "sole_below_floor|Candle": 1,
+       "sole_below_floor|CellPhone": 1,
+       "sole_below_floor|DishSponge": 1,
+       "sole_below_floor|Mug": 1,
+       "sole_below_floor|Newspaper": 1,
+       "sole_below_floor|Vase": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 11,
+       "sole_above_floor|196_plus": 5,
+       "sole_below_floor|128_195": 4,
+       "sole_below_floor|64_127": 3
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 5,
+       "duplicate_of_large|2_3": 4,
+       "duplicate_of_large|4_9": 2,
+       "sole_above_floor|1": 1,
+       "sole_above_floor|2_3": 2,
+       "sole_above_floor|4_9": 2,
+       "sole_below_floor|1": 2,
+       "sole_below_floor|10_plus": 2,
+       "sole_below_floor|2_3": 1,
+       "sole_below_floor|4_9": 2,
+       "structural|1": 6,
+       "structural|10_plus": 2,
+       "structural|2_3": 7
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_large": 1,
+      "sole_above_floor": 1,
+      "sole_below_floor": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 2,
+      "reference_holds_record": 3
+     },
+     "intruders": {
+      "small_agree": 2245,
+      "small_intruder": 124,
+      "large_agree": 5444,
+      "large_intruder": 174
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-05051": {
+     "entities": 149,
+     "small_only": 33,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 6,
+       "duplicate_of_small": 2,
+       "mixed": 1,
+       "sole_above_floor": 8,
+       "sole_below_floor": 8,
+       "structural": 8
+      },
+      "class_state": {
+       "duplicate_of_large|active": 1,
+       "duplicate_of_large|dormant": 5,
+       "duplicate_of_small|dormant": 2,
+       "mixed|dormant": 1,
+       "sole_above_floor|active": 4,
+       "sole_above_floor|dormant": 4,
+       "sole_below_floor|active": 1,
+       "sole_below_floor|dormant": 7,
+       "structural|active": 3,
+       "structural|dormant": 5
+      },
+      "class_type": {
+       "duplicate_of_large|Bed": 1,
+       "duplicate_of_large|Chair": 1,
+       "duplicate_of_large|Dresser": 1,
+       "duplicate_of_large|Painting": 1,
+       "duplicate_of_large|ShelvingUnit": 1,
+       "duplicate_of_large|Television": 1,
+       "duplicate_of_small|TVStand": 2,
+       "sole_above_floor|Dresser": 2,
+       "sole_above_floor|ShelvingUnit": 1,
+       "sole_above_floor|SoapBottle": 1,
+       "sole_above_floor|TVStand": 4,
+       "sole_below_floor|Cloth": 1,
+       "sole_below_floor|CreditCard": 2,
+       "sole_below_floor|Cup": 1,
+       "sole_below_floor|PaperTowelRoll": 1,
+       "sole_below_floor|RemoteControl": 1,
+       "sole_below_floor|SprayBottle": 1,
+       "sole_below_floor|TissueBox": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 6,
+       "duplicate_of_small|196_plus": 2,
+       "sole_above_floor|196_plus": 8,
+       "sole_below_floor|128_195": 4,
+       "sole_below_floor|64_127": 4
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 2,
+       "duplicate_of_large|10_plus": 1,
+       "duplicate_of_large|2_3": 3,
+       "duplicate_of_small|1": 1,
+       "duplicate_of_small|2_3": 1,
+       "mixed|4_9": 1,
+       "sole_above_floor|1": 3,
+       "sole_above_floor|10_plus": 2,
+       "sole_above_floor|4_9": 3,
+       "sole_below_floor|10_plus": 2,
+       "sole_below_floor|2_3": 1,
+       "sole_below_floor|4_9": 5,
+       "structural|1": 5,
+       "structural|2_3": 3
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_large": 1,
+      "sole_above_floor": 2,
+      "sole_below_floor": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 5,
+      "reference_holds_record": 3
+     },
+     "intruders": {
+      "small_agree": 929,
+      "small_intruder": 123,
+      "large_agree": 2655,
+      "large_intruder": 232
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-06308": {
+     "entities": 158,
+     "small_only": 32,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 11,
+       "duplicate_of_small": 2,
+       "sole_above_floor": 5,
+       "sole_below_floor": 8,
+       "structural": 6
+      },
+      "class_state": {
+       "duplicate_of_large|active": 3,
+       "duplicate_of_large|dormant": 8,
+       "duplicate_of_small|active": 1,
+       "duplicate_of_small|dormant": 1,
+       "sole_above_floor|active": 5,
+       "sole_below_floor|active": 8,
+       "structural|active": 1,
+       "structural|dormant": 5
+      },
+      "class_type": {
+       "duplicate_of_large|Dresser": 7,
+       "duplicate_of_large|Painting": 2,
+       "duplicate_of_large|ShelvingUnit": 2,
+       "duplicate_of_small|ShelvingUnit": 2,
+       "sole_above_floor|DishSponge": 1,
+       "sole_above_floor|Dresser": 1,
+       "sole_above_floor|ShelvingUnit": 3,
+       "sole_below_floor|CellPhone": 2,
+       "sole_below_floor|Faucet": 1,
+       "sole_below_floor|HousePlant": 1,
+       "sole_below_floor|RemoteControl": 1,
+       "sole_below_floor|ShelvingUnit": 1,
+       "sole_below_floor|Spatula": 1,
+       "sole_below_floor|Spoon": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 11,
+       "duplicate_of_small|196_plus": 2,
+       "sole_above_floor|196_plus": 5,
+       "sole_below_floor|128_195": 5,
+       "sole_below_floor|64_127": 3
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 5,
+       "duplicate_of_large|2_3": 5,
+       "duplicate_of_large|4_9": 1,
+       "duplicate_of_small|1": 1,
+       "duplicate_of_small|2_3": 1,
+       "sole_above_floor|10_plus": 2,
+       "sole_above_floor|4_9": 3,
+       "sole_below_floor|10_plus": 1,
+       "sole_below_floor|2_3": 4,
+       "sole_below_floor|4_9": 3,
+       "structural|1": 3,
+       "structural|2_3": 3
+      }
+     },
+     "impure_small_only_with_majority": {
+      "sole_above_floor": 1,
+      "sole_below_floor": 2
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 5
+     },
+     "intruders": {
+      "small_agree": 1149,
+      "small_intruder": 179,
+      "large_agree": 2995,
+      "large_intruder": 336
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-06760": {
+     "entities": 189,
+     "small_only": 40,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 7,
+       "sole_above_floor": 14,
+       "sole_below_floor": 8,
+       "structural": 11
+      },
+      "class_state": {
+       "duplicate_of_large|dormant": 7,
+       "sole_above_floor|active": 4,
+       "sole_above_floor|dormant": 10,
+       "sole_below_floor|active": 4,
+       "sole_below_floor|dormant": 4,
+       "structural|active": 1,
+       "structural|dormant": 10
+      },
+      "class_type": {
+       "duplicate_of_large|Bed": 1,
+       "duplicate_of_large|Chair": 2,
+       "duplicate_of_large|DiningTable": 1,
+       "duplicate_of_large|GarbageCan": 1,
+       "duplicate_of_large|Laptop": 1,
+       "duplicate_of_large|Sofa": 1,
+       "sole_above_floor|Dresser": 1,
+       "sole_above_floor|PaperTowelRoll": 1,
+       "sole_above_floor|ShelvingUnit": 7,
+       "sole_above_floor|TVStand": 5,
+       "sole_below_floor|Potato": 1,
+       "sole_below_floor|ShelvingUnit": 1,
+       "sole_below_floor|SoapBottle": 1,
+       "sole_below_floor|Spatula": 1,
+       "sole_below_floor|SprayBottle": 1,
+       "sole_below_floor|TVStand": 1,
+       "sole_below_floor|ToiletPaper": 1,
+       "sole_below_floor|Vase": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 7,
+       "sole_above_floor|196_plus": 14,
+       "sole_below_floor|128_195": 5,
+       "sole_below_floor|64_127": 3
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 3,
+       "duplicate_of_large|2_3": 2,
+       "duplicate_of_large|4_9": 2,
+       "sole_above_floor|1": 3,
+       "sole_above_floor|10_plus": 3,
+       "sole_above_floor|2_3": 1,
+       "sole_above_floor|4_9": 7,
+       "sole_below_floor|1": 1,
+       "sole_below_floor|10_plus": 4,
+       "sole_below_floor|2_3": 3,
+       "structural|1": 7,
+       "structural|2_3": 3,
+       "structural|4_9": 1
+      }
+     },
+     "impure_small_only_with_majority": {
+      "sole_above_floor": 2,
+      "sole_below_floor": 3
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 7,
+      "reference_holds_record": 7
+     },
+     "intruders": {
+      "small_agree": 3117,
+      "small_intruder": 485,
+      "large_agree": 5883,
+      "large_intruder": 910
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-07200": {
+     "entities": 73,
+     "small_only": 13,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 2,
+       "duplicate_of_small": 4,
+       "mixed": 1,
+       "sole_below_floor": 4,
+       "structural": 2
+      },
+      "class_state": {
+       "duplicate_of_large|dormant": 2,
+       "duplicate_of_small|active": 1,
+       "duplicate_of_small|dormant": 3,
+       "mixed|active": 1,
+       "sole_below_floor|active": 1,
+       "sole_below_floor|dormant": 3,
+       "structural|dormant": 2
+      },
+      "class_type": {
+       "duplicate_of_large|Chair": 2,
+       "duplicate_of_small|CellPhone": 2,
+       "duplicate_of_small|Chair": 2,
+       "sole_below_floor|Apple": 1,
+       "sole_below_floor|Candle": 1,
+       "sole_below_floor|Knife": 1,
+       "sole_below_floor|RemoteControl": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 2,
+       "duplicate_of_small|128_195": 2,
+       "duplicate_of_small|196_plus": 2,
+       "sole_below_floor|128_195": 2,
+       "sole_below_floor|64_127": 2
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 2,
+       "duplicate_of_small|1": 1,
+       "duplicate_of_small|10_plus": 1,
+       "duplicate_of_small|2_3": 2,
+       "mixed|4_9": 1,
+       "sole_below_floor|10_plus": 1,
+       "sole_below_floor|2_3": 1,
+       "sole_below_floor|4_9": 2,
+       "structural|1": 1,
+       "structural|2_3": 1
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_small": 1,
+      "sole_below_floor": 2
+     },
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 557,
+      "small_intruder": 51,
+      "large_agree": 1559,
+      "large_intruder": 35
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-07306": {
+     "entities": 276,
+     "small_only": 46,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 15,
+       "sole_above_floor": 2,
+       "sole_below_floor": 16,
+       "structural": 13
+      },
+      "class_state": {
+       "duplicate_of_large|active": 4,
+       "duplicate_of_large|dormant": 11,
+       "sole_above_floor|active": 2,
+       "sole_below_floor|active": 5,
+       "sole_below_floor|dormant": 11,
+       "structural|active": 2,
+       "structural|dormant": 11
+      },
+      "class_type": {
+       "duplicate_of_large|Cart": 1,
+       "duplicate_of_large|Chair": 2,
+       "duplicate_of_large|CreditCard": 1,
+       "duplicate_of_large|DiningTable": 2,
+       "duplicate_of_large|Dresser": 4,
+       "duplicate_of_large|FloorLamp": 1,
+       "duplicate_of_large|Laptop": 1,
+       "duplicate_of_large|Painting": 1,
+       "duplicate_of_large|Sink": 1,
+       "duplicate_of_large|Television": 1,
+       "sole_above_floor|Mug": 1,
+       "sole_above_floor|Plate": 1,
+       "sole_below_floor|Apple": 1,
+       "sole_below_floor|CellPhone": 2,
+       "sole_below_floor|CreditCard": 1,
+       "sole_below_floor|Faucet": 1,
+       "sole_below_floor|Fork": 1,
+       "sole_below_floor|KeyChain": 1,
+       "sole_below_floor|Ladle": 1,
+       "sole_below_floor|Mug": 1,
+       "sole_below_floor|PepperShaker": 1,
+       "sole_below_floor|Plunger": 1,
+       "sole_below_floor|Potato": 1,
+       "sole_below_floor|RemoteControl": 3,
+       "sole_below_floor|ToiletPaper": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 14,
+       "duplicate_of_large|64_127": 1,
+       "sole_above_floor|196_plus": 2,
+       "sole_below_floor|128_195": 9,
+       "sole_below_floor|64_127": 7
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 6,
+       "duplicate_of_large|10_plus": 2,
+       "duplicate_of_large|2_3": 4,
+       "duplicate_of_large|4_9": 3,
+       "sole_above_floor|10_plus": 1,
+       "sole_above_floor|4_9": 1,
+       "sole_below_floor|1": 1,
+       "sole_below_floor|10_plus": 5,
+       "sole_below_floor|2_3": 3,
+       "sole_below_floor|4_9": 7,
+       "structural|1": 7,
+       "structural|2_3": 6
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_large": 1,
+      "sole_above_floor": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 2
+     },
+     "intruders": {
+      "small_agree": 5432,
+      "small_intruder": 543,
+      "large_agree": 8769,
+      "large_intruder": 864
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-07592": {
+     "entities": 194,
+     "small_only": 33,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 12,
+       "mixed": 2,
+       "sole_above_floor": 2,
+       "sole_below_floor": 13,
+       "structural": 4
+      },
+      "class_state": {
+       "duplicate_of_large|dormant": 12,
+       "mixed|active": 1,
+       "mixed|dormant": 1,
+       "sole_above_floor|active": 1,
+       "sole_above_floor|dormant": 1,
+       "sole_below_floor|active": 4,
+       "sole_below_floor|dormant": 9,
+       "structural|dormant": 4
+      },
+      "class_type": {
+       "duplicate_of_large|DeskLamp": 1,
+       "duplicate_of_large|Dresser": 9,
+       "duplicate_of_large|Fridge": 1,
+       "duplicate_of_large|GarbageCan": 1,
+       "sole_above_floor|Book": 1,
+       "sole_above_floor|TVStand": 1,
+       "sole_below_floor|Candle": 1,
+       "sole_below_floor|CellPhone": 1,
+       "sole_below_floor|DishSponge": 1,
+       "sole_below_floor|Faucet": 1,
+       "sole_below_floor|Knife": 2,
+       "sole_below_floor|Pencil": 1,
+       "sole_below_floor|PepperShaker": 1,
+       "sole_below_floor|Plunger": 1,
+       "sole_below_floor|RemoteControl": 1,
+       "sole_below_floor|SaltShaker": 1,
+       "sole_below_floor|Spoon": 1,
+       "sole_below_floor|Tomato": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 12,
+       "sole_above_floor|196_plus": 2,
+       "sole_below_floor|128_195": 6,
+       "sole_below_floor|64_127": 7
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 5,
+       "duplicate_of_large|10_plus": 2,
+       "duplicate_of_large|2_3": 4,
+       "duplicate_of_large|4_9": 1,
+       "mixed|2_3": 1,
+       "mixed|4_9": 1,
+       "sole_above_floor|1": 1,
+       "sole_above_floor|10_plus": 1,
+       "sole_below_floor|10_plus": 5,
+       "sole_below_floor|2_3": 3,
+       "sole_below_floor|4_9": 5,
+       "structural|1": 1,
+       "structural|2_3": 2,
+       "structural|4_9": 1
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_large": 2,
+      "sole_above_floor": 1,
+      "sole_below_floor": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_holds_record": 2
+     },
+     "intruders": {
+      "small_agree": 2480,
+      "small_intruder": 224,
+      "large_agree": 4177,
+      "large_intruder": 237
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-08733": {
+     "entities": 47,
+     "small_only": 10,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 6,
+       "sole_above_floor": 3,
+       "sole_below_floor": 1
+      },
+      "class_state": {
+       "duplicate_of_large|dormant": 6,
+       "sole_above_floor|active": 2,
+       "sole_above_floor|dormant": 1,
+       "sole_below_floor|active": 1
+      },
+      "class_type": {
+       "duplicate_of_large|Bed": 2,
+       "duplicate_of_large|Dresser": 3,
+       "duplicate_of_large|SideTable": 1,
+       "sole_above_floor|CellPhone": 1,
+       "sole_above_floor|Chair": 1,
+       "sole_above_floor|Dresser": 1,
+       "sole_below_floor|Cloth": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 6,
+       "sole_above_floor|196_plus": 3,
+       "sole_below_floor|128_195": 1
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 3,
+       "duplicate_of_large|2_3": 2,
+       "duplicate_of_large|4_9": 1,
+       "sole_above_floor|1": 2,
+       "sole_above_floor|2_3": 1,
+       "sole_below_floor|2_3": 1
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_large": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 1,
+      "reference_holds_record": 2
+     },
+     "intruders": {
+      "small_agree": 521,
+      "small_intruder": 72,
+      "large_agree": 980,
+      "large_intruder": 59
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-09199": {
+     "entities": 58,
+     "small_only": 6,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 1,
+       "sole_below_floor": 4,
+       "structural": 1
+      },
+      "class_state": {
+       "duplicate_of_large|dormant": 1,
+       "sole_below_floor|active": 2,
+       "sole_below_floor|dormant": 2,
+       "structural|active": 1
+      },
+      "class_type": {
+       "duplicate_of_large|SideTable": 1,
+       "sole_below_floor|CellPhone": 1,
+       "sole_below_floor|Plunger": 1,
+       "sole_below_floor|TennisRacket": 1,
+       "sole_below_floor|ToiletPaper": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 1,
+       "sole_below_floor|128_195": 1,
+       "sole_below_floor|64_127": 3
+      },
+      "class_evidence": {
+       "duplicate_of_large|4_9": 1,
+       "sole_below_floor|10_plus": 1,
+       "sole_below_floor|2_3": 3,
+       "structural|2_3": 1
+      }
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 320,
+      "small_intruder": 1,
+      "large_agree": 820,
+      "large_intruder": 5
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-09716": {
+     "entities": 57,
+     "small_only": 14,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 5,
+       "duplicate_of_small": 2,
+       "mixed": 1,
+       "sole_above_floor": 1,
+       "sole_below_floor": 2,
+       "structural": 3
+      },
+      "class_state": {
+       "duplicate_of_large|dormant": 5,
+       "duplicate_of_small|dormant": 2,
+       "mixed|active": 1,
+       "sole_above_floor|dormant": 1,
+       "sole_below_floor|dormant": 2,
+       "structural|dormant": 3
+      },
+      "class_type": {
+       "duplicate_of_large|Chair": 1,
+       "duplicate_of_large|DiningTable": 1,
+       "duplicate_of_large|Dresser": 2,
+       "duplicate_of_large|Painting": 1,
+       "duplicate_of_small|Dresser": 2,
+       "sole_above_floor|Chair": 1,
+       "sole_below_floor|Book": 1,
+       "sole_below_floor|CreditCard": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 5,
+       "duplicate_of_small|196_plus": 2,
+       "sole_above_floor|196_plus": 1,
+       "sole_below_floor|128_195": 1,
+       "sole_below_floor|64_127": 1
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 4,
+       "duplicate_of_large|2_3": 1,
+       "duplicate_of_small|1": 1,
+       "duplicate_of_small|4_9": 1,
+       "mixed|4_9": 1,
+       "sole_above_floor|1": 1,
+       "sole_below_floor|10_plus": 1,
+       "sole_below_floor|4_9": 1,
+       "structural|1": 2,
+       "structural|2_3": 1
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_small": 1
+     },
+     "sole_above_floor_reference": {
+      "reference_holds_record": 1
+     },
+     "intruders": {
+      "small_agree": 309,
+      "small_intruder": 49,
+      "large_agree": 1032,
+      "large_intruder": 60
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-09801": {
+     "entities": 347,
+     "small_only": 57,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 21,
+       "duplicate_of_small": 2,
+       "mixed": 1,
+       "sole_above_floor": 5,
+       "sole_below_floor": 9,
+       "structural": 19
+      },
+      "class_state": {
+       "duplicate_of_large|active": 4,
+       "duplicate_of_large|dormant": 17,
+       "duplicate_of_small|dormant": 2,
+       "mixed|dormant": 1,
+       "sole_above_floor|dormant": 5,
+       "sole_below_floor|active": 2,
+       "sole_below_floor|dormant": 7,
+       "structural|active": 4,
+       "structural|dormant": 15
+      },
+      "class_type": {
+       "duplicate_of_large|Bed": 1,
+       "duplicate_of_large|Cart": 1,
+       "duplicate_of_large|Chair": 4,
+       "duplicate_of_large|CounterTop": 1,
+       "duplicate_of_large|Desk": 1,
+       "duplicate_of_large|DiningTable": 1,
+       "duplicate_of_large|Dresser": 6,
+       "duplicate_of_large|Fridge": 1,
+       "duplicate_of_large|Painting": 2,
+       "duplicate_of_large|Sofa": 1,
+       "duplicate_of_large|Statue": 1,
+       "duplicate_of_large|Television": 1,
+       "duplicate_of_small|Dresser": 2,
+       "sole_above_floor|Chair": 2,
+       "sole_above_floor|Dresser": 3,
+       "sole_below_floor|Book": 2,
+       "sole_below_floor|Candle": 1,
+       "sole_below_floor|CellPhone": 1,
+       "sole_below_floor|CreditCard": 1,
+       "sole_below_floor|DishSponge": 1,
+       "sole_below_floor|Plunger": 1,
+       "sole_below_floor|RemoteControl": 1,
+       "sole_below_floor|SprayBottle": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 21,
+       "duplicate_of_small|196_plus": 2,
+       "sole_above_floor|196_plus": 5,
+       "sole_below_floor|128_195": 5,
+       "sole_below_floor|64_127": 4
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 12,
+       "duplicate_of_large|10_plus": 1,
+       "duplicate_of_large|2_3": 4,
+       "duplicate_of_large|4_9": 4,
+       "duplicate_of_small|1": 2,
+       "mixed|4_9": 1,
+       "sole_above_floor|1": 1,
+       "sole_above_floor|2_3": 1,
+       "sole_above_floor|4_9": 3,
+       "sole_below_floor|1": 1,
+       "sole_below_floor|10_plus": 1,
+       "sole_below_floor|4_9": 7,
+       "structural|1": 8,
+       "structural|2_3": 5,
+       "structural|4_9": 6
+      }
+     },
+     "impure_small_only_with_majority": {
+      "duplicate_of_large": 3,
+      "sole_above_floor": 2
+     },
+     "sole_above_floor_reference": {
+      "reference_has_none": 2,
+      "reference_holds_record": 3
+     },
+     "intruders": {
+      "small_agree": 3834,
+      "small_intruder": 520,
+      "large_agree": 8999,
+      "large_intruder": 958
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-09879": {
+     "entities": 130,
+     "small_only": 17,
+     "tables": {
+      "class": {
+       "duplicate_of_large": 4,
+       "mixed": 1,
+       "sole_below_floor": 9,
+       "structural": 3
+      },
+      "class_state": {
+       "duplicate_of_large|active": 2,
+       "duplicate_of_large|dormant": 2,
+       "mixed|active": 1,
+       "sole_below_floor|active": 5,
+       "sole_below_floor|dormant": 4,
+       "structural|active": 1,
+       "structural|dormant": 2
+      },
+      "class_type": {
+       "duplicate_of_large|Dresser": 2,
+       "duplicate_of_large|Painting": 1,
+       "duplicate_of_large|SideTable": 1,
+       "sole_below_floor|Bowl": 1,
+       "sole_below_floor|ButterKnife": 1,
+       "sole_below_floor|Cloth": 1,
+       "sole_below_floor|CreditCard": 1,
+       "sole_below_floor|DishSponge": 1,
+       "sole_below_floor|Faucet": 1,
+       "sole_below_floor|KeyChain": 1,
+       "sole_below_floor|Potato": 1,
+       "sole_below_floor|Vase": 1
+      },
+      "class_size": {
+       "duplicate_of_large|196_plus": 4,
+       "sole_below_floor|128_195": 7,
+       "sole_below_floor|64_127": 2
+      },
+      "class_evidence": {
+       "duplicate_of_large|1": 1,
+       "duplicate_of_large|2_3": 2,
+       "duplicate_of_large|4_9": 1,
+       "mixed|2_3": 1,
+       "sole_below_floor|10_plus": 2,
+       "sole_below_floor|2_3": 1,
+       "sole_below_floor|4_9": 6,
+       "structural|1": 1,
+       "structural|2_3": 2
+      }
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 1319,
+      "small_intruder": 151,
+      "large_agree": 3144,
+      "large_intruder": 114
+     },
+     "majorities_without_visibility": 0
+    }
+   }
+  },
+  "F-P": {
+   "total": {
+    "entities": 2645,
+    "small_only": 0,
+    "majorities_without_visibility": 0,
+    "class": {},
+    "class_evidence": {},
+    "class_size": {},
+    "class_state": {},
+    "class_type": {},
+    "impure_small_only_with_majority": {},
+    "intruders": {
+     "large_agree": 78981,
+     "large_intruder": 5716,
+     "small_agree": 0,
+     "small_intruder": 0
+    },
+    "sole_above_floor_reference": {}
+   },
+   "per_episode": {
+    "procthor10k-0.1.2-train-00086": {
+     "entities": 94,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 2244,
+      "large_intruder": 166
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-00343": {
+     "entities": 110,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 5183,
+      "large_intruder": 93
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-00586": {
+     "entities": 113,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 1946,
+      "large_intruder": 46
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-00624": {
+     "entities": 143,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 4830,
+      "large_intruder": 330
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-02151": {
+     "entities": 152,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 3109,
+      "large_intruder": 313
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-02450": {
+     "entities": 121,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 3769,
+      "large_intruder": 223
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-02593": {
+     "entities": 63,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 1315,
+      "large_intruder": 35
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-02859": {
+     "entities": 188,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 7427,
+      "large_intruder": 820
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-05044": {
+     "entities": 154,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 5896,
+      "large_intruder": 192
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-05051": {
+     "entities": 124,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 2414,
+      "large_intruder": 192
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-06308": {
+     "entities": 139,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 2913,
+      "large_intruder": 430
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-06760": {
+     "entities": 202,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 7506,
+      "large_intruder": 519
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-07200": {
+     "entities": 59,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 1467,
+      "large_intruder": 1
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-07306": {
+     "entities": 266,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 9101,
+      "large_intruder": 591
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-07592": {
+     "entities": 165,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 4328,
+      "large_intruder": 403
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-08733": {
+     "entities": 37,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 982,
+      "large_intruder": 50
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-09199": {
+     "entities": 54,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 806,
+      "large_intruder": 19
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-09716": {
+     "entities": 51,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 1456,
+      "large_intruder": 115
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-09801": {
+     "entities": 290,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 9162,
+      "large_intruder": 1111
+     },
+     "majorities_without_visibility": 0
+    },
+    "procthor10k-0.1.2-train-09879": {
+     "entities": 120,
+     "small_only": 0,
+     "tables": {
+      "class": {},
+      "class_state": {},
+      "class_type": {},
+      "class_size": {},
+      "class_evidence": {}
+     },
+     "impure_small_only_with_majority": {},
+     "sole_above_floor_reference": {},
+     "intruders": {
+      "small_agree": 0,
+      "small_intruder": 0,
+      "large_agree": 3127,
+      "large_intruder": 67
+     },
+     "majorities_without_visibility": 0
+    }
+   }
+  }
+ },
+ "created_utc": "2026-12-07T04:06:37Z",
+ "status": "descriptive; outside the P2 stage chain; changes no P2-03b item"
+}

@@ -84,11 +84,18 @@ def mask_source(front_end: str) -> str:
 
 
 def episodes_of(protocol: dict[str, Any], front_end: str, split: str) -> dict[str, int]:
-    """Episode -> frames, in the record's order."""
+    """Episode -> frames, in the record's order.
 
-    if split == "p2_dev":
-        return replay.reading_episodes(replay.load_protocol(), {"set": "p2_dev", "front_end": front_end})
+    P2-dev keeps the 60 P2-02 episodes that are usable for the front end, i.e. listed in
+    episodes.<front end>.train of the episodes file: all 60 for instance, 58 for SAM 2.1
+    (train-05095 and train-06760 have no S3-02 SAM 2.1 cache).
+    """
+
     record = common.load_json(common.ROOT / protocol["side"]["episodes"])
+    if split == "p2_dev":
+        usable = {str(row["episode_id"]) for row in record["episodes"][front_end]["train"]}
+        dev = replay.reading_episodes(replay.load_protocol(), {"set": "p2_dev", "front_end": front_end})
+        return {episode: frames for episode, frames in dev.items() if episode in usable}
     return {str(row["episode_id"]): int(row["frames"]) for row in record["episodes"][front_end][split]}
 
 

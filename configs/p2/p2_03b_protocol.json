@@ -119,7 +119,7 @@
     "splits": {
       "train": "episodes.<front end>.train of the episodes file (instance 252, SAM 2.1 249); training and selection houses",
       "validation": "episodes.<front end>.validation of the episodes file (43)",
-      "p2_dev": "the 60 P2-dev episodes of the P2-02 protocol, read from the train roots"
+      "p2_dev": "the 60 P2-dev episodes of the P2-02 protocol that are usable for the front end (listed in episodes.<front end>.train: instance 60, SAM 2.1 58, train-05095 and train-06760 having no S3-02 SAM 2.1 cache), read from the train roots"
     },
     "restore": {
       "raw": {
