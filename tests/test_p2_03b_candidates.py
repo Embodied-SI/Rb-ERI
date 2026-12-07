@@ -220,6 +220,23 @@ class MergeCandidates(unittest.TestCase):
         self.assertEqual(rows[0]["features"]["is_hc_s"], 1.0)
         self.assertEqual(generate(run, types=("hc_s",), hc_cell="FP-R1", hc_tau=-0.5), [])
 
+    def test_hc_s_window_includes_the_tenth_tick(self) -> None:
+        # ruling of 2026-12-07 (review item 9): tick - reactivation <= 10, as the HC-M age, so a REACTIVATE at a
+        # repair tick is still checked at the repair tick ten ticks later
+        run = Run()
+        (e,) = run.commit("f1", [("BIRTH", frag("fragment:0001", X, 0.0), MUG)])
+        run.commit("f2", [("RETRACT", e)])
+        run.commit("f3", [("REACTIVATE", frag("fragment:0003", Y, 4.0), BOWL, e)])
+        reactivated = int(run.memory["tick"])
+        n = 4
+        while int(run.memory["tick"]) < reactivated + 10:
+            run.commit(f"f{n}", [])
+            n += 1
+        self.assertEqual(int(run.memory["tick"]) - reactivated, 10)
+        self.assertEqual(len(generate(run, types=("hc_s",), hc_cell="FP-R1", hc_tau=0.6)), 1)
+        run.commit(f"f{n}", [])
+        self.assertEqual(generate(run, types=("hc_s",), hc_cell="FP-R1", hc_tau=0.6), [])
+
     def test_runaway_guard(self) -> None:
         run = Run()
         for n in range(1, 6):

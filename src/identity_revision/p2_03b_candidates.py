@@ -19,7 +19,7 @@ Candidate types (item 5):
   (``p2_02_oracle.merge_symptoms``: ``never_together`` within 1.0 m, or ``reborn``).
 - ``hc_m`` on a young record Y (age <= 10 ticks) and an older record A (born before Y) that shares no frame with Y and
   is dormant or retracted, or active within 1.0 m; a candidate if the carried cell's score is >= tau*.
-- ``hc_s`` on a record REACTIVATEd in the last 10 ticks (tick - reactivation < 10) whose evidence since the
+- ``hc_s`` on a record REACTIVATEd in the last 10 ticks (tick - reactivation <= 10, as the HC-M age) whose evidence since the
   reactivation scores below tau* against its evidence before it (same cell); partition: before against since.
 More than ``RUNAWAY_CANDIDATES`` rows in one tick fails the job (``P2CandidatesError("runaway_candidates")``).
 
@@ -631,7 +631,7 @@ def generate(memory: Mapping[str, Any], fragments: Mapping[str, Mapping[str, Any
             if record.entity_id in shared:
                 continue
             reactivated = record.last_reactivation()
-            if reactivated is None or tick - reactivated >= HC_REACTIVATION_WINDOW_TICKS:
+            if reactivated is None or tick - reactivated > HC_REACTIVATION_WINDOW_TICKS:
                 continue
             before = [n for n, t in enumerate(record.ticks) if t < reactivated]
             since = [n for n, t in enumerate(record.ticks) if t >= reactivated]
