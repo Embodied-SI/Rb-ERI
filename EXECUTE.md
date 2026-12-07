@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-07: D-B1 on instance (LOG-330)** — on P2-dev OG gains +0.098 IDF1 over frozen while T-B1 gains +0.018; the missing repairs sit mostly in records closed by B1's own splits but revived (1b) and successors excluded for sharing keys with them (1a), and MERGE candidates reach 127 of 26,278 needed record-ticks.
+
 **2026-12-07: co-visible duplicate records hold on P2-dev (LOG-329)** — SAM 2.1 `carrier` object pairs alive at the end with cosine ≥ 0.6 occur in 58 of 58 houses (1,078 of 10,214 pairs); the (a)/(b) ruling on a co-visible MERGE symptom is pending.
 
 **2026-12-07: P2-02i carries no HC cell on either front end (LOG-328)** — best recall gain over FP-R0 is +0.077 on instance (CP-R1, lower bound +0.028) and +0.024 on SAM 2.1 (CP-R2, lower bound −0.024), against the frozen +0.10; instance has no HC arm, SAM 2.1 awaits a ruling.
@@ -6863,3 +6865,55 @@ atom). Export `results/p2_02f_p2_dev_9e48cfc.json`, sha256
 (now SAM 2.1 T-B1 only, ruling of 2026-12-07 on HC) waits for it.
 
 **Status.** Implemented and run as registered; descriptive. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-330: D-B1 on instance: OG reaches +0.098 on P2-dev; B1 misses it mainly through closed records and shared keys (2026-12-07)
+
+**Run.** D-B1 (DECISIONS, ruling on C-B1 and the D-B1 review) on westc, code `55ba8ec` (clean): `og-run` (60 P2-dev
+OG jobs, instance, seed 7, P2-02 job code under the byte-identity guard against `5d5da89`), then `read --front-end
+instance` on the 60 `T_B1-b` ceiling jobs; 0 failed, consistency passed (no mismatch, no anomaly). Export
+`results/p2_03b_d_b1_instance_55ba8ec.json`, sha256
+`6f049ede3d4c9ab895875433e03eda5c0d9d9407b46d1aea811a45e627bfc17f` (equal on westc).
+
+**Headline (60 houses, 10,000 draws, seed 20261205; point, one-sided 95 % lower bound).**
+
+| Difference | IDF1 | node F1 |
+|---|---|---|
+| OG − frozen | +0.098 (+0.087) | +0.053 (+0.046) |
+| T-B1 − frozen | +0.018 (+0.015) | +0.017 (+0.012) |
+| T-B1 − OG | −0.080 (upper side −0.090 as lower bound) | −0.036 (−0.041) |
+
+The P2-dev OG gap matches validation (+0.100, LOG-320), so the shortfall of C-B1 is not a property of P2-dev.
+
+**Classes on T-B1's own trajectory (record-ticks; distinct records; misplaced fragment-ticks).**
+
+| Class | Record-ticks | Records | Misplaced fragment-ticks |
+|---|---|---|---|
+| (0) no public symptom | 31,162 | 640 | 135,791 |
+| (1a) excluded for a shared key | 31,898 | 581 | 781,925 |
+| (1b) record closed by an earlier split, revived | 21,730 | 296 | 1,316,297 |
+| (1c) s1 mode | 0 | 0 | 0 |
+| (2) partition miss | 9,931 | 226 | 69,424 |
+| (3) positive, not executed | 0 | 0 | 0 |
+| (4) executed, complete | 339 | 339 | 1,223 |
+| (5) executed, partial | 291 | 291 | 6,701 |
+
+- At the episode end the conflated records' misplaced fragments are mostly in (1b) 20,838 and (1a) 9,156, against
+  (2) 773 and (0) 1,295.
+- Partition misses are near misses: the best candidate places a median 0.89 of the keys (n 9,931).
+- Loss check: complete splits keep a median 1.0 of the placed keys; partial splits 0.52.
+- First gated class of the 1,745 records ever gated: (0) 633, (1a) 526, (2) 155, (4) 292, (5) 139; 792 ever offered
+  a candidate, 630 split, median delay 0 ticks.
+- MERGE side: 26,278 needed record-ticks, 127 offered (all positive), 124 executed. OG's own journal: 8,471 splits and
+  1,222 merges, 95 % of the merges involving a split successor; T-B1: 630 splits, 125 merges, 36 %.
+
+**Reading (hypotheses, bounded by what one seed on P2-dev shows).** The teacher is not the bottleneck (no positive
+left unexecuted; partitions mostly near OG's). Most of the gap sits in records B1 cannot reach after its own first
+edits: a T-B1 SPLIT closes the record but keeps its evidence, so the closed record can be revived still conflated
+(1b) and every successor shares keys with it and is excluded from further SPLIT candidates (1a). The MERGE symptoms
+offer almost none of the pairs OG merges, most of which are split successors. Classes and the OG headline come from
+different trajectories and are not summed (the reading's own note). IDF1 is not attributed per class.
+
+**Outcome.** Descriptive; sets no threshold. The ruling that D-B1 feeds (drop instance B1, or a registered revision
+of B1's SPLIT execution and candidates) is the user's.
+
+**Status.** Implemented and run as registered. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
