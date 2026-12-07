@@ -9,7 +9,10 @@ Terms.
 - Label: the teacher's label of a fragment, the frozen dominance key at 0.5 share (``labels`` of the P2-02 history
   log; None when ambiguous or mostly background).
 - Piece group: two or more fragments of one frame with the same label.  Its scope is ``object`` (in scope, P2-02 item
-  4), ``floor`` (``room|N``) or ``structural`` (wall, door, window, ceiling, objects spawned after the reload).
+  4), ``floor`` (``room|N``) or ``structural`` (wall, door, window, ceiling, objects spawned after the reload).  Its
+  type is the ProcTHOR type prefix of the label (``Mug|3|4`` -> ``Mug``, a part ``Dresser|4|1___2`` -> ``Dresser``;
+  ``lean_teacher.structural_type_of``); groups, group outcomes and folds are also counted by type (review of
+  2026-12-07, item 13).
 - Pair relation of two pieces with masks A and B, containment c = |A and B| / min(|A|, |B|):
   - ``nested``: c >= 0.9, the smaller piece lies at least 90 % inside the other (the rule of the 2026-12-06
     ARKitScenes reading in PLAN Section 10.1);
@@ -32,8 +35,9 @@ Terms.
   ``several_to_carriers`` or ``none_to_carrier``.  The winner of a ``one_to_carrier`` group is compared with the X1
   keeper and with the largest piece.
 - Fold of pieces: a deduplication fold, or an oracle MERGE (kind ``merge``), of two records that hold two pieces of
-  one label from one frame.  Per scope present, the fold takes the closest relation of those pairs.  Over the object
-  scope this is P2-02's ``part_whole_double_folds`` (checked on every run).
+  one label from one frame.  Per scope present, the fold takes the closest relation of those pairs and lists the types
+  of their labels; a fold row with pieces of two types counts once under each type.  Over the object scope this is
+  P2-02's ``part_whole_double_folds`` (checked on every run).
 - Floor: per frame the number of fragments labelled ``room|N``; at the end of a run, per room, the records holding
   its evidence, the records it is the strict majority of, and the share of its evidence in the largest holder.
 
@@ -82,6 +86,12 @@ def scope_of(label: str) -> str:
     if errors.in_scope_instance(label):
         return "object"
     return "floor" if lt.structural_type_of(label) == FLOOR_TYPE else "structural"
+
+
+def type_of(label: str) -> str:
+    """The ProcTHOR type prefix of a label (everything up to the first ``|``)."""
+
+    return lt.structural_type_of(label)
 
 
 def floor_bin(pieces: int) -> str:
@@ -137,7 +147,7 @@ def frame_groups(*, tick: int, frame_digest: str, fragment_ids: Sequence[str], m
                 pairs.append({"a": pieces[i], "b": pieces[j], **pair_relation(masks[indices[i]], masks[indices[j]])})
         present = {p["relation"] for p in pairs}
         groups.append({"tick": int(tick), "frame_digest": str(frame_digest), "label": label, "scope": scope_of(label),
-                       "pieces": pieces, "keeper": keeper, "largest": largest, "pairs": pairs,
+                       "type": type_of(label), "pieces": pieces, "keeper": keeper, "largest": largest, "pairs": pairs,
                        "relation": next(r for r in RELATIONS if r in present)})
     return groups
 
@@ -184,8 +194,8 @@ def group_outcome(group: Mapping[str, Any], operations: Sequence[Mapping[str, An
     else:
         kind = "none_to_carrier"
     winner = winners[0] if kind == "one_to_carrier" else None
-    return {"tick": int(group["tick"]), "label": label, "scope": group["scope"], "relation": group["relation"],
-            "pieces": len(group["pieces"]), "outcomes": outcomes, "group_outcome": kind,
+    return {"tick": int(group["tick"]), "label": label, "scope": group["scope"], "type": type_of(label),
+            "relation": group["relation"], "pieces": len(group["pieces"]), "outcomes": outcomes, "group_outcome": kind,
             "winner_is_keeper": None if winner is None else winner == group["keeper"],
             "winner_is_largest": None if winner is None else winner == group["largest"],
             "keeper_among_winners": (group["keeper"] in winners) if winners else None}
@@ -228,13 +238,14 @@ class PieceLedger(errors.IdentityLedger):
 
 def classify_folds(piece_folds: Sequence[Mapping[str, Any]], table: Mapping[tuple[str, str, str], str]
                    ) -> tuple[list[dict[str, Any]], int]:
-    """One row per (fold, scope present) with the closest relation among that scope's pairs; also the number of pairs
-    missing from the frame pair table (a mechanism check: must be 0)."""
+    """One row per (fold, scope present) with the closest relation among that scope's pairs and the sorted types of
+    their labels; also the number of pairs missing from the frame pair table (a mechanism check: must be 0)."""
 
     rows, missing = [], 0
     for fold in piece_folds:
         by_scope: dict[str, set[str]] = {}
         pairs_by_scope: dict[str, int] = {}
+        types_by_scope: dict[str, set[str]] = {}
         for key_a, key_b, label in fold["pairs"]:
             digest, fragment_a = key_a.split("|", 1)
             a, b = sorted((fragment_a, key_b.split("|", 1)[1]))
@@ -245,9 +256,11 @@ def classify_folds(piece_folds: Sequence[Mapping[str, Any]], table: Mapping[tupl
             scope = scope_of(label)
             by_scope.setdefault(scope, set()).add(relation)
             pairs_by_scope[scope] = pairs_by_scope.get(scope, 0) + 1
+            types_by_scope.setdefault(scope, set()).add(type_of(label))
         for scope, relations in sorted(by_scope.items()):
             rows.append({"tick": fold["tick"], "kind": fold["kind"], "scope": scope, "pairs": pairs_by_scope[scope],
-                         "relation": next(r for r in RELATIONS if r in relations)})
+                         "relation": next(r for r in RELATIONS if r in relations),
+                         "types": sorted(types_by_scope[scope])})
     return rows, missing
 
 
@@ -347,11 +360,14 @@ def summarise_frames(groups: Sequence[Mapping[str, Any]], floor_pieces_per_frame
     sizes = [{"scope": g["scope"], "size": str(len(g["pieces"])) if len(g["pieces"]) < 4 else "4+"} for g in groups]
     keeper = [{"scope": g["scope"], "relation": g["relation"], "same": g["keeper"] == g["largest"]} for g in groups]
     with_floor = [int(n) for n in floor_pieces_per_frame if n > 0]
+    typed = [{**g, "type": type_of(str(g["label"]))} for g in groups]
     return {
         "fragments": dict(sorted(fragments.items())),
         "groups": len(groups), "groups_by_scope_relation": count_by(groups, "scope", "relation"),
         "groups_by_scope_size": count_by(sizes, "scope", "size"),
         "pieces_in_groups_by_scope": {s: sum(len(g["pieces"]) for g in groups if g["scope"] == s) for s in SCOPES},
+        "groups_by_scope_type_relation": count_by(typed, "scope", "type", "relation"),
+        "pieces_in_groups_by_scope_type": count_by([g for g in typed for _ in g["pieces"]], "scope", "type"),
         "pairs_by_scope_relation": count_by(pairs, "scope", "relation"),
         "nested_pairs_by_scope_size_ratio": count_by(nested, "scope", "bin"),
         "keeper_is_largest_by_scope_relation": count_by(keeper, "scope", "relation", "same"),
@@ -369,6 +385,7 @@ def summarise_run(run: Mapping[str, Any]) -> dict[str, Any]:
     one = [o for o in outcomes if o["group_outcome"] == "one_to_carrier"]
     several = [o for o in outcomes if o["group_outcome"] == "several_to_carriers"]
     floor = list(run["floor"].values())
+    typed_folds = [{**row, "type": name} for row in run["folds"] for name in row["types"]]
     return {
         "piece_outcomes": count_by(pieces, "scope", "relation", "outcome"),
         "group_outcomes": count_by(outcomes, "scope", "relation", "group_outcome"),
@@ -376,6 +393,8 @@ def summarise_run(run: Mapping[str, Any]) -> dict[str, Any]:
         "winner_is_largest": count_by(one, "scope", "relation", "winner_is_largest"),
         "several_keeper_among_winners": count_by(several, "scope", "relation", "keeper_among_winners"),
         "folds": count_by(run["folds"], "kind", "scope", "relation"),
+        "group_outcomes_by_scope_type": count_by(outcomes, "scope", "type", "group_outcome"),
+        "folds_by_kind_scope_type": count_by(typed_folds, "kind", "scope", "type"),
         "floor_end": {"rooms": len(floor), "holders": sum(r["holders"] for r in floor),
                       "carriers": sum(r["carriers"] for r in floor),
                       "rooms_with_several_holders": sum(1 for r in floor if r["holders"] >= 2),
@@ -402,5 +421,5 @@ __all__ = [
     "FOLD_KINDS", "GROUP_OUTCOMES", "NESTED_MIN_CONTAINMENT", "OUTCOMES", "P2PiecesError", "PieceLedger", "RELATIONS",
     "SCHEMA_VERSION", "SCOPES", "add_counts", "classify_folds", "count_by", "floor_bin", "floor_holdings",
     "frame_groups", "group_outcome", "pair_relation", "pair_table", "ratio_bin", "replay_run", "run_checks_passed",
-    "scope_of", "summarise_frames", "summarise_run",
+    "scope_of", "summarise_frames", "summarise_run", "type_of",
 ]

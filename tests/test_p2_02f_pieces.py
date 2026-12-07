@@ -91,8 +91,8 @@ class Groups(unittest.TestCase):
 
     def test_groups_of_one_frame(self) -> None:
         groups = self.frame()
-        self.assertEqual([(g["label"], g["scope"], g["relation"]) for g in groups],
-                         [(CABINET, "object", "nested"), (FLOOR, "floor", "touching")])
+        self.assertEqual([(g["label"], g["scope"], g["type"], g["relation"]) for g in groups],
+                         [(CABINET, "object", "Dresser", "nested"), (FLOOR, "floor", "room", "touching")])
         cabinet = groups[0]
         self.assertEqual((cabinet["keeper"], cabinet["largest"]), ("fragment:0001", "fragment:0000"))
         self.assertEqual(groups[1]["keeper"], "fragment:0002")  # equal pixels: the X1 order falls back to the ID
@@ -112,6 +112,8 @@ class Groups(unittest.TestCase):
     def test_scopes_and_bins(self) -> None:
         self.assertEqual([pieces.scope_of(k) for k in (MUG, FLOOR, WALL, "Egg|3|2|EggCracked_0")],
                          ["object", "floor", "structural", "structural"])
+        self.assertEqual([pieces.type_of(k) for k in (MUG, FLOOR, "Dresser|4|1___2", "Mug|surface|2|4")],
+                         ["Mug", "room", "Dresser", "Mug"])
         self.assertEqual([pieces.floor_bin(n) for n in (1, 2, 3, 4, 5, 6, 40)], ["1", "2", "3", "4-5", "4-5", "6+", "6+"])
         self.assertEqual([pieces.ratio_bin(r) for r in (0.01, 0.05, 0.19, 0.2, 0.7)],
                          ["<0.05", "0.05-0.2", "0.05-0.2", "0.2-0.5", ">=0.5"])
@@ -198,8 +200,9 @@ class Runs(unittest.TestCase):
         self.assertEqual([o["group_outcome"] for o in run["outcomes"]], ["no_carrier", "no_carrier", "one_to_carrier"])
         self.assertEqual(run["outcomes"][2]["outcomes"], {"m0": "birth", "m1": "carrier"})
         self.assertEqual((run["outcomes"][2]["winner_is_keeper"], run["outcomes"][2]["winner_is_largest"]), (False, True))
-        self.assertEqual([(f["kind"], f["scope"], f["relation"], f["pairs"]) for f in run["folds"]],
-                         [("dedup", "object", "nested", 1), ("dedup", "floor", "touching", 1)])
+        self.assertEqual([(f["kind"], f["scope"], f["relation"], f["pairs"], f["types"]) for f in run["folds"]],
+                         [("dedup", "object", "nested", 1, ["Mug"]), ("dedup", "floor", "touching", 1, ["room"])])
+        self.assertEqual([o["type"] for o in run["outcomes"]], ["Mug", "room", "Mug"])
         self.assertEqual(run["floor"], {FLOOR: {"evidence": 2, "holders": 1, "carriers": 1, "largest_holder": 2,
                                                 "largest_holder_share": 1.0}})
         checks = run["checks"]
@@ -233,11 +236,17 @@ class Runs(unittest.TestCase):
                                                      "object:nested:no_carrier": 1})
         self.assertEqual(summary["winner_is_keeper"], {"object:apart:False": 1})
         self.assertEqual(summary["folds"], {"dedup:floor:touching": 1, "dedup:object:nested": 1})
+        self.assertEqual(summary["folds_by_kind_scope_type"], {"dedup:floor:room": 1, "dedup:object:Mug": 1})
+        self.assertEqual(summary["group_outcomes_by_scope_type"],
+                         {"floor:room:no_carrier": 1, "object:Mug:no_carrier": 1, "object:Mug:one_to_carrier": 1})
         self.assertEqual(summary["floor_end"]["rooms_with_several_holders"], 0)
         frames = pieces.summarise_frames(self.groups, [2, 0], {"fragments": 6})
         self.assertEqual(frames["groups_by_scope_relation"], {"floor:touching": 1, "object:apart": 1, "object:nested": 1})
         self.assertEqual(frames["floor"]["pieces_per_floor_frame"], {"2": 1})
         self.assertEqual(frames["nested_pairs_by_scope_size_ratio"], {"object:0.05-0.2": 1})
+        self.assertEqual(frames["groups_by_scope_type_relation"],
+                         {"floor:room:touching": 1, "object:Mug:apart": 1, "object:Mug:nested": 1})
+        self.assertEqual(frames["pieces_in_groups_by_scope_type"], {"floor:room": 2, "object:Mug": 4})
         total = pieces.add_counts({}, summary)
         total = pieces.add_counts(total, summary)
         self.assertEqual(total["folds"]["dedup:object:nested"], 2)
