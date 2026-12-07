@@ -10,6 +10,11 @@
 
 ## 当前看板
 
+**2026-12-07: P2-03a-P pilot undecided (LOG-324)** — on P2-dev 41 to 60 (seed 7, mechanism checks passed) MS
+raises expanded-scope node F1 by +0.046 (lower bound +0.029) but lowers frozen-scope node F1 by −0.024 (upper bound
+−0.010), with node precision −0.065 and IDF1 −0.040 (upper bound −0.022); HC at episode end +0.25. The user rules
+whether the full P2-03a runs.
+
 **2026-12-07: P2-02h carries the crop descriptor (LOG-323)** — on P2-dev (91 events, 39 houses) the best single
 crop-descriptor view within 10 frames (CP-R1) reaches 0.6 against the pre-move mean in 62 events against the frozen
 rule's 42 (gain +0.22, lower bound +0.14), with cross-type false acceptance in 17 events against 28; CP-R0 and CP-R2
@@ -6589,3 +6594,65 @@ frozen τ* was set; validation was not read. Nothing under T1 `test/*` or T2 `s3
 
 **Status.** Implemented and run once as registered. The carried cells and their τ* go to the history-continuity
 design ruling (item 7). The GPU was released at 23:54 CST for P2-03a-2.
+
+### LOG-324: P2-03a-P pilot on AutoDL; decision undecided, MS loses identity precision on the frozen scope (2026-12-07)
+
+**Run.** P2-03a-P (DECISIONS: P2-03a-P items 1 to 10 and the code review of 2026-12-07; code merged at `49f522a`,
+review recorded at `e6a1bea`) on the P2-02 host (16 vCPU by cgroup, 62 GiB), from a detached worktree
+`/root/Rb-ERI-p203p` at `e6a1bea` (clean), frozen worktree at `dea8c20`. Cache 01:04 to 03:40 CST (12 workers);
+train 03:43 to 08:06 (setup, r0 100 jobs, t0, r1 100 jobs, t1; 13 derived workers for passes, one single-thread
+process per training); audit 08:09 to 09:22 (120 jobs, 13 workers); report 09:27. About 8.3 hours of host time
+against the estimate of 15 (item 8). 0 failed jobs in any stage. Export `results/p2_03a_pilot_e6a1bea.json` (sha256
+`944e942262ba…`).
+
+**Mechanism checks (item 7), all passed.** Cache M1 and M3 on 70 of 70 episodes (81,022 frames identical and pure;
+186,925 small fragments); trial M2 and M4 passed; both trainings succeeded with heads present; the round-0 and
+round-1 pass roots of both arms hold exactly the 50 training and selection episodes; scope consistency identical in
+60 of 60 arm-episode pairs (equal final memory and trajectory digests across the two scopes).
+
+**Registered rule (points; item 6).** Node F1, MS-P − F-P, 20 evaluation houses (P2-dev 41 to 60), house bootstrap
+10,000 draws, seed 20261205, one-sided 95 % bounds.
+
+| Reading | MS-P | F-P | Released (reference) | MS-P − F-P (bounds) |
+|---|---|---|---|---|
+| Node F1, expanded scope (ΔA1) | 0.821 | 0.775 | 0.783 | **+0.046** (+0.029, +0.061) |
+| Node F1, frozen scope (ΔA2) | 0.809 | 0.833 | 0.842 | **−0.024** (−0.040, −0.010) |
+| Node precision, frozen | 0.765 | 0.831 | 0.842 | −0.065 (−0.087, −0.046) |
+| Node recall, frozen | 0.860 | 0.836 | 0.844 | +0.024 (+0.008, +0.038) |
+| Node precision, expanded | 0.786 | 0.831 | 0.842 | −0.045 (−0.067, −0.025) |
+| Node recall, expanded | 0.861 | 0.727 | 0.734 | +0.134 (+0.117, +0.150) |
+| IDF1, frozen | 0.825 | 0.864 | 0.871 | −0.040 (−0.059, −0.022) |
+| B³ precision, frozen | 0.800 | 0.841 | 0.847 | −0.041 (−0.066, −0.018) |
+| B³ recall, frozen | 0.889 | 0.918 | 0.923 | −0.029 (−0.043, −0.015) |
+| HC@10 | 0.328 | 0.178 | 0.328 | +0.150 (−0.050, +0.344) |
+| HC at episode end | 0.428 | 0.178 | 0.328 | +0.250 (+0.017, +0.472) |
+| False retraction rate | 0.134 | 0.205 | 0.224 | −0.070 (−0.127, −0.013) |
+| Missing residual rate | 0.156 | 0.087 | 0.100 | +0.069 (−0.013, +0.143) |
+| Retrieval success | 0.394 | 0.344 | 0.361 | +0.050 (−0.111, +0.217) |
+
+ΔA1 = +0.046 > 0 and ΔA2 = −0.024 lies in [−0.03, −0.01): **decision undecided**; the user rules (item 6).
+
+- The upper bound of ΔA2 (−0.0104) is below the go margin of −0.01; the whole interval lies in or below the band.
+- The loss on the frozen scope is a loss of precision (−0.065) with a smaller gain in recall (+0.024). Part of it
+  is by construction: entities of objects that never reach 196 px are unmatched on the frozen scope.
+- IDF1 and B³ precision and recall do not depend on the scope (F-P equal on both, MS-P within 0.001) and fall by
+  0.029 to 0.041 with upper bounds below 0: the small fragments also cost identity purity of the existing records,
+  not only unmatched new nodes.
+- Small-only entities: 26.2 per house under MS-P (524 in 20 houses; 145 active and 379 dormant at episode end), none
+  under F-P and released. Whether they are matched is not in the frozen outputs (code review choice 1).
+- F-P against released: node F1 −0.009 (−0.015, −0.004) on the frozen scope; training on 50 houses instead of 240
+  costs about 0.01.
+- History continuity and false retraction move in MS-P's favour, but HC@10 rests on few events per house and its
+  interval contains 0; HC at episode end has a lower bound of +0.017.
+
+**Reading limits.** One seed (7); training variation is not measured (82-1), and the band exists for that reason
+(item 6). P2-dev train-split houses only; validation and SAM 2.1 were not read; MS-F was not run (item 10). Fifteen
+readings are reported without a multiplicity correction; only ΔA1 and ΔA2 enter the rule. Nothing under T1 `test/*`
+or T2 `s3-05-run/*` was read.
+
+**Events, all kept.** No failure. The full P2-03a-2 cache plan receipts stopped on 2026-12-07 stay as recorded.
+Outputs under `/root/autodl-tmp/p2_runs/p2-03a-pilot/` (logs, runs, jobs, steps); the pilot cache sits in the P2-03a
+work and cache roots (code review choice 4).
+
+**Status.** Implemented and run once as registered; mechanism checks passed; decision undecided. Whether P2-03a-2
+runs waits for the user's ruling (PLAN P2-S2).
