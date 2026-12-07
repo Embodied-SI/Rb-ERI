@@ -26,8 +26,8 @@ P2-S3 (after the freeze record ``configs/p2/p2_03b_freeze.json``, status approve
                                  recall_miss and amortization, r1 - r0 on the selection houses -> --export
 
 The memory is the frozen one (configuration 8, tau_r 0.8; SAM 2.1 configuration 2, tau_r 0.25).  The MS memory of
-item 3 is planned: it is wired after the P2-03a report and the freeze record name it; until then ``--memory ms`` is
-refused.  Readers refuse any path containing ``/test/`` or ``s3-05-run``.
+item 3 is never wired: the user's P2-03a-P pilot ruling of 2026-12-07 stops the full P2-03a and skips P2-03b-2M, so a
+freeze record naming any other memory is refused.  Readers refuse any path containing ``/test/`` or ``s3-05-run``.
 
 Workers: min(vCPU - 2, floor((cgroup memory.max - 8 GiB) / per worker)), per worker = max(2.5 GiB, the trial's peak)
 (the P2-02 rule); one thread per process; jobs start largest episode first.  A job whose receipt says succeeded with
@@ -105,7 +105,7 @@ def load_freeze() -> dict[str, Any]:
         if missing:
             raise common.EntryRefusal(f"the freeze record lacks {missing} for {front}")
         if entry["memory"] != "frozen":
-            raise common.EntryRefusal(f"memory {entry['memory']} for {front}: only the frozen memory is wired (MS is planned)")
+            raise common.EntryRefusal(f"memory {entry['memory']} for {front}: only the frozen memory is wired (MS is not wired, P2-03a-P pilot ruling)")
     return freeze
 
 

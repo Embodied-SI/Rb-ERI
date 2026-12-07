@@ -16,9 +16,9 @@
     }
   },
   "memory": {
-    "rule": "instance: MS if P2-03a passes, else frozen (D-225-P3); SAM 2.1: always the frozen memory of configuration 2 (item 3)",
-    "kinds": ["frozen", "MS"],
-    "ms_needs": "the P2-03a report export with passed true, the MS caches and the P2-03a MS round-1 heads of the seed"
+    "rule": "the frozen 196 px memory on both front ends (instance configuration 8, SAM 2.1 configuration 2): the user's P2-03a-P pilot ruling of 2026-12-07 stops the full P2-03a and skips P2-03b-2M (item 3 had MS on the instance front end if P2-03a passed)",
+    "kinds": ["frozen"],
+    "ms": "never wired; a freeze record naming another memory is refused"
   },
   "candidates": {
     "schema_version": "p2-03b-candidates-v1",
@@ -114,7 +114,7 @@
       "raw_width": 768,
       "projected_width": 128
     },
-    "rule": "one crop pass (P2-01 item 4) for every fragment of at least 196 px whose crop window is smaller than the frame; C = F for full-frame windows, fragments below 196 px and crops the pooling floor refused; under the MS memory small fragments keep their MS-cache C; C·P through the front end's frozen ReID head",
+    "rule": "one crop pass (P2-01 item 4) for every fragment of at least 196 px whose crop window is smaller than the frame; C = F for full-frame windows, fragments below 196 px and crops the pooling floor refused; small_ms (MS-cache C of small fragments) never occurs, the MS memory not being wired; C·P through the front end's frozen ReID head",
     "episodes": "results/vsmt_lean_s3_03_inputs_10f7013.json",
     "splits": {
       "train": "episodes.<front end>.train of the episodes file (instance 252, SAM 2.1 249); training and selection houses",

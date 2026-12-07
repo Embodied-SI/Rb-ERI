@@ -14,8 +14,9 @@ small_ms   below 196 px, MS memory, the MS cache carries its C  the MS-cache C
 refused    a crop whose pooling floor refused the crop        the cached F (fallback)
 ========== ================================================= =========================
 
-C·P is raw C through the front end's frozen ReID head (unit 128-d).  Under the MS memory the small fragments keep their
-MS-cache C (status ``small_ms``).
+C·P is raw C through the front end's frozen ReID head (unit 128-d).  Under the MS memory the small fragments would keep
+their MS-cache C (status ``small_ms``); the MS memory is never wired (P2-03a-P pilot ruling of 2026-12-07), so the stage
+passes no ``small_c`` and ``small_ms`` does not occur.  The status stays in ``STATUSES`` for the side-file schema.
 
 The side file of one episode (``side.npz``)::
 
@@ -110,7 +111,7 @@ def side_rows(views: Sequence[Mapping[str, Any]], raw_f: Mapping[str, Any], raw_
     """Keys, final statuses, raw C and C·P of an episode's views (view order).
 
     ``raw_f`` holds every view's cached descriptor; ``raw_c`` every crop view's pooled crop (None or NaN where the
-    floor refused it); ``small_c`` (MS memory only) the MS-cache C of small fragments.
+    floor refused it); ``small_c`` (MS memory only, never passed by the stage) the MS-cache C of small fragments.
     """
 
     keys, statuses, rows = [], [], []
