@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-08: P2-04-0 done (LOG-333)** — on SAM 2.1 P2-dev, compose minus fold is −0.032 IDF1 and −0.011 node F1, so Stage B is not proposed; H-C proceeds only through node F1 (compose − frozen +0.034, lower bound +0.021). `part_of` passes the edge bound on both front ends. `on` has no scorable truth: 2,487 of 2,656 parents lie outside the object table.
+
 **2026-12-08: B1 revision round merged, not run** — by the ruling of 2026-12-07 (D1 to D5) one registered B1 execution revision (P2-03b-P amendment R1: gate variant `archived`, E1 + E4b; `revivable` reported) runs on P2-dev on both front ends with the C-B1 lines unchanged; code reviewed and merged at `f71d5a0`, primary-front-end rule fixed before any revised reading; no job has run.
 
 **2026-12-07: C-B1 fails on SAM 2.1 too (LOG-332)** — T-B1 gains +0.020 IDF1 over frozen on P2-dev (lower bound +0.014) against the registered +0.088; D-B1 on SAM 2.1 shows the instance pattern (revived closed records 1b and shared-key exclusions 1a dominate; MERGE offered on 580 of 151,218 needed record-ticks). B1 is a negative result on both front ends; drop or registered revision is the user's choice.
@@ -7032,3 +7034,55 @@ not show that a revision would reach OG. Classes are not summed with any IDF1 fi
 revision is the user's; the option analysis is in progress in a separate session.
 
 **Status.** Run as registered. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-333: P2-04-0 on P2-dev: composition adds nothing over fold; `on` has no scorable truth (2026-12-08)
+
+**Run.** Ruling K1 (frozen P2-dev memory), westc, code `39fadbd` (clean), frozen `dea8c20`. Trial on
+train-09801 (4 jobs, 2026-12-07 21:10 CST), then 230 jobs on 20 workers (per-worker 2.5 GiB from the trial),
+complete 2026-12-08 01:33 CST: 234 of 234 jobs done, mechanism checks passed (ledger equal to the final memory in
+234 jobs, ahead labels 0 of 25,244 differing, object-view scorer 0 of 76 frames differing, base digests 60 of 60
+identical). Export `results/p2_04_inventory_39fadbd.json`, sha256
+`adf68a0e9c88addd666236740442ab7194cf24977a94b464d7998658c469c2df` (copied from westc).
+
+**Check 3, composition on SAM 2.1 (the decision reading; 58 houses, 10,000 draws, seed 20261205; point, one-sided 95 %
+lower bound).**
+
+| Difference | IDF1 | node F1 |
+|---|---|---|
+| compose − frozen | +0.003 (−0.017) | +0.034 (+0.021) |
+| fold − frozen | +0.035 (+0.020) | +0.045 (+0.036) |
+| compose − fold | −0.032 (−0.047) | −0.011 (−0.020) |
+
+- H-C proceeds (rule: compose − frozen ≥ +0.05 IDF1 or ≥ +0.02 node F1, lower bound > 0): met through node F1
+  (+0.034, lower bound +0.021); IDF1 is not met.
+- Stage B is not proposed (rule: compose − fold ≥ +0.01 node F1, lower bound > 0): compose is below fold on both
+  metrics. By P2-04-P Section 7 item 3, P2-03b's MERGE already covers R3-a on this truth.
+
+**Check 3, edges (O-E minus the strongest derived arm, mean per-house edge F1; line +0.10, lower bound > 0).**
+
+| Front end, type | Houses | O-E − derived | Lower bound | Passed |
+|---|---|---|---|---|
+| instance `part_of` | 54 | +0.635 | +0.593 | yes |
+| SAM 2.1 `part_of` | 52 | +0.111 | +0.087 | yes |
+| instance `on` | 0 | undefined | | no (no house with every arm defined) |
+| SAM 2.1 `on` | 0 | undefined | | no |
+
+**Checks 1 and 2.**
+- Truth build: rebuilt identically in 234 of 234 jobs; `on` destinations consistent in 145 of 145 judged
+  placements. The `part_of` base check failed: 0 of 1,028 parts have their base in the object table, and all 1,028
+  bases are evidence keys.
+- `on` has truth in name only: of 2,656 objects, 2,487 have a parent outside the object table, so 8 edges are
+  scored and none becomes observable. Budgets: `on` 0 edges and 0 changes (below), `part_of` 1,009 observable edges
+  in 54 houses and pieces 2,345 in 58 houses (met).
+
+**Reading (hypotheses, one seed on P2-dev, oracle bounds with private labels).** On the frozen SAM 2.1 memory, folding
+same-instance pieces gains more than keeping them as parts of a composite. The composition track has no room above
+fold, which the protocol anticipated (Section 1 item 7). The `part_of` bound is large on instance and only just
+above the line on SAM 2.1. The `on` relation cannot be read on this data, because almost every parent lies outside
+the object table. Whether that is a property of ProcTHOR receptacles (structural parents outside scope) or a defect of
+the truth build has not been checked. The same question applies to the `part_of` base check.
+
+**Outcome.** Check 3: H-C proceeds by its node F1 rule, Stage B is not proposed, and `on` is not readable.
+P2-04-1 and any change to the paper's line wait for the user's ruling.
+
+**Status.** Run as registered (K1). Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
