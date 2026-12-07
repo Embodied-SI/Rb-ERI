@@ -3,6 +3,11 @@
 Status: proposal. Nothing here is approved, implemented or run. It is an input to the ruling that follows D-B1
 (DECISIONS, "Ruling on 2026-12-07: C-B1 fails on instance", item 5). It changes no protocol, threshold or result.
 
+Sections 5 and 6 are provisional (the user's instruction of 2026-12-07, relayed by the session that drives the
+P2-S2 chain): the B1 revision is decided together with the SAM 2.1 reading. The recommendation and the approval
+sentence are final only after the SAM 2.1 C-B1 gate (T-B1 − frozen on P2-dev against +0.088) and the SAM 2.1 D-B1
+class reading have been added to Sections 1 and 4. Sections 1 to 4 were written before either reading was seen.
+
 Read for this analysis: `AGENTS.md`; `docs/PLAN.md` Section 10; `docs/DECISIONS.md` D-021, D-225, P2-03b-P and the
 rulings of 2026-12-07; `EXECUTE.md` LOG-330 and LOG-331; `results/p2_03b_d_b1_instance_55ba8ec.json`; the code of
 `src/identity_revision/p2_03b_{candidates,arms,d_b1}.py`, `p2_02_{oracle,errors}.py` and
