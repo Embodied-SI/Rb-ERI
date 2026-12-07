@@ -4453,3 +4453,26 @@ opened once after P2-03a and P2-03b are frozen.
   `ops/p2/p2_03p_breakdown_job.py`, `tests/test_p2_03p_breakdown.py`), reviewed by the user before any run (D-059).
   40 replays of about 2 to 3 CPU-minutes each on the pilot host (westb), after its P2-03b side-file run; the export
   `results/p2_03p_breakdown_<commit>.json`.
+
+### Review on 2026-12-07: P2-02f code interpretations (approved by the user)
+
+- **Scope.** P2-02f (PLAN Section 10.0, P2-S1 table; approved 2026-12-06, paused 2026-12-07) resumed at the user's
+  request (「新开一个对话去看一下P202f」). Branch `claude/focused-haslett-5e28df`: the original commits `990d7e6`
+  (pieces core) and `a5be8a8` (job and entry), a merge of main `9396f04` (`8823f9a`), and `e7d04cd`, which makes the
+  mask relations call `p2_03b_candidates.pair_relation` instead of a verbatim second copy (no behaviour change). The
+  implementer listed 13 readings the PLAN row leaves open.
+- **Ruling.** The user, 2026-12-07: 「照建议批准」.
+  1. Item 1 (data): P2-02f reads the validation SAM 2.1 seed-7 jobs of P2-02, as approved on 2026-12-06. P2-04 takes
+     no threshold or rule from P2-02f, and its evaluation does not rest on validation alone.
+  2. Item 13 (object types): a reported column is added that counts same-frame groups and folds by object type (the
+     label prefix before the first `|`), in its own commit.
+  3. Items 2 to 12 stand as implemented: labels by the P2-02 dominance key (fragments without a majority instance get
+     none, so part and whole are undercounted, and the labelled share is reported); the X1 keeper ranked over the
+     whole group (an approximation, stated in the report); the closest pair relation per group; winners judged only
+     for groups with a carrier before the tick; carriers by strict majority; folds split into deduplication and oracle
+     MERGE, with the object-scope fold count checked against the P2-02 `part_whole_double_folds`; the scope
+     `structural` also holding keys spawned after the reload (stated, no schema change); floor bins and per-room
+     holders; nested size-ratio bins; `fragments_without_label` reported, not a failed check; no trial subcommand
+     (the largest episode `train-00269` first to read the peak memory).
+- **Effects.** Descriptive, outside the chain; no P2-03b item changes. Runs on westb, where the P2-02 validation SAM 2.1
+  cache and raw data are, after the P2-03b side files; estimated 1 to 6 CPU-hours, not measured.
