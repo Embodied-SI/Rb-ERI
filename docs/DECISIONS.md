@@ -5056,3 +5056,45 @@ review (D-059) and every run still need their own go.
   - **Code review.** The user answered 「评审通过」 (2026-12-07) in that session after R1 to R6 were recorded, to the
     question whether the P2-04-0 code review passes. The branch is not merged into `main`; `p2_04.py run` still
     refuses until the P2-S2 freeze record `configs/p2/p2_03b_freeze.json` is approved, and every run needs its own go.
+
+### Ruling on 2026-12-07: co-visible duplicate records, counted on P2-dev before P2-03b is changed (approved by the user)
+
+- **Trigger.** P2-02f (LOG-326, validation, SAM 2.1, seed 7): in 63 % of the object groups with a carrier, the frozen
+  run binds two or more same-frame pieces of one instance to different records that already carry it (OG 68 %,
+  O 42 %). The P2-03b `merge` candidate requires an OG symptom (`p2_02_oracle.merge_symptoms`): `never_together`
+  (no shared frame, centroids within 1.0 m) or `reborn`. Records that receive pieces of one object in the same frame
+  share that frame, so unless one is dormant or retracted they are never a P2-03b `merge` candidate. This is a limit
+  of scope set for the instance front end (labels disjoint per pixel), not a code fault.
+- **Options presented.** (a) P2-03b unchanged; the limit recorded, the problem moved to P2-04 (records holding
+  several same-frame pieces, GROUP). (b) A new `merge` symptom for co-visible pieces, with a protocol amendment, a new
+  review and a new freeze. (c) A P2-02f-style count on P2-dev first, then (a) or (b). Recommended: (a), because a
+  MERGE alone is undone at the next frame while the front end keeps giving two masks (O merged 13,103 times and
+  still leaves 42 %).
+- **Ruling.** The user, 2026-12-07: (c) 「先在 P2-dev 上补跑一遍 02f 式的计数……确认现象在开发集上也成立后再决定选 (a) 还是
+  (b)」; and 「先停等裁决」: the westc chain runs the SAM 2.1 P2-02i observe jobs and their report, then stops before
+  `ceilings --part hc` (which holds the SAM 2.1 ceilings) until the (a)/(b) ruling. The script was replaced by
+  `westc_rest_hold.sh`; instance work and the westb side files continue.
+- **Code and readings (approved 2026-12-07, 「按推荐批准」, code review passed).** Branch `claude/p2-02f-dev`
+  (`3bd4dad`, `d3af709`, `0a7154a`), merged into `main`. `ops/p2/p2_02f.py dev-run` and `dev-report` read the history
+  logs of the P2-03b `p2-02i --front-end sam2` observe jobs on the 58 usable P2-dev episodes, frozen variant only (no O
+  or OG on P2-dev); readers refuse validation, `test/*` and `s3-05-run`. New module `p2_02f_covisible.py`: a
+  co-visible duplicate pair is two records that each bind a piece of one label in one frame. Readings, as
+  recommended:
+  1. Main population `carrier` (both records carried the label before that frame; the 63 % population); `any`
+     (any fragment atom, BIRTH included) reported beside it.
+  2. All scopes, object first; floor and structural listed apart.
+  3. Descriptor-mean cosine read at the first repair tick after the first co-visible frame (after deduplication),
+     the memory a P2-03b `merge` candidate would read.
+  4. `reborn` judged at every repair tick with the rule of `merge_symptoms` (cosine at least 0.6); the state
+     condition without cosine reported beside it.
+  5. `never_together` is not read: after the first co-visible frame it cannot fire.
+  6. House rule, fixed before the run: option (b) is worth designing if `carrier` object pairs that are alive at the
+     end of the run with a cosine of at least 0.6 at their first repair tick occur in more than half of the P2-dev
+     houses read. The rule decides only whether the phenomenon holds on P2-dev; the (a)/(b) choice stays with the
+     user after the reading.
+  Checks kept: label recomputation from the private frames, reproduction of the observe job's analysis, fold pairs in
+  the frame pair table, object folds equal to P2-02's count; added: every logged deduplication cosine reproduced from
+  the replayed descriptor means (1e-6), atom and state validity. Dropped (single variant): agreement across variants.
+  Estimate, not measured: 2 to 3 CPU-hours, peak about 0.7 to 1.0 GiB per job.
+- **Effects.** Descriptive, on P2-dev only. No P2-03b code, threshold or job changes until the (a)/(b) ruling; the
+  SAM 2.1 ceilings wait.
