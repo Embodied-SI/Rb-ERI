@@ -1,0 +1,32 @@
+{
+  "schema_version": "p2-03b-gate-sam2-v1",
+  "decision": "DECISIONS, 'Ruling on 2026-12-07: the SAM 2.1 C-B1 gate, fixed before the SAM 2.1 ceiling is read' (the user: 「Yes, fix +0.088 first」)",
+  "status": "planned: code on branch p2/c-b1-sam2-gate, reviewed by the user before any run (D-059)",
+  "front_end": "sam2",
+  "set": "p2_dev",
+  "seed": 7,
+  "episodes": 58,
+  "gate": {
+    "name": "C-B1 SAM 2.1",
+    "metric": "idf1",
+    "arm": "T_B1",
+    "control": "frozen",
+    "minimum_gain": 0.088,
+    "minimum_gain_basis": "half of the validation SAM 2.1 OG bound of LOG-320 (+0.176), the formula of the instance gate (P2-03b-P item 11)",
+    "lower_bound_above": 0.0,
+    "bootstrap": {"iterations": 10000, "seed": 20261205, "confidence_one_sided": 0.95}
+  },
+  "beside": "the other p2_03b_report.sam2_column differences of T_B1 minus frozen (node F1 first), without a gate",
+  "t_b1": {
+    "jobs": "<out>/jobs/ceilings/sam2/p2_dev/<episode>/s7/T_B1-<initialisation>",
+    "initialisation": "b",
+    "initialisation_source": "steps/checks_b1.json initialisation.chosen; the reader refuses if it is not this value"
+  },
+  "frozen": {
+    "jobs": "<out>/jobs/p2_02i/sam2/p2_dev/<episode>/s7/observe",
+    "rule": "P2-dev has no P2-02 SAM 2.1 job; the SAM 2.1 P2-02i observe jobs (seed 7, frozen memory, HC observe-only, a837cd7) are the frozen rows. Each must be done, arm observe with no candidate type, and record no executed edit: observer journal splits = merges = 0, repairs_changing_memory = 0, summary executed empty, analysis oracle splits = merge_events = 0"
+  },
+  "step": "steps/checks_b1_sam2.json",
+  "export": "results/p2_03b_checks_b1_sam2_<commit7>.json (the step file, copied unchanged)",
+  "exit": {"passed": 0, "failed": 3, "refused": 2}
+}
