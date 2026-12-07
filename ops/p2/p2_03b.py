@@ -534,6 +534,14 @@ def cmd_train(args: argparse.Namespace) -> int:
             train, select = heads.split_groups(r0 + r1, train_houses=houses["training"], select_houses=houses["selection"])
             tasks += [{"head_set": s, "seed": seed, "train": train, "select": select,
                        "path": str(heads_path(args, front, "t1", s, seed))} for seed in SEEDS[front]]
+    # review of 2026-12-07, item 16: a head with no selection rows stops for a ruling (no --accept-checks bypass)
+    receipt["selection_rows"] = {f"{t['head_set']}:{t['seed']}": heads.selection_rows(t["select"], t["head_set"]) for t in tasks}
+    empty = sorted(f"{key}:{head}" for key, rows in receipt["selection_rows"].items() for head, n in rows.items() if n == 0)
+    if empty:
+        receipt["no_selection_rows"] = empty
+        common.write_json(step_path(Path(args.out), f"checks_train_{args.round}_{front}"), receipt)
+        say(f"no selection rows for {', '.join(empty)}: a ruling is needed (no checkpoint is selected on the training loss)")
+        return 3
     context_mp = get_context("fork" if hasattr(os, "fork") else "spawn")
     workers = max(1, min(len(tasks), common.cpu_workers(common.resources())))
     with context_mp.Pool(workers) as pool:

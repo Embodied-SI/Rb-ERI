@@ -15,7 +15,10 @@ Recipe (ruling 99-1, adapted; item 9):
   gradient norm clipped to 1.0 before each step, one torch thread;
 - one batch per (episode, tick) group, group order shuffled per epoch by a seeded generator;
 - the weights of the epoch with the lowest held-out loss on the selection houses are kept (ties to the earlier
-  epoch; every epoch runs).  Per-epoch train and selection losses are kept in the payload.
+  epoch; every epoch runs).  Per-epoch train and selection losses are kept in the payload.  A head with no selection
+  rows is refused (``no_selection_rows``): the stage stops for a ruling instead of selecting on the training loss
+  (review of 2026-12-07, item 16).  Only the imitation check, which reads its fit on the training houses, keeps the
+  epoch of the lowest training loss when the selection houses have no row of the head.
 
 Decision (item 7): sigmoid(logit) >= 0.5 (``p2_03b_arms.ACCEPT_PROBABILITY``); the scorer returns the probabilities.
 
@@ -77,13 +80,18 @@ def _require(condition: bool, code: str) -> None:
         raise P2HeadsError(code)
 
 
+SELECTION_RULE = ("the epoch of the lowest selection-house loss (ties to the earlier epoch); a head with no selection "
+                  "rows stops the train step with exit 3 for a ruling, never selecting on the training loss (review "
+                  "of 2026-12-07, item 16)")
+
+
 def recipe() -> dict[str, Any]:
     """The registered recipe, as ``configs/p2/p2_03b_protocol.json`` states it under ``heads``."""
 
     return {"schema_version": SCHEMA_VERSION, "heads": list(HEADS), "hidden": HIDDEN, "epochs": EPOCHS,
             "learning_rate": LEARNING_RATE, "learning_rate_min": LEARNING_RATE_MIN, "weight_decay": WEIGHT_DECAY,
             "gradient_clip": GRADIENT_CLIP, "threads": THREADS, "std_floor": STD_FLOOR, "seeds": list(SEEDS),
-            "accept_probability": arms.ACCEPT_PROBABILITY,
+            "accept_probability": arms.ACCEPT_PROBABILITY, "selection": SELECTION_RULE,
             "coverage": {"positives_per_head": COVERAGE_POSITIVES_PER_HEAD, "hc_positives": COVERAGE_HC_POSITIVES,
                          "training_houses": COVERAGE_TRAINING_HOUSES},
             "imitation": {"pass": IMITATION_PASS, "partial": IMITATION_PARTIAL, "one_class": IMITATION_ONE_CLASS}}
@@ -246,8 +254,11 @@ def _mean_loss(model: Any, x: Any, y: Any, pos_weight: Any) -> float:
 
 
 def train_head(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequence[Mapping[str, Any]], *,
-               head_set: str, head: str, seed: int, target: str = "label", epochs: int = EPOCHS) -> dict[str, Any]:
-    """Train one head on the training houses' groups, keep the epoch of the lowest selection loss; JSON payload."""
+               head_set: str, head: str, seed: int, target: str = "label", epochs: int = EPOCHS,
+               allow_no_selection: bool = False) -> dict[str, Any]:
+    """Train one head on the training houses' groups, keep the epoch of the lowest selection loss; JSON payload.
+
+    Refused without selection rows unless ``allow_no_selection`` (the imitation check only)."""
 
     import torch
 
@@ -256,6 +267,7 @@ def train_head(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequenc
     positives = int(train["y"].sum())
     negatives = int(train["y"].shape[0] - positives)
     _require(positives > 0 and negatives > 0, f"single_class:{head_set}:{head}:{target}")
+    _require(held["y"].shape[0] > 0 or allow_no_selection, f"no_selection_rows:{head_set}:{head}:{target}")
     statistics = encoding_statistics(train["x"], train["fields"])
     name = _seed_name(head_set, head, target)
     previous_threads = torch.get_num_threads()
@@ -304,6 +316,12 @@ def train_head(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequenc
             "pos_weight": negatives / positives, "epochs": history, "best_epoch": best[0],
             "selection": "select_loss" if held["y"].shape[0] else "train_loss_after (no selection rows)",
             "state": best_state}
+
+
+def selection_rows(select_groups: Sequence[Mapping[str, Any]], head_set: str) -> dict[str, int]:
+    """Rows of each head on the selection houses; a head with none stops the train step for a ruling."""
+
+    return {head: int(table(select_groups, head_set, head)["y"].shape[0]) for head in HEADS}
 
 
 def train_head_set(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequence[Mapping[str, Any]], *,
@@ -422,7 +440,7 @@ def imitation(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequence
                           "reason": f"the rule arm {which} every {head} row of the {head_set} set: the target has one class"})
         else:
             payload = train_head(train_groups, select_groups, head_set=head_set, head=head, seed=seed, target="rule",
-                                 epochs=epochs)
+                                 epochs=epochs, allow_no_selection=True)
             probabilities = _predict(payload, rows["x"])
             agreement = class_balanced_agreement([p >= arms.ACCEPT_PROBABILITY for p in probabilities],
                                                  [bool(v) for v in rows["y"]])
@@ -484,5 +502,5 @@ def split_groups(groups: Iterable[Mapping[str, Any]], *, train_houses: Iterable[
 
 __all__ = ["EPOCHS", "HEADS", "HEAD_TYPES", "P2HeadsError", "SCHEMA_VERSION", "SEEDS", "Scorer", "build_head",
            "class_balanced_agreement", "columns", "coverage", "encode", "encoding_statistics", "groups_from_outputs",
-           "head_of", "held_out_loss", "imitation", "imitation_status", "learning_rate", "recipe", "split_groups", "table", "train_head",
+           "head_of", "held_out_loss", "imitation", "imitation_status", "learning_rate", "recipe", "selection_rows", "split_groups", "table", "train_head",
            "train_head_set", "validate_protocol"]

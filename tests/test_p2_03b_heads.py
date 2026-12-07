@@ -144,6 +144,13 @@ class Training(unittest.TestCase):
         with self.assertRaises(heads.P2HeadsError):
             heads.split_groups(one, train_houses=["t1"], select_houses=["s0"])
 
+    def test_no_selection_rows_stops_the_training(self) -> None:
+        # review of 2026-12-07, item 16: no checkpoint is selected on the training loss
+        with self.assertRaisesRegex(heads.P2HeadsError, "no_selection_rows:B1:split"):
+            heads.train_head(self.train, [], head_set="B1", head="split", seed=7, epochs=1)
+        self.assertEqual(heads.selection_rows([], "B1"), {head: 0 for head in heads.HEADS})
+        self.assertTrue(all(n > 0 for n in heads.selection_rows(self.select, "B1").values()))
+
 
 class Checks(unittest.TestCase):
     def test_coverage_counts_positives_houses_and_hc(self) -> None:

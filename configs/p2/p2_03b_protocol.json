@@ -93,6 +93,7 @@
     "std_floor": 1e-08,
     "seeds": [7, 19, 31, 43, 59],
     "accept_probability": 0.5,
+    "selection": "the epoch of the lowest selection-house loss (ties to the earlier epoch); a head with no selection rows stops the train step with exit 3 for a ruling, never selecting on the training loss (review of 2026-12-07, item 16)",
     "coverage": {
       "positives_per_head": 200,
       "hc_positives": 100,
