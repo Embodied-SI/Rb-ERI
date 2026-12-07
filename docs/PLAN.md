@@ -889,7 +889,7 @@ figures are estimates that trials replace.
 
 | Step | Preconditions | Content | Output | Status |
 |---|---|---|---|---|
-| P2-04-0 inventory and truth | P2-S2 freeze record; its code reviewed | truth edge tables, observable counts, structural records per room, rug-like types, SAM 2.1 whole coverage, the O-E bound and the fold and compose oracles on P2-dev (CPU, about 90 to 120 CPU-h) | `results/p2_04_inventory_<commit>.json`; checks 1 to 3 | planned |
+| P2-04-0 inventory and truth | P2-S2 freeze record; its code reviewed | truth edge tables, observable counts, structural records per room, rug-like types, SAM 2.1 whole coverage, the O-E bound and the fold and compose oracles on P2-dev (CPU, about 90 to 120 CPU-h) | `results/p2_04_inventory_<commit>.json`; checks 1 to 3 | code written and review passed 2026-12-07 (branch `claude/cool-clarke-06cfd5`, `f2da42f` to `9e080b8`; rulings R1 to R6 in DECISIONS P2-04-P); not merged; runs after the P2-S2 freeze record |
 | P2-04-1 code | P2-04-0 read | edge store and executor, pair features, candidates and seal, teacher, heads, arms, report | reviewed commits | planned |
 | P2-04-2 ceilings | P2-04-1 | ceilings and checks 4 to 6 on P2-dev (about 60 CPU-h) | checks evaluated | planned |
 | P2-04-3 harvest and train | P2-04-2; the P2-03b report fixes the base memory | r0, t0, r1, t1 per front end (about 250 to 350 CPU-h) | checks 7 to 9; training receipts with per-epoch losses | planned |

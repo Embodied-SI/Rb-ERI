@@ -4500,8 +4500,8 @@ LOG-324; `results/p2_02_error_budget_5d5da89.json`, `results/p2_03a_pilot_e6a1be
 (`src/vsmt/lean_frontend_cache.py`) and the intervention selector (`src/vsmt/lean_interventions.py`).
 
 **Readings.** `results/p2_03p_breakdown_49bcc44.json` (LOG-325) landed on `main` at `2fb9ca7` after the draft and is
-entered below. `results/p2_02f_<commit>.json` was not on `main` at `a837cd7` (checked 2026-12-07); every part that
-depends on it is marked **[pending reading]** and lists what the reading can change.
+entered below. `results/p2_02f_0f5cec6.json` (LOG-326) landed on `main` at `1740a4c`; its readings replace the four
+**[pending reading]** markers of the draft (amendment R6 of 2026-12-07, at the end of this section).
 
 Abbreviations: KB, knowledge base; SAM 2.1, Segment Anything Model 2.1 (frozen Hiera Small, per-frame automatic mask
 generator); ReID, re-identification; HC, history continuity (P2-03b-P); IDF1, identity F1 (D-225-P item 7); B³, B-cubed
@@ -4591,9 +4591,13 @@ All truth is private and is read only by the teacher and the evaluator, after th
 3. **R1 surface grouping, `part_of` to a surface composite.** Truth group: records whose majority label is the same
    structural instance (`room|N` for a floor, a `wall|…`, `Ceiling_room`). Reported only: group purity and
    completeness (B³ over structural fragments) and the number of surface nodes per room at the end of the run (target
-   1). No node metric changes, because structural types stay outside the scored scope. **[pending reading: P2-02f
-   floor bins and per-room holders decide whether R1 is a SAM 2.1 problem only or also a cross-view problem.]** The
-   instance front end is not covered by P2-02f; step P2-04-0 counts its structural records per room.
+   1). No node metric changes, because structural types stay outside the scored scope. P2-02f (validation, SAM 2.1):
+   56 % of the frames that show a floor hold two or more floor pieces (24,823 of 44,278). At the end of the frozen runs
+   the 173 rooms are held by 1,491 records, 479 of them with a floor majority (2.8 per room); 172 rooms have more than
+   one holder, and the largest holder of a room has 86 % of its floor evidence. The oracle variants leave this
+   unchanged (O 87 %, OG 87 %), as structural types are outside their scope. R1 on SAM 2.1 is therefore both a
+   same-frame split and a duplication of records across frames; the reading does not separate the two causes per
+   room. The instance front end is not covered by P2-02f; step P2-04-0 counts its structural records per room.
 4. **R2 overlay (rug on floor, photo on rug).** No ProcTHOR truth: train-06630 has no rug, and AI2-THOR's object
    types are not known to include one (to verify over the T3 object tables in P2-04-0). Overlay can be evaluated only
    on external data (Section 4), and is **exploratory** in this proposal: it has a subtype in the schema and no gate.
@@ -4614,8 +4618,11 @@ All truth is private and is read only by the teacher and the evaluator, after th
    whole with different boxes), but the cache does not record which of SAM's three outputs per point a mask came
    from, and a whole whose box is close to a part's is suppressed. On validation (seed 7, 43 episodes) the frozen SAM
    2.1 memory made 6,286 deduplication folds of same-frame pieces of one instance and holds 1,385 conflated records;
-   1,764 of 2,556 instances are fragmented (P2-02 export). **[pending reading: P2-02f gives these by geometry
-   (nested, overlapping, touching, apart), by object type, and for floors.]**
+   1,764 of 2,556 instances are fragmented (P2-02 export). P2-02f: 28,633 same-frame groups of pieces of one object;
+   by geometry nested 66 %, touching 19 %, overlapping 8 %, apart 8 %. 69 object types, large furniture first (Bed
+   4,782 groups, Painting 3,366, Sofa 2,301, DiningTable 2,175, Television 2,121). Among the groups with a carrier,
+   63 % have two or more pieces bound to different carrier records in the frozen runs (O 42 %, OG 68 %). The 6,286
+   frozen folds of object pieces are 90 % nested pairs (5,673). Floors: item 3 of Section 2.
 2. **F0, the existing caches (proposed for the first round).** Relations between same-frame masks are computed from
    the cached masks with the frozen `pair_relation` of P2-03b (nested at containment 0.9 of the smaller mask, touching
    by 4-neighbour contact). No GPU, no new seal, both front ends. Limits: no level index; suppressed wholes are
@@ -4642,7 +4649,11 @@ All truth is private and is read only by the teacher and the evaluator, after th
      memory (identity), not a composition edge. The 143 small objects stay outside any variant that forbids BIRTH.
      The 134 structural entities are R1 material. The export gives types by label prefix, so a `___k` part and its
      base share a type (Dresser, ShelvingUnit, TVStand) and cannot be separated in it. F2 as defined here (nested
-     SAM 2.1 masks) therefore still has no reading; **[pending reading: P2-02f nested pairs by size ratio]**. A
+     SAM 2.1 masks) had no reading in the breakdown. P2-02f: of 24,859 nested same-frame pairs of object pieces, the
+     smaller mask has at least half the area of the larger in 48 %, 0.2 to 0.5 in 25 %, 0.05 to 0.2 in 23 % and
+     below 0.05 in 4 %. About half of the nested pairs are two masks of nearly the same extent, a duplicate of the
+     whole rather than a part in a whole (a hypothesis from the area ratio alone: the export has no part labels). The
+     pairs below 0.5 (52 %, 12,907) are the material a nested-mask reading of F2 would have. A
      "bind without BIRTH" admission would be a separate proposal under the pilot ruling and is not part of P2-04-P.
 5. **Why composition could matter in closed loop (hypothesis, not measured).** A record receives at most one fragment
    per frame. When one object yields two masks, one takes the record and the other goes to BIRTH or to another record
@@ -4832,8 +4843,11 @@ The checks read P2-dev and the training and selection houses, never validation, 
    observable edges in at least 40 houses, and at least 60 support-changing interventions with the old or the new
    edge observable, in at least 25 houses (P2-dev has 91 ruling 102-0 events in 39 houses). R3-b: at least 300
    observable `___k` edges in at least 20 houses. R3-a (SAM 2.1): at least 500 instances with two or more piece
-   records in at least 30 houses **[pending reading: P2-02f group counts on validation indicate the order of
-   magnitude; the threshold is set on P2-dev]**. A relation below its budget is reported, not gated.
+   records in at least 30 houses. P2-02f gives the order of magnitude on validation only: 42 to 2,628 same-frame
+   object groups per house, median 572, and 40 of 43 houses with at least 100. A group is a frame-level count; the
+   export has no count of instances with two or more piece records, so it cannot check this threshold, which stays
+   as approved and is read on P2-dev by P2-04-0 (`instances_with_piece_records` of the SAM 2.1 frozen rows). A
+   relation below its budget is reported, not gated.
 3. **Decision upper bound.**
    - `on` and R3-b: O-E against `derived` on P2-dev, edge F1 at least +0.10 with a house-bootstrap lower bound above
      0. If the derived edges are already within 0.10 of the oracle, a stored edge has nothing to add on this data and
@@ -4998,3 +5012,47 @@ review (D-059) and every run still need their own go.
   has no file to open and the question returns to the user with alternative (ii).
 - **Recording.** Entered into DECISIONS and PLAN Section 10.2 on `main` on 2026-12-07. Exception recorded with Q11: the
   provenance surface stays audit only (DATA Section 3) except for this one file, read by the P2-04 truth builder only.
+- **Amendment on 2026-12-07: rulings R1 to R6 of the P2-04-0 code (approved by the user).** In the session that wrote
+  the P2-04-0 code (branch `claude/cool-clarke-06cfd5`), the user answered 「全按推荐批准」 (2026-12-07) to the question
+  whether the four reading amendments and R1 to R5 are all approved as recommended; recorded in
+  `configs/p2/p2_04_protocol.json` there (`status.rulings`, `derived.approved: true`, at `9e080b8`). None of the six
+  changes a frozen threshold or adds compute.
+  - **R1, the `derived` control (Section 6 item 5, Section 7 item 3).** Two variants per edge type. `on.top`: the
+    child's footprint at least 0.5 inside the parent's and the child's bottom within 0.25 m of the parent's top.
+    `on.extent`: the same footprint test and the child's bottom within the parent's vertical extent padded by 0.25 m.
+    `part_of.box`: the child's box at least 0.9 inside the parent's box. `part_of.box_cosine`: the same and
+    descriptor cosine at least 0.6. Present records (active and dormant); the parent is the qualifying record with
+    the smallest box volume, ties to the smaller entity ID. Check 3 reads O-E against the variant with the highest
+    mean per-house F1.
+  - **R2, Q11 wording.** The intervention log is `provenance/interventions.json` with
+    `provenance/window_verdicts.json`, not a file of the private surface. The truth builder opens
+    `provenance/object_table.json` itself (digest logged per job) and takes the executed interventions and the window
+    through the frozen reader `cache_runner_read_interventions`, which every P2-02 job runs. No other provenance file
+    is read; all of it after the candidate seal, by the evaluator only.
+  - **R3, pieces, fold, compose (Section 7 item 3).** Piece pair: two records with the same strict-majority in-scope
+    instance and one common frame in which each holds a fragment of it. Membership of a composite is transitive.
+    Bridge rule: a third record that would merge two members of one composite keeps none of its deduplication pairs
+    with that composite; folds that still join two members are counted. The object view of compose collapses a
+    composite with the fold's field rules (`p2_02_oracle.merge_fields`), not the union geometry of Section 5 item 2.
+  - **R4, edge metric and budgets (Section 6, Section 7 items 1 and 2).**
+    - A predicted edge is true when its ends' strict-majority instances form an observable truth edge; a second
+      prediction of one truth edge counts against precision; edges ending on structural or spawned records are
+      unscored; an end without a strict majority makes the edge false; a correct edge whose truth is not observable
+      yet is left out of both denominators.
+    - Budgets count distinct truth edges; one P2-dev episode is one house; `on` and `part_of` are read on the
+      instance reading, pieces on the SAM 2.1 frozen rows. Check 3 for edges is computed per front end and type, with
+      instance as the gate reading.
+    - A `part_of` truth edge is observable once part and base both reached 196 px in a frame.
+    - Children of a removed, moved or added receptacle have no `on` truth after the window.
+    - Check 1, destination: judged placements are those whose object was recorded again after the window and whose
+      destination has a reload box and was not itself displaced, pooled over houses; the recorded position is the
+      pose position of the private record. If check 1 fails because of the pose position of tall objects, that is a
+      ruling.
+  - **R5.** The pure-records column of Section 2 item 5 (c) is left to P2-04-1.
+  - **R6.** The four **[pending reading]** places (Section 2 item 3, Section 3 item 1, Section 4 item 4, Section 7
+    item 2) are filled above from `results/p2_02f_0f5cec6.json` (LOG-326). The readings are validation counts without
+    intervals; no threshold, design choice or step changes. Whether composition helps in closed loop is still decided
+    by check 3 on P2-dev, not by these counts.
+  - **Code review.** The user answered 「评审通过」 (2026-12-07) in that session after R1 to R6 were recorded, to the
+    question whether the P2-04-0 code review passes. The branch is not merged into `main`; `p2_04.py run` still
+    refuses until the P2-S2 freeze record `configs/p2/p2_03b_freeze.json` is approved, and every run needs its own go.
