@@ -5610,3 +5610,17 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Open.** Code review (D-059); the go for the rerun. Children that are not pickupable (a television on a TV
   stand) have no `on` truth, because the object table gives no parent for them; this is a stated limit of the
   truth, not changed here.
+
+### Ruling on 2026-12-08: D-224-REV part B runs on westc with `--shared-host` (approved by the user)
+
+- **Why.** Execution rule 3 of D-224-REV reads part B's idle test as the registered one-minute load bound of 2.0.
+  On westc `/proc/loadavg` is not scoped to the container: on 2026-12-08 at 13:51 CST it read 37.5 while the
+  container ran no job (cgroup `cpu.stat` usage grew by 0 cores over 10 s, `cpu.pressure` 0.00). The bound measures
+  the physical machine's other tenants and would refuse indefinitely.
+- **Ruling.** The user, 2026-12-08 (button reply "Yes, shared-host"), on the recommendation to run `runtime` with
+  the existing `--shared-host` flag once part A has exited and the container is idle. Idle means: no
+  `review_diagnostics.py`, node-audit or P2 process in the container, and cgroup CPU usage near 0 over a 10 s
+  sample just before the start. The export carries `shared_host: true` and the load samples; the SCI draft reports
+  per-frame CPU time as the runtime figure and wall time only as indicative, naming a shared machine.
+- **Effects.** No code or registered value changes. The load bound stays in the configuration; on a host with a
+  container-scoped load it applies as before.
