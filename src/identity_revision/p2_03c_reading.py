@@ -31,10 +31,16 @@ Quantities (the ruling's M1 item and implementer's readings 1, 3, 4 and 6):
   subset adds ``apart`` (family CF_x), so its rows are every pair of records that share a frame of the window,
   whatever their masks.  It is read on the same replay, rows and labels as CF, and differs from it in the
   candidate rule only.  No line reads it.
+- Scope of a CF row (the user, 2026-12-08; measured only, no line reads it).  Each of its two records is ``x``
+  (it has an in-scope strict majority), ``m`` (it holds in-scope fragments and has no strict majority) or ``o`` (it
+  holds no in-scope fragment: structure, unlabelled or spawned after reload).  The row's scope is the two letters
+  in order: ``oo``, ``mo``, ``mm``, ``ox``, ``mx`` or ``xx``.  Positive rows are ``xx`` rows with one majority, so
+  CF precision counts every other row, ``oo`` included, as a negative.
 
 Decision (``decision``): G is included on a front end when ``a(F+G) - a(F)`` is at least ``G_MIN_ADDED``; the front
 end proceeds to P2-03c-2 when ``a`` of the included families is at least its line; CF is built when its recall
-(the quantity named in the protocol, ``b_tick`` as ruled) and its precision are at least their lines.
+(the quantity named in the protocol: ``b_pair``, ruled by the user on 2026-12-08) and its precision are at least
+their lines.
 
 Example.  Tick 20: record r holds mug x3 and bowl x2 (the bowl fragments came with a record the deduplication
 folded into r at tick 10); no registered symptom fires, so r is class ``0`` with 2 misplaced fragments.  Its F row
@@ -71,6 +77,8 @@ CF_COSINE_MIN = cands.MERGE_COSINE_MIN
 #: condition), the fourth is the exhaustive rule.
 CF_RELATION_SETS = (("nested",), ("nested", "overlapping"), rows_c.CF_RELATIONS, rows_c.PAIR_RELATIONS)
 CF_FAMILIES = ("CF", "CF_x")
+#: Scopes of a CF row: the two records' kinds (``o``, ``m``, ``x``; module docstring), sorted.
+CF_SCOPES = ("oo", "mo", "mm", "ox", "mx", "xx")
 JOB = {"arm": "T_B1", "variant": "archived"}
 
 
@@ -146,6 +154,14 @@ def piece_pairs(ledger: errors.IdentityLedger) -> set[tuple[str, str]]:
     return out
 
 
+def record_scope(keys: Sequence[str], labels: Mapping[str, str | None]) -> str:
+    """``x``, ``m`` or ``o`` (module docstring) of a record's evidence keys."""
+
+    if teacher.in_scope_majority(keys, labels) is not None:
+        return "x"
+    return "m" if d_b1.in_scope_count(keys, labels) else "o"
+
+
 def offer_tag(row: Mapping[str, Any]) -> str:
     """``<strongest relation>:<1 when the descriptor-mean cosine passes the MERGE minimum, else 0>`` of a CF row."""
 
@@ -171,6 +187,7 @@ class M1Reading:
         self.reach = {name: {"record_ticks": 0, "misplaced": 0, "gain": Counter(), "with_rows": Counter(),
                              "with_positive": Counter()} for name in CLASSES}
         self.cf_rows: Counter = Counter()             # "<tag>" -> rows; "<tag>|positive" -> positive rows
+        self.cf_scope: Counter = Counter()            # "<tag>|<scope>" -> rows
         self.pair_ticks = 0
         self.pair_ticks_offered: Counter = Counter()  # tag -> pair-ticks with a CF row of that tag
         self.pairs: dict[tuple[str, str], dict[str, Any]] = {}
@@ -258,11 +275,16 @@ class M1Reading:
         if not self.cf:
             return
         tags = {tuple(sorted(row["records"])): offer_tag(row) for row in made if row["family"] in CF_FAMILIES}
+        kinds: dict[str, str] = {}
         for row in made:
             if row["family"] in CF_FAMILIES:
                 tag = offer_tag(row)
                 self.cf_rows[tag] += 1
                 self.cf_rows[f"{tag}|positive"] += int(marks[row["candidate_id"]]["positive"])
+                for entity_id in row["records"]:
+                    if entity_id not in kinds:
+                        kinds[entity_id] = record_scope(sorted(self.folds.keys[entity_id]), labels)
+                self.cf_scope[f"{tag}|{''.join(sorted(kinds[entity_id] for entity_id in row['records']))}"] += 1
         for pair in sorted(piece_pairs(ledger)):
             known = pair in self.pairs
             entry = self.pairs.setdefault(pair, {"first_tick": int(tick), "offers": set(), "first_offer": None})
@@ -294,7 +316,8 @@ class M1Reading:
             for entry in self.pairs.values():
                 offers["|".join(sorted(entry["offers"]))] += 1
                 first[entry["first_offer"] or ""] += 1
-            body["cf"] = {"rows": dict(sorted(self.cf_rows.items())), "pair_ticks": self.pair_ticks,
+            body["cf"] = {"rows": dict(sorted(self.cf_rows.items())), "scope": dict(sorted(self.cf_scope.items())),
+                          "pair_ticks": self.pair_ticks,
                           "pair_ticks_offered": dict(sorted(self.pair_ticks_offered.items())), "pairs": len(self.pairs),
                           "pairs_by_offers": dict(sorted(offers.items())), "pairs_by_first_offer": dict(sorted(first.items()))}
         return body
@@ -322,9 +345,13 @@ def cf_variant(cf: Mapping[str, Any], relations: Sequence[str], *, cosine: bool)
     pairs = sum(n for offers, n in cf["pairs_by_offers"].items()
                 if offers and any(_kept(tag, relations, cosine) for tag in offers.split("|")))
     first = sum(n for tag, n in cf["pairs_by_first_offer"].items() if tag and _kept(tag, relations, cosine))
+    scope = {name: sum(n for key, n in cf["scope"].items()
+                       if key.endswith(f"|{name}") and _kept(key.split("|")[0], relations, cosine)) for name in CF_SCOPES}
+    _require(sum(scope.values()) == rows and positive <= scope["xx"], "cf_scope_counts_differ")
     return {"relations": list(relations), "cosine_condition": bool(cosine), "rows": rows, "positive": positive,
             "precision": _ratio(positive, rows), "b_tick": _ratio(ticks, cf["pair_ticks"]),
-            "b_pair": _ratio(pairs, cf["pairs"]), "b_first": _ratio(first, cf["pairs"])}
+            "b_pair": _ratio(pairs, cf["pairs"]), "b_first": _ratio(first, cf["pairs"]),
+            "scope": scope, "same_among_xx": _ratio(positive, scope["xx"])}
 
 
 def summarise(episodes: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
@@ -338,7 +365,7 @@ def summarise(episodes: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     rows = {family: Counter() for family in rows_c.FAMILIES}
     reach = {name: {"record_ticks": 0, "misplaced": 0, "gain": Counter(), "with_rows": Counter(), "with_positive": Counter()}
              for name in CLASSES}
-    cf: dict[str, Any] = {"rows": Counter(), "pair_ticks": 0, "pair_ticks_offered": Counter(), "pairs": 0,
+    cf: dict[str, Any] = {"rows": Counter(), "scope": Counter(), "pair_ticks": 0, "pair_ticks_offered": Counter(), "pairs": 0,
                           "pairs_by_offers": Counter(), "pairs_by_first_offer": Counter()}
     for episode in sorted(episodes):
         body = episodes[episode]
@@ -353,7 +380,7 @@ def summarise(episodes: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
         if body["cf"] is not None:
             for field in ("pair_ticks", "pairs"):
                 cf[field] += int(body["cf"][field])
-            for field in ("rows", "pair_ticks_offered", "pairs_by_offers", "pairs_by_first_offer"):
+            for field in ("rows", "scope", "pair_ticks_offered", "pairs_by_offers", "pairs_by_first_offer"):
                 cf[field].update(body["cf"][field])
     misplaced = sum(reach[name]["misplaced"] for name in CLASSES)
     out: dict[str, Any] = {
@@ -407,7 +434,7 @@ def decision(summary: Mapping[str, Any], *, cf_line_quantity: str) -> dict[str, 
     return out
 
 
-__all__ = ["A_MIN", "CF_B_MIN", "CF_FRONT_ENDS", "CF_PRECISION_MIN", "CF_QUANTITIES", "CLASSES", "G_MIN_ADDED", "JOB",
+__all__ = ["A_MIN", "CF_B_MIN", "CF_FRONT_ENDS", "CF_PRECISION_MIN", "CF_QUANTITIES", "CF_SCOPES", "CLASSES", "G_MIN_ADDED", "JOB",
            "M1Reading", "P2ReadingError", "REACH_FAMILIES", "REALISED_FACTOR", "SCHEMA_VERSION", "cf_variant", "decision",
-           "in_scope_majorities", "label_rows", "offer_tag", "piece_pairs", "protocol_constants", "summarise",
+           "in_scope_majorities", "label_rows", "offer_tag", "piece_pairs", "protocol_constants", "record_scope", "summarise",
            "validate_protocol"]

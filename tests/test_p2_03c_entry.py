@@ -25,9 +25,9 @@ EPISODES = {f"procthor10k-0.1.2-train-{n:05d}": 100 for n in range(58)}
 LEAF = "T_B1-b-archived"
 
 
-def reading(*, gain_f: int, gain_g: int, offered_ticks: int) -> dict:
+def reading(*, gain_f: int, gain_g: int, offered_pairs: int, offered_ticks: int = 9) -> dict:
     """One episode: class 2 holds 10 record-ticks with 100 misplaced fragments; 4 piece pairs over 10 pair-ticks, all
-    4 offered at some tick, ``offered_ticks`` pair-ticks with a row; 10 CF rows, 8 positive."""
+    ``offered_pairs`` offered at some tick, ``offered_ticks`` pair-ticks with a row; 10 CF rows, 8 positive."""
 
     empty = {family: 0 for family in m1.REACH_FAMILIES}
     reach = {name: {"record_ticks": 0, "misplaced": 0, "gain": dict(empty), "with_rows": dict(empty),
@@ -44,8 +44,10 @@ def reading(*, gain_f: int, gain_g: int, offered_ticks: int) -> dict:
             "reach": reach,
             "cf": {"rows": {"nested:1": 6, "nested:1|positive": 6, "touching:0": 4, "touching:0|positive": 2,
                             "apart:0": 40, "apart:0|positive": 4},
+                   "scope": {"nested:1|xx": 6, "touching:0|xx": 2, "touching:0|oo": 2, "apart:0|xx": 10, "apart:0|ox": 30},
                    "pair_ticks": 10, "pair_ticks_offered": {"nested:1": offered_ticks}, "pairs": 4,
-                   "pairs_by_offers": {"nested:1": 4}, "pairs_by_first_offer": {"nested:1": 3, "": 1}}}
+                   "pairs_by_offers": {"nested:1": offered_pairs, "": 4 - offered_pairs},
+                   "pairs_by_first_offer": {"nested:1": 3, "": 1}}}
 
 
 class Entry(unittest.TestCase):
@@ -66,7 +68,7 @@ class Entry(unittest.TestCase):
         digest = hashlib.sha256((folder / name).read_bytes()).hexdigest()
         common.write_json(folder / "receipt.json", {"status": "succeeded", "code_commit": commit, "outputs": {name: digest}})
 
-    def write(self, *, gain_f: int, gain_g: int, offered_ticks: int = 9, stored: bool = True, skip_m1: int = 0,
+    def write(self, *, gain_f: int, gain_g: int, offered_pairs: int = 4, stored: bool = True, skip_m1: int = 0,
               broken: bool = False, second_commit: bool = False) -> None:
         for n, episode in enumerate(EPISODES):
             reference = self.folder("revision", episode)
@@ -77,7 +79,7 @@ class Entry(unittest.TestCase):
             body = {"arm": "T_B1", "front_end": "sam2", "episode_id": episode, "seed": 7, "revision": {"variant": "archived"},
                     "reproduction": {"reference_job": str(reference), "final_memory_identical": True,
                                      "decisions_identical": not (broken and n == 0)},
-                    "reading": reading(gain_f=gain_f, gain_g=gain_g, offered_ticks=offered_ticks)}
+                    "reading": reading(gain_f=gain_f, gain_g=gain_g, offered_pairs=offered_pairs)}
             self.write_job(self.folder("p2_03c_m1", episode), "m1_job.json", body,
                            commit="c0ffee1" if (second_commit and n == 0) else "c0ffee0")
 
@@ -91,10 +93,10 @@ class Entry(unittest.TestCase):
     def test_config_is_the_registered_one(self) -> None:
         config = entry.load_config()
         self.assertIn("Ruling on 2026-12-08: P2-03c", config["decision"])
-        self.assertEqual((config["m1"]["a_min"]["sam2"], config["m1"]["cf_line_quantity"]), (0.39, "b_tick"))
+        self.assertEqual((config["m1"]["a_min"]["sam2"], config["m1"]["cf_line_quantity"]), (0.39, "b_pair"))
 
     def test_report_proceeds_with_g_and_builds_cf(self) -> None:
-        # a(F) = 30/100, a(F+G) = 40/100: G adds 0.10 and is included; 0.40 >= 0.39.  CF: b_tick 9/10, precision 8/10.
+        # a(F) = 30/100, a(F+G) = 40/100: G adds 0.10 and is included; 0.40 >= 0.39.  CF: b_pair 4/4, precision 8/10.
         self.write(gain_f=30, gain_g=40)
         self.assertEqual(self.run_entry(["m1-report"]), 0)
         body = self.step()
@@ -102,8 +104,10 @@ class Entry(unittest.TestCase):
         self.assertEqual((rules["a_f"], rules["a_f_with_g"], rules["g_included"], rules["a"], rules["proceeds"]),
                          (0.3, 0.4, True, 0.4, True))
         self.assertEqual((rules["cf"]["quantity"], rules["cf"]["recall"], rules["cf"]["precision"], rules["cf"]["built"]),
-                         ("b_tick", 0.9, 0.8, True))
-        self.assertEqual((rules["cf"]["b_pair"], rules["cf"]["b_first"]), (1.0, 0.75))
+                         ("b_pair", 1.0, 0.8, True))
+        self.assertEqual((rules["cf"]["b_tick"], rules["cf"]["b_first"]), (0.9, 0.75))
+        (ruled,) = [v for v in body["summary"]["cf"]["variants"] if len(v["relations"]) == 3 and not v["cosine_condition"]]
+        self.assertEqual((ruled["scope"]["xx"], ruled["scope"]["oo"], ruled["same_among_xx"]), (58 * 8, 58 * 2, 1.0))
         (exhaustive,) = [v for v in body["summary"]["cf"]["variants"] if len(v["relations"]) == 4 and not v["cosine_condition"]]
         self.assertEqual((exhaustive["rows"], exhaustive["precision"]), (58 * 50, 12 / 50))   # reported; no line reads it
         self.assertEqual((body["episodes"], body["jobs_commit"]), (58, "c0ffee0"))
@@ -112,12 +116,12 @@ class Entry(unittest.TestCase):
         self.assertEqual(len(body["inputs"]), 58)
 
     def test_report_stops_below_the_line(self) -> None:
-        # a(F) = 0.30, G adds 0.04 (not included): 0.30 < 0.39 -> exit 3.  CF: b_tick 8/10 < 0.88 -> not built.
-        self.write(gain_f=30, gain_g=34, offered_ticks=8)
+        # a(F) = 0.30, G adds 0.04 (not included): 0.30 < 0.39 -> exit 3.  CF: b_pair 3/4 < 0.88 -> not built.
+        self.write(gain_f=30, gain_g=34, offered_pairs=3)
         self.assertEqual(self.run_entry(["m1-report"]), 3)
         rules = self.step()["rules"]
         self.assertEqual((rules["g_included"], rules["families"], rules["a"], rules["proceeds"]), (False, ["F"], 0.3, False))
-        self.assertEqual((rules["cf"]["recall"], rules["cf"]["built"]), (0.8, False))
+        self.assertEqual((rules["cf"]["recall"], rules["cf"]["built"]), (0.75, False))
 
     def test_report_reads_nothing_before_every_job_is_done(self) -> None:
         self.write(gain_f=30, gain_g=40, skip_m1=1)

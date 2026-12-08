@@ -230,7 +230,27 @@ class Covisible(unittest.TestCase):
             run.frame(seed, [])
         cf = run.read()["cf"]
         self.assertEqual(cf["rows"], {"touching:0": 1, "touching:0|positive": 0})
+        self.assertEqual(cf["scope"], {"touching:0|xx": 1})                     # two records with different majorities
         self.assertEqual((cf["pair_ticks"], cf["pairs"]), (0, 0))               # a mug and a bowl are no piece pair
+
+    def test_the_scope_of_a_row_tells_structure_from_objects(self) -> None:
+        # a mug, a wall and a second wall record in one frame: three touching pairs, none positive.  The pair of
+        # walls (one descriptor, so its cosine passes) is ``oo``: no in-scope fragment on either side.  Each mug-wall
+        # pair is ``ox``.  Precision counts all three as negatives; the scope tells them apart.
+        run = Runner("sam2", s1_mode="off", touching=True)
+        run.frame("f1", [("BIRTH", frag("fragment:0001", X, 0.0), MUG), ("BIRTH", frag("fragment:0002", Y, 0.05), "wall|1|2"),
+                         ("BIRTH", frag("fragment:0003", Y, 0.9), "wall|3|4")])
+        for seed in ("f2", "f3", "f4"):
+            run.frame(seed, [])
+        found = run.read()
+        self.assertEqual(found["cf"]["rows"], {"touching:0": 2, "touching:0|positive": 0, "touching:1": 1, "touching:1|positive": 0})
+        self.assertEqual(found["cf"]["scope"], {"touching:0|ox": 2, "touching:1|oo": 1})
+        (ruled,) = [v for v in m1.summarise({"ep": found})["cf"]["variants"]
+                    if len(v["relations"]) == 3 and not v["cosine_condition"]]
+        self.assertEqual((ruled["rows"], ruled["precision"], ruled["same_among_xx"]), (3, 0.0, None))
+        self.assertEqual(ruled["scope"], {"oo": 1, "mo": 0, "mm": 0, "ox": 2, "mx": 0, "xx": 0})
+        self.assertEqual((m1.record_scope(["k1", "k2"], {"k1": MUG, "k2": BOWL}), m1.record_scope(["k1"], {"k1": None})),
+                         ("m", "o"))
 
 
 class Rules(unittest.TestCase):
@@ -262,7 +282,7 @@ class Rules(unittest.TestCase):
 
     def test_the_configuration_states_the_registered_constants(self) -> None:
         m1.validate_protocol(CONFIG)
-        self.assertEqual(CONFIG["m1"]["cf_line_quantity"], "b_tick")            # the ruled quantity
+        self.assertEqual(CONFIG["m1"]["cf_line_quantity"], "b_pair")            # ruled by the user on 2026-12-08
         self.assertEqual(CONFIG["m1"]["a_min"], {"instance": 0.10, "sam2": 0.39})
         # the lines follow from the registered gap and shortfall at the factor 0.57
         for front_end, gap, shortfall in (("instance", 0.051, 0.003), ("sam2", 0.116, 0.026)):

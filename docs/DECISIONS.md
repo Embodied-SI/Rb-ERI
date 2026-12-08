@@ -5742,7 +5742,8 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
      what a closed loop reaches (there the pair is folded at its first row). M1 reports `b_tick` (the ruled
      quantity), `b_pair` (the share of distinct piece pairs with a CF row at some tick while both are alive) and
      the share offered at the pair's first tick. The CF line reads `b_tick` until the user rules otherwise; the
-     implementer recommends `b_pair`.
+     implementer recommends `b_pair`. *Ruled by the user on 2026-12-08, after the one-episode trial of reading 9:*
+     the CF line reads `b_pair`; the lines 0.88 and 0.5 stand as registered.
   2. A fold entry is written at every fold of one record into another: by the shared deduplication and by an
      executed MERGE. The entry of a teacher-positive MERGE is not a positive `s4` row at that tick (both parts
      have the same majority).
@@ -5772,6 +5773,19 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
      same-instance pairs are `apart`; the share that is one instance is 0.884 for `nested`, 0.187 for
      `overlapping`, 0.056 for `touching` and 0.160 for `apart`. These are fragment-level counts on the frozen run
      and are not the record-level in-scope precision that M1 measures.
+  9. *One-episode trial and scope of CF rows (2026-12-08).* On the user's go the M1 job was run once on westc at
+     commit `8e4212b`, before the code review, outside the registered output tree: SAM 2.1,
+     `procthor10k-0.1.2-train-03642` (the P2-dev episode with the fewest frames, 100), seed 7. The replay equals
+     the stored job (final memory and the decisions of 10 repair ticks). The episode has 11 piece pairs and 21
+     pair-ticks. Rows, positive rows, precision, `b_tick` and `b_pair` per rule: `nested` 455, 10, 0.022, 0.476,
+     0.727; plus `overlapping` 563, 11, 0.020, 0.476, 0.727; plus `touching` (CF) 807, 12, 0.015, 0.524, 0.818;
+     plus `apart` (exhaustive) 4,023, 14, 0.0035, 0.619, 1.000. This is one episode and no M1 reading; the user
+     ruled on `b_pair` (reading 1) with these numbers seen. CF precision counts as a negative every row whose
+     records do not share an in-scope strict majority, including pairs of records that hold no in-scope fragment.
+     At the user's request M1 therefore also counts each CF and `CF_x` row by the scope of its two records
+     (`x`: in-scope strict majority; `m`: in-scope fragments without one; `o`: no in-scope fragment) and reports
+     the counts and the share of one-majority rows among `xx` rows per rule. This is measured only: the precision
+     line still reads all rows. A CF rule with another precision definition would need its own ruling.
 - **Limits.** The design rests on an unregistered anatomy of P2-dev seed 7, houses B1 was read on three times;
   M1 recomputes what it uses with reviewed code and the gate is read on houses no P2 reader has opened. The lines
   0.10, 0.39, 0.88 and the factor 0.57 come from one earlier case and fragment proxies; they are stop rules. The
