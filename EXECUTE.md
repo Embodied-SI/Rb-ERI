@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-09: P2-04-0 rerun after the `on` fix (LOG-336)** — composition reproduces LOG-333 exactly (compose − fold −0.032 IDF1, −0.011 node F1; Stage B not proposed; H-C by node F1). `on` now has truth (2,641 scored edges, 1,343 observable; budget line 2,000 not met, reported) and passes the edge bound on both front ends: O-E − `derived.top` +0.547 on instance (lower bound +0.525), +0.536 on SAM 2.1 (+0.515). P2-04-1 waits for a ruling.
+
 **2026-12-08: the B1 revision round fails C-B1 on both front ends (LOG-335)** — revised T-B1 (`archived`) gains +0.047 IDF1 over frozen on instance (lower bound +0.040; line +0.05) and +0.062 on SAM 2.1 (+0.052; line +0.088), up from +0.018 and +0.020; OG under the archived rule reaches +0.098 and +0.178. B1 is a negative P2-dev result on both front ends; no further revision runs (D5). The remaining gap sits in near-miss partitions and MERGE candidates that reach under 0.6 % of the needed record-ticks.
 
 **2026-12-08: P2-04 `on` is a truth-build defect (LOG-334)** — the object table P2-04 reads holds pickupable objects only, so every receptacle parent falls out; `on` readings of LOG-333 are void, the composition and `part_of` edge readings stand; fix planned, not made.
@@ -7225,5 +7227,65 @@ not examined here.
 **Outcome.** C-B1 failed on both front ends after the one registered revision round; B1 is reported as a negative
 P2-dev result on both front ends with both ceilings, beside the registered C-B1 readings. No B1 training starts, and
 R-B1 on validation is not read. What paper two does next is the user's choice.
+
+**Status.** Run as registered. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-336: P2-04-0 rerun after the `on`-truth fix: composition reproduces LOG-333, `on` passes the edge bound (2026-12-09)
+
+**Run.** Amendment of 2026-12-08 (DECISIONS, "the P2-04 truth build tests parents against the episode's objects"),
+westc, code `cd4c21e` (clean; fix `9d9a83a`, reviewed), frozen `dea8c20`, run record `configs/p2/p2_04_run_k1.json`.
+All 234 jobs into a new directory `p2_runs/p2-04-on`, 10 workers (per-worker budget 5.0 GiB, beside D-224-REV part A
+on 20), 2026-12-08 17:26 to 2026-12-09 06:09 CST; run exit 0, report exit 0. Jobs ran 1.45 to 1.72 times slower than
+in LOG-333 on the shared host; nothing failed. Mechanism checks equal to LOG-333 (234 of 234 jobs). Export
+`results/p2_04_inventory_cd4c21e.json`, sha256 `dd8043c0cc4bad59cdc1e708686673cac013d178967f87f32724844de387aac1`
+(equal on westc).
+
+**Reproduction check (the amendment's stop rule).** The composition block of check 3, the four oracle rows
+(frozen, fold and compose per front end), the `part_of` edge readings and the mechanism block are identical to
+`results/p2_04_inventory_39fadbd.json` field by field. The LOG-333 composition reading stands: compose − fold −0.032
+IDF1 (lower bound −0.047) and −0.011 node F1 (−0.020); compose − frozen +0.034 node F1 (+0.021); H-C proceeds by node
+F1, Stage B is not proposed.
+
+**Check 1, truth build.** Rebuilt identically in 234 of 234 jobs. `on` (instance): of 2,656 objects, 2,495 have a
+receptacle parent, 150 are on the floor and 11 have no parent; `parent_not_an_object`, `destination_not_an_object`
+and `source_differs_from_table` are 0 (they were 2,487, 146 and 92). 2,641 edges are scored (8 before). Destinations
+consistent in 145 of 145 judged placements. `part_of` bases among the episode's objects: 1,028 of 1,028 (line 0.99).
+SAM 2.1 shows the same pattern (2,550 scored `on` edges, 980 of 980 bases).
+
+**Check 2, budgets (reported, not gated).**
+
+| Budget | Count | Houses | Line | Met |
+|---|---|---|---|---|
+| `on` observable edges | 1,343 | 60 | 2,000 in 40 houses | no |
+| `on` support-changing interventions | 241 | 46 | 60 in 25 houses | yes |
+| `part_of` observable edges | 1,009 | 54 | 300 in 20 houses | yes |
+| SAM 2.1 instances with piece records | 2,345 | 58 | 500 in 30 houses | yes |
+
+Of 2,641 scored `on` edges, 1,343 become observable (both ends in scope and seen at least once); all 241 changing
+interventions are observable.
+
+**Check 3, `on` edges (O-E minus the strongest derived arm, mean per-house edge F1; line +0.10, lower bound > 0).**
+
+| Front end | Houses | O-E | `derived.top` | `derived.extent` | O-E − derived | Lower bound | Passed |
+|---|---|---|---|---|---|---|---|
+| instance | 60 | 0.919 | 0.372 | 0.363 | +0.547 | +0.525 | yes |
+| SAM 2.1 | 58 | 0.721 | 0.185 | 0.132 | +0.536 | +0.515 | yes |
+
+Pooled over frames, the O-E oracle has precision 1.0 by construction and recalls 0.824 (instance) and 0.515 (SAM 2.1)
+of observable `on` edge-frames; `derived.top` has precision 0.413 and 0.215. `part_of` is unchanged (+0.635 and
++0.111, both passed).
+
+**Reading (hypotheses, one seed on P2-dev, oracle bounds with private labels).** With receptacles counted as objects,
+`on` is the largest of the edge bounds: a stored `on` edge has room of about +0.54 edge F1 over the geometric rules on
+both front ends, much more than `part_of` on SAM 2.1 (+0.11). The bound is an oracle reading: O-E reads the truth
+edge of every observable pair, so it says how much a perfect edge decision would add, not what a learned head reaches.
+On SAM 2.1 the oracle itself recovers only half of the observable `on` edge-frames, so the frozen SAM 2.1 records
+limit the edge track as they limit the node track. The `on` edge budget is short of its line by about a third (1,343
+of 2,000); by the rule it is reported, not gated, and it bounds how finely an `on` effect can be resolved on P2-dev.
+Children that are not pickupable have no `on` truth (a stated limit of the amendment).
+
+**Outcome.** The amendment's rerun is complete and the stop rule is not triggered. Check 3 now reads: H-C proceeds
+by node F1, Stage B is not proposed, the `on` and `part_of` edge tracks pass on both front ends, and the `on` edge
+budget is below its line (reported). P2-04-1 still waits for the user's ruling.
 
 **Status.** Run as registered. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
