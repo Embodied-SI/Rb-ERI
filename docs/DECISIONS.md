@@ -5658,6 +5658,16 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   second MERGE pass, as amendment R1. No symptom constant, teacher rule or gate threshold changes. No head is
   trained under this ruling; head features for the new rows, harvests, training and the validation rule come as a
   P2-S3 supplement after a pass.
+- **Labels of a CF head (added 2026-12-08).** The user ruled R1 on the analysis
+  `docs/reviews/2026-12-08_generated_truth_parse_options.md` of branch `claude/gen-house-parse-feasibility-3c89ba`
+  (recorded there at `e898881` as 「按推荐 R1」) and asked for it to be entered here (「写进条文」). R1: no separate
+  track for learning the parse from generated-scene truth; no supervision of the SAM 2.1 mask layer (ruling 102-7
+  stands); no LiteReality scenes. If CF is built and C-CR passes, the P2-S3 supplement labels a CF head
+  exhaustively: every pair of same-frame fragments of every frame is labelled same instance or different
+  instances from the existing dominance labels, whatever symptom fires, and the decided pairs are folded as
+  connected components. This needs no new data and no cache rebuild. It changes no line and no code of P2-03c-1:
+  the CF rows of M1 stay record pairs with meeting masks, labelled by the teacher's MERGE rule. The supplement
+  states how the fragment-pair labels, which include `apart` pairs, map to those rows.
 - **Design.**
   1. **P, cannot-link.** An executed SPLIT writes a link between the parts it separates. Links are unordered pairs
      of live records kept by the repair layer. A record folded by the deduplication or by a MERGE passes its links
