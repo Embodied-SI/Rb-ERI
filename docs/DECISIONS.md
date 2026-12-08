@@ -5607,7 +5607,8 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   4.5 h on 20 workers). The composition readings of check 3 do not depend on the truth tables and must reproduce
   LOG-333 exactly; a difference stops the reading. The `on` budgets of check 2 and the `on` edge bound of check 3
   are read for the first time.
-- **Open.** Code review (D-059); the go for the rerun. Children that are not pickupable (a television on a TV
+- **Code review.** The user, 2026-12-08: 「代码评审通过」 (for `9d9a83a`, D-059).
+- **Open.** The rerun's host slot. Children that are not pickupable (a television on a TV
   stand) have no `on` truth, because the object table gives no parent for them; this is a stated limit of the
   truth, not changed here.
 
