@@ -5625,3 +5625,21 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   per-frame CPU time as the runtime figure and wall time only as indicative, naming a shared machine.
 - **Effects.** No code or registered value changes. The load bound stays in the configuration; on a host with a
   container-scoped load it applies as before.
+
+### Ruling on 2026-12-09: D-224-REV part A runs past the 400 CPU-h figure (approved by the user)
+
+- **Why.** Execution rule 2 started `paths` on the trial's prediction of 126.1 CPU-h. The trial scaled one median
+  episode (787 frames) linearly in frames. Full-mode audit cost per frame grows with episode length, and per-core
+  cost on the shared host rises under load. At 03:51 CST on 2026-12-09 the 173 receipts (170 `paths` jobs and the 3
+  trial jobs) held 273.5 CPU-h; all succeeded with C1 identical. Fits of job CPU time against episode frames
+  (exponent 1.5 to 2) forecast about 430 to 520 CPU-h in total, about 470 at exponent 2, with the end at about
+  12:00 to 15:00 CST on 20 workers. Per-frame cost also differs between houses of similar length (1.5 CPU-s for
+  3,244 frames, 2.5 for 2,607); the seeds of one arm agree within 2 %. With a correct forecast, rule 2 would have
+  stopped the run for the user before the start.
+- **Options presented.** (a) Finish part A. (b) Stop and report the completed jobs, which cover the eight longest
+  validation episodes: the path reading would lean toward long episodes and could not replace the draft's
+  sentences that failures are not traced.
+- **Ruling.** The user, 2026-12-09 (button reply "Yes, finish part A"): (a). The overrun and the trial's
+  underestimate are recorded in the run's LOG entry.
+- **Effects.** No code, registered value or reading changes. Part B starts later, after part A, the P2-04-0 rerun
+  and the P2-03c M1 run have exited; M1 runs on at most 12 workers beside part A.
