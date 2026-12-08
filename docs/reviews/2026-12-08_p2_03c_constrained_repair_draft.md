@@ -78,8 +78,8 @@ shares. Class anatomy covers the 58 and 57 episodes whose candidate files fit th
    object (`Type|a|b___k`), in 25 % another object of the same type, in 19 % another type; its fragments
    interleave with the majority's in more than four runs in 41 %; a cut into "before" and "after" at any position
    is positive in 41 %. In 75 % the proposed part that holds the second instance holds more of the majority. SAM
-   2.1: other type 58 %, same type 30 %, same object 11 %; in 62 % of the record-ticks the record has received a fold since
-   its last split.
+   2.1: other type 58 %, same type 30 %, same object 11 %; in 62 % of the record-ticks the record has received a
+   fold since its last split.
 5. **Scope.** With `___k` parts relabelled to their base object, the misplaced fragments at the episode end fall
    from 39,445 to 20,997 (frozen) and from 18,160 to 6,638 (T-B1) on instance, and from 65,199 to 61,361 and from
    36,716 to 33,171 on SAM 2.1. On instance 47 % of the frozen conflation and 63 % of what T-B1 leaves is between
