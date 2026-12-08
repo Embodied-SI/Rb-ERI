@@ -8,8 +8,8 @@ Check 1, truth build.
 - Digests: every job built its tables twice with one digest, and the jobs of one episode agree.
 - ``on``: pooled over the houses, the share of judged placements whose object was next recorded inside the
   destination box is at least ``destination_consistent_min``.
-- ``part_of``: pooled, the share of ``___k`` keys whose base is in the object table is at least
-  ``part_base_in_table_min``.
+- ``part_of``: pooled, the share of ``___k`` keys whose base is one of the episode's objects (the geometry table's
+  keys and the object table's IDs; amendment of 2026-12-08, LOG-334) is at least ``part_base_is_an_object_min``.
 A relation whose share is undefined (nothing to judge) does not pass.
 
 Check 2, budgets (a relation below its budget is reported, not gated).  Counts of distinct scored truth edges that
@@ -30,7 +30,7 @@ Example row (abridged)::
 
   {"episode_id": "procthor10k-0.1.2-train-00112", "front_end": "sam2", "variant": "compose",
    "truth": {"digest": "9c1e...", "rebuilt_identical": true, "destination": {"judged": 2, "consistent": 2},
-             "part_of": {"parts": 14, "base_in_table": 14},
+             "part_of": {"parts": 14, "base_is_an_object": 14},
              "clock": {"on": {"observable_edges": 31, "changing_interventions_observable": 2},
                        "part_of": {"observable_edges": 9}}},
    "inventory": {"pieces": {"instances_with_piece_records": 12}}, "edges": null,
@@ -44,7 +44,7 @@ from typing import Any, Mapping, Sequence
 from identity_revision import p2_04_edges as edges
 from vsmt import lean_teacher as lt
 
-SCHEMA_VERSION = "p2-04-report-v1"
+SCHEMA_VERSION = "p2-04-report-v2"
 ORACLE_ARM = "O-E"
 CONTROL_VARIANT = "frozen"
 DERIVED_PREFIX = "derived."
@@ -85,7 +85,7 @@ def check_truth_build(rows: Sequence[Mapping[str, Any]], spec: Mapping[str, Any]
     judged = sum(int(row["truth"]["destination"]["judged"]) for row in first)
     consistent = sum(int(row["truth"]["destination"]["consistent"]) for row in first)
     parts = sum(int(row["truth"]["part_of"]["parts"]) for row in first)
-    in_table = sum(int(row["truth"]["part_of"]["base_in_table"]) for row in first)
+    in_table = sum(int(row["truth"]["part_of"]["base_is_an_object"]) for row in first)
     digests = {"jobs": len(rows), "episodes": len(by_episode), "jobs_not_rebuilt_identically": not_rebuilt,
                "episodes_with_disagreeing_jobs": disagreeing, "passed": not not_rebuilt and not disagreeing}
     destination_share, part_share = _share(consistent, judged), _share(in_table, parts)
@@ -94,8 +94,9 @@ def check_truth_build(rows: Sequence[Mapping[str, Any]], spec: Mapping[str, Any]
                    "placements": sum(int(row["truth"]["destination"]["placements"]) for row in first),
                    "not_recorded_again": sum(len(row["truth"]["destination"]["not_recorded_again"]) for row in first),
                    "passed": destination_share is not None and destination_share >= float(spec["destination_consistent_min"])}
-    part = {"parts": parts, "base_in_table": in_table, "share": part_share, "min": float(spec["part_base_in_table_min"]),
-            "passed": part_share is not None and part_share >= float(spec["part_base_in_table_min"])}
+    part = {"parts": parts, "base_is_an_object": in_table, "share": part_share,
+            "min": float(spec["part_base_is_an_object_min"]),
+            "passed": part_share is not None and part_share >= float(spec["part_base_is_an_object_min"])}
     return {"digests": digests, "destination": destination, "part_bases": part,
             "on_has_truth": digests["passed"] and destination["passed"],
             "part_of_has_truth": digests["passed"] and part["passed"]}

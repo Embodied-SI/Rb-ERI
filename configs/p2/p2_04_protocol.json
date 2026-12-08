@@ -15,7 +15,8 @@
    "R4": "the edge metric and the budget readings stated in the report's notes",
    "R5": "the pure-records column of Section 2 item 5 (c) is left to P2-04-1",
    "R6": "the four pending-reading places of P2-04-P are filled from results/p2_02f_0f5cec6.json; no threshold changes"
-  }
+  },
+  "amendment_2026_12_08": "the user approved the on-truth fix and the amendment of P2-04-P Section 7 item 1 (DECISIONS, 'Amendment on 2026-12-08: the P2-04 truth build tests parents against the episode's objects'; LOG-334): parents, destinations and part_of bases are tested against the geometry table's keys and the object table's IDs; the threshold 0.99 is unchanged and its key is renamed part_base_is_an_object_min; code review pending (D-059)"
  },
  "run_condition": {
   "rule": "P2-04-P Section 9 item 5 as amended by ruling K1 of 2026-12-07: P2-04-0 runs on the K1 run record instead of the P2-S2 freeze record",
@@ -101,7 +102,7 @@
   "truth_build": {
    "destination_pad_m": 0.25,
    "destination_consistent_min": 0.99,
-   "part_base_in_table_min": 0.99
+   "part_base_is_an_object_min": 0.99
   },
   "budget": {
    "truth_reading": "instance",

@@ -34,7 +34,7 @@ def entity(entity_id: str, lower: list[float], upper: list[float], descriptor: l
 class Clock(unittest.TestCase):
     def setUp(self) -> None:
         move = {"kind": "move", "object_id": MUG, "source": SHELF, "destination": DESK}
-        self.rows = truth.on_truth(object_table(), [move], [1, 2])["rows"]
+        self.rows = truth.on_truth(object_table(), [move], [1, 2], existing=truth.episode_objects(object_table(), ()))["rows"]
 
     def test_on_needs_a_common_frame_since_the_edge_began(self) -> None:
         clock = edges.TruthClock(self.rows, min_pixels=196)

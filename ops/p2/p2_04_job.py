@@ -10,7 +10,9 @@ Order of work:
 2. Truth inputs.  The object table ``provenance/object_table.json`` of the episode (ruling Q11: the one provenance file
    the truth builder opens itself; its SHA-256 goes into the row), the executed interventions and the window through
    the frozen node audit's own reader (``cache_runner_read_interventions``, which every P2-02 job already runs), and
-   the geometry table of ``--geometry-root`` for the reload boxes.  The ``on`` rows are built before the replay.
+   the geometry table of ``--geometry-root`` for the reload boxes and for the episode's objects (the object table is
+   pickupable objects only; parents, destinations and ``part_of`` bases are tested against the geometry table's keys
+   and the object table's IDs, LOG-334).  The ``on`` rows are built before the replay.
 3. The frozen node audit's ``main()`` runs with the S3-03 audit arguments (metrics only), with the teacher class
    swapped for ``p2_02_observer.observed_teacher_class`` around ``p2_04_observer.CompositionObserver``.
    - ``frozen``: nothing else changes.
@@ -62,7 +64,7 @@ sys.path.insert(0, str(HERE.parent))
 
 import p2_02_job  # noqa: E402  (imports nothing from vsmt at module level)
 
-SCHEMA_VERSION = "p2-04-job-v1"
+SCHEMA_VERSION = "p2-04-job-v2"
 READER = "p2_04_job"
 ROW_FILE = "p2_04.json"
 TRUTH_FILE = "truth.json.gz"
@@ -136,10 +138,11 @@ def build_tables(common: Any, spec: Mapping[str, Any], private_keys: Iterable[st
         raise common.EntryRefusal(f"no object table at {table_path}: P2-04 truth needs it (ruling Q11)")
     object_table = common.load_json(table_path)
     executed, window = frozen_interventions(table_path.parent.parent)
-    on = truth.on_truth(object_table, executed, window)
+    objects = truth.episode_objects(object_table, (str(row["object_id"]) for row in geometry_rows(spec)))
+    on = truth.on_truth(object_table, executed, window, existing=objects)
     ids = [str(row["object_id"]) for row in object_table["objects"]]
-    part = truth.part_truth({*ids, *(str(key) for key in private_keys)}, ids)
-    return {"on": on, "part_of": part, "ids": ids, "executed": executed, "window": window,
+    part = truth.part_truth({*ids, *(str(key) for key in private_keys)}, objects)
+    return {"on": on, "part_of": part, "ids": ids, "objects": len(objects), "executed": executed, "window": window,
             "object_table_sha256": common.file_sha256(table_path),
             "digest": truth.table_digest(on["rows"], part["rows"])}
 
@@ -338,7 +341,7 @@ def job_row(spec: Mapping[str, Any], common: Any, run: Mapping[str, Any], first:
         "truth": {"object_table_sha256": once["object_table_sha256"], "digest": once["digest"],
                   "rebuilt_identical": once["digest"] == twice["digest"] and once["on"]["rows"] == twice["on"]["rows"]
                   and once["part_of"]["rows"] == twice["part_of"]["rows"],
-                  "window": once["window"], "on": once["on"]["counts"], "part_of": once["part_of"]["counts"],
+                  "window": once["window"], "episode_objects": once["objects"], "on": once["on"]["counts"], "part_of": once["part_of"]["counts"],
                   "destination": destination, "clock": summary["truth"], "types": types,
                   "rug_like_types": truth.rug_like_types(types, spec["rug_like_names"])},
         "inventory": summary["inventory"], "edges": summary["edges"],

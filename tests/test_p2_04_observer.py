@@ -140,7 +140,7 @@ class Frozen(unittest.TestCase):
     def test_edges_are_scored_and_nothing_is_written_back(self) -> None:
         table = {"objects": [{"object_id": MUG, "parent_receptacle": SHELF, "parent_receptacles": [SHELF]},
                              {"object_id": SHELF, "parent_receptacle": None, "parent_receptacles": ["Floor"]}]}
-        run = FakeRunner("frozen", dedup=None, on_rows=truth.on_truth(table, [], None)["rows"])
+        run = FakeRunner("frozen", dedup=None, on_rows=truth.on_truth(table, [], None, existing=truth.episode_objects(table, ()))["rows"])
         shelf = frag("region:0001", [0.0, 0.0, 0.0], [2.0, 1.0, 1.0], [0.0, 1.0, 0.0])
         mug = frag("region:0002", [0.5, 1.0, 0.4], [0.6, 1.1, 0.5])
         first = run.frame("f1", [("BIRTH", shelf, SHELF), ("BIRTH", mug, MUG)], visibility={MUG: 100, SHELF: 900})

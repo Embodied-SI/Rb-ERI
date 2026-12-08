@@ -5,6 +5,12 @@ A pure core: nothing here reads a file.  ``ops/p2/p2_04_job.py`` feeds it the pa
 reader), the geometry table rows and what the private records show.  Truth is private; it is built after the
 candidate seal and read by the evaluator only.
 
+The object table lists pickupable objects only (the episode writer, ``ops/vsmt/lean_s1_02a_pilot.py``, keeps
+``pickupable`` rows).  It gives the children of ``on`` and their parents' names, but it is not the set of objects
+that exist: the receptacles (CounterTop, Dresser, ...) are missing from it.  Parents, destinations and ``part_of``
+bases are therefore tested against the episode's objects, the keys of the geometry table together with the object
+table's IDs (LOG-334; amendment of P2-04-P Section 7 item 1, approved 2026-12-08).
+
 Edge types.
 
 - ``on`` (R2 support).  X -> Y at frame t when Y is the ``parent_receptacle`` of X: the first non-``Floor`` entry of
@@ -24,11 +30,11 @@ structural type, not spawned after the reload).  Whether a scored row is observa
 
 Check 1 quantities (thresholds in ``configs/p2/p2_04_protocol.json``): the table digest (built twice by the job),
 the share of ``move`` and ``add`` interventions whose object was next recorded inside the destination's reload box
-padded by 0.25 m, and the share of ``___k`` keys whose base is in the object table.
+padded by 0.25 m, and the share of ``___k`` keys whose base is one of the episode's objects.
 
-Example.  Object table: ``Mug|1`` on ``Shelf|2``, ``Shelf|2`` and ``Chair|3`` on the floor.  Interventions: move
-``Mug|1`` to ``Desk|4``, window [40, 55].  ``on`` rows: ``Mug|1 -> Shelf|2`` over frames [0, 56), ``Mug|1 ->
-Desk|4`` from frame 56, and two floor rows.
+Example.  Object table: ``Mug|1`` on ``Shelf|2`` and ``Chair|3`` on the floor; the geometry table names
+``Shelf|2`` and ``Desk|4`` as well.  Interventions: move ``Mug|1`` to ``Desk|4``, window [40, 55].  ``on`` rows:
+``Mug|1 -> Shelf|2`` over frames [0, 56), ``Mug|1 -> Desk|4`` from frame 56, and one floor row.
 """
 
 from __future__ import annotations
@@ -39,7 +45,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from identity_revision import p2_02_errors as errors
 
-SCHEMA_VERSION = "p2-04-truth-v1"
+SCHEMA_VERSION = "p2-04-truth-v2"
 #: ``lean_interventions.FLOOR_RECEPTACLE_ID`` (ruling 52); checked equal in the tests.
 FLOOR_RECEPTACLE_ID = "Floor"
 PART_SEPARATOR = "___"
@@ -70,12 +76,19 @@ def _row(child: str, parent: str | None, *, kind: str, start: int, origin: str) 
             "origin": origin, "closed_by": None, "scored": bool(scored)}
 
 
+def episode_objects(object_table: Mapping[str, Any], geometry_ids: Iterable[str]) -> frozenset[str]:
+    """The objects that exist in the episode: the geometry table's keys and the object table's IDs."""
+
+    return frozenset({*(str(key) for key in geometry_ids), *(str(o["object_id"]) for o in object_table["objects"])})
+
+
 def on_truth(object_table: Mapping[str, Any], interventions: Sequence[Mapping[str, Any]],
-             window: Sequence[int] | None) -> dict[str, Any]:
+             window: Sequence[int] | None, *, existing: Iterable[str]) -> dict[str, Any]:
     """The ``on`` rows of one episode, sorted by (child, from_frame), and the counts the report states.
 
-    ``until_frame`` is exclusive (None: to the end of the episode).  ``closed_by`` is the intervention kind or
-    ``parent_intervened``.
+    Children are the object table's rows; a parent or destination must be one of ``existing``, the episode's objects
+    (``episode_objects``).  ``until_frame`` is exclusive (None: to the end of the episode).  ``closed_by`` is the
+    intervention kind or ``parent_intervened``.
     """
 
     objects = object_table.get("objects")
@@ -83,6 +96,8 @@ def on_truth(object_table: Mapping[str, Any], interventions: Sequence[Mapping[st
     ids = [str(o["object_id"]) for o in objects]
     _require(len(set(ids)) == len(ids), "object_table_duplicate_object")
     known = set(ids)
+    existing = {str(key) for key in existing}
+    _require(known <= existing, "object_table_outside_objects")
     executed = [row for row in interventions if row.get("executed", True)]
     by_object: dict[str, Mapping[str, Any]] = {}
     for row in executed:
@@ -93,9 +108,9 @@ def on_truth(object_table: Mapping[str, Any], interventions: Sequence[Mapping[st
         by_object[key] = row
     _require(not by_object or window is not None, "interventions_without_window")
     change = None if window is None else int(window[1]) + 1
-    counts = {"objects": len(ids), "support": 0, "floor": 0, "without_parent": 0, "parent_not_in_table": 0,
+    counts = {"objects": len(ids), "support": 0, "floor": 0, "without_parent": 0, "parent_not_an_object": 0,
               "source_differs_from_table": 0, "closed_parent_intervened": 0, "destination_intervened": 0,
-              "destination_not_in_table": 0}
+              "destination_not_an_object": 0}
     rows: list[dict[str, Any]] = []
     for o in sorted(objects, key=lambda item: str(item["object_id"])):
         child = str(o["object_id"])
@@ -106,8 +121,8 @@ def on_truth(object_table: Mapping[str, Any], interventions: Sequence[Mapping[st
                 counts["floor"] += 1
             else:
                 counts["without_parent"] += 1
-        elif str(parent) not in known:
-            counts["parent_not_in_table"] += 1
+        elif str(parent) not in existing:
+            counts["parent_not_an_object"] += 1
         else:
             _require(str(parent) != child, f"object_is_its_own_parent:{child}")
             rows.append(_row(child, str(parent), kind="support", start=0, origin="initial"))
@@ -131,8 +146,8 @@ def on_truth(object_table: Mapping[str, Any], interventions: Sequence[Mapping[st
         destination = str(destination)
         if destination == FLOOR_RECEPTACLE_ID:
             rows.append(_row(child, None, kind="floor", start=change, origin=kind))
-        elif destination not in known:
-            counts["destination_not_in_table"] += 1
+        elif destination not in existing:
+            counts["destination_not_an_object"] += 1
         elif destination in by_object:
             counts["destination_intervened"] += 1
         else:
@@ -144,28 +159,28 @@ def on_truth(object_table: Mapping[str, Any], interventions: Sequence[Mapping[st
     return {"rows": rows, "counts": counts, "change_frame": change}
 
 
-def part_truth(keys: Iterable[str], table_ids: Iterable[str]) -> dict[str, Any]:
+def part_truth(keys: Iterable[str], objects: Iterable[str]) -> dict[str, Any]:
     """The ``part_of`` rows over ``keys`` (object-table IDs and every private key of the episode).
 
-    A row is scored when part and base are in scope and the base is itself a key.  ``base_in_table`` is check 1's
-    count: parts whose base is an object of the object table.
+    A row is scored when part and base are in scope and the base is itself a key.  ``base_is_an_object`` is check
+    1's count: parts whose base is one of the episode's ``objects`` (``episode_objects``).
     """
 
     every = {str(key) for key in keys}
-    table = {str(key) for key in table_ids}
+    table = {str(key) for key in objects}
     rows = []
     for key in sorted(every):
         base = part_base(key)
         if base is None:
             continue
-        rows.append({"child": key, "parent": base, "base_is_a_key": base in every, "base_in_table": base in table,
+        rows.append({"child": key, "parent": base, "base_is_a_key": base in every, "base_is_an_object": base in table,
                      "scored": bool(base in every and errors.in_scope_instance(key) and errors.in_scope_instance(base))})
     parts = len(rows)
-    in_table = sum(1 for row in rows if row["base_in_table"])
+    in_table = sum(1 for row in rows if row["base_is_an_object"])
     return {"rows": rows,
-            "counts": {"parts": parts, "base_in_table": in_table, "base_is_a_key": sum(1 for r in rows if r["base_is_a_key"]),
+            "counts": {"parts": parts, "base_is_an_object": in_table, "base_is_a_key": sum(1 for r in rows if r["base_is_a_key"]),
                        "scored": sum(1 for r in rows if r["scored"]),
-                       "base_missing": sorted(r["child"] for r in rows if not r["base_in_table"])}}
+                       "base_missing": sorted(r["child"] for r in rows if not r["base_is_an_object"])}}
 
 
 def world_boxes(geometry_objects: Sequence[Mapping[str, Any]]) -> dict[str, tuple[list[float], list[float]]]:
@@ -246,6 +261,6 @@ def rug_like_types(types: Mapping[str, int], names: Sequence[str]) -> dict[str, 
 
 __all__ = [
     "FLOOR_RECEPTACLE_ID", "INTERVENTION_KINDS", "P2TruthError", "PART_SEPARATOR", "PLACING_KINDS", "SCHEMA_VERSION",
-    "destination_consistency", "on_truth", "part_base", "part_truth", "rug_like_types", "table_digest", "type_counts",
+    "destination_consistency", "episode_objects", "on_truth", "part_base", "part_truth", "rug_like_types", "table_digest", "type_counts",
     "world_boxes",
 ]

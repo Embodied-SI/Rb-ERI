@@ -28,7 +28,7 @@ def row(episode: str, front: str, variant: str, *, digest: str = "d1", judged: i
     return {"episode_id": episode, "front_end": front, "variant": variant,
             "truth": {"digest": digest, "rebuilt_identical": True,
                       "destination": {"placements": judged, "judged": judged, "consistent": consistent, "not_recorded_again": []},
-                      "part_of": {"parts": parts, "base_in_table": in_table},
+                      "part_of": {"parts": parts, "base_is_an_object": in_table},
                       "clock": {"on": {"observable_edges": on_edges, "changing_interventions_observable": changes},
                                 "part_of": {"observable_edges": part_edges}}},
             "inventory": {"pieces": {"instances_with_piece_records": pieces}},
@@ -48,7 +48,7 @@ class RegisteredThresholds(unittest.TestCase):
     def test_protocol_carries_section_7(self) -> None:
         checks = PROTOCOL["checks"]
         self.assertEqual(checks["truth_build"], {"destination_pad_m": 0.25, "destination_consistent_min": 0.99,
-                                                 "part_base_in_table_min": 0.99})
+                                                 "part_base_is_an_object_min": 0.99})
         self.assertEqual(checks["budget"]["on"], {"observable_edges_min": 2000, "houses_min": 40,
                                                   "changing_interventions_min": 60, "changing_houses_min": 25})
         self.assertEqual(checks["budget"]["part_of"], {"observable_edges_min": 300, "houses_min": 20})

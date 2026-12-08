@@ -189,7 +189,7 @@ class Job(Tree):
         self.assertEqual((truth["window"], truth["on"]["support"], truth["on"]["floor"], truth["on"]["interventions"]["move"]),
                          ([1, 1], 1, 5, 1))  # the unexecuted move of the television is not read
         self.assertEqual((truth["destination"]["judged"], truth["destination"]["consistent"]), (1, 1))
-        self.assertEqual((truth["part_of"]["parts"], truth["part_of"]["base_in_table"]), (1, 1))
+        self.assertEqual((truth["part_of"]["parts"], truth["part_of"]["base_is_an_object"]), (1, 1))
         self.assertEqual(truth["clock"]["on"]["observable_edges"], 1)
         self.assertEqual(truth["clock"]["part_of"]["observable_edges"], 1)
         self.assertEqual(truth["rug_like_types"], {"Rug": 1})
