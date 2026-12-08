@@ -5584,3 +5584,29 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Commit mix.** Jobs that succeeded at `0693b4f` are kept and not rerun: the fix changes memory use only, and the
   tests show identical analyses. The failed and stopped jobs run again at the fix commit (`--retry-failed` sets the old
   directories aside; nothing is deleted). The LOG entry of the round lists the jobs run at each commit.
+
+### Amendment on 2026-12-08: the P2-04 truth build tests parents against the episode's objects (approved by the user)
+
+- **Why.** LOG-334: `provenance/object_table.json` lists pickupable objects only (the episode writer keeps
+  `pickupable` rows), and P2-04 treated it as the set of objects that exist. Every receptacle parent and destination
+  of `on` fell out (2,487 of 2,656 parents on P2-dev), and the `part_of` base check of Section 7 item 1 found 0 of
+  1,028 bases, all of which are evidence keys.
+- **Ruling.** The user, 2026-12-08: 「批准 on 修复与 P2-04-P §7(1) 修订」, on the recommendation to test parents
+  against the geometry table's keys, amend P2-04-P Section 7 item 1, review the code and then rerun P2-04-0.
+- **Amendment of P2-04-P Section 7 item 1.** "at least 99 % of `___k` instances have their base in the object
+  table" reads "at least 99 % of `___k` instances have their base among the episode's objects", where the episode's
+  objects are the keys of the episode's geometry table (`object_geometry.json`, already read by the job for the
+  reload boxes) together with the object table's IDs. The threshold 0.99 is unchanged. Section 2 item 1 is read the
+  same way: the children of `on` are the object table's rows, and a parent or destination has truth when it is one
+  of the episode's objects. No other provenance file is opened; Q11 is unchanged.
+- **Implementation.** `9d9a83a` (`p2_04_truth.episode_objects`, `on_truth(..., existing=...)`, `part_truth`; the
+  job passes the geometry keys; counts `parent_not_an_object`, `destination_not_an_object`, `base_is_an_object`;
+  config key `part_base_is_an_object_min`; truth, job and report schemas v2). All 482 P2 tests pass locally.
+- **Rerun.** The report refuses jobs from more than one commit, so after the code review all P2-04-0 jobs (234,
+  both front ends) run again at the reviewed commit into a new output directory on westc (LOG-333 took about
+  4.5 h on 20 workers). The composition readings of check 3 do not depend on the truth tables and must reproduce
+  LOG-333 exactly; a difference stops the reading. The `on` budgets of check 2 and the `on` edge bound of check 3
+  are read for the first time.
+- **Open.** Code review (D-059); the go for the rerun. Children that are not pickupable (a television on a TV
+  stand) have no `on` truth, because the object table gives no parent for them; this is a stated limit of the
+  truth, not changed here.
