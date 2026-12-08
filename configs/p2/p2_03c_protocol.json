@@ -1,0 +1,72 @@
+{
+  "schema_version": "p2-03c-protocol-v1",
+  "decision": "DECISIONS, 'Ruling on 2026-12-08: P2-03c, constrained repair after B1' (the user: 「全按推荐批准」, on items Q1 to Q8 of docs/reviews/2026-12-08_p2_03c_constrained_repair_draft.md)",
+  "status": "delivery 1 (P2-03c-1, the mechanism check M1) implemented, not reviewed, not run; delivery 2 (P2-03c-2) planned",
+  "seed": 7,
+  "front_ends": ["instance", "sam2"],
+  "base": {
+    "candidates": "the B1 candidates, teacher and successor initialisation (b) of P2-03b-P",
+    "executor": "the archived closure with the second MERGE pass (amendment R1)",
+    "unchanged": "no symptom constant, teacher rule or gate threshold; no head is trained under this ruling"
+  },
+  "candidates": {
+    "schema_version": "p2-03c-candidates-v1",
+    "families": ["F", "F_kway", "G", "CF"],
+    "fold_line_symptom": "s4",
+    "position_symptoms": ["s1", "s2"],
+    "cf_relations": ["nested", "overlapping", "touching"],
+    "cf_cosine_condition": null,
+    "f": "one SPLIT row per fold entry of a record (the entry's keys against the rest); a fold is a deduplication fold or an executed MERGE",
+    "f_kway": "all fold groups of a record at once; measured in M1 beside F, a candidate of no arm",
+    "g": "2-means on the 3D centroids of a record's fragments, seeded as the registered partition of s1 or s2; only for a record with a registered s1 or s2 row; s1 keeps the front end's mode",
+    "cf": "two live records that each hold a fragment of one frame of ticks t-9 to t with masks nested, overlapping or touching; SAM 2.1 only"
+  },
+  "m1": {
+    "schema_version": "p2-03c-m1-v1",
+    "set": "p2_dev",
+    "use": "design set; no reading on it is confirmatory",
+    "episodes": {"instance": 60, "sam2": 58},
+    "job": {"arm": "T_B1", "variant": "archived"},
+    "phase": "p2_03c_m1",
+    "jobs": "<out>/jobs/p2_03c_m1/<front_end>/p2_dev/<episode>/s7/T_B1-b-archived",
+    "replays": "<out>/jobs/revision/<front_end>/p2_dev/<episode>/s7/T_B1-b-archived (the revision round; each M1 job must end in that job's final memory and reproduce its decisions)",
+    "classes": ["0", "1c", "2"],
+    "a": "sum over the population of the largest teacher gain among the positive rows of the included families, over the population's misplaced in-scope fragment-ticks; pooled over the front end's episodes",
+    "a_min": {"instance": 0.10, "sam2": 0.39},
+    "a_min_basis": "0.57 x a x g >= s with g the registered T-B1-to-OG gap (0.051; 0.116) and s the registered shortfall (0.003; 0.026) of LOG-335",
+    "g_min_added": 0.05,
+    "realised_factor": 0.57,
+    "realised_factor_basis": "amendment R1: estimated reach 0.47, realised 0.36 (instance) and 0.27 (SAM 2.1); the lower ratio",
+    "cf_front_ends": ["sam2"],
+    "cf_b_min": 0.88,
+    "cf_b_min_basis": "0.57 x b x 0.035 >= 0.0175 (half of the fold bound of LOG-333)",
+    "cf_precision_min": 0.5,
+    "cf_quantities": ["b_tick", "b_pair", "b_first"],
+    "cf_line_quantity": "b_tick",
+    "cf_line_quantity_note": "b_tick is the ruled quantity; implementer's reading 1 of the ruling recommends b_pair and leaves the choice to the user at the code review",
+    "cf_cosine_min": 0.6
+  },
+  "p2_03c_2": {
+    "status": "planned (delivery 2); nothing below is implemented",
+    "split": "P2-dev2: the next 60 succeeded episodes of the frozen S3-01 train list in manifest order after the P2-dev subset (train-block positions from 171 on); SAM 2.1 uses those with a usable cache",
+    "arms": ["frozen", "T_B1 archived", "T_P", "T_CR", "OG archived", "T_CR+CF (SAM 2.1, if CF is built)"],
+    "persistence": "veto",
+    "gate": {
+      "name": "C-CR", "metric": "idf1", "arm": "T_CR", "control": "frozen",
+      "minimum_gain": {"instance": 0.05, "sam2": 0.088}, "lower_bound_above": 0.0,
+      "bootstrap": {"iterations": 10000, "seed": 20261205, "confidence_one_sided": 0.95}
+    },
+    "cf_check": {
+      "metric": "idf1", "arm": "T_CR+CF", "control": "T_CR", "minimum_gain": 0.0175, "lower_bound_above": 0.0,
+      "guards": {"node_f1": -0.02, "b3_precision": -0.02}, "counts_towards_c_cr": false
+    },
+    "cap": "P2-dev2 is read once; a front end that fails C-CR is a negative result of CR; no further ceiling design for learned SPLIT and MERGE on the frozen memory in the second paper without a new decision that names the houses it reads"
+  },
+  "steps": {"m1": "steps/p2_03c_m1_<front_end>.json"},
+  "exports": {"m1": "results/p2_03c_m1_<front_end>_<commit7>.json"},
+  "estimate": {
+    "m1_cpu_hours": "60 to 100 for both front ends (one ceiling set each; the revision round's ceilings took 30 to 50 per set)",
+    "p2_03c_2_cpu_hours": "130 to 200 per front end"
+  },
+  "exit": {"proceeds": 0, "stops": 3, "refused": 2}
+}
