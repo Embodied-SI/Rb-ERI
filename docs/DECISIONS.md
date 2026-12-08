@@ -5625,3 +5625,144 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   per-frame CPU time as the runtime figure and wall time only as indicative, naming a shared machine.
 - **Effects.** No code or registered value changes. The load bound stays in the configuration; on a host with a
   container-scoped load it applies as before.
+
+### Ruling on 2026-12-08: P2-03c, constrained repair after B1 (approved by the user; code not reviewed, nothing run)
+
+- **Why.** LOG-335: B1 is negative on both front ends (T-B1 minus frozen IDF1 +0.047 against +0.05 on instance,
+  +0.062 against +0.088 on SAM 2.1), and item D5 of the ruling of 2026-12-07 allows no further B1 revision round.
+  An exploratory, unregistered replay of the revision round's jobs (P2-dev, seed 7; hypotheses only; Section 1.2 of
+  `docs/reviews/2026-12-08_p2_03c_constrained_repair_draft.md`) read the T-B1-to-OG gap as conflation only, a split
+  and refold cycle between the repair and the shared deduplication (instance: 6,994 of T-B1's 10,340 folds join
+  successors of one lineage), and about a quarter of the misplaced fragment-ticks of classes (0) and (2) as
+  separable along deduplication folds. The draft turned this into a design with its own check, split, gate and cap.
+- **Ruling.** The user, 2026-12-08: 「全按推荐批准」, on the eight items of Section 9 of the draft and the sentence
+  offered with them (「P2-03c 登记稿 Q1 至 Q8 全按推荐批准；请把正式条文写入分支的 DECISIONS 并起草代码，评审后再跑」).
+  Every item takes its recommended option:
+
+  | Item | Ruled |
+  |---|---|
+  | Q1 track | P2-03c is registered as below; the mechanism check M1 runs first |
+  | Q2 persistence | `veto`: the shared deduplication skips a pair that carries a cannot-link |
+  | Q3 M1 lines | `a` at least 0.10 (instance) and 0.39 (SAM 2.1); G enters at +0.05; factor 0.57 |
+  | Q4 co-visible pieces | In P2-03c, as a fold candidate measured in M1 and built only above its line; P2-04-P Section 7 item 3 amended |
+  | Q5 what CF counts for | Its own check at half of its own bound; not counted in C-CR |
+  | Q6 split | The gate is read on P2-dev2; P2-dev serves M1 only |
+  | Q7 reference arms | T-B1 and T-P run on P2-dev2 beside T-CR and OG |
+  | Q8 M1 code | A reviewed `ops/p2` entry |
+
+- **Name and standing.** P2-03c, constrained repair (CR); ceiling T-CR, gate C-CR. It is a separately registered
+  design with its own development split and cap, not a second revision round of B1, and not branch B2 of D-225-P3.
+  Item D5 stands. Item D4's "repeated splits of one lineage are a base-memory question" is answered by Q2 inside
+  the repair layer: the frozen memory's code is not changed.
+- **Base.** The B1 candidates, the teacher, successor initialisation (b) and the `archived` executor with the
+  second MERGE pass, as amendment R1. No symptom constant, teacher rule or gate threshold changes. No head is
+  trained under this ruling; head features for the new rows, harvests, training and the validation rule come as a
+  P2-S3 supplement after a pass.
+- **Design.**
+  1. **P, cannot-link.** An executed SPLIT writes a link between the parts it separates. Links are unordered pairs
+     of live records kept by the repair layer. A record folded by the deduplication or by a MERGE passes its links
+     to the survivor; the successors of a later SPLIT inherit the links of the record they came from; an executed
+     MERGE of two linked records removes that link. Under `veto` the shared deduplication skips a linked pair, by a
+     run-time filter on the pair list of `lean_memory._dedup_pair_candidates` installed in the P2 job as
+     `p2_02_observer.install_instance_capture` installs its wrapper. No file of the frozen worktree changes. With
+     no link the filter returns the frozen list, and the integrity check "the arm that executes nothing ends in the
+     frozen job's final memory" is kept.
+  2. **F, fold-line candidates.** The repair layer keeps, per record, the folds it received: for each fold the
+     evidence keys the folded record brought. Entries move with their keys at a SPLIT; an entry that covers a whole
+     record or none of it is dropped. At every repair tick each entry is one SPLIT candidate with symptom `s4`
+     (the entry's keys against the rest of the record); it needs no s1 to s3 symptom. The teacher's SPLIT rule
+     applies unchanged, one SPLIT per record and tick. The k-way partition into all groups is measured in M1 and
+     not used.
+  3. **G, position partitions** (enter a front end only by the M1 rule). For a record on which s1 or s2 fires, a
+     second partition by 2-means on the fragments' 3D centroids (`centroid_m` of the fragment store), seeded as
+     the registered partition of that symptom (s1: the counting same-frame pair; s2: the two fragments around the
+     largest jump). No new symptom or constant; s1 keeps the front end's mode (SAM 2.1: `off`).
+  4. **CF, co-visible fold candidates, SAM 2.1 only** (built only by the M1 line). Two records that are not closed
+     and each hold a fragment of one frame since the previous repair tick, the two masks being nested, overlapping
+     or touching (`pair_relation`). No cosine condition. Teacher: the MERGE rule. Decided per tick and not
+     remembered. Execution for the CR arms: the accepted MERGE-type pairs of the tick are joined by score in
+     descending order into connected components, and a pair that would put two linked records into one component
+     is skipped; this replaces "one to one" for the CR arms only.
+  5. **Not in the design.** Wrong BIND and REACTIVATE decisions; a base-object score (reported as a stratum);
+     floor and other structural pieces (P2-04 R1).
+- **P2-03c-1, mechanism check M1 (P2-dev, open loop, design set).** A replay of the `T_B1-b-archived` jobs of the
+  revision round (seed 7, both front ends) with a reading that, at every repair tick, generates the F, G and CF
+  rows from the public state, seals them, labels them and executes none. Each replay must end in the stored job's
+  final memory and reproduce its decisions.
+  - `a`, conflation reach: over the record-ticks of classes (0), (1c) and (2), the misplaced in-scope
+    fragment-ticks that the best teacher-positive row of the included families would place, over all misplaced
+    in-scope fragment-ticks of those classes; per family and for F with G.
+  - `b`, CF recall (SAM 2.1): over the co-visible duplicate `carrier` object pairs alive at a repair tick, the
+    share with a CF row at that tick. CF precision: the share of CF rows whose records have the same in-scope
+    strict majority. Both are also read per mask relation and with the cosine condition of 0.6.
+  - Inclusion: F is included; G is included on a front end if it raises `a` by at least 0.05 over F alone.
+  - Proceed rule per front end: `0.57 × a × g ≥ s` with `g` the registered T-B1-to-OG gap (0.051; 0.116) and `s`
+    the registered shortfall (0.003; 0.026), fixed as `a ≥ 0.10` (instance) and `a ≥ 0.39` (SAM 2.1). The factor
+    0.57 is the lower ratio of realised to estimated reach in amendment R1 (estimated 0.47; realised 0.36 and
+    0.27). A front end below its line does not run P2-03c-2 and is reported with this reading.
+  - CF line: `0.57 × b × 0.035 ≥ 0.0175`, fixed as `b ≥ 0.88`, and precision at least 0.5. Below either, CF is not
+    built.
+- **P2-03c-2, ceiling gate C-CR on P2-dev2.**
+  - Split: the next 60 succeeded episodes of the frozen S3-01 train list in manifest order after the P2-dev subset
+    (train-block positions from 171 on), one per house, by order only; SAM 2.1 uses those with a usable cache. The
+    list is fixed by this ruling before any P2 reader opens a file of these episodes. They are training houses of a
+    later head (selection houses are the S3 train episodes from 241 on, P2-03a-P item 2).
+  - Arms (seed 7; the front ends that proceed): frozen; T-B1 under `archived`; T-P (B1 candidates with the
+    cannot-link); T-CR (P, F, and G if included); OG under the archived rule; on SAM 2.1, if CF is built, T-CR+CF.
+  - Gate: T-CR minus frozen IDF1 at least +0.05 (instance) and +0.088 (SAM 2.1), one-sided 95 % house-bootstrap
+    lower bound above 0 (10,000 draws, seed 20261205). The primary-front-end mapping of the ruling of 2026-12-08
+    applies with C-CR in place of C-B1.
+  - CF check (SAM 2.1): (T-CR+CF) minus T-CR IDF1 at least +0.0175 with lower bound above 0, and node F1 and B³
+    precision each with lower bound above −0.02. CF does not count towards C-CR.
+  - Reported, not gating: T-P minus T-B1, T-CR minus T-P, T-CR minus OG; node F1, B³, identity continuity,
+    retrieval success, false retract rate; splits per lineage, edits per house; the cause table and the strata
+    same object, same type, other type, recomputed by reviewed code; rows and positives per candidate type.
+- **Cap.** P2-dev2 is read once. A front end that fails C-CR is a negative result of CR beside B1's. No further
+  ceiling design for learned SPLIT and MERGE runs on the frozen memory in the second paper without a new decision
+  that names the houses it reads.
+- **Amendment of P2-04-P Section 7 item 3 and check 3.** "P2-03b's MERGE already covers R3-a on this truth" reads
+  "the fold covers R3-a on this truth". P2-03b's `merge` candidate does not reach same-frame pieces: its symptom
+  `never_together` excludes two records that share a frame (LOG-329, LOG-335: 846 of 190,175 needed MERGE
+  record-ticks offered on SAM 2.1). The fold of same-instance pieces is owned by candidate family CF of this
+  ruling, with the fold oracle of LOG-333 (+0.035 IDF1, +0.045 node F1 on SAM 2.1, P2-dev) as its bound. If CF is
+  not built or fails its check, that bound is reported as a limit of the second paper.
+- **Implementer's readings (to confirm or change at the code review; none moves a registered line).**
+  1. *`b` under an open loop.* A piece pair that no fold joins stays alive for many ticks, and a CF row exists only
+     at ticks where the pair was co-visible in the last period, so the pair-tick quantity of the ruling understates
+     what a closed loop reaches (there the pair is folded at its first row). M1 reports `b_tick` (the ruled
+     quantity), `b_pair` (the share of distinct piece pairs with a CF row at some tick while both are alive) and
+     the share offered at the pair's first tick. The CF line reads `b_tick` until the user rules otherwise; the
+     implementer recommends `b_pair`.
+  2. A fold entry is written at every fold of one record into another: by the shared deduplication and by an
+     executed MERGE. The entry of a teacher-positive MERGE is not a positive `s4` row at that tick (both parts
+     have the same majority).
+  3. The population of `a` is every conflated record with no teacher-positive registered SPLIT row at the tick;
+     under `archived` these are classes (0), (1c) and (2). Misplaced fragments are counted as D-B1 counts them
+     (in-scope fragments outside the record's strict in-scope majority; all of them if it has none). The numerator
+     of a record-tick is the largest gain among the teacher-positive rows of the family.
+  4. Piece pairs on the T-B1 trajectory follow P2-04-P amendment R3: two live records with the same in-scope strict
+     majority and one common frame in which each holds a fragment of it. `p2_02f_covisible` defines its `carrier`
+     pairs at binding time on the frozen run and is not replayed here.
+  5. A position partition equal to a registered partition or to an `s4` partition of the same record adds no row.
+     The window of CF at repair tick `t` is the frames of ticks `t − 9` to `t`.
+  6. M1 rows carry the partition or the pair and the public quantities M1 reads (relation counts, descriptor-mean
+     cosine); no head feature is defined here. `a` and `b` are pooled over the front end's P2-dev episodes, as the
+     counts of LOG-335; per-episode values are kept in the step file.
+  7. The M1 job writes its reading and the reproduction check and does not rewrite the stored job's candidate,
+     label and decision files.
+- **Limits.** The design rests on an unregistered anatomy of P2-dev seed 7, houses B1 was read on three times;
+  M1 recomputes what it uses with reviewed code and the gate is read on houses no P2 reader has opened. The lines
+  0.10, 0.39, 0.88 and the factor 0.57 come from one earlier case and fragment proxies; they are stop rules. The
+  fold bound +0.035 was measured on the frozen memory. C-CR keeps a line derived from OG although F also acts
+  outside OG's symptom gate; T-CR minus OG is reported. Under `veto` a wrong SPLIT of a learned head no longer
+  heals at the next deduplication tick; a teacher ceiling does not show that cost. One seed; no claim about a
+  learned head.
+- **Compute (estimates).** M1 about 60 to 100 CPU-h; P2-03c-2 about 130 to 200 CPU-h per front end; CPU only, on
+  westc. A file-presence inventory of the P2-dev2 inputs precedes P2-03c-2 and reads no content.
+- **Implementation (planned; D-059).** Delivery 1, for the user's code review before M1 runs:
+  `configs/p2/p2_03c_protocol.json`; `src/identity_revision/p2_03c_constraints.py` (fold entries),
+  `p2_03c_candidates.py` (`s4`, position and CF rows), `p2_03c_reading.py` (M1); `ops/p2/p2_03c_job.py`,
+  `ops/p2/p2_03c.py` (`m1`, `m1-report`); tests. Delivery 2, after that review and only for a front end that
+  proceeds: links and the deduplication filter, the T-P and T-CR observers, component execution, the P2-dev2 list,
+  `ceilings`, `og`, `gate`. `src/vsmt`, `ops/vsmt`, `configs/vsmt`, the frozen worktree and the P2-03b files are
+  not changed.

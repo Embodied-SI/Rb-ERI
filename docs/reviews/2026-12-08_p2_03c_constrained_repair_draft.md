@@ -1,9 +1,9 @@
 # P2-03c after B1: constrained repair (registration draft, 2026-12-08)
 
-Status: draft for the user's ruling. Nothing here is approved, implemented or run. The user asked for it on
-2026-12-08 (「同意，起草登记稿」) after the option discussion that followed LOG-335. The binding text goes into
-`docs/DECISIONS.md` only after the rulings of Section 9; until then B1 stays a negative P2-dev result (LOG-335) and
-item D5 of the ruling of 2026-12-07 stands (no further B1 revision round).
+Status: ruled. The user approved items Q1 to Q8 as recommended on 2026-12-08 (「全按推荐批准」). The binding text
+is `docs/DECISIONS.md`, "Ruling on 2026-12-08: P2-03c, constrained repair after B1"; where the two differ, that
+entry holds. This file stays as the draft the ruling was made on: its evidence section, hypotheses and option
+table are not repeated there. Nothing is run before the user's code review (D-059).
 
 Name. The discussion called the design "B2". D-225-P3 already defines a branch B2 of P2-03b (check K fails), so
 this draft uses P2-03c and the name constrained repair (CR). It is a separately registered design and has its own
