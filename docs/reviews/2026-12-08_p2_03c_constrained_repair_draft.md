@@ -166,9 +166,14 @@ s2: the two fragments around the largest jump). No new symptom and no new consta
 - Execution: accepted MERGE-type pairs of the tick are joined by score in descending order into connected
   components; a pair that would put two linked records into one component is skipped. This replaces "one to one"
   for the CR arms only.
-- This is option (b) of the ruling on co-visible duplicate records, which the user set aside for P2-04 on
-  2026-12-07; P2-04-0 then found the composite below the fold (LOG-333), and P2-04-P Section 7 item 3 assigns the
-  fold to "P2-03b's MERGE", whose symptom `never_together` excludes these pairs. Section 9 item Q4.
+- **Open; the user rules (Section 9 item Q4).** Where this class belongs is not settled by this draft. It is
+  option (b) of the ruling on co-visible duplicate records, which the user set aside for P2-04 on 2026-12-07.
+  P2-04-0 then found the composite below the fold (LOG-333), so Stage B is not proposed, and P2-04-P Section 7
+  item 3 assigns the fold to "P2-03b's MERGE", whose symptom `never_together` excludes these pairs. As the
+  protocols stand, the fold bound (+0.035 IDF1, +0.045 node F1 on SAM 2.1, P2-dev) has no owner in either paper.
+  The options are: a fold candidate in P2-03c, decided at the repair tick with the fold oracle as its bound (this
+  subsection; Q4 also asks whether it is committed now or built only after M1); an amendment of P2-04-P that
+  reopens R3-a as a fold step in the third paper; or no owner, with the fold bound reported as a limit.
 
 ### 3.5 Not in the design
 
@@ -265,7 +270,7 @@ is reported as a stratum (Section 5) and changes no gate. Floor and other struct
 | Q1 track | Register P2-03c as drafted, M1 first | Stop at B1's negative result; a learned affinity proposer (option S2 or G of the analysis of 2026-12-07) without M1; a base-memory track | Recommended: one code review, M1 at 60 to 100 CPU-h, M2 only for a front end that passes M1. Stopping leaves the second paper with oracle bounds, a negative learned result and P2-04 |
 | Q2 persistence | `veto` (the deduplication skips linked pairs, by a filter in the P2 job) | `undo` (re-split at the repair tick; deduplication untouched); no persistence | `veto` changes what the shared deduplication does in an arm that splits, and needs the reading that item D4's "base-memory question" is answered inside the repair layer. `undo` keeps D-225's premise in the strict sense and keeps the identifier churn |
 | Q3 M1 lines | `a ≥ 0.10` (instance), `a ≥ 0.39` (SAM 2.1), G at +0.05, factor 0.57 | No stop rule (every front end runs M2); another factor | A stricter factor stops SAM 2.1 earlier; none spends about 130 to 200 CPU-h per front end when M1 is low |
-| Q4 co-visible pieces | Measure CF in M1; build it only above `b ≥ 0.88` and precision 0.5; amend P2-04-P Section 7 item 3 to say that P2-03b's MERGE does not reach these pairs | Commit CF as a component now; return it to P2-04 by an amendment; leave the fold bound as a stated limit | Committing now builds an unmeasured candidate rule. Leaving it gives up a measured +0.035 on SAM 2.1 |
+| Q4 co-visible pieces (open) | In P2-03c, as a fold candidate measured in M1 and built only above `b ≥ 0.88` and precision 0.5; P2-04-P Section 7 item 3 amended to say that P2-03b's MERGE does not reach these pairs | (a') In P2-03c, committed as a component now, without the M1 line; (b) amend P2-04-P and reopen R3-a as a fold step in the third paper; (c) no owner, the fold bound reported as a limit | (a') builds an unmeasured candidate rule. (b) keeps the second paper off the fragmentation side and needs a P2-04-P amendment and review. (c) gives up a measured +0.035 IDF1 on SAM 2.1 |
 | Q5 what CF counts for | Its own check at half of its own bound; not counted in C-CR | Counted in C-CR at the unmoved +0.088; C-CR raised to half of the summed bounds (+0.106) | Counting it at +0.088 widens the method without raising the bar that was "half the bound of what the method addresses" |
 | Q6 split | P2-dev2 as defined; P2-dev for M1 only | Gate on P2-dev again | A fourth gate reading of P2-dev seed 7 is not independent of this design |
 | Q7 reference arms | T-B1 and T-P on P2-dev2 | T-CR and OG only | About 60 to 100 CPU-h per front end; without them the gain cannot be split into "fresh houses", persistence and candidates |
