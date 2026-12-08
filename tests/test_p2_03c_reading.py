@@ -205,6 +205,24 @@ class Covisible(unittest.TestCase):
         self.assertEqual((by_pair["cf"]["recall"], by_pair["cf"]["built"]), (1.0, True))
         self.assertEqual((by_tick["g_included"], by_tick["a"], by_tick["proceeds"]), (False, 0.5, True))  # SAM 2.1: 0.39
 
+    def test_the_exhaustive_rule_offers_a_pair_whose_masks_never_meet(self) -> None:
+        # the same two pieces with masks apart (the fake runner's masks): CF has no row, the exhaustive rule has one.
+        # Same replay, same labels; only the candidate rule differs.
+        run = Runner("sam2", s1_mode="off")
+        run.frame("f1", [("BIRTH", frag("fragment:0001", X, 0.0), MUG), ("BIRTH", frag("fragment:0002", Y, 0.05), MUG)])
+        for seed in ("f2", "f3", "f4"):
+            run.frame(seed, [])
+        found = run.read()
+        self.assertEqual(found["rows"]["CF"], {"rows": 0, "positive": 0})
+        self.assertEqual(found["rows"]["CF_x"], {"rows": 1, "positive": 1})
+        self.assertEqual(found["cf"]["rows"], {"apart:0": 1, "apart:0|positive": 1})
+        variants = m1.summarise({"ep": found})["cf"]["variants"]
+        (ruled,) = [v for v in variants if len(v["relations"]) == 3 and not v["cosine_condition"]]
+        (exhaustive,) = [v for v in variants if len(v["relations"]) == 4 and not v["cosine_condition"]]
+        self.assertEqual((ruled["rows"], ruled["b_tick"], ruled["b_pair"], ruled["precision"]), (0, 0.0, 0.0, None))
+        self.assertEqual((exhaustive["rows"], exhaustive["b_tick"], exhaustive["b_pair"], exhaustive["precision"]),
+                         (1, 1.0, 1.0, 1.0))
+
     def test_a_pair_of_two_objects_is_offered_and_negative(self) -> None:
         run = Runner("sam2", s1_mode="off", touching=True)
         run.frame("f1", [("BIRTH", frag("fragment:0001", X, 0.0), MUG), ("BIRTH", frag("fragment:0002", Y, 0.05), BOWL)])

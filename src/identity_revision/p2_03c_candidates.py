@@ -24,6 +24,10 @@ CF       merge   ``<tick>|merge|<a>|<b>|cf``  records a (older) and b that each 
                                              counts those fragment pairs by relation, ``strongest`` is the first of
                                              nested, overlapping, touching that occurs, ``scores.f_cosine`` the cosine
                                              of the two descriptor means (not a condition)
+CF_x     merge   ``<tick>|merge|<a>|<b>|cfx`` records a and b that each hold a fragment of one frame of the window and
+                                             whose masks never meet there (``apart``).  With CF these are all the
+                                             same-frame pairs, the candidate set of an exhaustive rule (ruling R1).
+                                             Measured in M1 beside CF; not a candidate of any arm
 =======  ======  ==========================  ===========================================================================
 
 Key lists are in view order ((tick, fragment ID), as ``p2_03b_candidates.Record.keys``).  The rows carry no head
@@ -46,12 +50,14 @@ from identity_revision.p2_03c_constraints import FoldLines
 from vsmt.lean_geometry import cosine_similarity
 
 SCHEMA_VERSION = "p2-03c-candidates-v1"
-FAMILIES = ("F", "F_kway", "G", "CF")
+FAMILIES = ("F", "F_kway", "G", "CF", "CF_x")
 FOLD_LINE_SYMPTOM = "s4"
 POSITION_SYMPTOMS = ("s1", "s2")
 CO_VISIBLE_SYMPTOM = "co_visible"
 #: Mask relations that make a CF pair, strongest first (``p2_03b_candidates.pair_relation``; never ``apart``).
 CF_RELATIONS = ("nested", "overlapping", "touching")
+#: Every relation of two same-frame fragments: the CF relations, then ``apart`` (family CF_x, measured only).
+PAIR_RELATIONS = (*CF_RELATIONS, "apart")
 COSINE_DECIMALS = 6
 
 
@@ -162,30 +168,43 @@ def position_rows(tick: int, record: cands.Record, fragments: Mapping[str, Mappi
 # CF: co-visible folds
 # --------------------------------------------------------------------------
 
-def covisible_rows(tick: int, window: Sequence[Mapping[tuple[str, str, str], str]], owner: Mapping[str, str],
-                   entities: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """The CF rows of the tick.  ``window`` holds the mask-relation tables of the frames since the previous repair
-    tick (``p2_03b_candidates.frame_relations``, one per frame), ``owner`` maps an evidence key to the live record
-    that owns it (``FoldLines.owner``), ``entities`` the memory's entities by ID."""
+def covisible_rows(tick: int, window: Sequence[tuple[str, Sequence[str], Mapping[tuple[str, str, str], str]]],
+                   owner: Mapping[str, str], entities: Mapping[str, Mapping[str, Any]], *, exhaustive: bool = False
+                   ) -> list[dict[str, Any]]:
+    """The CF rows of the tick and, with ``exhaustive``, the CF_x rows.
+
+    ``window`` holds, for each frame since the previous repair tick, its digest, its fragment IDs and its
+    mask-relation table (``p2_03b_candidates.frame_relations``: a pair absent from the table is ``apart``);
+    ``owner`` maps an evidence key to the live record that owns it (``FoldLines.owner``); ``entities`` are the
+    memory's entities by ID.  A CF row is the same with and without ``exhaustive``.
+    """
 
     found: dict[tuple[str, str], Counter] = {}
-    for table in window:
-        for (digest, a, b), relation in table.items():
-            _require(relation in CF_RELATIONS, f"relation_unknown:{relation}")
-            one, other = owner.get(f"{digest}|{a}"), owner.get(f"{digest}|{b}")
-            if one is None or other is None or one == other:  # a fragment no record took, or one record
+    for digest, fragment_ids, table in window:
+        _require(set(table.values()) <= set(CF_RELATIONS), "relation_unknown")
+        ids = sorted(str(fragment_id) for fragment_id in fragment_ids)
+        for n, a in enumerate(ids):
+            one = owner.get(f"{digest}|{a}")
+            if one is None or one not in entities:  # a fragment no record took
                 continue
-            if one not in entities or other not in entities:
-                continue
-            found.setdefault(tuple(sorted((one, other))), Counter())[relation] += 1
+            for b in ids[n + 1:]:
+                relation = table.get((digest, a, b), "apart")
+                if relation == "apart" and not exhaustive:
+                    continue
+                other = owner.get(f"{digest}|{b}")
+                if other is None or other == one or other not in entities:
+                    continue
+                found.setdefault(tuple(sorted((one, other))), Counter())[relation] += 1
     rows = []
     for pair, counts in found.items():
         older, younger = sorted(pair, key=lambda rid: (min(int(item["tick"]) for item in entities[rid]["evidence"]), rid))
         cosine = cosine_similarity(entities[older]["descriptor_mean"], entities[younger]["descriptor_mean"])
-        rows.append({"candidate_id": f"{int(tick)}|merge|{older}|{younger}|cf", "type": "merge", "family": "CF",
-                     "records": [older, younger], "symptoms": [CO_VISIBLE_SYMPTOM],
-                     "relations": {name: int(counts[name]) for name in CF_RELATIONS if counts[name]},
-                     "strongest": next(name for name in CF_RELATIONS if counts[name]),
+        strongest = next(name for name in PAIR_RELATIONS if counts[name])
+        meeting = strongest in CF_RELATIONS
+        names = CF_RELATIONS if meeting else ("apart",)
+        rows.append({"candidate_id": f"{int(tick)}|merge|{older}|{younger}|{'cf' if meeting else 'cfx'}", "type": "merge",
+                     "family": "CF" if meeting else "CF_x", "records": [older, younger], "symptoms": [CO_VISIBLE_SYMPTOM],
+                     "relations": {name: int(counts[name]) for name in names if counts[name]}, "strongest": strongest,
                      "scores": {"f_cosine": round(float(cosine), COSINE_DECIMALS)}})
     return sorted(rows, key=lambda row: row["candidate_id"])
 
@@ -199,5 +218,5 @@ def protocol_constants() -> dict[str, Any]:
 
 
 __all__ = ["CF_RELATIONS", "CO_VISIBLE_SYMPTOM", "FAMILIES", "FOLD_LINE_SYMPTOM", "P2ConstrainedCandidatesError",
-           "POSITION_SYMPTOMS", "SCHEMA_VERSION", "covisible_rows", "fold_line_rows", "partition_of", "position_rows",
+           "PAIR_RELATIONS", "POSITION_SYMPTOMS", "SCHEMA_VERSION", "covisible_rows", "fold_line_rows", "partition_of", "position_rows",
            "protocol_constants", "seeded_partitions", "view_keys"]

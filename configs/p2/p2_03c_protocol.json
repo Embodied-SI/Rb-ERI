@@ -11,7 +11,7 @@
   },
   "candidates": {
     "schema_version": "p2-03c-candidates-v1",
-    "families": ["F", "F_kway", "G", "CF"],
+    "families": ["F", "F_kway", "G", "CF", "CF_x"],
     "fold_line_symptom": "s4",
     "position_symptoms": ["s1", "s2"],
     "cf_relations": ["nested", "overlapping", "touching"],
@@ -19,7 +19,8 @@
     "f": "one SPLIT row per fold entry of a record (the entry's keys against the rest); a fold is a deduplication fold or an executed MERGE",
     "f_kway": "all fold groups of a record at once; measured in M1 beside F, a candidate of no arm",
     "g": "2-means on the 3D centroids of a record's fragments, seeded as the registered partition of s1 or s2; only for a record with a registered s1 or s2 row; s1 keeps the front end's mode",
-    "cf": "two live records that each hold a fragment of one frame of ticks t-9 to t with masks nested, overlapping or touching; SAM 2.1 only"
+    "cf": "two live records that each hold a fragment of one frame of ticks t-9 to t with masks nested, overlapping or touching; SAM 2.1 only",
+    "cf_x": "the same with masks apart; with CF it is every same-frame pair, the candidate set of an exhaustive rule (ruling R1); measured in M1 beside CF, a candidate of no arm, read by no line"
   },
   "m1": {
     "schema_version": "p2-03c-m1-v1",

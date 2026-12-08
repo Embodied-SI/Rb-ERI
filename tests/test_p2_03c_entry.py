@@ -39,9 +39,11 @@ def reading(*, gain_f: int, gain_g: int, offered_ticks: int) -> dict:
     return {"schema_version": m1.SCHEMA_VERSION, "front_end": "sam2", "repair_ticks": 10, "folds": 3,
             "seal": {"last": "0" * 64, "rows": 30},
             "rows": {"F": {"rows": 10, "positive": 5}, "F_kway": {"rows": 6, "positive": 5},
-                     "G": {"rows": 4, "positive": 3}, "CF": {"rows": 10, "positive": 8}},
+                     "G": {"rows": 4, "positive": 3}, "CF": {"rows": 10, "positive": 8},
+                     "CF_x": {"rows": 40, "positive": 4}},
             "reach": reach,
-            "cf": {"rows": {"nested:1": 6, "nested:1|positive": 6, "touching:0": 4, "touching:0|positive": 2},
+            "cf": {"rows": {"nested:1": 6, "nested:1|positive": 6, "touching:0": 4, "touching:0|positive": 2,
+                            "apart:0": 40, "apart:0|positive": 4},
                    "pair_ticks": 10, "pair_ticks_offered": {"nested:1": offered_ticks}, "pairs": 4,
                    "pairs_by_offers": {"nested:1": 4}, "pairs_by_first_offer": {"nested:1": 3, "": 1}}}
 
@@ -102,6 +104,8 @@ class Entry(unittest.TestCase):
         self.assertEqual((rules["cf"]["quantity"], rules["cf"]["recall"], rules["cf"]["precision"], rules["cf"]["built"]),
                          ("b_tick", 0.9, 0.8, True))
         self.assertEqual((rules["cf"]["b_pair"], rules["cf"]["b_first"]), (1.0, 0.75))
+        (exhaustive,) = [v for v in body["summary"]["cf"]["variants"] if len(v["relations"]) == 4 and not v["cosine_condition"]]
+        self.assertEqual((exhaustive["rows"], exhaustive["precision"]), (58 * 50, 12 / 50))   # reported; no line reads it
         self.assertEqual((body["episodes"], body["jobs_commit"]), (58, "c0ffee0"))
         self.assertEqual(body["summary"]["population"], {"record_ticks": 580, "misplaced": 5800})
         self.assertEqual(body["summary"]["by_class"]["2"]["a"]["G"], 0.4)

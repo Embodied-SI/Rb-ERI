@@ -5760,6 +5760,18 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
      counts of LOG-335; per-episode values are kept in the step file.
   7. The M1 job writes its reading and the reproduction check and does not rewrite the stored job's candidate,
      label and decision files.
+  8. *Exhaustive rule, measured only (added 2026-12-08 at the user's request to test the exhaustive rule of R1
+     with one variable changed).* On the same replay M1 also seals family `CF_x`: pairs of records that share a
+     frame of the window with masks apart. CF and `CF_x` together are every same-frame record pair, the candidate
+     set of an exhaustive rule. M1 reports rows, precision, `b_tick`, `b_pair` and `b_first` for four nested rules
+     (`nested`; plus `overlapping`; plus `touching`, which is CF; plus `apart`, which is exhaustive), with and
+     without the cosine condition. Labels, replay and seed are shared; only the candidate rule differs. `CF_x` is a
+     candidate of no arm and no line reads it; the CF decision still reads the three-relation rule. Context from
+     the registered pair table of P2-02i (`results/p2_02i_sam2_a837cd7.json`, P2-dev, SAM 2.1, fragment pairs of
+     one frame, any labelled pair including structure): 17.6 % of same-frame pairs are one instance; 70 % of the
+     same-instance pairs are `apart`; the share that is one instance is 0.884 for `nested`, 0.187 for
+     `overlapping`, 0.056 for `touching` and 0.160 for `apart`. These are fragment-level counts on the frozen run
+     and are not the record-level in-scope precision that M1 measures.
 - **Limits.** The design rests on an unregistered anatomy of P2-dev seed 7, houses B1 was read on three times;
   M1 recomputes what it uses with reviewed code and the gate is read on houses no P2 reader has opened. The lines
   0.10, 0.39, 0.88 and the factor 0.57 come from one earlier case and fragment proxies; they are stop rules. The

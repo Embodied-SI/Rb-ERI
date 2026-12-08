@@ -8,8 +8,8 @@ the ``archived`` closure.  It executes nothing, so the replay is the stored job.
 tick's decisions:
 
 1. public: the fold entries are brought up to the tick (``FoldLines``: the edits of the previous repair tick, then
-   the log records since), and the rows of families F, F_kway, G and, on the CF front end, CF are generated
-   (``p2_03c_candidates``) and sealed (chained, as the registered rows);
+   the log records since), and the rows of families F, F_kway, G and, on the CF front end, CF and CF_x are
+   generated (``p2_03c_candidates``) and sealed (chained, as the registered rows);
 2. only then private: the rows are labelled by the registered teacher rules, and the tick is read.
 
 Quantities (the ruling's M1 item and implementer's readings 1, 3, 4 and 6):
@@ -27,6 +27,10 @@ Quantities (the ruling's M1 item and implementer's readings 1, 3, 4 and 6):
   pairs with a CF row at the first repair tick at which they are a piece pair / distinct pairs.  CF precision =
   CF rows whose two records have the same in-scope strict majority / CF rows.  Each is also read for a subset of
   the mask relations and with the descriptor-mean cosine at or above the registered MERGE minimum.
+- The exhaustive rule (ruling R1; the user, 2026-12-08: test it with one variable changed).  The last relation
+  subset adds ``apart`` (family CF_x), so its rows are every pair of records that share a frame of the window,
+  whatever their masks.  It is read on the same replay, rows and labels as CF, and differs from it in the
+  candidate rule only.  No line reads it.
 
 Decision (``decision``): G is included on a front end when ``a(F+G) - a(F)`` is at least ``G_MIN_ADDED``; the front
 end proceeds to P2-03c-2 when ``a`` of the included families is at least its line; CF is built when its recall
@@ -63,8 +67,10 @@ CF_B_MIN = 0.88
 CF_PRECISION_MIN = 0.5
 CF_QUANTITIES = ("b_tick", "b_pair", "b_first")
 CF_COSINE_MIN = cands.MERGE_COSINE_MIN
-#: Relation subsets the CF reading is repeated on (the candidate rule is the last, without the cosine condition).
-CF_RELATION_SETS = (("nested",), ("nested", "overlapping"), rows_c.CF_RELATIONS)
+#: Relation subsets the CF reading is repeated on: the ruled candidate rule is the third (without the cosine
+#: condition), the fourth is the exhaustive rule.
+CF_RELATION_SETS = (("nested",), ("nested", "overlapping"), rows_c.CF_RELATIONS, rows_c.PAIR_RELATIONS)
+CF_FAMILIES = ("CF", "CF_x")
 JOB = {"arm": "T_B1", "variant": "archived"}
 
 
@@ -158,7 +164,7 @@ class M1Reading:
         self.front_end = front_end
         self.cf = front_end in CF_FRONT_ENDS
         self.folds = FoldLines()
-        self.window: list[Mapping[tuple[str, str, str], str]] = []
+        self.window: list[tuple[str, list[str], Mapping[tuple[str, str, str], str]]] = []
         self.last_repair: int | None = None
         self.seals: list[dict[str, Any]] = []
         self.rows = {family: Counter() for family in rows_c.FAMILIES}
@@ -172,7 +178,7 @@ class M1Reading:
     def frame(self, observer: Any, *, tick: int, frame_digest: str, fragment_ids: Sequence[str],
               relations: Mapping[tuple[str, str, str], str]) -> None:
         if self.cf:
-            self.window.append(relations)
+            self.window.append((str(frame_digest), [str(f) for f in fragment_ids], relations))
 
     def _catch_up(self, observer: Any, memory: Mapping[str, Any], tick: int) -> None:
         if self.last_repair is not None:
@@ -206,7 +212,7 @@ class M1Reading:
             made.extend(rows_c.position_rows(tick, record, observer.fragments, observer.relations,
                                              s1_mode=observer.s1_mode, taken=taken[entity_id]))
         if self.cf:
-            made.extend(rows_c.covisible_rows(tick, self.window, self.folds.owner, entities))
+            made.extend(rows_c.covisible_rows(tick, self.window, self.folds.owner, entities, exhaustive=True))
             self.window = []
         _require(len({row["candidate_id"] for row in made}) == len(made), f"candidate_id_duplicate:{tick}")
         previous = self.seals[-1]["seal"] if self.seals else None
@@ -251,9 +257,9 @@ class M1Reading:
             entry["with_positive"][WITH_G] += int(both > 0)
         if not self.cf:
             return
-        tags = {tuple(sorted(row["records"])): offer_tag(row) for row in made if row["family"] == "CF"}
+        tags = {tuple(sorted(row["records"])): offer_tag(row) for row in made if row["family"] in CF_FAMILIES}
         for row in made:
-            if row["family"] == "CF":
+            if row["family"] in CF_FAMILIES:
                 tag = offer_tag(row)
                 self.cf_rows[tag] += 1
                 self.cf_rows[f"{tag}|positive"] += int(marks[row["candidate_id"]]["positive"])

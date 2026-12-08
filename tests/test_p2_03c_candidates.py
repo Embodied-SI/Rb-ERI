@@ -168,8 +168,9 @@ class CovisibleRows(unittest.TestCase):
                     "b": entity("b", [(1, "f1", "m1"), (2, "f2", "m3")], Y),
                     "c": entity("c", [(2, "f2", "m4")], X)}
         owner = {f"{d1}|m0": "a", f"{d1}|m1": "b", f"{d2}|m2": "a", f"{d2}|m3": "b", f"{d2}|m4": "c"}
-        window = [{(d1, "m0", "m1"): "touching"},
-                  {(d2, "m2", "m3"): "nested", (d2, "m2", "m4"): "overlapping", (d2, "m3", "m9"): "touching"}]
+        window = [(d1, ["m0", "m1"], {(d1, "m0", "m1"): "touching"}),
+                  (d2, ["m2", "m3", "m4", "m9"],              # m9: a fragment no record took; m3 and m4 are apart
+                   {(d2, "m2", "m3"): "nested", (d2, "m2", "m4"): "overlapping", (d2, "m3", "m9"): "touching"})]
         rows = rows_c.covisible_rows(10, window, owner, entities)
         self.assertEqual([row["candidate_id"] for row in rows], ["10|merge|a|b|cf", "10|merge|a|c|cf"])
         self.assertEqual(rows[0]["relations"], {"nested": 1, "touching": 1})
@@ -178,11 +179,19 @@ class CovisibleRows(unittest.TestCase):
         self.assertEqual((rows[1]["records"], rows[1]["strongest"], rows[1]["scores"]["f_cosine"]),
                          (["a", "c"], "overlapping", 1.0))               # a is the older record
         self.assertTrue(all(row["type"] == "merge" and row["family"] == "CF" for row in rows))
+        # the exhaustive rule adds the pair whose masks never meet (b and c in frame 2) and changes no CF row
+        more = rows_c.covisible_rows(10, window, owner, entities, exhaustive=True)
+        self.assertEqual([row for row in more if row["family"] == "CF"], rows)
+        (extra,) = [row for row in more if row["family"] == "CF_x"]
+        self.assertEqual((extra["candidate_id"], extra["records"], extra["relations"], extra["strongest"]),
+                         ("10|merge|b|c|cfx", ["b", "c"], {"apart": 1}, "apart"))
 
     def test_two_fragments_of_one_record_are_no_pair(self) -> None:
         d1 = base.digest("f1")
         entities = {"a": entity("a", [(1, "f1", "m0"), (1, "f1", "m1")])}
-        self.assertEqual(rows_c.covisible_rows(10, [{(d1, "m0", "m1"): "nested"}], {f"{d1}|m0": "a", f"{d1}|m1": "a"}, entities), [])
+        window = [(d1, ["m0", "m1"], {(d1, "m0", "m1"): "nested"})]
+        owner = {f"{d1}|m0": "a", f"{d1}|m1": "a"}
+        self.assertEqual(rows_c.covisible_rows(10, window, owner, entities, exhaustive=True), [])
 
 
 class Protocol(unittest.TestCase):
