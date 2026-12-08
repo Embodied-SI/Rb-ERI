@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-08: the B1 revision round fails C-B1 on both front ends (LOG-335)** — revised T-B1 (`archived`) gains +0.047 IDF1 over frozen on instance (lower bound +0.040; line +0.05) and +0.062 on SAM 2.1 (+0.052; line +0.088), up from +0.018 and +0.020; OG under the archived rule reaches +0.098 and +0.178. B1 is a negative P2-dev result on both front ends; no further revision runs (D5). The remaining gap sits in near-miss partitions and MERGE candidates that reach under 0.6 % of the needed record-ticks.
+
 **2026-12-08: P2-04 `on` is a truth-build defect (LOG-334)** — the object table P2-04 reads holds pickupable objects only, so every receptacle parent falls out; `on` readings of LOG-333 are void, the composition and `part_of` edge readings stand; fix planned, not made.
 
 **2026-12-08: P2-04-0 done (LOG-333)** — on SAM 2.1 P2-dev, compose minus fold is −0.032 IDF1 and −0.011 node F1, so Stage B is not proposed; H-C proceeds only through node F1 (compose − frozen +0.034, lower bound +0.021). `part_of` passes the edge bound on both front ends. `on` has no scorable truth: 2,487 of 2,656 parents lie outside the object table.
@@ -7122,3 +7124,106 @@ first (D-059).
 
 **Not verified.** Whether the geometry table covers every parent in all 60 houses (one house checked); why the 8
 scored edges never become observable; the SAM 2.1 tables in detail (same pattern).
+
+### LOG-335: the B1 revision round fails C-B1 on both front ends; B1 is a negative result (2026-12-08)
+
+**Run.** westc, P2-dev, seed 7, successor initialisation (b), P2-03b-P amendment R1 (ruling of 2026-12-07, items D1
+to D5; primary-front-end rule of 2026-12-08). Entry `ops/p2/p2_03b_revision.py`: `ceilings` under `archived` (the
+gate, E1 + E4b) and `revivable` (reported, E2 + E3 + E4a + E4b), `og` under the archived rule, then `gate --export`
+and `d-b1 --export` per front end; instance on 12 workers, SAM 2.1 on 18.
+
+- Two engineering fixes during the round, both memory only, under the user's 「好，如果EXIT不是0你及时修改」
+  (DECISIONS, the two engineering-fix entries of 2026-12-08): `0693b4f` (duplicate lineage lists during the run)
+  and `8ccf776` (the same duplication in the end-of-run replay). Tests show identical analyses with and without
+  compaction. No job of the first launch at `57f885b` was kept.
+- Commit mix of the read jobs: `archived` instance 14 jobs at `0693b4f` and 46 at `8ccf776`; `archived` SAM 2.1
+  54 at `0693b4f` and 4 at `8ccf776` (train-00624, -03700, -07306, -07605); `revivable` and OG all at `8ccf776`.
+  Every step ended complete with 0 failed jobs; failed and stopped directories were set aside by `--retry-failed`,
+  nothing was deleted.
+- Results (all equal on westc):
+  - `results/p2_03b_revision_gate_instance_8ccf776.json`, sha256
+    `01146524bb1cbda0d592f8e73b093b10f96f122389873b273f84834928ffca3f`;
+  - `results/p2_03b_revision_gate_sam2_8ccf776.json`, sha256
+    `55c02862d0efc077b15d51c8d34fa23223cb6bfd28115275e16efce060585b81`;
+  - `results/p2_03b_revision_d_b1_instance_archived_8ccf776.json`, sha256
+    `dcfce1d8d26ae174fcad5a3b5e3c2aee952d2cc24b5e5f87a4605ff09d52f7ea`;
+  - `results/p2_03b_revision_d_b1_instance_revivable_8ccf776.json`, sha256
+    `4910934106a837de94ff9659a6d61d624e121d25206c92282ca82e34fb35a345`;
+  - `results/p2_03b_revision_d_b1_sam2_archived_8ccf776.json`, sha256
+    `4c5d7e30668d93c2d9f99f8ed50a6e56f281f839cfbf16d4f329af04ed6296ae`;
+  - `results/p2_03b_revision_d_b1_sam2_revivable_8ccf776.json`, sha256
+    `5fb94aa5eb2a55b488973a11f00ff5e433339244cabbe2d6990082ecff5f05b8`.
+
+**Gate (house bootstrap, 10,000 draws, seed 20261205; point, one-sided 95 % lower bound).** Lines fixed before the
+round: IDF1 ≥ +0.05 on instance (60 houses) and ≥ +0.088 on SAM 2.1 (58 houses), lower bound > 0.
+
+| Revised T-B1 − frozen, `archived` | instance | SAM 2.1 |
+|---|---|---|
+| IDF1 (gated) | +0.047 (+0.040) | +0.062 (+0.052) |
+| line | +0.050 | +0.088 |
+| passed | no | no |
+| registered T-B1, IDF1 (LOG-327, LOG-332) | +0.018 (+0.014) | +0.020 (+0.014) |
+
+C-B1 fails on both front ends (reader exit 3, by design). The instance point misses its line by 0.003, with the lower
+bound above 0; the gate needs both, and the line does not move. Under the primary-front-end rule (fail, fail) B1 is a
+negative result on both front ends, and under item D5 no further revision round of B1 runs.
+
+**Beside the gate, not gating (point, lower bound).**
+
+| `archived` − frozen | instance | SAM 2.1 |
+|---|---|---|
+| node F1 | +0.046 (+0.040) | +0.047 (+0.041) |
+| B³ precision | +0.058 (+0.050) | +0.082 (+0.072) |
+| B³ recall | +0.006 (+0.002) | +0.021 (+0.014) |
+| false retract rate | −0.003 (−0.020), 51 houses | −0.054 (−0.079), 53 houses |
+| HC@10 | +0.096 (+0.041), 39 houses | +0.095 (+0.014), 37 houses |
+| HC at episode end | +0.251 (+0.163), 39 houses | +0.202 (+0.119), 37 houses |
+| identity continuity | −0.034 (−0.086), 39 houses | −0.005 (−0.059), 37 houses |
+| retrieval success | −0.028 (−0.077), 39 houses | +0.029 (−0.034), 37 houses |
+
+| Reported, not gating | instance | SAM 2.1 |
+|---|---|---|
+| `revivable` T-B1 − frozen, IDF1 | +0.038 (+0.031) | +0.065 (+0.055) |
+| `revivable` T-B1 − frozen, node F1 | +0.024 (+0.019) | +0.025 (+0.020) |
+| OG (archived rule) − frozen, IDF1 | +0.098 (+0.087) | +0.178 (+0.160) |
+| OG (archived rule) − frozen, node F1 | +0.067 (+0.059) | +0.111 (+0.102) |
+| `archived` T-B1 − OG, IDF1 | −0.051 (−0.057) | −0.116 (−0.128) |
+
+On instance the archived rule leaves OG's IDF1 gap where it was under the registered rule (+0.098, LOG-330) and
+raises its node F1 gap from +0.053 to +0.067. The SAM 2.1 OG gap matches the validation bound (+0.176, LOG-320).
+
+**D-B1 on the revised T-B1's own trajectory (`archived`; record-ticks; records; misplaced fragment-ticks).**
+
+| Class | instance | SAM 2.1 |
+|---|---|---|
+| (0) no public symptom | 38,190; 866; 186,856 | 38,931; 1,643; 102,359 |
+| (1a) shared key | 0 | 0 |
+| (1b) closed, revived | 0 | 0 |
+| (1c) s1 mode | 0 | 36,934; 1,127; 282,449 |
+| (2) partition miss | 42,674; 1,388; 927,478 | 114,026; 3,554; 2,013,786 |
+| (3) positive, not executed | 0 | 0 |
+| (4) executed, complete | 1,282 record-ticks | 2,084 record-ticks |
+| (5) executed, partial | 7,257 record-ticks | 3,514 record-ticks |
+
+- The revision empties (1a) and (1b), the two classes that dominated LOG-330 and LOG-332, as designed.
+- Partition misses (2) now dominate on both front ends: median best share 0.77 on instance (n 42,674) and 0.83 on
+  SAM 2.1 (n 114,026). Of the misplaced fragments of records still conflated at the episode end, (2) holds 13,142 on
+  instance and 31,684 on SAM 2.1.
+- MERGE side: 157 of 30,958 needed record-ticks offered on instance, 846 of 190,175 on SAM 2.1 (all positive).
+  Second-pass rows missed the merge condition mostly through cosine below the minimum on instance (27,993) and
+  through a shared frame on SAM 2.1 (123,554).
+- Splits per lineage reach 265 on instance and 82 on SAM 2.1 (8,539 and 5,598 splits over 762 and 2,036 lineages).
+- `revivable` (reported): 3,026 revivals on instance and 4,699 on SAM 2.1; the classes keep the same shape.
+
+**Reading (hypotheses; one seed on P2-dev).** The revision roughly triples B1's IDF1 gain on SAM 2.1 (+0.020 to
++0.062) and on instance (+0.018 to +0.047), so the closed-record and shared-key mechanisms named in LOG-330 were
+real limits. What remains between revised T-B1 and OG sits in near-miss partitions and in MERGE candidates that reach
+under 0.6 % of the needed record-ticks; the teacher still leaves no split positive unexecuted. These classes are read on
+T-B1's own trajectory and are not summed with any IDF1 figure. The repeated splits of a few lineages (up to 265) are
+not examined here.
+
+**Outcome.** C-B1 failed on both front ends after the one registered revision round; B1 is reported as a negative
+P2-dev result on both front ends with both ceilings, beside the registered C-B1 readings. No B1 training starts, and
+R-B1 on validation is not read. What paper two does next is the user's choice.
+
+**Status.** Run as registered. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
