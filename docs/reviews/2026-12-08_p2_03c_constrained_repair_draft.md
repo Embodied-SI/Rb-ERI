@@ -82,9 +82,9 @@ shares. Class anatomy covers the 58 and 57 episodes whose candidate files fit th
    its last split.
 5. **Scope.** With `___k` parts relabelled to their base object, the misplaced fragments at the episode end fall
    from 39,445 to 20,997 (frozen) and from 18,160 to 6,638 (T-B1) on instance, and from 65,199 to 61,361 and from
-   36,716 to 33,171 on SAM 2.1. On instance 47 % of the frozen conflation and 63 % of what T-B1 leaves is
-   between parts of one object; on SAM 2.1 6 % and 10 %. The relabelled IDF1 is not a usable score, because parts
-   kept apart then count as fragmentation.
+   36,716 to 33,171 on SAM 2.1. On instance 47 % of the frozen conflation and 63 % of what T-B1 leaves is between
+   parts of one object; on SAM 2.1 6 % and 10 %. The relabelled IDF1 is not a usable score, because parts kept
+   apart then count as fragmentation.
 6. **Open-loop reach of a partition along deduplication folds** (the record's evidence grouped by the record that
    held it before the folds; teacher rule unchanged): positive in 63 % (instance) and 44 % (SAM 2.1) of the class
    (2) record-ticks with two or more groups. Over classes (0) and (2) it places 0.25 (instance) and 0.23 (SAM 2.1)
