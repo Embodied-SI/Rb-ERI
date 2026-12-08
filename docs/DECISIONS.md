@@ -5785,7 +5785,11 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
      At the user's request M1 therefore also counts each CF and `CF_x` row by the scope of its two records
      (`x`: in-scope strict majority; `m`: in-scope fragments without one; `o`: no in-scope fragment) and reports
      the counts and the share of one-majority rows among `xx` rows per rule. This is measured only: the precision
-     line still reads all rows. A CF rule with another precision definition would need its own ruling.
+     line still reads all rows. A CF rule with another precision definition would need its own ruling. The same
+     episode at commit `fe07307` (same rows and labels as the first run) gives, as rows `oo` / `ox` / `xx` and the
+     one-majority share among `xx`: `nested` 434 / 9 / 12, 0.83; plus `overlapping` 528 / 22 / 13, 0.85; plus
+     `touching` (CF) 690 / 101 / 16, 0.75; plus `apart` 3,514 / 474 / 35, 0.40; no `m` record. Seen before the
+     58-episode reading; no line was changed on it.
 - **Limits.** The design rests on an unregistered anatomy of P2-dev seed 7, houses B1 was read on three times;
   M1 recomputes what it uses with reviewed code and the gate is read on houses no P2 reader has opened. The lines
   0.10, 0.39, 0.88 and the factor 0.57 come from one earlier case and fragment proxies; they are stop rules. The
