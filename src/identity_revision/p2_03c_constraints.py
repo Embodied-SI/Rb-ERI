@@ -1,11 +1,12 @@
-"""P2-03c (constrained repair): the fold entries the repair layer keeps (design item 2, candidate family F).
+"""P2-03c (constrained repair): what the repair layer keeps between ticks.  Fold entries (design item 2, candidate
+family F) and cannot-links with the deduplication filter (design item 1, persistence ``veto``).
 
 Registered in docs/DECISIONS.md, "Ruling on 2026-12-08: P2-03c, constrained repair after B1".  Planned: reviewed by
-the user before any run (D-059).  The cannot-link of design item 1 and the deduplication filter are delivery 2.
+the user before any run (D-059).
 
-``FoldLines`` is public: it reads the transaction log and the executed repair edits, and no label.  It follows a
-run under the ``archived`` closure of amendment R1 (a split-closed record leaves the memory), so every live record
-owns its evidence and no key is shared.
+``FoldLines`` and ``Links`` are public: they read the transaction log and the executed repair edits, and no label.
+They follow a run under the ``archived`` closure of amendment R1 (a split-closed record leaves the memory), so every
+live record owns its evidence and no key is shared.
 
 - A *fold* is one record taken into another: by the shared deduplication (``post_maintenance.dedup`` of a log
   record) or by an executed MERGE (implementer's reading 2 of the ruling).
@@ -20,15 +21,38 @@ Example.  Ticks 1 to 3: record a binds a1, a2; record b binds b1; record c binds
 folds c into b, then b into a.  Now a owns {a1, a2, b1, c1} with entries [{c1}, {b1, c1}] and groups
 [{a1, a2}, {c1}, {b1}].  A SPLIT of a into s1 = {a1, a2, b1} and s2 = {c1} leaves s1 the entry {b1} (cut from
 {b1, c1}) and s2 none ({c1} covers it whole).
+
+Cannot-links (``Links``).  A link is an unordered pair of live records.
+
+- An executed SPLIT links every two of its successors, and each successor inherits the links of the closed record.
+- A fold (deduplication or executed MERGE) passes the folded record's links to the survivor.  A link between the
+  two folded records is removed: by an executed MERGE as the ruling states; by the deduplication only through a
+  chain within one deduplication tick (below).
+- ``install_dedup_veto`` wraps ``lean_memory._dedup_pair_candidates`` at run time, as
+  ``p2_02_observer.install_instance_capture`` wraps its function.  The wrapper drops the index pairs whose two
+  records carry a link and returns the frozen list itself when no link exists.  No file of the frozen worktree
+  changes.  It counts the dropped pairs and how many of them pass the three scalar tests of the frozen rule
+  (cosine, centroid distance, box IoU), computed with the frozen module's own functions.
+- Chain within one tick (implementer's reading; counted as ``removed_by_dedup``).  The filter acts on the pair list
+  before any fold of the tick.  With a and b linked and c older than both, the pairs (a, c) and (b, c) can fold a
+  into c and then b into c, which joins a and b.  The ruling filters the pair list and states no rule for this
+  case, so it is left to the frozen deduplication and the link is removed.
+
+Example (links).  Tick 20: record r is split into s1 and s2: link {s1, s2}.  Tick 30: the deduplication's pair
+list holds (s1, s2) and (s2, b); the filter drops the first, and s2 folds into the older record b: link {s1, b}.
+Tick 30, repair: an executed MERGE of s1 into b removes the link.
 """
 
 from __future__ import annotations
 
+from collections import Counter
+from itertools import combinations
 from typing import Any, Iterable, Mapping, Sequence
 
 from identity_revision import p2_02_errors as errors
 
 SCHEMA_VERSION = "p2-03c-constraints-v1"
+PERSISTENCE = "veto"
 
 
 class P2ConstraintsError(ValueError):
@@ -153,4 +177,115 @@ class FoldLines:
         return ([frozenset(rest)] if rest else []) + out
 
 
-__all__ = ["FoldLines", "P2ConstraintsError", "SCHEMA_VERSION"]
+# --------------------------------------------------------------------------
+# cannot-links and the deduplication filter
+# --------------------------------------------------------------------------
+
+class Links:
+    """The cannot-links of one run (module docstring).  ``counts``: links written, inherited and removed."""
+
+    def __init__(self) -> None:
+        self.pairs: set[frozenset[str]] = set()
+        self.counts: Counter = Counter()
+
+    def linked(self, a: str, b: str) -> bool:
+        return frozenset((str(a), str(b))) in self.pairs
+
+    def partners(self, entity_id: str) -> list[str]:
+        return sorted(other for pair in self.pairs if entity_id in pair for other in pair if other != entity_id)
+
+    def _take(self, entity_id: str) -> list[str]:
+        found = self.partners(entity_id)
+        self.pairs -= {frozenset((entity_id, other)) for other in found}
+        return found
+
+    def split(self, closed: str, successors: Sequence[str]) -> None:
+        new = sorted(str(s) for s in successors)
+        _require(len(new) >= 2 and len(set(new)) == len(new) and str(closed) not in new, f"split_successors_invalid:{closed}")
+        for partner in self._take(str(closed)):
+            for successor in new:
+                self.pairs.add(frozenset((successor, partner)))
+                self.counts["inherited"] += 1
+        for a, b in combinations(new, 2):
+            self.pairs.add(frozenset((a, b)))
+            self.counts["written"] += 1
+
+    def fold(self, canonical_id: str, folded_id: str, *, by: str) -> None:
+        """``folded_id`` is taken into ``canonical_id`` by the deduplication (``by="dedup"``) or a MERGE."""
+
+        canonical_id, folded_id = str(canonical_id), str(folded_id)
+        _require(by in ("dedup", "merge") and canonical_id != folded_id, f"fold_invalid:{canonical_id}:{folded_id}")
+        pair = frozenset((canonical_id, folded_id))
+        if pair in self.pairs:
+            self.pairs.discard(pair)
+            self.counts[f"removed_by_{by}"] += 1
+        for partner in self._take(folded_id):
+            self.pairs.add(frozenset((canonical_id, partner)))
+
+    def apply_log_record(self, record: Mapping[str, Any]) -> None:
+        """The deduplication folds of one tick of ``memory["transaction_log"]``, in order."""
+
+        for fold in record["post_maintenance"]["dedup"]:
+            self.fold(str(fold["canonical_entity_id"]), str(fold["folded_entity_id"]), by="dedup")
+
+    def apply_edits(self, edits: Sequence[Mapping[str, Any]]) -> None:
+        """The executed edits of one repair pass, in order."""
+
+        for edit in edits:
+            if edit["kind"] == "split":
+                self.split(str(edit["closed"]), list(edit["successors"]))
+            elif edit["kind"] == "merge":
+                for source in edit["sources"]:
+                    self.fold(str(edit["canonical"]), str(source), by="merge")
+            else:
+                raise P2ConstraintsError(f"edit_kind_unknown:{edit['kind']}")
+
+    def require_live(self, live: Iterable[str]) -> None:
+        """Every linked record is a memory entity (a closed or folded record must have passed its links on)."""
+
+        known = {str(entity_id) for entity_id in live}
+        stray = sorted(other for pair in self.pairs for other in pair if other not in known)
+        _require(not stray, f"link_of_a_record_not_in_memory:{stray[:1]}")
+
+
+def install_dedup_veto(memory_module: Any) -> dict[str, Any]:
+    """Wrap ``memory_module._dedup_pair_candidates`` (looked up as a module global by ``_apply_dedup``) with the
+    ``veto`` filter and return its slot: ``{"links": None, "counts": Counter()}``.  The run's observer puts its
+    ``Links`` into ``slot["links"]``; until then, and while no link exists, the frozen list is returned as it is."""
+
+    current = memory_module._dedup_pair_candidates
+    slot = getattr(current, "p2_veto", None)
+    if slot is not None:
+        return slot
+    slot = {"links": None, "counts": Counter()}
+
+    def passes(left: Mapping[str, Any], right: Mapping[str, Any], policy: Mapping[str, Any]) -> bool:
+        # the three scalar tests of ``_apply_dedup``, in its order, with the module's own functions
+        if memory_module.cosine_similarity(left["descriptor_mean"], right["descriptor_mean"]) < policy["descriptor_cosine_min"]:
+            return False
+        distance = memory_module.centroid_distance({"centroid_m": left["centroid_m"]}, {"centroid_m": right["centroid_m"]})
+        if distance > policy["centroid_distance_max_m"]:
+            return False
+        return memory_module._aabb_iou(left, right) >= policy["aabb_iou_min"]
+
+    def filtered(entities: Sequence[Mapping[str, Any]], policy: Mapping[str, Any]) -> list[tuple[int, int]]:
+        pairs = current(entities, policy)
+        links = slot["links"]
+        if links is None or not links.pairs:
+            return pairs
+        ids = [str(entity["entity_id"]) for entity in entities]
+        kept = []
+        for left, right in pairs:
+            if links.linked(ids[left], ids[right]):
+                slot["counts"]["vetoed_candidates"] += 1
+                slot["counts"]["vetoed_passing"] += int(passes(entities[left], entities[right], policy))
+            else:
+                kept.append((left, right))
+        return kept
+
+    filtered.p2_veto = slot  # type: ignore[attr-defined]
+    memory_module._dedup_pair_candidates = filtered
+    return slot
+
+
+__all__ = ["FoldLines", "Links", "P2ConstraintsError", "PERSISTENCE", "SCHEMA_VERSION", "install_dedup_veto"]
