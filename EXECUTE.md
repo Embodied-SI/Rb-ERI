@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-09: D-224-REV done on validation (LOG-337)** — part A (946 of 946 replays, C1 identical, 442.7 CPU-h past the 400 figure by ruling): with simulator masks 35 of Rb-ERI's 48 kept re-observations reactivate a retracted entity, AssocOnly's 26 bind active ones; the largest loss for both learned arms is a recalled carrier labelled by the teacher yet not chosen (127 of 187 failed events for Rb-ERI); with SAM 2.1 about 45 % of events have no carrier before the move and no single stage explains the shortfall. Part B (86 of 86, C3 identical): a memory step costs a median 232 ms (instance) and 275 ms (SAM 2.1) per frame on one core, growing with stored entities.
+
 **2026-12-09: P2-04-0 rerun after the `on` fix (LOG-336)** — composition reproduces LOG-333 exactly (compose − fold −0.032 IDF1, −0.011 node F1; Stage B not proposed; H-C by node F1). `on` now has truth (2,641 scored edges, 1,343 observable; budget line 2,000 not met, reported) and passes the edge bound on both front ends: O-E − `derived.top` +0.547 on instance (lower bound +0.525), +0.536 on SAM 2.1 (+0.515). P2-04-1 waits for a ruling.
 
 **2026-12-08: the B1 revision round fails C-B1 on both front ends (LOG-335)** — revised T-B1 (`archived`) gains +0.047 IDF1 over frozen on instance (lower bound +0.040; line +0.05) and +0.062 on SAM 2.1 (+0.052; line +0.088), up from +0.018 and +0.020; OG under the archived rule reaches +0.098 and +0.178. B1 is a negative P2-dev result on both front ends; no further revision runs (D5). The remaining gap sits in near-miss partitions and MERGE candidates that reach under 0.6 % of the needed record-ticks.
@@ -7289,3 +7291,113 @@ by node F1, Stage B is not proposed, the `on` and `part_of` edge tracks pass on 
 budget is below its line (reported). P2-04-1 still waits for the user's ruling.
 
 **Status.** Run as registered. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-337: D-224-REV on validation: where identity continuity is lost, and what one memory step costs (2026-12-09; descriptive)
+
+**Run.** westc (cgroup 32 cores, 60 GiB, shared physical host), protocol D-224-REV (approved 2026-12-07), code
+`45f3397` in a detached worktree `/root/rev-diag-code`, frozen node audit `dea8c20` in `/root/p2-frozen-dea8c20`,
+release inputs T0 `0b2ce7f8`, T1 `1bb81d27`, T2 `1d45b57a` (LFS path, `HF_HUB_DISABLE_XET=1`), config
+`configs/vsmt/lean_review_diagnostics.json` (sha256 `de38faf0…`).
+
+- REV-1 `plan`: 946 part A jobs (43 validation episodes × 2 front ends × 11 runs: Rb-ERI and AssocOnly at 5 seeds
+  each, HandCost once, all at their S3-04 configurations), 86 part B jobs, 0 problems.
+- REV-2 `trial`: SAM 2.1, episode train-03949 (787 frames, the median), seed 7, one job per arm; passed, C1 identical
+  in all 3; predicted 126.1 CPU-h, 20 workers.
+- REV-3 `paths`: 2026-12-08 13:52:03 to 2026-12-09 12:00:21 CST on 20 workers; 943 jobs run and the 3 trial jobs kept;
+  946 of 946 succeeded, C1 (full audit equals the S3-03 metrics-only audit) identical in all 946, so no arm or front
+  end is set aside. Audit CPU 442.7 CPU-h, peak RSS 1,192 MiB. From 2026-12-08 17:26 the P2-04-0 rerun (10 workers,
+  LOG-336) and then the P2-03c M1 run (at most 12 workers) shared the container.
+- **Budget overrun.** Execution rule 2 admitted the run on the trial's 126.1 CPU-h against a figure of 400; the run used
+  442.7. The trial scaled one median episode linearly in frames, but the full-mode audit cost per frame grows with
+  episode length (validation frames: Σ F = 45,826, frame-weighted mean length about 1,800 against the median 787), and
+  per-core speed on the shared host varied with its load. Per-frame cost also varies between houses of similar length
+  (1.5 CPU-s for 3,244 frames, 2.5 for 2,607), while the seeds of one arm agree within 2 %. The forecast from the first
+  173 receipts (430 to 520 CPU-h) went to the user, who ruled to finish (DECISIONS, ruling of 2026-12-09, `954e943`).
+  A trial for a full-mode audit should take one short and one long episode and fit cost against F².
+- REV-4 `report-paths`: `results/vsmt_lean_review_idc_paths_45f3397.json`, sha256
+  `23ec5910a115d23704e7d3cff7902fb734422fbc6d15c56ebce87b1c53cb2504` (equal on westc and locally).
+- REV-5 `runtime --shared-host`: 2026-12-09 12:04:33 to 13:36:50 CST, 8 workers, 86 of 86 succeeded, C3 (the
+  replay's trajectory digest equals the S3-03 reference audit of Rb-ERI, seed 7, selected configuration) identical in
+  86 of 86. Started on an idle container (0.031 cores over 10 s; no P2, audit or driver process). The per-minute
+  sampler shows 7.97 to 8.02 container cores and no other job in the container in all 93 samples; the host load
+  average (other tenants) ranged 8.1 to 32.9, mean 15.6, on 32 vCPU.
+- REV-6 `report-runtime`: `results/vsmt_lean_review_runtime_45f3397.json`, sha256
+  `c991de0482fd5be13eb20bdd25426c9d455c3f3112cb7504f34d6e9537c675ce` (equal on westc and locally). Its `code.dirty`
+  is true only because the untracked REV-4 export sat in the checkout.
+
+**Part A: where identity continuity is lost (validation, per-run means; Rb-ERI and AssocOnly 5 seeds, HandCost one
+run).** Each event is a moved object's first labelled re-observation, filed by the v7 categories of ruling 86-0.
+"No carrier" events (no entity resolving to the object by majority before the move, or never fragmented) are not
+judged. "via retracted" counts kept events whose chosen carrier was retracted at that frame (a REACTIVATE).
+
+| Front end | Arm | Events | No carrier | Kept | via retracted | Carrier folded | Not recalled | Chose BIRTH | Chose other |
+|---|---|---|---|---|---|---|---|---|---|
+| instance | Rb-ERI | 50.0 | 3.0 | 9.6 | 7.0 | 1.0 | 10.6 | 16.6 | 9.2 |
+| instance | AssocOnly | 50.0 | 4.8 | 5.2 | 0 | 0.8 | 9.8 | 18.4 | 11.0 |
+| instance | HandCost | 50 | 5 | 13 | 8 | 0 | 13 | 17 | 2 |
+| SAM 2.1 | Rb-ERI | 49.0 | 22.2 | 2.8 | 1.6 | 1.6 | 8.2 | 9.2 | 5.0 |
+| SAM 2.1 | AssocOnly | 49.0 | 21.0 | 3.2 | 0 | 1.0 | 9.8 | 8.8 | 5.2 |
+| SAM 2.1 | HandCost | 49 | 14 | 6 | 2 | 0 | 16 | 12 | 1 |
+
+Kept share of judged events, pooled (per-seed range): instance Rb-ERI 0.204 (0.104 to 0.261), AssocOnly 0.115 (0.106
+to 0.136), HandCost 0.289; SAM 2.1 Rb-ERI 0.104 (0.034 to 0.160), AssocOnly 0.114 (0.071 to 0.148), HandCost 0.171.
+These shares use each arm's own events and exclude no-carrier events; they are not the registered IdC, which scores a
+common event set across arms.
+
+Sub-tallies (sums over runs):
+
+- Kept: Rb-ERI went back to a retracted carrier in 35 of 48 kept events with instance masks (dormant 8, active 5) and
+  in 8 of 14 with SAM 2.1; AssocOnly's 26 and 16 kept events all bind an active carrier.
+- Recalled but lost: in the chose-BIRTH and chose-other events the teacher's target was a carrier in 127 of 129
+  (Rb-ERI, instance), 147 of 147 (AssocOnly, instance), 67 of 71 (Rb-ERI, SAM 2.1) and 65 of 70 (AssocOnly, SAM 2.1);
+  these are amortization errors on the event frame, not teacher errors. They are the largest loss in every learned
+  row: 127 of 187 failed judged events for Rb-ERI with instance masks, 67 of 120 with SAM 2.1.
+- Not recalled: no missed carrier ranks 1 to 3 in the global cosine order (the global channel's k′ = 3 recalls those);
+  ranks 4 to 10 hold 38 of 53 (Rb-ERI, instance), 36 of 49 (AssocOnly, instance), 17 of 41 and 20 of 49 (SAM 2.1).
+- Carrier folded: all `carrier_gone` events are MERGE de-duplication folds (Rb-ERI 5 and 8, AssocOnly 4 and 5).
+- No carrier: with SAM 2.1, 111 of 245 (Rb-ERI) and 105 of 245 (AssocOnly) events; 25 of each never produced a
+  fragment before the move, the rest had no entity resolving to the object by majority.
+
+**Part B: cost of one memory step (Rb-ERI, seed 7, released heads, process CPU time of `step_cache_frame` on one
+core; 45,826 frames per front end).**
+
+| Front end | Mean ms | Median | p90 | p99 | Max | ms per stored entity (slope) | Peak RSS MiB | Final memory JSON, median (max) |
+|---|---|---|---|---|---|---|---|---|
+| instance | 335 | 232 | 800 | 1,295 | 1,678 | 3.5 | 888 | 8.3 MB (37.8 MB, 250 entities) |
+| SAM 2.1 | 365 | 275 | 835 | 1,245 | 1,786 | 2.2 | 839 | 8.7 MB (35.1 MB, 275 entities) |
+
+Median CPU ms by stored entities (active + dormant + retracted): instance 32 (0 to 49), 89 (50 to 99), 255 (100 to 199),
+655 (200 to 399); SAM 2.1 29, 73, 176, 458 and 794 (400 to 799). The front end is cited, not re-measured (LOG-240: SAM
+2.1 Hiera Small 1.24 s per frame on an RTX 4080 SUPER, DINOv2 0.01 s, CPU-side geometry and packing 0.66 s; LOG-302:
+SAM 2.1 cache 0.88 frames per second with one worker on an RTX 5090).
+
+**Reading (hypotheses; validation only, descriptive, no interval).**
+
+1. With simulator masks the validation gain of Rb-ERI over AssocOnly in kept events (48 against 26) comes through
+   retracted carriers: 35 of its 48 kept events reactivate a retracted entity, a path AssocOnly does not have. This is
+   the retract-then-reactivate path of the method, now traced per event; it is consistent with the low IdC of NoVersion
+   on test (LOG-306), and it does not test whether test-set events follow the same path.
+2. The dominant loss for both learned arms is not recall: the carrier was recalled and the teacher labelled it, yet the
+   heads chose BIRTH or another entity. A re-observation after a move is rare among training decisions and its
+   features (large centroid distance, long `t − last_seen_t`) resemble a new object, so the heads under-fit it; this is
+   the hypothesis a reweighting or event-focused objective would test. Recall misses sit mostly just outside the global
+   top 3, so a larger k′ would recover some of them; k′ is frozen (ruling 57/90).
+3. With SAM 2.1 about 45 % of the events have no carrier before the move, which no memory decision can repair. Among the
+   rest, Rb-ERI and AssocOnly differ by one or two events per run in every category; Rb-ERI loses slightly more
+   carriers to folding (1.6 against 1.0 per run) and keeps fewer (2.8 against 3.2). No single stage explains the SAM 2.1
+   shortfall on validation, and these counts are too small to localize it.
+4. HandCost (one run) keeps more than either learned arm and rarely binds to another entity (2 and 1 events), but it
+   loses more to recall misses with SAM 2.1 (16 per run). Its cosine-only association avoids the learned heads'
+   preference for BIRTH on far re-observations; this matches its higher test IdC with SAM 2.1 (LOG-306, LOG-307) and is not
+   tested here.
+5. A memory step of Rb-ERI costs about 0.23 to 0.28 s per frame (median) on one core and grows faster than linearly in
+   the number of stored entities, about 0.65 s at 200 to 399 entities with instance masks. It is below the cited
+   front-end cost per frame but not real-time at video rate; the numbers come from a shared host and bound the cost
+   from above.
+
+**Outcome.** D-224-REV parts A and B are complete as registered. The SCI draft can replace "the runs do not record why
+an event failed" and "the path of each event is not recorded" with the validation readings above, and report the step
+cost. No registered number, configuration or claim changes.
+
+**Status.** Run as registered (part A past its CPU-h figure by the user's ruling of 2026-12-09). Nothing under T1
+`test/*` or T2 `s3-05-run/*` was read.

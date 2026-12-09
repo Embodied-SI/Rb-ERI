@@ -1,0 +1,1261 @@
+{
+ "schema_version": "lean-review-diagnostics-v1",
+ "step": "REV-4",
+ "decision": "D-224-REV in docs/DECISIONS.md",
+ "written_utc": "2026-12-09T04:03:26Z",
+ "code": {
+  "commit": "45f3397ff254ef51a70da92367cf76c2dcc64aae",
+  "dirty": false
+ },
+ "config_sha256": "de38faf0731fd00a22727cd6df34b0e6be78fd60150e9d2f146c0c6e1c9fce46",
+ "frozen_commit": "dea8c20f58144882752f2bc3936b87fd6568ef45",
+ "jobs": 946,
+ "c1": {
+  "identical": 946,
+  "differing": [],
+  "not_read": []
+ },
+ "reading": {
+  "instance": {
+   "VSMT-lean": {
+    "runs": 5,
+    "episodes": 43,
+    "judged": 235,
+    "judged_per_run": 47.0,
+    "counts": {
+     "kept": 48,
+     "carrier_gone": 5,
+     "carrier_not_recalled": 53,
+     "chose_birth": 83,
+     "chose_other_entity": 46
+    },
+    "shares": {
+     "kept": 0.20425531914893616,
+     "carrier_gone": 0.02127659574468085,
+     "carrier_not_recalled": 0.225531914893617,
+     "chose_birth": 0.35319148936170214,
+     "chose_other_entity": 0.19574468085106383
+    },
+    "identity_continuity_pooled": 0.20425531914893616,
+    "unjudged": {
+     "no_prior_carrier": 15,
+     "no_prior_reason": {
+      "no_resolving_entity_at_move": 15
+     }
+    },
+    "per_seed": {
+     "7": {
+      "judged": 47,
+      "kept": 10,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 10,
+      "chose_birth": 17,
+      "chose_other_entity": 9
+     },
+     "19": {
+      "judged": 49,
+      "kept": 10,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 12,
+      "chose_birth": 16,
+      "chose_other_entity": 10
+     },
+     "31": {
+      "judged": 45,
+      "kept": 11,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 9,
+      "chose_birth": 15,
+      "chose_other_entity": 9
+     },
+     "43": {
+      "judged": 48,
+      "kept": 5,
+      "carrier_gone": 0,
+      "carrier_not_recalled": 13,
+      "chose_birth": 18,
+      "chose_other_entity": 12
+     },
+     "59": {
+      "judged": 46,
+      "kept": 12,
+      "carrier_gone": 2,
+      "carrier_not_recalled": 9,
+      "chose_birth": 17,
+      "chose_other_entity": 6
+     }
+    },
+    "by_category": {
+     "kept": {
+      "events": 48,
+      "teacher_target_kind": {
+       "carrier": 43,
+       "identity_ambiguous": 5
+      },
+      "best_carrier_state": {
+       "active": 5,
+       "dormant": 8,
+       "retracted": 35
+      },
+      "chosen_carrier_state": {
+       "active": 5,
+       "dormant": 8,
+       "retracted": 35
+      },
+      "carrier_states": {
+       "active": 5,
+       "dormant": 9,
+       "retracted": 35
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 13,
+       "True": 35
+      },
+      "original_carrier_global_rank": {
+       "1-3": 46,
+       "4-10": 2,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "carrier_gone": {
+      "events": 5,
+      "teacher_target_kind": {
+       "birth": 1,
+       "identity_ambiguous": 4
+      },
+      "best_carrier_state": {
+       "none": 5
+      },
+      "chosen_carrier_state": {
+       "none": 5
+      },
+      "carrier_states": {},
+      "carriers_gone_by": {
+       "folded": 5
+      },
+      "carrier_ever_retracted": {
+       "False": 1,
+       "True": 4
+      },
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 5
+      }
+     },
+     "carrier_not_recalled": {
+      "events": 53,
+      "teacher_target_kind": {
+       "identity_ambiguous": 3,
+       "recall_miss": 50
+      },
+      "best_carrier_state": {
+       "none": 53
+      },
+      "chosen_carrier_state": {
+       "none": 53
+      },
+      "carrier_states": {
+       "active": 16,
+       "dormant": 17,
+       "retracted": 20
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 27,
+       "True": 26
+      },
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 38,
+       "11-50": 11,
+       ">50": 4,
+       "carrier_absent": 0
+      }
+     },
+     "chose_birth": {
+      "events": 83,
+      "teacher_target_kind": {
+       "birth": 2,
+       "carrier": 81
+      },
+      "best_carrier_state": {
+       "active": 21,
+       "dormant": 33,
+       "retracted": 29
+      },
+      "chosen_carrier_state": {
+       "none": 83
+      },
+      "carrier_states": {
+       "active": 21,
+       "dormant": 33,
+       "retracted": 29
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 53,
+       "True": 30
+      },
+      "original_carrier_global_rank": {
+       "1-3": 73,
+       "4-10": 10,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "chose_other_entity": {
+      "events": 46,
+      "teacher_target_kind": {
+       "carrier": 46
+      },
+      "best_carrier_state": {
+       "active": 11,
+       "dormant": 15,
+       "retracted": 20
+      },
+      "chosen_carrier_state": {
+       "none": 46
+      },
+      "carrier_states": {
+       "active": 11,
+       "dormant": 15,
+       "retracted": 20
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 26,
+       "True": 20
+      },
+      "original_carrier_global_rank": {
+       "1-3": 46,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     }
+    }
+   },
+   "AssocOnly": {
+    "runs": 5,
+    "episodes": 43,
+    "judged": 226,
+    "judged_per_run": 45.2,
+    "counts": {
+     "kept": 26,
+     "carrier_gone": 4,
+     "carrier_not_recalled": 49,
+     "chose_birth": 92,
+     "chose_other_entity": 55
+    },
+    "shares": {
+     "kept": 0.11504424778761062,
+     "carrier_gone": 0.017699115044247787,
+     "carrier_not_recalled": 0.2168141592920354,
+     "chose_birth": 0.40707964601769914,
+     "chose_other_entity": 0.24336283185840707
+    },
+    "identity_continuity_pooled": 0.11504424778761062,
+    "unjudged": {
+     "no_prior_carrier": 24,
+     "no_prior_reason": {
+      "no_resolving_entity_at_move": 24
+     }
+    },
+    "per_seed": {
+     "7": {
+      "judged": 45,
+      "kept": 5,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 8,
+      "chose_birth": 21,
+      "chose_other_entity": 10
+     },
+     "19": {
+      "judged": 46,
+      "kept": 5,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 13,
+      "chose_birth": 16,
+      "chose_other_entity": 11
+     },
+     "31": {
+      "judged": 44,
+      "kept": 6,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 7,
+      "chose_birth": 18,
+      "chose_other_entity": 12
+     },
+     "43": {
+      "judged": 44,
+      "kept": 5,
+      "carrier_gone": 0,
+      "carrier_not_recalled": 11,
+      "chose_birth": 16,
+      "chose_other_entity": 12
+     },
+     "59": {
+      "judged": 47,
+      "kept": 5,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 10,
+      "chose_birth": 21,
+      "chose_other_entity": 10
+     }
+    },
+    "by_category": {
+     "kept": {
+      "events": 26,
+      "teacher_target_kind": {
+       "carrier": 26
+      },
+      "best_carrier_state": {
+       "active": 26
+      },
+      "chosen_carrier_state": {
+       "active": 26
+      },
+      "carrier_states": {
+       "active": 26
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 26
+      },
+      "original_carrier_global_rank": {
+       "1-3": 21,
+       "4-10": 5,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "carrier_gone": {
+      "events": 4,
+      "teacher_target_kind": {
+       "identity_ambiguous": 4
+      },
+      "best_carrier_state": {
+       "none": 4
+      },
+      "chosen_carrier_state": {
+       "none": 4
+      },
+      "carrier_states": {},
+      "carriers_gone_by": {
+       "folded": 4
+      },
+      "carrier_ever_retracted": {
+       "False": 4
+      },
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 4
+      }
+     },
+     "carrier_not_recalled": {
+      "events": 49,
+      "teacher_target_kind": {
+       "identity_ambiguous": 2,
+       "recall_miss": 47
+      },
+      "best_carrier_state": {
+       "none": 49
+      },
+      "chosen_carrier_state": {
+       "none": 49
+      },
+      "carrier_states": {
+       "active": 49
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 49
+      },
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 36,
+       "11-50": 10,
+       ">50": 3,
+       "carrier_absent": 0
+      }
+     },
+     "chose_birth": {
+      "events": 92,
+      "teacher_target_kind": {
+       "carrier": 92
+      },
+      "best_carrier_state": {
+       "active": 92
+      },
+      "chosen_carrier_state": {
+       "none": 92
+      },
+      "carrier_states": {
+       "active": 92
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 92
+      },
+      "original_carrier_global_rank": {
+       "1-3": 84,
+       "4-10": 8,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "chose_other_entity": {
+      "events": 55,
+      "teacher_target_kind": {
+       "carrier": 55
+      },
+      "best_carrier_state": {
+       "active": 55
+      },
+      "chosen_carrier_state": {
+       "none": 55
+      },
+      "carrier_states": {
+       "active": 55
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 55
+      },
+      "original_carrier_global_rank": {
+       "1-3": 54,
+       "4-10": 1,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     }
+    }
+   },
+   "HandCost": {
+    "runs": 1,
+    "episodes": 43,
+    "judged": 45,
+    "judged_per_run": 45.0,
+    "counts": {
+     "kept": 13,
+     "carrier_gone": 0,
+     "carrier_not_recalled": 13,
+     "chose_birth": 17,
+     "chose_other_entity": 2
+    },
+    "shares": {
+     "kept": 0.28888888888888886,
+     "carrier_gone": 0.0,
+     "carrier_not_recalled": 0.28888888888888886,
+     "chose_birth": 0.37777777777777777,
+     "chose_other_entity": 0.044444444444444446
+    },
+    "identity_continuity_pooled": 0.28888888888888886,
+    "unjudged": {
+     "no_prior_carrier": 5,
+     "no_prior_reason": {
+      "no_resolving_entity_at_move": 5
+     }
+    },
+    "per_seed": {
+     "none": {
+      "judged": 45,
+      "kept": 13,
+      "carrier_gone": 0,
+      "carrier_not_recalled": 13,
+      "chose_birth": 17,
+      "chose_other_entity": 2
+     }
+    },
+    "by_category": {
+     "kept": {
+      "events": 13,
+      "teacher_target_kind": {
+       "birth": 1,
+       "carrier": 12
+      },
+      "best_carrier_state": {
+       "active": 3,
+       "dormant": 2,
+       "retracted": 8
+      },
+      "chosen_carrier_state": {
+       "active": 3,
+       "dormant": 2,
+       "retracted": 8
+      },
+      "carrier_states": {
+       "active": 3,
+       "dormant": 2,
+       "retracted": 8
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 4,
+       "True": 9
+      },
+      "original_carrier_global_rank": {
+       "1-3": 13,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "carrier_gone": {
+      "events": 0,
+      "teacher_target_kind": {},
+      "best_carrier_state": {},
+      "chosen_carrier_state": {},
+      "carrier_states": {},
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {},
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "carrier_not_recalled": {
+      "events": 13,
+      "teacher_target_kind": {
+       "recall_miss": 13
+      },
+      "best_carrier_state": {
+       "none": 13
+      },
+      "chosen_carrier_state": {
+       "none": 13
+      },
+      "carrier_states": {
+       "active": 3,
+       "dormant": 2,
+       "retracted": 8
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 4,
+       "True": 9
+      },
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 8,
+       "11-50": 4,
+       ">50": 1,
+       "carrier_absent": 0
+      }
+     },
+     "chose_birth": {
+      "events": 17,
+      "teacher_target_kind": {
+       "carrier": 17
+      },
+      "best_carrier_state": {
+       "active": 3,
+       "dormant": 3,
+       "retracted": 11
+      },
+      "chosen_carrier_state": {
+       "none": 17
+      },
+      "carrier_states": {
+       "active": 3,
+       "dormant": 4,
+       "retracted": 11
+      },
+      "carriers_gone_by": {
+       "folded": 1
+      },
+      "carrier_ever_retracted": {
+       "False": 6,
+       "True": 11
+      },
+      "original_carrier_global_rank": {
+       "1-3": 13,
+       "4-10": 3,
+       "11-50": 1,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "chose_other_entity": {
+      "events": 2,
+      "teacher_target_kind": {
+       "carrier": 2
+      },
+      "best_carrier_state": {
+       "dormant": 1,
+       "retracted": 1
+      },
+      "chosen_carrier_state": {
+       "none": 2
+      },
+      "carrier_states": {
+       "dormant": 1,
+       "retracted": 1
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 1,
+       "True": 1
+      },
+      "original_carrier_global_rank": {
+       "1-3": 2,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     }
+    }
+   }
+  },
+  "sam2": {
+   "VSMT-lean": {
+    "runs": 5,
+    "episodes": 43,
+    "judged": 134,
+    "judged_per_run": 26.8,
+    "counts": {
+     "kept": 14,
+     "carrier_gone": 8,
+     "carrier_not_recalled": 41,
+     "chose_birth": 46,
+     "chose_other_entity": 25
+    },
+    "shares": {
+     "kept": 0.1044776119402985,
+     "carrier_gone": 0.05970149253731343,
+     "carrier_not_recalled": 0.30597014925373134,
+     "chose_birth": 0.34328358208955223,
+     "chose_other_entity": 0.1865671641791045
+    },
+    "identity_continuity_pooled": 0.1044776119402985,
+    "unjudged": {
+     "no_prior_carrier": 111,
+     "no_prior_reason": {
+      "never_fragmented_before_move": 25,
+      "no_resolving_entity_at_move": 86
+     }
+    },
+    "per_seed": {
+     "7": {
+      "judged": 25,
+      "kept": 4,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 7,
+      "chose_birth": 8,
+      "chose_other_entity": 5
+     },
+     "19": {
+      "judged": 26,
+      "kept": 4,
+      "carrier_gone": 2,
+      "carrier_not_recalled": 7,
+      "chose_birth": 9,
+      "chose_other_entity": 4
+     },
+     "31": {
+      "judged": 25,
+      "kept": 2,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 9,
+      "chose_birth": 9,
+      "chose_other_entity": 4
+     },
+     "43": {
+      "judged": 29,
+      "kept": 1,
+      "carrier_gone": 3,
+      "carrier_not_recalled": 7,
+      "chose_birth": 11,
+      "chose_other_entity": 7
+     },
+     "59": {
+      "judged": 29,
+      "kept": 3,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 11,
+      "chose_birth": 9,
+      "chose_other_entity": 5
+     }
+    },
+    "by_category": {
+     "kept": {
+      "events": 14,
+      "teacher_target_kind": {
+       "carrier": 12,
+       "identity_ambiguous": 2
+      },
+      "best_carrier_state": {
+       "active": 1,
+       "dormant": 5,
+       "retracted": 8
+      },
+      "chosen_carrier_state": {
+       "active": 1,
+       "dormant": 5,
+       "retracted": 8
+      },
+      "carrier_states": {
+       "active": 1,
+       "dormant": 5,
+       "retracted": 10
+      },
+      "carriers_gone_by": {
+       "folded": 2
+      },
+      "carrier_ever_retracted": {
+       "False": 4,
+       "True": 10
+      },
+      "original_carrier_global_rank": {
+       "1-3": 14,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "carrier_gone": {
+      "events": 8,
+      "teacher_target_kind": {
+       "birth": 7,
+       "identity_ambiguous": 1
+      },
+      "best_carrier_state": {
+       "none": 8
+      },
+      "chosen_carrier_state": {
+       "none": 8
+      },
+      "carrier_states": {},
+      "carriers_gone_by": {
+       "folded": 8
+      },
+      "carrier_ever_retracted": {
+       "False": 5,
+       "True": 3
+      },
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 8
+      }
+     },
+     "carrier_not_recalled": {
+      "events": 41,
+      "teacher_target_kind": {
+       "birth": 1,
+       "identity_ambiguous": 3,
+       "recall_miss": 37
+      },
+      "best_carrier_state": {
+       "none": 41
+      },
+      "chosen_carrier_state": {
+       "none": 41
+      },
+      "carrier_states": {
+       "active": 11,
+       "dormant": 13,
+       "retracted": 17
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 23,
+       "True": 18
+      },
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 17,
+       "11-50": 15,
+       ">50": 9,
+       "carrier_absent": 0
+      }
+     },
+     "chose_birth": {
+      "events": 46,
+      "teacher_target_kind": {
+       "birth": 1,
+       "carrier": 44,
+       "identity_ambiguous": 1
+      },
+      "best_carrier_state": {
+       "active": 26,
+       "dormant": 5,
+       "retracted": 15
+      },
+      "chosen_carrier_state": {
+       "none": 46
+      },
+      "carrier_states": {
+       "active": 26,
+       "dormant": 5,
+       "retracted": 15
+      },
+      "carriers_gone_by": {
+       "folded": 1
+      },
+      "carrier_ever_retracted": {
+       "False": 18,
+       "True": 28
+      },
+      "original_carrier_global_rank": {
+       "1-3": 38,
+       "4-10": 8,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "chose_other_entity": {
+      "events": 25,
+      "teacher_target_kind": {
+       "carrier": 23,
+       "identity_ambiguous": 1,
+       "recall_miss": 1
+      },
+      "best_carrier_state": {
+       "active": 5,
+       "dormant": 5,
+       "retracted": 15
+      },
+      "chosen_carrier_state": {
+       "none": 25
+      },
+      "carrier_states": {
+       "active": 7,
+       "dormant": 5,
+       "retracted": 17
+      },
+      "carriers_gone_by": {
+       "folded": 2
+      },
+      "carrier_ever_retracted": {
+       "False": 5,
+       "True": 20
+      },
+      "original_carrier_global_rank": {
+       "1-3": 20,
+       "4-10": 5,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     }
+    }
+   },
+   "AssocOnly": {
+    "runs": 5,
+    "episodes": 43,
+    "judged": 140,
+    "judged_per_run": 28.0,
+    "counts": {
+     "kept": 16,
+     "carrier_gone": 5,
+     "carrier_not_recalled": 49,
+     "chose_birth": 44,
+     "chose_other_entity": 26
+    },
+    "shares": {
+     "kept": 0.11428571428571428,
+     "carrier_gone": 0.03571428571428571,
+     "carrier_not_recalled": 0.35,
+     "chose_birth": 0.3142857142857143,
+     "chose_other_entity": 0.18571428571428572
+    },
+    "identity_continuity_pooled": 0.11428571428571428,
+    "unjudged": {
+     "no_prior_carrier": 105,
+     "no_prior_reason": {
+      "never_fragmented_before_move": 25,
+      "no_resolving_entity_at_move": 80
+     }
+    },
+    "per_seed": {
+     "7": {
+      "judged": 27,
+      "kept": 4,
+      "carrier_gone": 2,
+      "carrier_not_recalled": 7,
+      "chose_birth": 8,
+      "chose_other_entity": 6
+     },
+     "19": {
+      "judged": 26,
+      "kept": 3,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 11,
+      "chose_birth": 8,
+      "chose_other_entity": 3
+     },
+     "31": {
+      "judged": 29,
+      "kept": 4,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 10,
+      "chose_birth": 9,
+      "chose_other_entity": 5
+     },
+     "43": {
+      "judged": 28,
+      "kept": 2,
+      "carrier_gone": 0,
+      "carrier_not_recalled": 10,
+      "chose_birth": 10,
+      "chose_other_entity": 6
+     },
+     "59": {
+      "judged": 30,
+      "kept": 3,
+      "carrier_gone": 1,
+      "carrier_not_recalled": 11,
+      "chose_birth": 9,
+      "chose_other_entity": 6
+     }
+    },
+    "by_category": {
+     "kept": {
+      "events": 16,
+      "teacher_target_kind": {
+       "birth": 1,
+       "carrier": 14,
+       "identity_ambiguous": 1
+      },
+      "best_carrier_state": {
+       "active": 16
+      },
+      "chosen_carrier_state": {
+       "active": 16
+      },
+      "carrier_states": {
+       "active": 16
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 16
+      },
+      "original_carrier_global_rank": {
+       "1-3": 16,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "carrier_gone": {
+      "events": 5,
+      "teacher_target_kind": {
+       "birth": 4,
+       "identity_ambiguous": 1
+      },
+      "best_carrier_state": {
+       "none": 5
+      },
+      "chosen_carrier_state": {
+       "none": 5
+      },
+      "carrier_states": {},
+      "carriers_gone_by": {
+       "folded": 5
+      },
+      "carrier_ever_retracted": {
+       "False": 5
+      },
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 5
+      }
+     },
+     "carrier_not_recalled": {
+      "events": 49,
+      "teacher_target_kind": {
+       "birth": 2,
+       "identity_ambiguous": 5,
+       "recall_miss": 42
+      },
+      "best_carrier_state": {
+       "none": 49
+      },
+      "chosen_carrier_state": {
+       "none": 49
+      },
+      "carrier_states": {
+       "active": 49
+      },
+      "carriers_gone_by": {
+       "folded": 2
+      },
+      "carrier_ever_retracted": {
+       "False": 49
+      },
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 20,
+       "11-50": 20,
+       ">50": 9,
+       "carrier_absent": 0
+      }
+     },
+     "chose_birth": {
+      "events": 44,
+      "teacher_target_kind": {
+       "birth": 1,
+       "carrier": 41,
+       "identity_ambiguous": 2
+      },
+      "best_carrier_state": {
+       "active": 44
+      },
+      "chosen_carrier_state": {
+       "none": 44
+      },
+      "carrier_states": {
+       "active": 44
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 44
+      },
+      "original_carrier_global_rank": {
+       "1-3": 33,
+       "4-10": 11,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "chose_other_entity": {
+      "events": 26,
+      "teacher_target_kind": {
+       "birth": 1,
+       "carrier": 24,
+       "identity_ambiguous": 1
+      },
+      "best_carrier_state": {
+       "active": 26
+      },
+      "chosen_carrier_state": {
+       "none": 26
+      },
+      "carrier_states": {
+       "active": 26
+      },
+      "carriers_gone_by": {
+       "folded": 2
+      },
+      "carrier_ever_retracted": {
+       "False": 26
+      },
+      "original_carrier_global_rank": {
+       "1-3": 26,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     }
+    }
+   },
+   "HandCost": {
+    "runs": 1,
+    "episodes": 43,
+    "judged": 35,
+    "judged_per_run": 35.0,
+    "counts": {
+     "kept": 6,
+     "carrier_gone": 0,
+     "carrier_not_recalled": 16,
+     "chose_birth": 12,
+     "chose_other_entity": 1
+    },
+    "shares": {
+     "kept": 0.17142857142857143,
+     "carrier_gone": 0.0,
+     "carrier_not_recalled": 0.45714285714285713,
+     "chose_birth": 0.34285714285714286,
+     "chose_other_entity": 0.02857142857142857
+    },
+    "identity_continuity_pooled": 0.17142857142857143,
+    "unjudged": {
+     "no_prior_carrier": 14,
+     "no_prior_reason": {
+      "never_fragmented_before_move": 5,
+      "no_resolving_entity_at_move": 9
+     }
+    },
+    "per_seed": {
+     "none": {
+      "judged": 35,
+      "kept": 6,
+      "carrier_gone": 0,
+      "carrier_not_recalled": 16,
+      "chose_birth": 12,
+      "chose_other_entity": 1
+     }
+    },
+    "by_category": {
+     "kept": {
+      "events": 6,
+      "teacher_target_kind": {
+       "carrier": 6
+      },
+      "best_carrier_state": {
+       "active": 2,
+       "dormant": 2,
+       "retracted": 2
+      },
+      "chosen_carrier_state": {
+       "active": 2,
+       "dormant": 2,
+       "retracted": 2
+      },
+      "carrier_states": {
+       "active": 2,
+       "dormant": 2,
+       "retracted": 3
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 3,
+       "True": 3
+      },
+      "original_carrier_global_rank": {
+       "1-3": 6,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "carrier_gone": {
+      "events": 0,
+      "teacher_target_kind": {},
+      "best_carrier_state": {},
+      "chosen_carrier_state": {},
+      "carrier_states": {},
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {},
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "carrier_not_recalled": {
+      "events": 16,
+      "teacher_target_kind": {
+       "recall_miss": 16
+      },
+      "best_carrier_state": {
+       "none": 16
+      },
+      "chosen_carrier_state": {
+       "none": 16
+      },
+      "carrier_states": {
+       "active": 1,
+       "dormant": 5,
+       "retracted": 11
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 4,
+       "True": 12
+      },
+      "original_carrier_global_rank": {
+       "1-3": 0,
+       "4-10": 6,
+       "11-50": 9,
+       ">50": 1,
+       "carrier_absent": 0
+      }
+     },
+     "chose_birth": {
+      "events": 12,
+      "teacher_target_kind": {
+       "carrier": 11,
+       "identity_ambiguous": 1
+      },
+      "best_carrier_state": {
+       "active": 4,
+       "dormant": 2,
+       "retracted": 6
+      },
+      "chosen_carrier_state": {
+       "none": 12
+      },
+      "carrier_states": {
+       "active": 4,
+       "dormant": 3,
+       "retracted": 6
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "False": 3,
+       "True": 9
+      },
+      "original_carrier_global_rank": {
+       "1-3": 9,
+       "4-10": 2,
+       "11-50": 1,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     },
+     "chose_other_entity": {
+      "events": 1,
+      "teacher_target_kind": {
+       "carrier": 1
+      },
+      "best_carrier_state": {
+       "retracted": 1
+      },
+      "chosen_carrier_state": {
+       "none": 1
+      },
+      "carrier_states": {
+       "retracted": 1
+      },
+      "carriers_gone_by": {},
+      "carrier_ever_retracted": {
+       "True": 1
+      },
+      "original_carrier_global_rank": {
+       "1-3": 1,
+       "4-10": 0,
+       "11-50": 0,
+       ">50": 0,
+       "carrier_absent": 0
+      }
+     }
+    }
+   }
+  }
+ },
+ "note": "validation only; descriptive; counts are first labelled re-observations of moved objects"
+}
