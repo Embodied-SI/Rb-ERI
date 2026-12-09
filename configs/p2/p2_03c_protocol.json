@@ -1,7 +1,7 @@
 {
   "schema_version": "p2-03c-protocol-v1",
   "decision": "DECISIONS, 'Ruling on 2026-12-08: P2-03c, constrained repair after B1' (the user: 「全按推荐批准」, on items Q1 to Q8 of docs/reviews/2026-12-08_p2_03c_constrained_repair_draft.md)",
-  "status": "delivery 1 (P2-03c-1, the mechanism check M1) implemented, not reviewed, not run; delivery 2 (P2-03c-2) planned",
+  "status": "delivery 1 (P2-03c-1, the mechanism check M1) reviewed and run (results/p2_03c_m1_<front_end>_13458b1.json: both front ends proceed, G included, CF not built); delivery 2 (P2-03c-2) implemented, not reviewed, not run",
   "seed": 7,
   "front_ends": ["instance", "sam2"],
   "base": {
@@ -48,9 +48,19 @@
     "cf_cosine_min": 0.6
   },
   "p2_03c_2": {
-    "status": "planned (delivery 2); nothing below is implemented",
+    "status": "implemented, not reviewed, not run; T-CR+CF, component execution and the cause-table reader are not implemented (CF is not built on either front end by the M1 line)",
     "split": "P2-dev2: the next 60 succeeded episodes of the frozen S3-01 train list in manifest order after the P2-dev subset (train-block positions from 171 on); SAM 2.1 uses those with a usable cache",
+    "list": {
+      "rule": "boundary.p2_dev_episodes(extended=True)[60:], joined by newlines",
+      "episodes": 60, "sha256": "460d454691605db496e6b76cb27e29775ebd9eead664f1ebda2bc55450ae8481",
+      "first": "procthor10k-0.1.2-train-01369", "last": "procthor10k-0.1.2-train-02779"
+    },
+    "episodes": {"instance": 60, "sam2": 59},
+    "phase": "p2_03c_2", "split_name": "p2_dev2", "side_split": "train", "initialisation": "b",
     "arms": ["frozen", "T_B1 archived", "T_P", "T_CR", "OG archived", "T_CR+CF (SAM 2.1, if CF is built)"],
+    "arms_schema": "p2-03c-arms-v1", "base_arm": "T_B1", "closure": "archived",
+    "constrained_arms": {"T_P": [[]], "T_CR": [["F"], ["F", "G"]]},
+    "merge_execution": "one_to_one",
     "persistence": "veto",
     "gate": {
       "name": "C-CR", "metric": "idf1", "arm": "T_CR", "control": "frozen",
@@ -61,10 +71,17 @@
       "metric": "idf1", "arm": "T_CR+CF", "control": "T_CR", "minimum_gain": 0.0175, "lower_bound_above": 0.0,
       "guards": {"node_f1": -0.02, "b3_precision": -0.02}, "counts_towards_c_cr": false
     },
+    "reported": {
+      "comparisons": [["T_P", "T_B1"], ["T_CR", "T_P"], ["T_CR", "OG"], ["T_B1", "frozen"], ["T_P", "frozen"], ["OG", "frozen"]],
+      "metrics": ["idf1", "node_f1", "b3_precision", "b3_recall", "identity_continuity", "retrieval_success", "false_retract_rate"]
+    },
     "cap": "P2-dev2 is read once; a front end that fails C-CR is a negative result of CR; no further ceiling design for learned SPLIT and MERGE on the frozen memory in the second paper without a new decision that names the houses it reads"
   },
-  "steps": {"m1": "steps/p2_03c_m1_<front_end>.json"},
-  "exports": {"m1": "results/p2_03c_m1_<front_end>_<commit7>.json"},
+  "steps": {
+    "m1": "steps/p2_03c_m1_<front_end>.json", "inventory": "steps/p2_03c_2_inventory_<front_end>.json",
+    "sets": "steps/run_p2_03c_2_<set>_<front_end>.json", "gate": "steps/p2_03c_2_gate_<front_end>.json"
+  },
+  "exports": {"m1": "results/p2_03c_m1_<front_end>_<commit7>.json", "gate": "results/p2_03c_2_gate_<front_end>_<commit7>.json"},
   "estimate": {
     "m1_cpu_hours": "60 to 100 for both front ends (one ceiling set each; the revision round's ceilings took 30 to 50 per set)",
     "p2_03c_2_cpu_hours": "130 to 200 per front end"
