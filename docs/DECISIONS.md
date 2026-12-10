@@ -6040,3 +6040,38 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   9. *Not measured.* The time of a training on the real tables (20 epochs, one batch per sealed pass, one
      thread), the size of the SAM 2.1 tables, and the peak memory of a learned job (a T-CR harvest job plus
      PyTorch and the heads).
+
+- **Code review of delivery 3 and release of t0 through S-sel (2026-12-10 night).** The user answered 「通过并放行」
+  to the question "approve the delivery-3 code review and release t0 through S-sel once r0 coverage passes" (the
+  offered sentence: 「第三批交付 ebd78a6..8694eb8 代码评审通过，r0 覆盖率通过后放行两个前端的 train t0、frozen、
+  select 和 s-sel，跑完汇报后再定 r1」). Reviewed: `ebd78a6`, `07db7c6`, `750a86f`, `53f6619`, `8694eb8`, with the
+  implementer's readings 1 to 9 above. Released per front end, after its r0 coverage step passes:
+  `train --round t0`, `frozen`, `select`, `s-sel --export`. Not released: `harvest-r1`, `train --round t1`
+  (decided after the S-sel report), delivery 4.
+- **Inputs of the 132 houses placed (2026-12-10 22:36 CST).** The six copy streams from B1 ended with exit 0
+  (63 GiB). The four HF fetch processes were stopped; they had restored 110 instance caches and were inside a
+  download, so no partly extracted tree was left. All 264 trees (132 houses, raw and instance cache) pass
+  `lean_hf_release.verify_restored` against the T3 manifest `results/vsmt_lean_hf_release_T3_2d179b9.json`; 154
+  staged trees were moved into place and the 264 were verified again in place. `inventory` on westc then reads
+  252 houses, 0 missing (instance) and 249 houses, 0 missing (SAM 2.1). Left on westc and not removed: 110
+  duplicate instance caches under `/root/autodl-tmp/from-b1` (24.8 GiB) and four `hf-fetch-*` download
+  directories (about 1 GiB).
+- **r0 so far (code `06799c8`).** `reference_instance`: 60/60 done, replay 60/60 identical, largest peak
+  1,270.7 MiB (stored 6,610.9). `reference_sam2`: 59/59 done, replay 59/59 identical, largest peak 2,688.7 MiB
+  (stored 20,935.7). The S2 check on the P2-dev2 houses is met on both front ends. `all_instance` started at
+  22:41 CST (192 jobs, 20 workers); `all_sam2` and the two coverage steps follow in the chain.
+- **How the released steps run (implementer's reading, engineering only).**
+  1. *Code.* A second worktree on westc at the commit of this record; the r0 chain keeps its worktree at
+     `06799c8`. Job folders and step files are not bound to a commit, and a T-CR job writes the same stream under
+     both commits (`_pass_fields` is empty for T-CR).
+  2. *Per front end.* The r0 chain computes both coverage steps after `all_sam2`. To read instance coverage when
+     `all_instance` is done, the delivery-3 chain runs `p2_03c_s3.py coverage --front-end instance` (no export)
+     from the `06799c8` worktree; the r0 chain later runs the same command with `--export` and writes the step
+     again. The instance steps then run while `all_sam2` runs. The SAM 2.1 steps start when the r0 chain is
+     complete and the instance steps have ended.
+  3. *Workers while r0 runs.* `train --workers 2`, `frozen --workers 6`, `select --workers 6`. Basis: cgroup
+     memory 60 GiB; `all_sam2` at most 15 workers x 2.7 GiB (largest measured peak) = 40.5 GiB; instance tables at
+     most 8 GiB (252 houses as large as the largest, 29 and 22 float64 columns) + 2 trainings x 4.5 GiB; learned
+     jobs not measured, about 1.5 GiB each assumed. Without the r0 chain the entry sizes itself.
+  4. *Stops.* Any non-zero exit stops the delivery-3 chain, S-sel not met (exit 3) on the instance front end
+     included: the SAM 2.1 steps then wait for a ruling.
