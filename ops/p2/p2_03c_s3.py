@@ -6,7 +6,8 @@ Planned: reviewed by the user before any run (D-059).  Config: ``configs/p2/p2_0
 
 Subcommands, in the order they run (each needs ``--front-end instance|sam2``; ``harvest`` needs ``--frozen-root``):
 
-  inventory                          file presence of every input of round r0; reads no content
+  inventory                          file presence of every input of round r0; reads no content.  A harvest
+                                     set runs when no input of its own houses is listed as missing
   harvest --round r0 --houses trial  the two P2-dev2 houses whose stored T-CR jobs have the largest peak memory,
                                      on two workers: the replay check (item S2) and the measurement of item S9
   harvest --round r0 --houses reference   every P2-dev2 house, each checked against its stored T-CR job;
@@ -125,28 +126,38 @@ def r0_jobs(ctx: dict[str, Any], config: dict[str, Any], front: str) -> tuple[li
     return jobs, role
 
 
+def job_inputs(job: dict[str, Any]) -> list[str]:
+    """The paths one r0 job reads: its roots, its episode directories, its side file and, for a reference house,
+    the receipt of the stored T-CR job."""
+
+    argv = job["audit_argv"]
+    per_episode = [Path(argv[argv.index(option) + 1]) / job["episode_id"] for option in ("--cache-root", "--geometry-root")]
+    paths = [*job["read_paths"], *per_episode, job["side_file"]]
+    if job["harvest"]["reference_job"]:
+        paths.append(Path(job["harvest"]["reference_job"]) / stage.RECEIPT)
+    return [str(path) for path in paths]
+
+
 def cmd_inventory(args: argparse.Namespace) -> int:
     config = load_config()
     ctx = stage.context(args)
     front, out = args.front_end, Path(args.out)
     jobs, role = r0_jobs(ctx, config, front)
-    wanted: set[str] = set()
-    for job in jobs:
-        argv = job["audit_argv"]
-        per_episode = [Path(argv[argv.index(option) + 1]) / job["episode_id"] for option in ("--cache-root", "--geometry-root")]
-        wanted.update(str(path) for path in (*job["read_paths"], *per_episode, job["side_file"]))
-        if job["harvest"]["reference_job"]:
-            wanted.add(str(Path(job["harvest"]["reference_job"]) / "receipt.json"))
+    wanted = {path for job in jobs for path in job_inputs(job)}
     common.refuse_paths(sorted(wanted), reader=READER)
     missing = sorted(path for path in wanted if not Path(path).exists())  # presence only
+    lacking = [job for job in jobs if set(missing) & set(job_inputs(job))]
     body = {"step": "P2-S3 CR inventory: file presence of the inputs of round r0, no content read",
             "decision": config["decision"], "code": ctx["state"], "written_utc": common.utc_now(), "front_end": front,
             "houses": {name: sum(1 for value in role.values() if value == name) for name in ROLES},
             "reference_houses": sum(1 for job in jobs if job["harvest"]["reference_job"]),
+            "houses_lacking_inputs": {**{name: sum(1 for job in lacking if role[job["episode_id"]] == name) for name in ROLES},
+                                      "reference": sum(1 for job in lacking if job["harvest"]["reference_job"])},
             "paths": len(wanted), "missing": missing, "complete": not missing}
     path = stage.step_path(out, f"p2_03c_s3_inventory_{front}")
     common.write_json(path, body)
-    say(f"{front}: {len(jobs)} houses, {len(wanted)} paths, {len(missing)} missing"
+    say(f"{front}: {len(jobs)} houses, {len(wanted)} paths, {len(missing)} missing, houses lacking inputs "
+        f"{body['houses_lacking_inputs']}"
         + (f", e.g. {missing[:2]}" if missing else "") + f"; wrote {path}")
     return 0 if not missing else 3
 
@@ -187,14 +198,19 @@ def cmd_harvest(args: argparse.Namespace) -> int:
     config = load_config()
     ctx = stage.context(args)
     front, out = args.front_end, Path(args.out)
-    inventory = stage.require_step(out, f"p2_03c_s3_inventory_{front}")
-    if not inventory["complete"]:
-        raise common.EntryRefusal(f"the inventory of {front} lists {len(inventory['missing'])} missing paths")
+    missing = set(stage.require_step(out, f"p2_03c_s3_inventory_{front}")["missing"])
     jobs, _ = r0_jobs(ctx, config, front)
     reference = [job for job in jobs if job["harvest"]["reference_job"]]
+    lacking = [job["episode_id"] for job in reference if missing & set(job_inputs(job))]
+    if lacking:
+        raise common.EntryRefusal(f"the inventory of {front} lists missing inputs of {len(lacking)} reference houses")
     sizing = config["harvest"]["workers"]
     trial = trial_jobs(reference, int(sizing["trial_houses"]))
     selected = {"trial": trial, "reference": reference, "all": jobs}[args.houses]
+    lacking = [job["episode_id"] for job in selected if missing & set(job_inputs(job))]
+    if lacking:  # a set runs when the inventory lists every input of its own houses as present
+        raise common.EntryRefusal(f"the inventory of {front} lists missing inputs of {len(lacking)} houses of the set "
+                                  f"{args.houses}, e.g. {lacking[:3]}")
     if args.houses == "trial":
         basis = {"rule": sizing["rule"], "workers": int(sizing["trial_workers"]), "per_worker_gib": None, "measured_jobs": 0}
     else:

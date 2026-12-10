@@ -121,6 +121,7 @@ class Entry(unittest.TestCase):
         body = self.step("p2_03c_s3_inventory")
         self.assertEqual((body["houses"], body["reference_houses"], body["complete"]),
                          ({"training": 205, "selection": 47}, 60, False))
+        self.assertEqual(body["houses_lacking_inputs"], {"training": 205, "selection": 47, "reference": 60})
         self.assertEqual(sum(1 for path in body["missing"] if path.endswith("receipt.json")), 60)   # the stored T-CR jobs
         self.assertEqual(entry.main(self.args("harvest", "--round", "r0", "--houses", "trial", "--frozen-root", "w")), 2)
 
@@ -167,6 +168,34 @@ class Entry(unittest.TestCase):
         self.assertEqual(reading["per_job"][0], {
             "episode": ordered[-2], "rows": 4, "peak_rss_mib": 1024.0, "wall_seconds": 36.0, "replay_passed": True,
             "stored_peak_rss_mib": 6800.0, "stored_wall_seconds": 72.0})
+
+    def test_a_set_runs_when_its_own_houses_have_their_inputs(self) -> None:
+        # the host holds the reference houses only: one other training house lacks its episode directory
+        jobs, role = self.jobs()
+        self.write_stored(jobs)
+        other = next(job for job in jobs if not job["harvest"]["reference_job"] and role[job["episode_id"]] == "training")
+        common.write_json(self.out / "steps" / f"p2_03c_s3_inventory_{FRONT}.json",
+                          {"complete": False, "missing": [entry.job_inputs(other)[-1]]})
+        ran: list[int] = []
+
+        def run_jobs(ctx: dict, given: list, *, step: str) -> dict:
+            ran.append(len(given))
+            return {"complete": True}
+
+        def harvest_set(houses: str) -> int:
+            return entry.main(self.args("harvest", "--round", "r0", "--houses", houses, "--frozen-root", "w"))
+
+        with mock.patch.object(stage, "run_jobs", side_effect=run_jobs), \
+                mock.patch.object(common, "resources", return_value={"vcpu": 32, "memory_bytes": 60 * GIB}):
+            self.assertEqual(harvest_set("trial"), 0)
+            for houses, count in (("trial", 2), ("reference", 60)):
+                common.write_json(self.out / "steps" / f"run_p2_03c_s3_r0_{houses}_{FRONT}.json",
+                                  {"complete": True, "jobs": count})
+            for job in entry.trial_jobs([j for j in jobs if j["harvest"]["reference_job"]], 2):
+                self.write_job(job)
+            self.assertEqual(harvest_set("reference"), 0)
+            self.assertEqual(harvest_set("all"), 2)                    # the house without inputs is in this set
+        self.assertEqual(ran, [2, 60])
 
     # ---- coverage ----
 
