@@ -231,6 +231,19 @@ class Training(unittest.TestCase):
         with mock.patch.object(heads, "LOSS_CHUNK_ROWS", 5):
             self.assertAlmostEqual(heads.mean_loss(model, x, y, torch.tensor([3.0])), whole, places=6)
 
+    def test_the_chunked_encoding_is_the_encoding(self) -> None:
+        import torch
+
+        table = heads.table(self.train, "merge")
+        statistics = heads.encoding_statistics(table["x"], table["fields"])
+        whole = torch.tensor(heads.encode(table["x"], statistics), dtype=torch.float32)
+        with mock.patch.object(heads, "LOSS_CHUNK_ROWS", 7):
+            self.assertTrue(torch.equal(heads.encoded_tensor(table["x"], statistics), whole))
+        names = heads.BASE_COLUMNS["merge"]                                 # per column: the registered statistics
+        base_x = heads.table(self.train, "merge", names=names)["x"]
+        self.assertEqual(heads.encoding_statistics(base_x, names), heads_b.encoding_statistics(base_x, names))
+        self.assertEqual(heads.encoding_statistics(np.zeros((0, 2)), ("evidence_count", "age_ticks"))["rows"], 0)
+
     def test_tables_of_other_columns_are_refused(self) -> None:
         train, held = heads.table(self.train, "split"), heads.table(self.select, "split", names=heads.BASE_COLUMNS["split"])
         with self.assertRaisesRegex(heads.P2ConstrainedHeadsError, "tables_of_other_columns"):

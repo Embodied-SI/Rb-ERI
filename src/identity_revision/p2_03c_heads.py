@@ -98,7 +98,7 @@ COVERAGE_POSITIVES = 200
 COVERAGE_TRAINING_HOUSES = 15
 #: Item S5, check S-sel: the learned arm keeps at least this share of the ceiling's IDF1 gain on the selection houses.
 S_SEL_SHARE = 0.5
-#: Rows per forward pass when a loss is evaluated on a whole table (engineering; no registered constant).
+#: Rows per forward pass of a loss on a whole table, and per chunk of the encoding (engineering; no registered constant).
 LOSS_CHUNK_ROWS = 1_000_000
 
 
@@ -310,19 +310,34 @@ def encoding_statistics(x: np.ndarray, names: Sequence[str]) -> dict[str, Any]:
     """As ``p2_03b_heads.encoding_statistics``, with the kinds of the extra columns."""
 
     kinds = [encoding_of(name) for name in names]
-    logged = _logged(x, kinds)
+    x = np.asarray(x, dtype=np.float64).reshape(-1, len(names))
     mean, std = [0.0] * len(names), [1.0] * len(names)
-    for index, kind in enumerate(kinds):
-        if kind == "identity" or logged.shape[0] == 0:
+    for index, kind in enumerate(kinds):  # one column at a time: no second copy of the table
+        if kind == "identity" or x.shape[0] == 0:
             continue
-        mean[index] = float(logged[:, index].mean())
-        spread = float(logged[:, index].std())
+        column = _logged(x[:, index:index + 1], [kind])[:, 0]
+        mean[index] = float(column.mean())
+        spread = float(column.std())
         std[index] = spread if spread >= heads_b.STD_FLOOR else 1.0
-    return {"fields": list(names), "kinds": kinds, "mean": mean, "std": std, "rows": int(logged.shape[0])}
+    return {"fields": list(names), "kinds": kinds, "mean": mean, "std": std, "rows": int(x.shape[0])}
 
 
 def encode(x: np.ndarray, statistics: Mapping[str, Any]) -> np.ndarray:
     return (_logged(x, statistics["kinds"]) - np.asarray(statistics["mean"])) / np.asarray(statistics["std"])
+
+
+def encoded_tensor(x: np.ndarray, statistics: Mapping[str, Any]) -> Any:
+    """``torch.tensor(encode(x, statistics), dtype=torch.float32)``, built ``LOSS_CHUNK_ROWS`` rows at a time (the
+    encoding is per element, so the tensor is the same)."""
+
+    import torch
+
+    x = np.asarray(x, dtype=np.float64).reshape(-1, len(statistics["kinds"]))
+    out = torch.empty(x.shape, dtype=torch.float32)
+    for start in range(0, x.shape[0], LOSS_CHUNK_ROWS):
+        stop = min(x.shape[0], start + LOSS_CHUNK_ROWS)
+        out[start:stop] = torch.tensor(encode(x[start:stop], statistics), dtype=torch.float32)
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -389,9 +404,9 @@ def train_tables(train: Mapping[str, Any], held: Mapping[str, Any], *, head: str
         model = heads_b.build_head(len(train["fields"]), seed=seed, name=name)
         optimiser = torch.optim.AdamW(model.parameters(), lr=heads_b.LEARNING_RATE, weight_decay=heads_b.WEIGHT_DECAY)
         pos_weight = torch.tensor([negatives / positives], dtype=torch.float32) if configuration == "W" else None
-        x_train = torch.tensor(encode(train["x"], statistics), dtype=torch.float32)
+        x_train = encoded_tensor(train["x"], statistics)
         y_train = torch.tensor(train["y"], dtype=torch.float32)
-        x_held = torch.tensor(encode(held["x"], statistics), dtype=torch.float32)
+        x_held = encoded_tensor(held["x"], statistics)
         y_held = torch.tensor(held["y"], dtype=torch.float32)
         batches = group_batches(train["group"])
         order_rng = np.random.default_rng(lean_model.head_seed(seed, f"{name}:order"))
@@ -520,6 +535,6 @@ def s_sel(*, learned_minus_frozen: float, ceiling_minus_frozen: float) -> dict[s
 __all__ = ["BASE_COLUMNS", "COLUMNS", "CONFIGURATIONS", "COVERAGE_POSITIVES", "COVERAGE_TRAINING_HOUSES", "EXTRA",
            "EXTRA_ENCODING", "FOLD_KINDS", "FoldFacts", "HEADS", "HEAD_SET", "MERGE_EXTRA", "P2ConstrainedHeadsError",
            "REGISTERED_CONFIGURATION", "SCHEMA_VERSION", "SELECTION_MARGIN", "SPLIT_EXTRA", "SPLIT_FAMILIES", "S_SEL_SHARE",
-           "Scorer", "attach", "choose_configuration", "coverage", "encode", "encoding_of", "encoding_statistics",
+           "Scorer", "attach", "choose_configuration", "coverage", "encode", "encoded_tensor", "encoding_of", "encoding_statistics",
            "group_batches", "mean_loss", "merge_extra", "protocol_constants", "registered_features", "row_values", "s_sel",
            "seed_name", "split_extra", "table", "train_head", "train_head_set", "train_tables", "validate_protocol"]
