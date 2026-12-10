@@ -5915,3 +5915,39 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   the r0 harvest with its replay check, coverage. Delivery 3: the learned CR arm, the S3 runs, S-sel, r1 and t1.
   Delivery 4: the validation arms and the report with R-A and R-B1. `src/vsmt`, `ops/vsmt`, `configs/vsmt`, the
   frozen worktree and the registered P2-03b and P2-03c readings are not changed.
+- **Delivery 1: code review.** Commit `300ac9d` (`src/identity_revision/p2_03c_heads.py`,
+  `configs/p2/p2_03c_heads.json`, `tests/test_p2_03c_heads.py`). The user, 2026-12-10: 「评审通过」, on the
+  sentence 「第一批交付 300ac9d 代码评审通过，继续写第二批，评审后再跑」. Nothing has run.
+- **Delivery 2 (implemented, not reviewed, not run).** `src/identity_revision/p2_03c_harvest.py` (the harvest
+  observer, the stream reader, the replay check, coverage counted per house), `ops/p2/p2_03c_harvest_job.py` (the
+  T-CR job with that observer), `ops/p2/p2_03c_s3.py` (`inventory`, `harvest --round r0 --houses
+  trial|reference|all`, `coverage`), the block `harvest` of `configs/p2/p2_03c_heads.json`, and three test files.
+  Evidence behind S9, read from the stored P2-dev2 receipts and not a profile: peak memory of a T-CR job follows
+  the size of its `candidates.json.gz` (correlation 0.97 on SAM 2.1, 0.99 on instance; largest file 2.0 GB
+  compressed). The hypothesis is that the peak is the sealed rows, with their key lists, held until the job ends
+  and then serialized in one piece; the change removes both, and the trial below refutes the hypothesis if the
+  peak of the two largest houses does not fall.
+- **Delivery 2: implementer's readings (to confirm or change at the code review; none moves a registered line).**
+  1. *The seal covers the row with its columns.* The columns of head set CR are attached before the seal and the
+     seal is taken over the compact row: every field of the row except `parts`, whose digest `parts_sha256` is
+     sealed in its place. The seals of an r0 job therefore differ from those of the stored T-CR job, and the
+     replay check leaves seals out.
+  2. *Where the rows live.* Each sealed pass is written to `cr_rows.jsonl.gz` with its labels when the repair of
+     the tick returns. `candidates.json.gz` and `labels.json.gz` of an r0 job keep the chain with, per row, the
+     candidate ID and type, and per label `positive`; the full rows and labels are in the stream only, and
+     `p2_03b_candidates.verify_chain` does not apply to an r0 job (`p2_03c_harvest.iter_groups` checks the chain).
+  3. *What "the stored T-CR job" means in S2.* Final memory digest, accepted and executed candidates of every
+     tick and pass, the whole `analysis` block and the whole observer summary except `last_seal`; the registered
+     text names decisions and final memory, the other two are added because they cost nothing. A difference fails
+     the job.
+  4. *Trial, reference, all.* The P2-dev2 houses are training houses (60 instance, 59 SAM 2.1), so the replay
+     check is part of r0 and costs no extra job. The two reference houses with the largest stored peak run first
+     on two workers; the reference set and then every house follow, each refused until the set before it is
+     complete, with workers from the largest peak measured so far (floor 2.5 GiB, headroom 1.25). The sets are
+     started one at a time by the user; the entry chains nothing.
+  5. *Coverage.* Counted per house from the streams and pooled, equal by test to `p2_03c_heads.coverage` on the
+     same groups, so that the training rows of a front end are not loaded at once. A head without rows on the
+     selection houses also stops the stage, since `train_head` refuses it.
+  6. *Not measured.* The cost of the registered feature function on F and G rows, the size of the streams, and the
+     memory left after the change (per row a candidate ID, its type, its family and one boolean stay; the estimate
+     is about 2 GiB for the house of 2.25 million rows). The trial measures all three.
