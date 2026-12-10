@@ -35,10 +35,40 @@ the learned B1 arm (P2-03b-P item 12); r0, r1, t0, t1, the harvest and training 
   SAM 2.1; frozen and OG 0.27 and 0.39. Peak resident memory of a T-CR job: median 0.9 GiB, 90th percentile
   5.3 GiB, maximum 6.5 GiB on instance; 1.4, 13.3 and 20.4 GiB on SAM 2.1.
 
-### 1.2 Not yet read
+### 1.2 Cause table and strata (P2-dev2, seed 7; `results/p2_03c_2_causes_<front_end>_44c8712.json`, commit `1d95af5`)
 
-The cause table and the strata of the misplaced fragments (commits `6853902`, `44c8712`; reviewed before they
-read). Sections 3.2 and 3.5 cite them once they exist; no design choice below depends on a value of theirs.
+Added on 2026-12-10 after the user's code review of the reader (「通过并读取」). The reader replayed the stored
+`history.json.gz` of the 300 and 295 jobs; every replay gives its job's IDF1 counts. Reported beside C-CR, not
+gating. Definitions are in the export (`definitions`). Shares are of the in-scope fragments at the episode end
+(281,561 on instance, 258,560 on SAM 2.1).
+
+| Share of in-scope fragments | frozen | T-B1 | T-P | T-CR | OG |
+|---|---|---|---|---|---|
+| instance, misplaced | 19.0 % | 9.5 % | 5.5 % | 2.0 % | 0.5 % |
+| instance, fragmented | 0.7 % | 0.6 % | 1.4 % | 1.2 % | 0.6 % |
+| SAM 2.1, misplaced | 34.4 % | 19.6 % | 10.3 % | 4.1 % | 0.3 % |
+| SAM 2.1, fragmented | 5.9 % | 6.7 % | 13.8 % | 15.6 % | 6.6 % |
+
+| Misplaced fragments by cause | instance T-B1 | T-P | T-CR | SAM 2.1 T-B1 | T-P | T-CR |
+|---|---|---|---|---|---|---|
+| `split_residual` | 11,661 | 6,517 | 1,595 | 15,417 | 8,320 | 4,742 |
+| `fold_other` | 7,936 | 2,230 | 34 | 23,000 | 7,986 | 714 |
+| `refold` | 2,515 | 0 | 0 | 3,220 | 35 | 0 |
+| `wrong_bind` | 1,828 | 4,076 | 3,065 | 3,809 | 5,975 | 3,651 |
+| `merge_joined` and `merge_carried` | 976 | 933 | 114 | 1,399 | 1,252 | 527 |
+| `other` | 1,765 | 1,634 | 790 | 3,704 | 3,193 | 1,022 |
+| all | 26,681 | 15,390 | 5,598 | 50,549 | 26,761 | 10,656 |
+
+- The two hypotheses of the P2-03c draft are not refuted: `refold` falls to zero under links and `veto` (H-P), and
+  `fold_other` falls from 2,230 to 34 and from 7,986 to 714 when the F rows are added (H-F).
+- What T-CR leaves misplaced is mostly `wrong_bind` on instance (55 %) and `split_residual` on SAM 2.1 (45 %,
+  with `wrong_bind` 34 %). Strata of the T-CR residual: instance 52 % same object, 23 % same type, 10 % other type,
+  15 % no majority; SAM 2.1 19 %, 23 %, 32 %, 26 %. The `wrong_bind` counts are not comparable between arms: the
+  trajectories differ, and a key moved by a later SPLIT or MERGE loses the mark.
+- On SAM 2.1 the fragmented share more than doubles between T-B1 and T-P, where only links and `veto` are added,
+  and rises again under T-CR; it rises in 57 of 59 houses from frozen to T-CR. OG, with three times the SPLITs
+  of T-CR, stays at 6.6 %. On instance the rise is 0.5 points.
+- The reader assigns a cause to misplaced fragments only. It does not say why a fragment is fragmented.
 
 ### 1.3 What follows from 1.1 (reasoning, not readings)
 
@@ -56,7 +86,17 @@ read). Sections 3.2 and 3.5 cite them once they exist; no design choice below de
    stays until a decided MERGE removes it (Limits of the P2-03c ruling). The expected cost of the registered
    decision rule is therefore higher under CR than under the design it was registered for. This is a hypothesis;
    Section 3.3 tests it on the selection houses before any validation run.
-3. **States.** r0 of P2-03b-P harvests rows from replays in which nothing is executed. Split successors, links
+3. **Where the distance to OG sits on SAM 2.1.** T-CR leaves 4.1 % of the fragments misplaced against 0.3 % under
+   OG, and 15.6 % fragmented against 6.6 % (1.2). The B³ recall loss of T-CR (1.1) is therefore a loss by
+   fragmentation, and it appears with links and `veto`, before the F and G rows. Hypothesis H-V: a SPLIT whose
+   public partition cuts one instance leaves two linked successors, and `veto` then keeps apart the fold that the
+   frozen deduplication would have made. Competing explanation: the extra records come from binds that the
+   archived record no longer absorbs, and no MERGE row offers them. The stored jobs can separate the two (count
+   the fragmented fragments whose record is linked to the largest record of their instance); that reading needs
+   its own reviewed code and is not part of this draft. Either way this recall is lost in the ceiling, so no head
+   trained on these candidates recovers it. On the P2-dev2 planning values R-B1 on SAM 2.1 is then out of reach
+   without a change of links or `veto`, which is a revision of CR and outside this supplement.
+4. **States.** r0 of P2-03b-P harvests rows from replays in which nothing is executed. Split successors, links
    and the fold entries that follow a SPLIT exist only when repairs run, so an observe-only r0 holds none of
    those states.
 
@@ -66,6 +106,7 @@ read). Sections 3.2 and 3.5 cite them once they exist; no design choice below de
 |---|---|---|---|
 | H-A | A head of the frozen architecture keeps at least half of the public ceiling's IDF1 gain in closed loop | Check S-sel (3.4), then rule R-A (3.5) | CR minus frozen is below half of T-CR minus frozen |
 | H-W | Under `veto` the positive-weighted loss accepts enough wrong SPLITs to lose B³ recall against the unweighted loss | The two-configuration selection (3.3) | The weighted configuration has the higher selection IDF1 and no lower B³ recall |
+| H-V | On SAM 2.1 the fragmentation of T-CR comes from linked successors that `veto` keeps apart | A reading of the stored P2-dev2 jobs (1.3 item 3), by reviewed code; not planned in this draft | Fewer than half of the added fragmented fragments sit in a record linked to their instance's largest record |
 | H-S | Rows harvested on the teacher's trajectory cover the learner's states | r1 against r0 row counts per family and lineage, and the selection loss of t0 on r1 rows (reported) | The held-out loss on r1 rows exceeds the r0 loss by more than the spread between head seeds |
 
 Competing explanations kept in view: a pass of R-A may come from the registered rows alone, so the arm is also run
@@ -148,10 +189,12 @@ Fixed sequence, per front end:
 | pass | fail | The heads keep at least half of what the public candidates allow; the measured share of the oracle bound is reported, and the half-of-oracle line is reported as not met |
 | fail | not read | Negative result for the learned arm; the ceilings T-CR and OG are reported |
 
-The B³ recall guard is taken against T-CR because the ceiling itself lowers B³ recall on SAM 2.1 (1.1): a guard
-against frozen would there be decided by the candidates and not by the head.
+The B³ recall guard is taken against T-CR because the ceiling itself lowers B³ recall on SAM 2.1 (1.1) by
+fragmentation that starts with links and `veto` (1.2): a guard against frozen would there be decided by the
+candidates and not by the head.
 
-Reported, not gating: the quantities of P2-03b-P item 12; the cause table and the strata per arm; splits per
+Reported, not gating: the quantities of P2-03b-P item 12; the cause table, the strata and the fragmented share
+per arm; splits per
 lineage; vetoed pairs; rows, positives and executions per family.
 
 ### 3.6 Cap
@@ -218,6 +261,11 @@ houses (252 and 249 were present on westc on 2026-12-09).
   lower bound above −0.02 (on P2-dev2 the SAM 2.1 ceiling is at −0.037); (c) no recall guard, B³ recall reported.
 - **Q7 SAM 2.1 memory.** Proposed: reduce the T-CR job's memory by a reviewed engineering change before r0.
   Alternative: rent a host with at least 256 GiB for the SAM 2.1 steps.
+- **Q8 Fragmentation on SAM 2.1 (added after 1.2).** Proposed: keep CR as run, carry the fragmented share as a
+  reported quantity and as the stated reason for the R-A, R-B1 sequence; read H-V on the stored jobs only if the
+  user wants the mechanism in the paper. Alternative: revise links or `veto` before any harvest. That is a new
+  revision of CR after its ceiling was read, needs houses other than P2-dev2 for its gate, and delays P2-S3 by a
+  round of about 250 CPU-h.
 
 After a ruling the items go into `docs/DECISIONS.md` as a supplement of P2-03b-P, and the code (feature writer,
 head set CR, learned CR arm, rules R-A and R-B1 in the report) is delivered for review before any run (D-059).
