@@ -5951,3 +5951,92 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   6. *Not measured.* The cost of the registered feature function on F and G rows, the size of the streams, and the
      memory left after the change (per row a candidate ID, its type, its family and one boolean stay; the estimate
      is about 2 GiB for the house of 2.25 million rows). The trial measures all three.
+- **Delivery 2: code review and release.** Commits `0b91ed0`, `26053bc`, `06963e5`, `c3d884b`. The user,
+  2026-12-10: 「通过，先跑试跑」, on the sentence 「第二批交付 0b91ed0..c3d884b 代码评审通过，放行两个前端的
+  inventory 和 trial 试跑，跑完汇报后再定」. One change after the review, reported to the user for review after
+  the fact: `06799c8` lets a harvest set run when the inventory lists no missing input of its own houses (before,
+  any missing input of the front end refused every set, the trial included).
+- **Inventory on westc (2026-12-10).** Per front end 132 of the houses (85 training, 47 selection) lacked their
+  raw episode directory and geometry directory, and on instance their cache; the 60 and 59 reference houses were
+  complete. The user asked for the restore. Source: Hugging Face dataset `Embodied-SI/Rb-ERI-s3-train` at
+  revision `d0396685929460b65496883b6007df5f6f23c0c9` (tier T3), through `ops/vsmt/hf_fetch.py`, which checks
+  each archive's sha256 and each restored tree against the manifest: 396 archives, 61.5 GiB. The geometry
+  archives are restored (252 of 252). The raw and instance-cache archives were started at 16:59 CST in four
+  processes; the route slowed to about 0.4 GiB per hour in the evening (read timeouts, resumed downloads), and the
+  user started the B1 instance, from which the release was packed. The 132 houses are copied from B1 to a staging
+  directory on westc (63 GiB, about 25 GiB per hour), checked against the tree digests of the T3 manifest and then
+  moved into place. Set `all` waits for these inputs.
+- **Trial of round r0 (item S9), code `06799c8`, westc, two jobs per front end on two workers.** All four jobs
+  done; the replay check passed on all four, with final memory, decisions, analysis and summary identical to the
+  stored T-CR jobs.
+
+  | House (`procthor10k-0.1.2-`) | Rows | Peak RSS, MiB | Wall, s | Rows file, MB |
+  |---|---|---|---|---|
+  | `train-00314`, r0 job | 149,303 | 1,270.7 | 4,519.6 | 16.1 (`cr_rows.jsonl.gz`) |
+  | `train-00314`, stored T-CR job | 149,303 | 6,610.9 | 7,701.4 | 650.6 (`candidates.json.gz`) |
+  | `train-07685`, r0 job | 121,173 | 1,209.5 | 3,928.8 | 13.0 (`cr_rows.jsonl.gz`) |
+  | `train-07685`, stored T-CR job | 121,173 | 6,088.6 | 6,415.4 | 589.6 (`candidates.json.gz`) |
+  | `train-00232` (SAM 2.1), r0 job | 776,479 | 1,867.7 | 7,702.2 | 61.1 (`cr_rows.jsonl.gz`) |
+  | `train-00232` (SAM 2.1), stored T-CR job | 776,479 | 20,935.7 | 8,884.1 | 1,912.0 (`candidates.json.gz`) |
+  | `train-08490` (SAM 2.1), r0 job | 990,211 | 1,973.7 | 7,478.2 | 74.0 (`cr_rows.jsonl.gz`) |
+  | `train-08490` (SAM 2.1), stored T-CR job | 990,211 | 19,375.8 | 10,030.6 | 1,613.6 (`candidates.json.gz`) |
+
+  The first four rows are instance. The hypothesis behind S9 is not refuted: the peak fell to 1.3 GiB on instance
+  and 2.0 GiB on SAM 2.1. The wall times are not comparable: the stored jobs ran on a host near full load.
+  First-pass rows and positives of the four houses, as an observation only (coverage is judged on all training
+  houses):
+
+  | House | Registered SPLIT | MERGE | F | G |
+  |---|---|---|---|---|
+  | `train-00314` (instance) | 46,092 / 52 | 45,807 / 6 | 28,109 / 33 | 28,969 / 30 |
+  | `train-07685` (instance) | 37,973 / 42 | 32,357 / 14 | 26,926 / 31 | 23,555 / 46 |
+  | `train-00232` (SAM 2.1) | 68,695 / 187 | 488,927 / 92 | 173,438 / 199 | 42,805 / 73 |
+  | `train-08490` (SAM 2.1) | 77,671 / 198 | 647,469 / 92 | 214,463 / 133 | 49,888 / 85 |
+- **Release of round r0.** The user, 2026-12-10: 「按推荐放行，失败就停然后汇报」, on the sentence 「SAM 2.1
+  试跑通过后，放行两个前端的 reference、all 和 coverage，任一步失败就停；同时写第三批，评审后再跑」. The
+  condition stated with it: the SAM 2.1 trial's replay check identical on both jobs and its peak memory below
+  the stored peak; both hold. The chain started on westc at 18:34 CST from `06799c8`: `reference` on instance and
+  SAM 2.1, then, once the 132 houses are in place and the inventory is complete, `all` and `coverage --export`,
+  stopping at the first step that does not exit 0.
+- **Delivery 3 (implemented, not reviewed, not run).** `src/identity_revision/p2_03c_learned.py` (the observer
+  of the learned arm CR, tables from streams, the selection reading), `ops/p2/p2_03c_learned_job.py` (the T-CR
+  job with that observer), `ops/p2/p2_03c_s3_learn.py` (`train --round t0|t1`, `frozen`, `select`, `s-sel`,
+  `harvest-r1`), the block `learned` of `configs/p2/p2_03c_heads.json`, three test files; in
+  `p2_03c_heads.py` the training now takes tables (`train_tables`, `group_batches`, `mean_loss`,
+  `encoded_tensor`), and `p2_03c_harvest.py` gains one hook for further stream fields (none for T-CR). The r0
+  chain runs from the reviewed commit `06799c8` and reads none of this.
+- **Delivery 3: implementer's readings (to confirm or change at the code review; none moves a registered line).**
+  1. *What a CR job is.* The T-CR job of the house (rows, columns, seal, links, `veto` filter, executor, second
+     pass) in which head set CR decides. Rows are still labelled after the seal, as in T-CR; the labels reach no
+     decision, they are the targets of round r1 and give the agreement counts. By test, heads that accept what
+     the teacher accepts give the T-CR run's final memory and decisions. The transaction IDs of executed edits
+     carry the base arm's name as in T-CR.
+  2. *The decision.* First pass: a row is accepted at sigmoid 0.5 or above and ordered by its probability;
+     `p2_03c_arms.select` then picks as for T-CR (one SPLIT per record, equal scores in the order registered, F,
+     G; MERGE one to one and not on a record being split). Second pass: the MERGE head on the second-pass rows,
+     as `p2_03b_revision` decides for a learned arm. The probabilities of every pass go to `cr_rows.jsonl.gz`.
+  3. *Names.* The job spec and `p2_job.json` name the arm `CR`; the wrapped ceiling job is asked for `T_CR` and
+     the job file is written again with the arm, the revision and a block `learned` (configuration, head seed,
+     payload digest, refusal).
+  4. *The all-refused check of S5.* On the first two selection houses by episode ID, a W job that scores and
+     labels every row and accepts none must end in the frozen job's final memory with no executed edit; the job
+     fails otherwise. The registered text does not say on how many houses; two per front end is this reading.
+  5. *The selection houses.* Frozen: new `observe` jobs on the 47 houses (the arm of the P2-03c-2 frozen set),
+     checked edit-free. T-CR: the r0 job of the house. W and U: the t0 heads act, memory seed 7. The reading is
+     the mean IDF1 over houses, `choose_configuration` (W unless U is higher by 0.005 or more) and `s_sel` on the
+     chosen configuration; S-sel not met ends with exit 3 and `harvest-r1` and `train --round t1` are refused.
+     Node F1, B³ precision and recall of the four arms and the agreement counts per family are reported in the
+     step, not gating.
+  6. *Rows of t1.* One batch per sealed pass, the passes of r0 and r1 as separate batches; the selection loss
+     reads the r0 rows of the selection houses and the rows of the `select` run of the chosen configuration. t1
+     trains the chosen configuration only.
+  7. *Tables and memory.* Tables are built house by house from the streams (float64, equal by test to
+     `p2_03c_heads.table` on the same groups, and a training on them equal to `train_head`). Statistics are read
+     per column, the float32 tensors are built 1,000,000 rows at a time, and a loss on a whole table is the
+     row-weighted mean over chunks of 1,000,000 rows (equal to one forward pass up to summation order). The
+     trainings of one command fork from the process holding the tables, one thread each.
+  8. *Not in this delivery.* The validation arms of S6, the entry for jobs that refuse F and G rows (the observer
+     supports `refuse: "FG"`), and the report with R-A and R-B1: delivery 4.
+  9. *Not measured.* The time of a training on the real tables (20 epochs, one batch per sealed pass, one
+     thread), the size of the SAM 2.1 tables, and the peak memory of a learned job (a T-CR harvest job plus
+     PyTorch and the heads).
