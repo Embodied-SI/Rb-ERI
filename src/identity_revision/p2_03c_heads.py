@@ -98,6 +98,8 @@ COVERAGE_POSITIVES = 200
 COVERAGE_TRAINING_HOUSES = 15
 #: Item S5, check S-sel: the learned arm keeps at least this share of the ceiling's IDF1 gain on the selection houses.
 S_SEL_SHARE = 0.5
+#: Rows per forward pass when a loss is evaluated on a whole table (engineering; no registered constant).
+LOSS_CHUNK_ROWS = 1_000_000
 
 
 class P2ConstrainedHeadsError(ValueError):
@@ -331,6 +333,28 @@ def seed_name(head: str) -> str:
     return f"p2_03c:{HEAD_SET}:{head}"
 
 
+def group_batches(group: np.ndarray) -> list[np.ndarray]:
+    """One batch of row indices per group, groups ascending, rows ascending within a group: the batches of
+    ``p2_03b_heads.train_head``, built in one stable sort so that tens of thousands of groups stay cheap."""
+
+    order = np.argsort(group, kind="stable")
+    return np.split(order, np.flatnonzero(np.diff(group[order])) + 1) if order.size else []
+
+
+def mean_loss(model: Any, x: Any, y: Any, pos_weight: Any) -> float:
+    """``p2_03b_heads._mean_loss``; above ``LOSS_CHUNK_ROWS`` rows it is the row-weighted mean of the chunks'
+    means, which bounds the memory of the forward pass (the same value up to the order of the sum)."""
+
+    rows = int(x.shape[0])
+    if rows <= LOSS_CHUNK_ROWS:
+        return heads_b._mean_loss(model, x, y, pos_weight)
+    total = 0.0
+    for start in range(0, rows, LOSS_CHUNK_ROWS):
+        stop = min(rows, start + LOSS_CHUNK_ROWS)
+        total += heads_b._mean_loss(model, x[start:stop], y[start:stop], pos_weight) * (stop - start)
+    return total / rows
+
+
 def train_head(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequence[Mapping[str, Any]], *, head: str,
                seed: int, configuration: str, epochs: int = heads_b.EPOCHS, names: Sequence[str] | None = None,
                name: str | None = None) -> dict[str, Any]:
@@ -340,11 +364,19 @@ def train_head(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequenc
     ``names`` and ``name`` (columns and seed name) are for the equality test against ``p2_03b_heads``.
     """
 
+    return train_tables(table(train_groups, head, names=names), table(select_groups, head, names=names), head=head,
+                        seed=seed, configuration=configuration, epochs=epochs, name=name)
+
+
+def train_tables(train: Mapping[str, Any], held: Mapping[str, Any], *, head: str, seed: int, configuration: str,
+                 epochs: int = heads_b.EPOCHS, name: str | None = None) -> dict[str, Any]:
+    """``train_head`` on two tables of ``table`` (or of ``p2_03c_learned.stream_table``, which builds the same
+    table house by house): ``fields``, ``x``, ``y``, ``group`` (one batch per group) and ``houses``."""
+
     import torch
 
     _require(configuration in CONFIGURATIONS, f"configuration_unknown:{configuration}")
-    train = table(train_groups, head, names=names)
-    held = table(select_groups, head, names=names)
+    _require(tuple(train["fields"]) == tuple(held["fields"]), f"tables_of_other_columns:{head}")
     positives = int(train["y"].sum())
     negatives = int(train["y"].shape[0] - positives)
     _require(positives > 0 and negatives > 0, f"single_class:{head}")
@@ -361,7 +393,7 @@ def train_head(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequenc
         y_train = torch.tensor(train["y"], dtype=torch.float32)
         x_held = torch.tensor(encode(held["x"], statistics), dtype=torch.float32)
         y_held = torch.tensor(held["y"], dtype=torch.float32)
-        batches = [np.flatnonzero(train["group"] == g) for g in sorted(set(train["group"].tolist()))]
+        batches = group_batches(train["group"])
         order_rng = np.random.default_rng(lean_model.head_seed(seed, f"{name}:order"))
         history, best, best_state = [], None, None
         for epoch in range(epochs):
@@ -380,9 +412,9 @@ def train_head(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequenc
                 optimiser.step()
                 total += float(loss.detach()) * len(batches[position])
             model.eval()
-            held_loss = heads_b._mean_loss(model, x_held, y_held, pos_weight)
+            held_loss = mean_loss(model, x_held, y_held, pos_weight)
             history.append({"epoch": epoch, "learning_rate": rate, "train_loss": total / x_train.shape[0],
-                            "train_loss_after": heads_b._mean_loss(model, x_train, y_train, pos_weight),
+                            "train_loss_after": mean_loss(model, x_train, y_train, pos_weight),
                             "select_loss": held_loss})
             _require(not math.isnan(held_loss), f"selection_loss_not_a_number:{head}:{epoch}")
             if best is None or held_loss < best[1]:
@@ -489,5 +521,5 @@ __all__ = ["BASE_COLUMNS", "COLUMNS", "CONFIGURATIONS", "COVERAGE_POSITIVES", "C
            "EXTRA_ENCODING", "FOLD_KINDS", "FoldFacts", "HEADS", "HEAD_SET", "MERGE_EXTRA", "P2ConstrainedHeadsError",
            "REGISTERED_CONFIGURATION", "SCHEMA_VERSION", "SELECTION_MARGIN", "SPLIT_EXTRA", "SPLIT_FAMILIES", "S_SEL_SHARE",
            "Scorer", "attach", "choose_configuration", "coverage", "encode", "encoding_of", "encoding_statistics",
-           "merge_extra", "protocol_constants", "registered_features", "row_values", "s_sel", "seed_name", "split_extra",
-           "table", "train_head", "train_head_set", "validate_protocol"]
+           "group_batches", "mean_loss", "merge_extra", "protocol_constants", "registered_features", "row_values", "s_sel",
+           "seed_name", "split_extra", "table", "train_head", "train_head_set", "train_tables", "validate_protocol"]

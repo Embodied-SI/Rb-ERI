@@ -9,6 +9,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -213,6 +214,27 @@ class Training(unittest.TestCase):
                          ["identity", "log1p_standardize", "log1p_standardize", "identity"])
         other = heads.train_head_set(self.train, self.select, seed=19, configuration="U", epochs=3)
         self.assertNotEqual(one["heads"]["split"]["state"], other["heads"]["split"]["state"])
+
+    def test_batches_are_one_per_group_in_group_order(self) -> None:
+        group = np.array([3, 3, 0, 7, 0, 3, 7, 9])
+        self.assertEqual([batch.tolist() for batch in heads.group_batches(group)], [[2, 4], [0, 1, 5], [3, 6], [7]])
+        self.assertEqual(heads.group_batches(np.zeros(0, dtype=np.int64)), [])
+
+    def test_the_chunked_loss_is_the_loss(self) -> None:
+        import torch
+
+        table = heads.table(self.train, "split")
+        model = heads_b.build_head(len(table["fields"]), seed=7, name="t")
+        x = torch.tensor(heads.encode(table["x"], heads.encoding_statistics(table["x"], table["fields"])), dtype=torch.float32)
+        y = torch.tensor(table["y"], dtype=torch.float32)
+        whole = heads.mean_loss(model, x, y, torch.tensor([3.0]))
+        with mock.patch.object(heads, "LOSS_CHUNK_ROWS", 5):
+            self.assertAlmostEqual(heads.mean_loss(model, x, y, torch.tensor([3.0])), whole, places=6)
+
+    def test_tables_of_other_columns_are_refused(self) -> None:
+        train, held = heads.table(self.train, "split"), heads.table(self.select, "split", names=heads.BASE_COLUMNS["split"])
+        with self.assertRaisesRegex(heads.P2ConstrainedHeadsError, "tables_of_other_columns"):
+            heads.train_tables(train, held, head="split", seed=7, configuration="W", epochs=1)
 
     def test_the_weight_moves_uninformative_rows_from_the_base_rate_to_one_half(self) -> None:
         """Six rows per tick with equal columns, one positive: U answers the base rate 1/6, W about 1/2."""
