@@ -1,6 +1,8 @@
 # P2-S3 supplement after C-CR: learned heads for constrained repair (registration draft, 2026-12-10)
 
-Status: draft for the user's ruling. Nothing in it is registered, implemented or run. It reads no validation,
+Status: ruled. The user approved items Q1 to Q8 as proposed on 2026-12-10 (「按推荐登记」); the registered
+text is the ruling of 2026-12-10 in `docs/DECISIONS.md`, which governs where this draft differs. Nothing in it is
+implemented or run. It reads no validation,
 `test/*` or `s3-05-run/*` file. Requested by the user on 2026-12-10 (「按推荐 A：先交原因表读取器评审，同时起草
 P2-S3 补充提案」). It follows the item "After a pass" of the ruling of 2026-12-08 on P2-03c (constrained repair,
 CR): "head features for the new rows, harvests, training and the validation rule come as a P2-S3 supplement".
@@ -194,8 +196,7 @@ fragmentation that starts with links and `veto` (1.2): a guard against frozen wo
 candidates and not by the head.
 
 Reported, not gating: the quantities of P2-03b-P item 12; the cause table, the strata and the fragmented share
-per arm; splits per
-lineage; vetoed pairs; rows, positives and executions per family.
+per arm; splits per lineage; vetoed pairs; rows, positives and executions per family.
 
 ### 3.6 Cap
 

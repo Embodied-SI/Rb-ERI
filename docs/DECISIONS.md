@@ -5806,3 +5806,112 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   proceeds: links and the deduplication filter, the T-P and T-CR observers, component execution, the P2-dev2 list,
   `ceilings`, `og`, `gate`. `src/vsmt`, `ops/vsmt`, `configs/vsmt`, the frozen worktree and the P2-03b files are
   not changed.
+
+### Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads (approved by the user; code not written, nothing run)
+
+- **Why.** C-CR passed on both front ends on P2-dev2, seed 7 (`results/p2_03c_2_gate_<front_end>_23f1f11.json`):
+  T-CR minus frozen IDF1 +0.1053 (lower bound +0.0924) on instance against +0.05, and +0.1001 (+0.0857) on SAM 2.1
+  against +0.088. The ruling of 2026-12-08 on P2-03c leaves head features, harvests, training and the validation
+  rule to a P2-S3 supplement after a pass. The proposal is
+  `docs/reviews/2026-12-10_p2_s3_cr_heads_supplement_draft.md` (items Q1 to Q8). The cause table it cites was read
+  first: the user reviewed the reader (commits `6853902`, `44c8712`) on 2026-12-10 (「通过并读取」), and it read
+  the stored jobs once (`results/p2_03c_2_causes_<front_end>_44c8712.json`, commit `1d95af5`; reported, not
+  gating).
+- **Ruling.** The user, 2026-12-10: 「按推荐登记」, on the sentence 「P2-S3 补充 Q1 至 Q8 按推荐，登记为
+  P2-03b-P 的补充，代码评审后再跑」. Every item takes its proposed option:
+
+  | Item | Ruled |
+  |---|---|
+  | Q1 validation rule | R-A, then R-B1 unchanged, in a fixed sequence with the claim table of S7 |
+  | Q2 decision configuration | W (registered loss) and U (no positive weight), chosen once on the selection houses |
+  | Q3 r0 trajectory | The teacher acts (the T-CR job with a feature writer) |
+  | Q4 head layout | One SPLIT head with family columns and one MERGE head per front end |
+  | Q5 SAM 2.1 seeds | Five seeds and the two-level bootstrap, as instance |
+  | Q6 B³ recall guard | CR minus T-CR, lower bound above −0.02 |
+  | Q7 SAM 2.1 memory | A reviewed engineering change of the T-CR job before r0, with a replay check |
+  | Q8 fragmentation on SAM 2.1 | CR stays as run; the fragmented share is reported per arm |
+
+- **Standing.** A supplement of P2-03b-P for the arm CR. The B1 and HC head sets of P2-03b-P are not trained: B1
+  is negative (LOG-335) and CR replaces it as the learned arm of paper two on the frozen memory. Under the mapping
+  of the ruling of 2026-12-08, SAM 2.1 is the primary front end and instance the comparison column.
+- **Base, unchanged.** Candidates, links, the `veto` filter, the `archived` executor with the second MERGE pass,
+  teacher rules and successor initialisation (b) of P2-03c as run at `23f1f11`; CF is not built. Head
+  architecture, optimiser, schedule, epochs, seeds and checkpoint rule of P2-03b-P items 7 and 9. Houses of ruling
+  104-1 1a (instance 205 training and 47 selection houses, SAM 2.1 202 and 47); validation, 43 episodes.
+
+**Supplement.**
+
+1. **S1 Head set CR.** Two heads per front end, trained separately per front end: SPLIT (registered rows, F rows,
+   G rows) and MERGE (first and second pass). SPLIT columns: the B1 columns of `p2_03b_candidates` computed on
+   every row, and `sym_s4`, `is_position`, the fold's age in ticks, the fold kind (deduplication or executed
+   MERGE), whether the folded part is a split successor, the record's fold-entry count, the distance between the
+   centroid means of the two parts, and the record's link count. MERGE columns: the B1 columns, `pair_linked`,
+   the link count of each record and `second_pass`. Every column is computed from the transaction log, the
+   executed edits and the fragment store, before any label is read. Encoding as P2-03b-P item 9. The exact column
+   names are fixed in the config with the first code delivery, before r0 is read.
+2. **S2 Harvest r0.** The T-CR job (teacher acting) with the feature writer, on the training and selection
+   houses, seed 7. On the P2-dev2 houses each r0 job must give the decisions and the final memory digest of the
+   stored T-CR job.
+3. **S3 Decision configuration.** W: binary cross-entropy with `pos_weight` = negatives / positives, accept at
+   sigmoid 0.5 (as registered). U: the same without the weight. Each is trained once at t0 (head seed 7) on the
+   r0 rows of the training houses and runs in closed loop on the selection houses, memory seed 7. The
+   configuration with the higher mean IDF1 on the selection houses is used from then on; a difference below 0.005
+   keeps W. No third configuration.
+4. **S4 Harvest r1 and training t1.** r1: the chosen t0 heads act on the training houses, seed 7; the selection
+   houses' rows of r1 are those of the S3 run. t1: five trainings (seeds 7, 19, 31, 43, 59) on the r0 and r1 rows,
+   on both front ends.
+5. **S5 Mechanism checks (ruling 88).** Decision ceiling: C-CR, passed. Integrity: rows are sealed before labels;
+   S2's replay equality; a learned job in which every row is refused ends in the frozen job's final memory.
+   Coverage on the r0 rows of the training houses: at least 200 positive rows per head and per SPLIT family, each
+   from at least 15 houses; below, the family leaves the head set only by a ruling. S-sel, before r1: the chosen
+   configuration's CR minus frozen IDF1 on the selection houses is at least half of T-CR minus frozen on the same
+   houses; below, the stage stops for a ruling. Imitation sufficiency is not applicable (the rule arm accepts
+   every row). Reported: `recall_miss` and amortization error per family.
+6. **S6 Validation arms.** Both front ends, memory seeds 7, 19, 31, 43, 59, head seed s with memory seed s:
+   frozen; CR; CR with F and G rows refused (reported); T-CR, run after the t1 heads are frozen; OG under
+   `archived` with initialisation (b).
+7. **S7 Validation rules.** Two-level house and seed bootstrap with 82-1 through `gate_metric`, 10,000 draws,
+   seed 20261205, one-sided 95 %, per front end, in this order:
+   - **R-A.** CR minus frozen IDF1: lower bound above 0 and point at least half of T-CR minus frozen. Guards: node
+     F1, CR minus frozen, lower bound above −0.02; B³ recall, CR minus T-CR, lower bound above −0.02.
+   - **R-B1**, as P2-03b-P item 12 with OG under `archived`: CR minus frozen IDF1 lower bound above 0 and point at
+     least half of OG minus frozen; node F1 lower bound above −0.02. Read only if R-A passes.
+
+   | R-A | R-B1 | Claim allowed for that front end |
+   |---|---|---|
+   | pass | pass | Learned SPLIT and MERGE recover at least half of the oracle bound |
+   | pass | fail | The heads keep at least half of what the public candidates allow; the share of the oracle bound is reported and the half-of-oracle line is reported as not met |
+   | fail | not read | Negative result for the learned arm; the ceilings T-CR and OG are reported |
+
+   Reported, not gating: the quantities of P2-03b-P item 12; the cause table, the strata and the fragmented share
+   per arm; splits per lineage; vetoed pairs; rows, positives and executions per family.
+8. **S8 Cap.** One head set, the two configurations of S3, one recipe. No threshold, column or house list changes
+   after r0 is read. Validation is read once per front end. A front end that fails R-A is a negative result of
+   the learned arm; no further learned SPLIT or MERGE design runs on the frozen memory in paper two without a new
+   decision. Links and `veto` are not revised under this supplement (Q8).
+9. **S9 Memory of the T-CR job (Q7).** Peak resident memory of the stored P2-dev2 T-CR jobs reaches 6.5 GiB on
+   instance and 20.4 GiB on SAM 2.1 (90th percentile 13.3 GiB). Before r0 the job's memory is reduced by an
+   engineering change that alters no row, label, decision or reading; it is accepted only if the changed job
+   reproduces stored T-CR jobs (decisions and final memory digest), and it is reviewed like scientific code.
+
+- **Limits.** R-A is a new rule, registered after the P2-dev2 ceilings and the cause table were read and before
+  any CR arm reads a validation file; R-B1 stays as registered and the paper states both. On P2-dev2 half of the
+  `archived` OG gain is +0.102 on SAM 2.1 and T-CR is at +0.100, so on these planning values R-B1 is not expected
+  to pass on the primary front end; they are development readings of one seed, not validation readings. The SAM
+  2.1 ceiling loses B³ recall by fragmentation (fragmented share 15.6 % under T-CR against 5.9 % frozen and 6.6 %
+  under OG) that starts with links and `veto`; no head trained on these candidates recovers it, and its mechanism
+  (hypothesis H-V of the proposal) is not read. Choosing between W and U on the selection houses is model
+  selection on houses that also give the checkpoint rule; it is capped at two configurations and disclosed. The
+  amortization error of a learned SPLIT or MERGE head has never been measured in this project. P2-dev and P2-dev2
+  houses are training houses.
+- **Compute (estimates from the P2-dev2 receipts; a trial replaces them).** About 660 CPU-h on instance and 820 on
+  SAM 2.1, CPU only: r0 118 and 134; frozen on the selection houses 13 and 18; the S3 runs 47 and 50; r1 100 and
+  110; validation CR and CR without F and G 215 and 232, T-CR 101 and 116, OG 58 and 84, frozen seeds 19 to 59 on
+  SAM 2.1 67. A file-presence inventory of the SAM 2.1 heads of the five seeds, the validation cache and side
+  files and the train side files precedes any run and reads no content.
+- **Implementation (planned; D-059; each delivery reviewed by the user before it runs).** Branch
+  `claude/p2-d-b1-revision-options-1e9164`. Delivery 1: the config of the supplement, the CR columns and the head
+  set CR with the two configurations (pure code and tests). Delivery 2: the feature writer in the T-CR job, S9,
+  the r0 harvest with its replay check, coverage. Delivery 3: the learned CR arm, the S3 runs, S-sel, r1 and t1.
+  Delivery 4: the validation arms and the report with R-A and R-B1. `src/vsmt`, `ops/vsmt`, `configs/vsmt`, the
+  frozen worktree and the registered P2-03b and P2-03c readings are not changed.
