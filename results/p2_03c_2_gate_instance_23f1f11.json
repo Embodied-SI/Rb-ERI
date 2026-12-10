@@ -1,0 +1,2909 @@
+{
+ "check": "P2-03c-2, ceiling gate C-CR (closed loop, P2-dev2)",
+ "decision": "DECISIONS, 'Ruling on 2026-12-08: P2-03c, constrained repair after B1' (the user: \u300c\u5168\u6309\u63a8\u8350\u6279\u51c6\u300d, on items Q1 to Q8 of docs/reviews/2026-12-08_p2_03c_constrained_repair_draft.md)",
+ "code": {
+  "commit": "23f1f1151c9f0eee6ee34ba501f0e5db3548604a",
+  "dirty": false
+ },
+ "config_sha256": "80329865ae4124fe1b4d2fed7ff034cee13370131ba03e11727deb18f680599b",
+ "written_utc": "2026-12-09T15:52:05Z",
+ "front_end": "instance",
+ "set": "p2_dev2",
+ "seed": 7,
+ "episodes": 60,
+ "initialisation": "b",
+ "persistence": "veto",
+ "families": [
+  "F",
+  "G"
+ ],
+ "m1": {
+  "g_included": true,
+  "a": 0.44629886551069964,
+  "jobs_commit": "13458b1ceb4171e9499f241394c2643caa3044b6",
+  "families": [
+   "F",
+   "G"
+  ]
+ },
+ "gate": {
+  "name": "C-CR",
+  "metric": "idf1",
+  "arm": "T_CR",
+  "control": "frozen",
+  "minimum_gain": 0.05,
+  "lower_bound_above": 0.0,
+  "bootstrap": {
+   "iterations": 10000,
+   "seed": 20261205,
+   "confidence_one_sided": 0.95
+  }
+ },
+ "reading": {
+  "metric": "idf1",
+  "arm": "T_CR",
+  "control": "frozen",
+  "houses": 60,
+  "mean_advantage": 0.10533009836554881,
+  "lower_bound_one_sided": 0.09236289150532871,
+  "confidence": 0.95,
+  "iterations": 10000,
+  "seed": 20261205,
+  "excluded_undefined": 0,
+  "excluded_houses": []
+ },
+ "passed": true,
+ "beside_ungated": {
+  "node_f1": {
+   "metric": "node_f1",
+   "arm": "T_CR",
+   "control": "frozen",
+   "houses": 60,
+   "mean_advantage": 0.06557863622278068,
+   "lower_bound_one_sided": 0.05825115265602194,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 0,
+   "excluded_houses": []
+  },
+  "b3_precision": {
+   "metric": "b3_precision",
+   "arm": "T_CR",
+   "control": "frozen",
+   "houses": 60,
+   "mean_advantage": 0.13062319895784477,
+   "lower_bound_one_sided": 0.11534491770410248,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 0,
+   "excluded_houses": []
+  },
+  "b3_recall": {
+   "metric": "b3_recall",
+   "arm": "T_CR",
+   "control": "frozen",
+   "houses": 60,
+   "mean_advantage": 0.0269148099840988,
+   "lower_bound_one_sided": 0.020082338109533446,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 0,
+   "excluded_houses": []
+  },
+  "false_retract_rate": {
+   "metric": "false_retract_rate",
+   "arm": "T_CR",
+   "control": "frozen",
+   "houses": 48,
+   "mean_advantage": -0.007195846916241654,
+   "lower_bound_one_sided": -0.03752932009510957,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 12,
+   "excluded_houses": [
+    "procthor10k-0.1.2-train-00232",
+    "procthor10k-0.1.2-train-00900",
+    "procthor10k-0.1.2-train-00919",
+    "procthor10k-0.1.2-train-02779",
+    "procthor10k-0.1.2-train-03096",
+    "procthor10k-0.1.2-train-04366",
+    "procthor10k-0.1.2-train-06908",
+    "procthor10k-0.1.2-train-07077",
+    "procthor10k-0.1.2-train-07549",
+    "procthor10k-0.1.2-train-08044",
+    "procthor10k-0.1.2-train-09018",
+    "procthor10k-0.1.2-train-09216"
+   ]
+  },
+  "hc10": {
+   "metric": "hc10",
+   "arm": "T_CR",
+   "control": "frozen",
+   "houses": 36,
+   "mean_advantage": 0.21064814814814814,
+   "lower_bound_one_sided": 0.12037037037037036,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 24,
+   "excluded_houses": [
+    "procthor10k-0.1.2-train-00232",
+    "procthor10k-0.1.2-train-00395",
+    "procthor10k-0.1.2-train-00900",
+    "procthor10k-0.1.2-train-00919",
+    "procthor10k-0.1.2-train-01369",
+    "procthor10k-0.1.2-train-02392",
+    "procthor10k-0.1.2-train-02779",
+    "procthor10k-0.1.2-train-02887",
+    "procthor10k-0.1.2-train-03000",
+    "procthor10k-0.1.2-train-03096",
+    "procthor10k-0.1.2-train-04357",
+    "procthor10k-0.1.2-train-04366",
+    "procthor10k-0.1.2-train-04679",
+    "procthor10k-0.1.2-train-05223",
+    "procthor10k-0.1.2-train-06068",
+    "procthor10k-0.1.2-train-06908",
+    "procthor10k-0.1.2-train-07077",
+    "procthor10k-0.1.2-train-07549",
+    "procthor10k-0.1.2-train-08044",
+    "procthor10k-0.1.2-train-08256",
+    "procthor10k-0.1.2-train-08490",
+    "procthor10k-0.1.2-train-09018",
+    "procthor10k-0.1.2-train-09216",
+    "procthor10k-0.1.2-train-09287"
+   ]
+  },
+  "hc_end": {
+   "metric": "hc_end",
+   "arm": "T_CR",
+   "control": "frozen",
+   "houses": 36,
+   "mean_advantage": 0.3101851851851852,
+   "lower_bound_one_sided": 0.2152777777777778,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 24,
+   "excluded_houses": [
+    "procthor10k-0.1.2-train-00232",
+    "procthor10k-0.1.2-train-00395",
+    "procthor10k-0.1.2-train-00900",
+    "procthor10k-0.1.2-train-00919",
+    "procthor10k-0.1.2-train-01369",
+    "procthor10k-0.1.2-train-02392",
+    "procthor10k-0.1.2-train-02779",
+    "procthor10k-0.1.2-train-02887",
+    "procthor10k-0.1.2-train-03000",
+    "procthor10k-0.1.2-train-03096",
+    "procthor10k-0.1.2-train-04357",
+    "procthor10k-0.1.2-train-04366",
+    "procthor10k-0.1.2-train-04679",
+    "procthor10k-0.1.2-train-05223",
+    "procthor10k-0.1.2-train-06068",
+    "procthor10k-0.1.2-train-06908",
+    "procthor10k-0.1.2-train-07077",
+    "procthor10k-0.1.2-train-07549",
+    "procthor10k-0.1.2-train-08044",
+    "procthor10k-0.1.2-train-08256",
+    "procthor10k-0.1.2-train-08490",
+    "procthor10k-0.1.2-train-09018",
+    "procthor10k-0.1.2-train-09216",
+    "procthor10k-0.1.2-train-09287"
+   ]
+  },
+  "identity_continuity": {
+   "metric": "identity_continuity",
+   "arm": "T_CR",
+   "control": "frozen",
+   "houses": 36,
+   "mean_advantage": 0.0,
+   "lower_bound_one_sided": -0.06944444444444445,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 24,
+   "excluded_houses": [
+    "procthor10k-0.1.2-train-00232",
+    "procthor10k-0.1.2-train-00395",
+    "procthor10k-0.1.2-train-00900",
+    "procthor10k-0.1.2-train-00919",
+    "procthor10k-0.1.2-train-01369",
+    "procthor10k-0.1.2-train-02392",
+    "procthor10k-0.1.2-train-02779",
+    "procthor10k-0.1.2-train-02887",
+    "procthor10k-0.1.2-train-03000",
+    "procthor10k-0.1.2-train-03096",
+    "procthor10k-0.1.2-train-04357",
+    "procthor10k-0.1.2-train-04366",
+    "procthor10k-0.1.2-train-04679",
+    "procthor10k-0.1.2-train-05223",
+    "procthor10k-0.1.2-train-06068",
+    "procthor10k-0.1.2-train-06908",
+    "procthor10k-0.1.2-train-07077",
+    "procthor10k-0.1.2-train-07549",
+    "procthor10k-0.1.2-train-08044",
+    "procthor10k-0.1.2-train-08256",
+    "procthor10k-0.1.2-train-08490",
+    "procthor10k-0.1.2-train-09018",
+    "procthor10k-0.1.2-train-09216",
+    "procthor10k-0.1.2-train-09287"
+   ]
+  },
+  "missing_residual_rate": {
+   "metric": "missing_residual_rate",
+   "arm": "T_CR",
+   "control": "frozen",
+   "houses": 43,
+   "mean_advantage": -0.03527131782945736,
+   "lower_bound_one_sided": -0.087984496124031,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 17,
+   "excluded_houses": [
+    "procthor10k-0.1.2-train-00232",
+    "procthor10k-0.1.2-train-00395",
+    "procthor10k-0.1.2-train-00900",
+    "procthor10k-0.1.2-train-00919",
+    "procthor10k-0.1.2-train-02887",
+    "procthor10k-0.1.2-train-03000",
+    "procthor10k-0.1.2-train-03096",
+    "procthor10k-0.1.2-train-04357",
+    "procthor10k-0.1.2-train-04366",
+    "procthor10k-0.1.2-train-05223",
+    "procthor10k-0.1.2-train-06908",
+    "procthor10k-0.1.2-train-07077",
+    "procthor10k-0.1.2-train-07549",
+    "procthor10k-0.1.2-train-08044",
+    "procthor10k-0.1.2-train-09018",
+    "procthor10k-0.1.2-train-09216",
+    "procthor10k-0.1.2-train-09287"
+   ]
+  },
+  "retrieval_success": {
+   "metric": "retrieval_success",
+   "arm": "T_CR",
+   "control": "frozen",
+   "houses": 36,
+   "mean_advantage": 0.03240740740740741,
+   "lower_bound_one_sided": -0.009259259259259259,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 24,
+   "excluded_houses": [
+    "procthor10k-0.1.2-train-00232",
+    "procthor10k-0.1.2-train-00395",
+    "procthor10k-0.1.2-train-00900",
+    "procthor10k-0.1.2-train-00919",
+    "procthor10k-0.1.2-train-01369",
+    "procthor10k-0.1.2-train-02392",
+    "procthor10k-0.1.2-train-02779",
+    "procthor10k-0.1.2-train-02887",
+    "procthor10k-0.1.2-train-03000",
+    "procthor10k-0.1.2-train-03096",
+    "procthor10k-0.1.2-train-04357",
+    "procthor10k-0.1.2-train-04366",
+    "procthor10k-0.1.2-train-04679",
+    "procthor10k-0.1.2-train-05223",
+    "procthor10k-0.1.2-train-06068",
+    "procthor10k-0.1.2-train-06908",
+    "procthor10k-0.1.2-train-07077",
+    "procthor10k-0.1.2-train-07549",
+    "procthor10k-0.1.2-train-08044",
+    "procthor10k-0.1.2-train-08256",
+    "procthor10k-0.1.2-train-08490",
+    "procthor10k-0.1.2-train-09018",
+    "procthor10k-0.1.2-train-09216",
+    "procthor10k-0.1.2-train-09287"
+   ]
+  }
+ },
+ "reported_not_gating": {
+  "comparisons": {
+   "T_P-T_B1:idf1": {
+    "metric": "idf1",
+    "arm": "T_P",
+    "control": "T_B1",
+    "houses": 60,
+    "mean_advantage": 0.019797977372171163,
+    "lower_bound_one_sided": 0.014114182534799489,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_P-T_B1:node_f1": {
+    "metric": "node_f1",
+    "arm": "T_P",
+    "control": "T_B1",
+    "houses": 60,
+    "mean_advantage": 0.00593882822212756,
+    "lower_bound_one_sided": 0.0026560068323578084,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_P-T_B1:b3_precision": {
+    "metric": "b3_precision",
+    "arm": "T_P",
+    "control": "T_B1",
+    "houses": 60,
+    "mean_advantage": 0.030002273769228694,
+    "lower_bound_one_sided": 0.023967199397772525,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_P-T_B1:b3_recall": {
+    "metric": "b3_recall",
+    "arm": "T_P",
+    "control": "T_B1",
+    "houses": 60,
+    "mean_advantage": -0.00892933897745898,
+    "lower_bound_one_sided": -0.01425411015501555,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_P-T_B1:identity_continuity": {
+    "metric": "identity_continuity",
+    "arm": "T_P",
+    "control": "T_B1",
+    "houses": 36,
+    "mean_advantage": 0.013888888888888888,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "T_P-T_B1:retrieval_success": {
+    "metric": "retrieval_success",
+    "arm": "T_P",
+    "control": "T_B1",
+    "houses": 36,
+    "mean_advantage": 0.0,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "T_P-T_B1:false_retract_rate": {
+    "metric": "false_retract_rate",
+    "arm": "T_P",
+    "control": "T_B1",
+    "houses": 49,
+    "mean_advantage": 0.008399752958926745,
+    "lower_bound_one_sided": 0.0008702182171569928,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 11,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216"
+    ]
+   },
+   "T_CR-T_P:idf1": {
+    "metric": "idf1",
+    "arm": "T_CR",
+    "control": "T_P",
+    "houses": 60,
+    "mean_advantage": 0.02760543034856735,
+    "lower_bound_one_sided": 0.022447863758700573,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_CR-T_P:node_f1": {
+    "metric": "node_f1",
+    "arm": "T_CR",
+    "control": "T_P",
+    "houses": 60,
+    "mean_advantage": 0.012030893092801996,
+    "lower_bound_one_sided": 0.008366930582466708,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_CR-T_P:b3_precision": {
+    "metric": "b3_precision",
+    "arm": "T_CR",
+    "control": "T_P",
+    "houses": 60,
+    "mean_advantage": 0.033697424449365784,
+    "lower_bound_one_sided": 0.027832381183983537,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_CR-T_P:b3_recall": {
+    "metric": "b3_recall",
+    "arm": "T_CR",
+    "control": "T_P",
+    "houses": 60,
+    "mean_advantage": 0.027687848592672593,
+    "lower_bound_one_sided": 0.021808682704018825,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_CR-T_P:identity_continuity": {
+    "metric": "identity_continuity",
+    "arm": "T_CR",
+    "control": "T_P",
+    "houses": 36,
+    "mean_advantage": -0.013888888888888888,
+    "lower_bound_one_sided": -0.041666666666666664,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "T_CR-T_P:retrieval_success": {
+    "metric": "retrieval_success",
+    "arm": "T_CR",
+    "control": "T_P",
+    "houses": 36,
+    "mean_advantage": -0.009259259259259259,
+    "lower_bound_one_sided": -0.027777777777777776,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "T_CR-T_P:false_retract_rate": {
+    "metric": "false_retract_rate",
+    "arm": "T_CR",
+    "control": "T_P",
+    "houses": 49,
+    "mean_advantage": -0.012157427248726933,
+    "lower_bound_one_sided": -0.028431995859493183,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 11,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216"
+    ]
+   },
+   "T_CR-OG:idf1": {
+    "metric": "idf1",
+    "arm": "T_CR",
+    "control": "OG",
+    "houses": 60,
+    "mean_advantage": -0.019007825105045787,
+    "lower_bound_one_sided": -0.023316031260405594,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_CR-OG:node_f1": {
+    "metric": "node_f1",
+    "arm": "T_CR",
+    "control": "OG",
+    "houses": 60,
+    "mean_advantage": -0.011421735385614768,
+    "lower_bound_one_sided": -0.014853313661454697,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_CR-OG:b3_precision": {
+    "metric": "b3_precision",
+    "arm": "T_CR",
+    "control": "OG",
+    "houses": 60,
+    "mean_advantage": -0.019997619081563715,
+    "lower_bound_one_sided": -0.02432147303351908,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_CR-OG:b3_recall": {
+    "metric": "b3_recall",
+    "arm": "T_CR",
+    "control": "OG",
+    "houses": 60,
+    "mean_advantage": -0.028128932192192983,
+    "lower_bound_one_sided": -0.03421118468582119,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_CR-OG:identity_continuity": {
+    "metric": "identity_continuity",
+    "arm": "T_CR",
+    "control": "OG",
+    "houses": 36,
+    "mean_advantage": 0.0,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "T_CR-OG:retrieval_success": {
+    "metric": "retrieval_success",
+    "arm": "T_CR",
+    "control": "OG",
+    "houses": 36,
+    "mean_advantage": -0.009259259259259259,
+    "lower_bound_one_sided": -0.027777777777777776,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "T_CR-OG:false_retract_rate": {
+    "metric": "false_retract_rate",
+    "arm": "T_CR",
+    "control": "OG",
+    "houses": 50,
+    "mean_advantage": -0.006026214526214529,
+    "lower_bound_one_sided": -0.028222222222222225,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 10,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216"
+    ]
+   },
+   "T_B1-frozen:idf1": {
+    "metric": "idf1",
+    "arm": "T_B1",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.057926690644810305,
+    "lower_bound_one_sided": 0.049263107482522904,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_B1-frozen:node_f1": {
+    "metric": "node_f1",
+    "arm": "T_B1",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.04760891490785112,
+    "lower_bound_one_sided": 0.042061356225638814,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_B1-frozen:b3_precision": {
+    "metric": "b3_precision",
+    "arm": "T_B1",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.0669235007392503,
+    "lower_bound_one_sided": 0.057647992551606464,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_B1-frozen:b3_recall": {
+    "metric": "b3_recall",
+    "arm": "T_B1",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.008156300368885188,
+    "lower_bound_one_sided": 0.0027311321276943207,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_B1-frozen:identity_continuity": {
+    "metric": "identity_continuity",
+    "arm": "T_B1",
+    "control": "frozen",
+    "houses": 36,
+    "mean_advantage": 0.0,
+    "lower_bound_one_sided": -0.05555555555555555,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "T_B1-frozen:retrieval_success": {
+    "metric": "retrieval_success",
+    "arm": "T_B1",
+    "control": "frozen",
+    "houses": 36,
+    "mean_advantage": 0.041666666666666664,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "T_B1-frozen:false_retract_rate": {
+    "metric": "false_retract_rate",
+    "arm": "T_B1",
+    "control": "frozen",
+    "houses": 48,
+    "mean_advantage": -0.0033598877454039645,
+    "lower_bound_one_sided": -0.030733412913046775,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 12,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216"
+    ]
+   },
+   "T_P-frozen:idf1": {
+    "metric": "idf1",
+    "arm": "T_P",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.07772466801698147,
+    "lower_bound_one_sided": 0.06705003691256825,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_P-frozen:node_f1": {
+    "metric": "node_f1",
+    "arm": "T_P",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.05354774312997868,
+    "lower_bound_one_sided": 0.04772053977351725,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_P-frozen:b3_precision": {
+    "metric": "b3_precision",
+    "arm": "T_P",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.09692577450847899,
+    "lower_bound_one_sided": 0.08451440464428456,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_P-frozen:b3_recall": {
+    "metric": "b3_recall",
+    "arm": "T_P",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": -0.0007730386085737913,
+    "lower_bound_one_sided": -0.008099463996051102,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "T_P-frozen:identity_continuity": {
+    "metric": "identity_continuity",
+    "arm": "T_P",
+    "control": "frozen",
+    "houses": 36,
+    "mean_advantage": 0.013888888888888888,
+    "lower_bound_one_sided": -0.05555555555555555,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "T_P-frozen:retrieval_success": {
+    "metric": "retrieval_success",
+    "arm": "T_P",
+    "control": "frozen",
+    "houses": 36,
+    "mean_advantage": 0.041666666666666664,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "T_P-frozen:false_retract_rate": {
+    "metric": "false_retract_rate",
+    "arm": "T_P",
+    "control": "frozen",
+    "houses": 48,
+    "mean_advantage": 0.0052148600668337555,
+    "lower_bound_one_sided": -0.022321428571428565,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 12,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216"
+    ]
+   },
+   "OG-frozen:idf1": {
+    "metric": "idf1",
+    "arm": "OG",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.12433792347059461,
+    "lower_bound_one_sided": 0.1095396629702673,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "OG-frozen:node_f1": {
+    "metric": "node_f1",
+    "arm": "OG",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.07700037160839544,
+    "lower_bound_one_sided": 0.06866055594386253,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "OG-frozen:b3_precision": {
+    "metric": "b3_precision",
+    "arm": "OG",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.1506208180394085,
+    "lower_bound_one_sided": 0.13306747612166975,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "OG-frozen:b3_recall": {
+    "metric": "b3_recall",
+    "arm": "OG",
+    "control": "frozen",
+    "houses": 60,
+    "mean_advantage": 0.055043742176291786,
+    "lower_bound_one_sided": 0.04834506284679949,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "OG-frozen:identity_continuity": {
+    "metric": "identity_continuity",
+    "arm": "OG",
+    "control": "frozen",
+    "houses": 36,
+    "mean_advantage": 0.0,
+    "lower_bound_one_sided": -0.06944444444444445,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "OG-frozen:retrieval_success": {
+    "metric": "retrieval_success",
+    "arm": "OG",
+    "control": "frozen",
+    "houses": 36,
+    "mean_advantage": 0.041666666666666664,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 24,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00395",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-01369",
+     "procthor10k-0.1.2-train-02392",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-02887",
+     "procthor10k-0.1.2-train-03000",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04357",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-04679",
+     "procthor10k-0.1.2-train-05223",
+     "procthor10k-0.1.2-train-06068",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-08256",
+     "procthor10k-0.1.2-train-08490",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216",
+     "procthor10k-0.1.2-train-09287"
+    ]
+   },
+   "OG-frozen:false_retract_rate": {
+    "metric": "false_retract_rate",
+    "arm": "OG",
+    "control": "frozen",
+    "houses": 48,
+    "mean_advantage": -0.00091854011810152,
+    "lower_bound_one_sided": -0.03327937900306321,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 12,
+    "excluded_houses": [
+     "procthor10k-0.1.2-train-00232",
+     "procthor10k-0.1.2-train-00900",
+     "procthor10k-0.1.2-train-00919",
+     "procthor10k-0.1.2-train-02779",
+     "procthor10k-0.1.2-train-03096",
+     "procthor10k-0.1.2-train-04366",
+     "procthor10k-0.1.2-train-06908",
+     "procthor10k-0.1.2-train-07077",
+     "procthor10k-0.1.2-train-07549",
+     "procthor10k-0.1.2-train-08044",
+     "procthor10k-0.1.2-train-09018",
+     "procthor10k-0.1.2-train-09216"
+    ]
+   }
+  },
+  "candidates": {
+   "T_P": {
+    "registered": {
+     "split": {
+      "rows": 614066,
+      "positive": 2205,
+      "executed": 2029
+     },
+     "merge": {
+      "rows": 235006,
+      "positive": 357,
+      "executed": 306
+     }
+    }
+   },
+   "T_CR": {
+    "registered": {
+     "split": {
+      "rows": 547397,
+      "positive": 1377,
+      "executed": 905
+     },
+     "merge": {
+      "rows": 272727,
+      "positive": 294,
+      "executed": 266
+     }
+    },
+    "F": {
+     "split": {
+      "rows": 358471,
+      "positive": 1293,
+      "executed": 467
+     }
+    },
+    "G": {
+     "split": {
+      "rows": 348830,
+      "positive": 980,
+      "executed": 729
+     }
+    }
+   }
+  },
+  "second_pass": {
+   "T_P": {
+    "ticks": 1517,
+    "candidates": 7522,
+    "labelled": {
+     "merge": 7522
+    },
+    "positives": {
+     "merge": 920
+    },
+    "executed": {
+     "merge": 804
+    }
+   },
+   "T_CR": {
+    "ticks": 1540,
+    "candidates": 7953,
+    "labelled": {
+     "merge": 7953
+    },
+    "positives": {
+     "merge": 940
+    },
+    "executed": {
+     "merge": 839
+    }
+   }
+  },
+  "links": {
+   "T_P": {
+    "live": 3609,
+    "written": 2029,
+    "inherited": 16174,
+    "removed_by_merge": 813,
+    "removed_by_dedup": 35
+   },
+   "T_CR": {
+    "live": 3921,
+    "written": 2101,
+    "inherited": 16122,
+    "removed_by_merge": 744,
+    "removed_by_dedup": 39
+   }
+  },
+  "veto": {
+   "T_P": {
+    "vetoed_candidates": 70711,
+    "vetoed_passing": 27369
+   },
+   "T_CR": {
+    "vetoed_candidates": 88581,
+    "vetoed_passing": 26648
+   }
+  },
+  "edits_per_house": {
+   "T_B1": {
+    "splits": 173.53333333333333,
+    "merges": 15.5
+   },
+   "T_P": {
+    "splits": 33.81666666666667,
+    "merges": 18.5
+   },
+   "T_CR": {
+    "splits": 35.016666666666666,
+    "merges": 18.416666666666668
+   },
+   "OG": {
+    "splits": 166.53333333333333,
+    "merges": 15.6
+   }
+  },
+  "splits_per_lineage": {
+   "T_P": {
+    "lineages": 738,
+    "splits": 2029,
+    "max": 39,
+    "histogram": {
+     "1": 382,
+     "2": 135,
+     "3": 73,
+     "4": 39,
+     "5": 22,
+     "6": 13,
+     "7": 16,
+     "8": 9,
+     "9": 8,
+     "10": 10,
+     "11": 14,
+     "12": 4,
+     "13": 3,
+     "14": 2,
+     "15": 1,
+     "17": 1,
+     "18": 1,
+     "19": 1,
+     "23": 1,
+     "27": 1,
+     "31": 1,
+     "39": 1
+    },
+    "max_by_house": {
+     "procthor10k-0.1.2-train-00225": 13,
+     "procthor10k-0.1.2-train-00232": 9,
+     "procthor10k-0.1.2-train-00314": 14,
+     "procthor10k-0.1.2-train-00395": 2,
+     "procthor10k-0.1.2-train-00401": 4,
+     "procthor10k-0.1.2-train-00504": 1,
+     "procthor10k-0.1.2-train-00845": 10,
+     "procthor10k-0.1.2-train-00900": 11,
+     "procthor10k-0.1.2-train-00919": 1,
+     "procthor10k-0.1.2-train-01089": 6,
+     "procthor10k-0.1.2-train-01123": 10,
+     "procthor10k-0.1.2-train-01369": 3,
+     "procthor10k-0.1.2-train-01409": 10,
+     "procthor10k-0.1.2-train-01433": 5,
+     "procthor10k-0.1.2-train-02125": 4,
+     "procthor10k-0.1.2-train-02204": 4,
+     "procthor10k-0.1.2-train-02280": 5,
+     "procthor10k-0.1.2-train-02392": 9,
+     "procthor10k-0.1.2-train-02672": 2,
+     "procthor10k-0.1.2-train-02688": 10,
+     "procthor10k-0.1.2-train-02779": 4,
+     "procthor10k-0.1.2-train-02887": 1,
+     "procthor10k-0.1.2-train-03000": 3,
+     "procthor10k-0.1.2-train-03096": 6,
+     "procthor10k-0.1.2-train-03157": 3,
+     "procthor10k-0.1.2-train-03263": 14,
+     "procthor10k-0.1.2-train-03681": 8,
+     "procthor10k-0.1.2-train-03985": 11,
+     "procthor10k-0.1.2-train-03995": 2,
+     "procthor10k-0.1.2-train-04134": 7,
+     "procthor10k-0.1.2-train-04169": 19,
+     "procthor10k-0.1.2-train-04256": 4,
+     "procthor10k-0.1.2-train-04357": 5,
+     "procthor10k-0.1.2-train-04366": 11,
+     "procthor10k-0.1.2-train-04428": 27,
+     "procthor10k-0.1.2-train-04679": 10,
+     "procthor10k-0.1.2-train-05223": 31,
+     "procthor10k-0.1.2-train-06068": 7,
+     "procthor10k-0.1.2-train-06112": 12,
+     "procthor10k-0.1.2-train-06464": 7,
+     "procthor10k-0.1.2-train-06908": 0,
+     "procthor10k-0.1.2-train-06974": 23,
+     "procthor10k-0.1.2-train-07077": 5,
+     "procthor10k-0.1.2-train-07105": 11,
+     "procthor10k-0.1.2-train-07549": 0,
+     "procthor10k-0.1.2-train-07598": 2,
+     "procthor10k-0.1.2-train-07685": 17,
+     "procthor10k-0.1.2-train-08044": 13,
+     "procthor10k-0.1.2-train-08256": 2,
+     "procthor10k-0.1.2-train-08490": 39,
+     "procthor10k-0.1.2-train-08546": 11,
+     "procthor10k-0.1.2-train-08667": 8,
+     "procthor10k-0.1.2-train-09018": 5,
+     "procthor10k-0.1.2-train-09052": 3,
+     "procthor10k-0.1.2-train-09190": 6,
+     "procthor10k-0.1.2-train-09216": 1,
+     "procthor10k-0.1.2-train-09287": 2,
+     "procthor10k-0.1.2-train-09293": 11,
+     "procthor10k-0.1.2-train-09362": 11,
+     "procthor10k-0.1.2-train-09891": 4
+    }
+   },
+   "T_CR": {
+    "lineages": 899,
+    "splits": 2101,
+    "max": 38,
+    "histogram": {
+     "1": 524,
+     "2": 166,
+     "3": 71,
+     "4": 39,
+     "5": 24,
+     "6": 22,
+     "7": 12,
+     "8": 9,
+     "9": 7,
+     "10": 2,
+     "11": 5,
+     "12": 3,
+     "13": 1,
+     "14": 4,
+     "15": 2,
+     "16": 1,
+     "17": 1,
+     "21": 2,
+     "22": 1,
+     "23": 1,
+     "37": 1,
+     "38": 1
+    },
+    "max_by_house": {
+     "procthor10k-0.1.2-train-00225": 12,
+     "procthor10k-0.1.2-train-00232": 12,
+     "procthor10k-0.1.2-train-00314": 8,
+     "procthor10k-0.1.2-train-00395": 3,
+     "procthor10k-0.1.2-train-00401": 6,
+     "procthor10k-0.1.2-train-00504": 3,
+     "procthor10k-0.1.2-train-00845": 5,
+     "procthor10k-0.1.2-train-00900": 10,
+     "procthor10k-0.1.2-train-00919": 1,
+     "procthor10k-0.1.2-train-01089": 8,
+     "procthor10k-0.1.2-train-01123": 4,
+     "procthor10k-0.1.2-train-01369": 1,
+     "procthor10k-0.1.2-train-01409": 9,
+     "procthor10k-0.1.2-train-01433": 5,
+     "procthor10k-0.1.2-train-02125": 4,
+     "procthor10k-0.1.2-train-02204": 5,
+     "procthor10k-0.1.2-train-02280": 4,
+     "procthor10k-0.1.2-train-02392": 14,
+     "procthor10k-0.1.2-train-02672": 1,
+     "procthor10k-0.1.2-train-02688": 6,
+     "procthor10k-0.1.2-train-02779": 4,
+     "procthor10k-0.1.2-train-02887": 1,
+     "procthor10k-0.1.2-train-03000": 3,
+     "procthor10k-0.1.2-train-03096": 4,
+     "procthor10k-0.1.2-train-03157": 1,
+     "procthor10k-0.1.2-train-03263": 6,
+     "procthor10k-0.1.2-train-03681": 4,
+     "procthor10k-0.1.2-train-03985": 5,
+     "procthor10k-0.1.2-train-03995": 3,
+     "procthor10k-0.1.2-train-04134": 3,
+     "procthor10k-0.1.2-train-04169": 22,
+     "procthor10k-0.1.2-train-04256": 6,
+     "procthor10k-0.1.2-train-04357": 4,
+     "procthor10k-0.1.2-train-04366": 4,
+     "procthor10k-0.1.2-train-04428": 14,
+     "procthor10k-0.1.2-train-04679": 7,
+     "procthor10k-0.1.2-train-05223": 14,
+     "procthor10k-0.1.2-train-06068": 6,
+     "procthor10k-0.1.2-train-06112": 21,
+     "procthor10k-0.1.2-train-06464": 4,
+     "procthor10k-0.1.2-train-06908": 0,
+     "procthor10k-0.1.2-train-06974": 38,
+     "procthor10k-0.1.2-train-07077": 2,
+     "procthor10k-0.1.2-train-07105": 9,
+     "procthor10k-0.1.2-train-07549": 0,
+     "procthor10k-0.1.2-train-07598": 7,
+     "procthor10k-0.1.2-train-07685": 15,
+     "procthor10k-0.1.2-train-08044": 23,
+     "procthor10k-0.1.2-train-08256": 2,
+     "procthor10k-0.1.2-train-08490": 37,
+     "procthor10k-0.1.2-train-08546": 6,
+     "procthor10k-0.1.2-train-08667": 6,
+     "procthor10k-0.1.2-train-09018": 4,
+     "procthor10k-0.1.2-train-09052": 7,
+     "procthor10k-0.1.2-train-09190": 7,
+     "procthor10k-0.1.2-train-09216": 1,
+     "procthor10k-0.1.2-train-09287": 4,
+     "procthor10k-0.1.2-train-09293": 9,
+     "procthor10k-0.1.2-train-09362": 16,
+     "procthor10k-0.1.2-train-09891": 4
+    }
+   },
+   "T_B1": {
+    "lineages": 870,
+    "splits": 10412,
+    "max": 317,
+    "histogram": {
+     "1": 358,
+     "2": 131,
+     "3": 65,
+     "4": 45,
+     "5": 15,
+     "6": 28,
+     "7": 10,
+     "8": 13,
+     "9": 8,
+     "10": 6,
+     "11": 7,
+     "12": 8,
+     "13": 8,
+     "14": 9,
+     "15": 6,
+     "16": 5,
+     "17": 6,
+     "18": 9,
+     "19": 6,
+     "20": 3,
+     "21": 5,
+     "22": 5,
+     "23": 5,
+     "24": 2,
+     "25": 2,
+     "26": 2,
+     "27": 2,
+     "28": 5,
+     "29": 5,
+     "30": 2,
+     "31": 3,
+     "32": 3,
+     "33": 2,
+     "34": 1,
+     "35": 3,
+     "36": 1,
+     "37": 2,
+     "39": 2,
+     "40": 2,
+     "41": 2,
+     "42": 1,
+     "43": 1,
+     "44": 2,
+     "45": 3,
+     "46": 2,
+     "47": 3,
+     "49": 1,
+     "51": 3,
+     "52": 1,
+     "53": 2,
+     "54": 2,
+     "55": 1,
+     "56": 1,
+     "58": 2,
+     "59": 1,
+     "60": 1,
+     "61": 1,
+     "62": 1,
+     "63": 2,
+     "65": 1,
+     "68": 2,
+     "73": 1,
+     "75": 1,
+     "76": 2,
+     "78": 1,
+     "81": 1,
+     "82": 1,
+     "84": 1,
+     "87": 1,
+     "88": 2,
+     "89": 1,
+     "95": 1,
+     "97": 1,
+     "104": 1,
+     "107": 2,
+     "109": 1,
+     "111": 1,
+     "117": 1,
+     "119": 1,
+     "120": 1,
+     "122": 1,
+     "126": 1,
+     "128": 1,
+     "130": 1,
+     "142": 1,
+     "166": 1,
+     "217": 1,
+     "233": 1,
+     "247": 1,
+     "251": 1,
+     "287": 1,
+     "317": 1
+    },
+    "max_by_house": {
+     "procthor10k-0.1.2-train-00225": 47,
+     "procthor10k-0.1.2-train-00232": 47,
+     "procthor10k-0.1.2-train-00314": 317,
+     "procthor10k-0.1.2-train-00395": 20,
+     "procthor10k-0.1.2-train-00401": 84,
+     "procthor10k-0.1.2-train-00504": 41,
+     "procthor10k-0.1.2-train-00845": 21,
+     "procthor10k-0.1.2-train-00900": 44,
+     "procthor10k-0.1.2-train-00919": 1,
+     "procthor10k-0.1.2-train-01089": 21,
+     "procthor10k-0.1.2-train-01123": 63,
+     "procthor10k-0.1.2-train-01369": 12,
+     "procthor10k-0.1.2-train-01409": 88,
+     "procthor10k-0.1.2-train-01433": 23,
+     "procthor10k-0.1.2-train-02125": 53,
+     "procthor10k-0.1.2-train-02204": 44,
+     "procthor10k-0.1.2-train-02280": 46,
+     "procthor10k-0.1.2-train-02392": 18,
+     "procthor10k-0.1.2-train-02672": 19,
+     "procthor10k-0.1.2-train-02688": 89,
+     "procthor10k-0.1.2-train-02779": 22,
+     "procthor10k-0.1.2-train-02887": 1,
+     "procthor10k-0.1.2-train-03000": 18,
+     "procthor10k-0.1.2-train-03096": 51,
+     "procthor10k-0.1.2-train-03157": 6,
+     "procthor10k-0.1.2-train-03263": 27,
+     "procthor10k-0.1.2-train-03681": 14,
+     "procthor10k-0.1.2-train-03985": 28,
+     "procthor10k-0.1.2-train-03995": 7,
+     "procthor10k-0.1.2-train-04134": 6,
+     "procthor10k-0.1.2-train-04169": 128,
+     "procthor10k-0.1.2-train-04256": 68,
+     "procthor10k-0.1.2-train-04357": 10,
+     "procthor10k-0.1.2-train-04366": 23,
+     "procthor10k-0.1.2-train-04428": 126,
+     "procthor10k-0.1.2-train-04679": 61,
+     "procthor10k-0.1.2-train-05223": 60,
+     "procthor10k-0.1.2-train-06068": 15,
+     "procthor10k-0.1.2-train-06112": 287,
+     "procthor10k-0.1.2-train-06464": 12,
+     "procthor10k-0.1.2-train-06908": 0,
+     "procthor10k-0.1.2-train-06974": 82,
+     "procthor10k-0.1.2-train-07077": 5,
+     "procthor10k-0.1.2-train-07105": 27,
+     "procthor10k-0.1.2-train-07549": 0,
+     "procthor10k-0.1.2-train-07598": 36,
+     "procthor10k-0.1.2-train-07685": 166,
+     "procthor10k-0.1.2-train-08044": 43,
+     "procthor10k-0.1.2-train-08256": 3,
+     "procthor10k-0.1.2-train-08490": 233,
+     "procthor10k-0.1.2-train-08546": 45,
+     "procthor10k-0.1.2-train-08667": 11,
+     "procthor10k-0.1.2-train-09018": 56,
+     "procthor10k-0.1.2-train-09052": 20,
+     "procthor10k-0.1.2-train-09190": 111,
+     "procthor10k-0.1.2-train-09216": 12,
+     "procthor10k-0.1.2-train-09287": 2,
+     "procthor10k-0.1.2-train-09293": 42,
+     "procthor10k-0.1.2-train-09362": 22,
+     "procthor10k-0.1.2-train-09891": 3
+    }
+   }
+  },
+  "integrity": {
+   "t_p_jobs_without_a_vetoed_pair": 5,
+   "ending_in_t_b1_final_memory": 5
+  },
+  "not_in_this_file": "the cause table and the strata same object, same type, other type (planned reader)"
+ },
+ "inputs": {
+  "frozen": {
+   "procthor10k-0.1.2-train-01369": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01369/s7/observe",
+    "receipt_sha256": "29306249578bb98daf3785da095a359133b1c74d76bedff1a1ad0d22cc43b389"
+   },
+   "procthor10k-0.1.2-train-03681": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03681/s7/observe",
+    "receipt_sha256": "07cc85100037bde3bae6c450d24675cf3a2b002b04ccf1b4363e809bf069024c"
+   },
+   "procthor10k-0.1.2-train-02280": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02280/s7/observe",
+    "receipt_sha256": "fd9a0487872a215a13be19d1db9ce361f91f26aea8e585f4b43ea55068c12974"
+   },
+   "procthor10k-0.1.2-train-00504": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00504/s7/observe",
+    "receipt_sha256": "13139b64f585f8dd0fac454fb0ec4bf10f3f5e45da80df34f75632fe449031b5"
+   },
+   "procthor10k-0.1.2-train-02392": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02392/s7/observe",
+    "receipt_sha256": "74122a226d923fdea289843d0f3271561affba32225196d688d5e00f89abcfee"
+   },
+   "procthor10k-0.1.2-train-03995": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03995/s7/observe",
+    "receipt_sha256": "0d6d63cac9bb2088f52030175fc8d97e2f74b6c38611b3cdfd8f44f63d56f1c2"
+   },
+   "procthor10k-0.1.2-train-04428": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04428/s7/observe",
+    "receipt_sha256": "a11087def31e0b5f970707c50422cb7712c384261b95f23d7af44b785c27443d"
+   },
+   "procthor10k-0.1.2-train-08044": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08044/s7/observe",
+    "receipt_sha256": "0cb3ac802ee4ccb52ce512561292fb591c1a965d0fa7a7884c59f62a5de28aa3"
+   },
+   "procthor10k-0.1.2-train-09293": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09293/s7/observe",
+    "receipt_sha256": "7eebb0c3bf64deacb0dd1187bc7564e72097efcdf9f690fed52b2fe0f8811a13"
+   },
+   "procthor10k-0.1.2-train-01409": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01409/s7/observe",
+    "receipt_sha256": "4f489f8508d937452af63ef49586d00cccf7fa178b7552a28df4414b6e7d4753"
+   },
+   "procthor10k-0.1.2-train-02125": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02125/s7/observe",
+    "receipt_sha256": "e656602c9b3c3f5a61245ca83a3e33e73b138a0e62aba2860837f8cc6845f429"
+   },
+   "procthor10k-0.1.2-train-00845": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00845/s7/observe",
+    "receipt_sha256": "bd7d25d34fd509a821f939c2919a1122f54b51734c29df82decffd34a8eeac0e"
+   },
+   "procthor10k-0.1.2-train-08256": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08256/s7/observe",
+    "receipt_sha256": "e87fb5f63bfd9977c131ea602581bbc5bb55c9e0f0b3fa4927f1cd9b11b4185b"
+   },
+   "procthor10k-0.1.2-train-06464": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06464/s7/observe",
+    "receipt_sha256": "ddbe6627a2a8a0f7a42feec7e1b11a4ec012bc4a230558cd15d6efb47e8d61e2"
+   },
+   "procthor10k-0.1.2-train-07077": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07077/s7/observe",
+    "receipt_sha256": "62e824a440534fb4ac1ea037e5c128f2e72452bdaa1f865d9d43e3aed94faf7c"
+   },
+   "procthor10k-0.1.2-train-04357": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04357/s7/observe",
+    "receipt_sha256": "40aecdd1df053fe712f6bb70c43b56b4c53f73182876c6b03a496c1b3cc01d24"
+   },
+   "procthor10k-0.1.2-train-03985": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03985/s7/observe",
+    "receipt_sha256": "b1bc09faf0d145ee299658649a4f555f9acb32738e876053e3583722494476f9"
+   },
+   "procthor10k-0.1.2-train-05223": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-05223/s7/observe",
+    "receipt_sha256": "81275175457d24f49b94a592ef90099bb5afb8bb1333185f6c8448f9471cd398"
+   },
+   "procthor10k-0.1.2-train-01089": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01089/s7/observe",
+    "receipt_sha256": "a19890125d2609d08e4504f9596ba9517379ea61ea4e815a4b2ee394d3715b00"
+   },
+   "procthor10k-0.1.2-train-02204": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02204/s7/observe",
+    "receipt_sha256": "741a71eb8f74f561b8819ae3def8d12191d3085f35690b50f43af0d0038123d1"
+   },
+   "procthor10k-0.1.2-train-03157": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03157/s7/observe",
+    "receipt_sha256": "fe8a344ce3defd9fe2174385023101a05e8ee2f04b4ef8af16f7b3fa053768ac"
+   },
+   "procthor10k-0.1.2-train-06112": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06112/s7/observe",
+    "receipt_sha256": "f144cbce21d1d245242c1578b94b66c145d2e147760a13112219d16781f3119c"
+   },
+   "procthor10k-0.1.2-train-02887": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02887/s7/observe",
+    "receipt_sha256": "eb5ff318ac7f70a01a8fd3f889ccd88ff74a3dfd0dd250af68b1c904e0b321b5"
+   },
+   "procthor10k-0.1.2-train-04256": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04256/s7/observe",
+    "receipt_sha256": "fc2fd9fb6e43576ac2cfd3407e4b5e69f3440cfd5314c7b36900a563b5e40922"
+   },
+   "procthor10k-0.1.2-train-06908": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06908/s7/observe",
+    "receipt_sha256": "890db06c11a70b8b9fd0b165569289a6e8efc7f166354103899ae6d4e24b279c"
+   },
+   "procthor10k-0.1.2-train-06068": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06068/s7/observe",
+    "receipt_sha256": "410468a2047f7e7846bcf34e72f372012a7edc890addb32f02387f7ef04e154d"
+   },
+   "procthor10k-0.1.2-train-07549": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07549/s7/observe",
+    "receipt_sha256": "3fb3549f7ade7dabb7a86f5fd8dfb4a7529af9d07eb83bc98c9149b7ac475c2d"
+   },
+   "procthor10k-0.1.2-train-09891": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09891/s7/observe",
+    "receipt_sha256": "36333425150dbec537f5f1a93b82c917cb98a85847012424f6af829f9ca24308"
+   },
+   "procthor10k-0.1.2-train-09190": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09190/s7/observe",
+    "receipt_sha256": "581070d2f3609033c65ff5de8e5ef35ac80f18b12317cc2d10ad9346d2db3612"
+   },
+   "procthor10k-0.1.2-train-04169": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04169/s7/observe",
+    "receipt_sha256": "37efed04b7e2959aef2e2099ea81fa27b6222e7381cddf27782911869ee9c998"
+   },
+   "procthor10k-0.1.2-train-00401": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00401/s7/observe",
+    "receipt_sha256": "403470bf32e6c94ce8b674f2ef93eb286c528425936d9c11677e0d7ffebe99f8"
+   },
+   "procthor10k-0.1.2-train-06974": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06974/s7/observe",
+    "receipt_sha256": "cf514a2c7e63eb052197f91564474d7a553a19bffb9f214a86eaad55459ded41"
+   },
+   "procthor10k-0.1.2-train-07105": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07105/s7/observe",
+    "receipt_sha256": "7ae34905c62f340763d4c5de6bb79b96c28d0ce149e91a3c51b6e28703e51b69"
+   },
+   "procthor10k-0.1.2-train-03096": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03096/s7/observe",
+    "receipt_sha256": "48dafef40700f4d22567640913647619a7f97b57d9c4b8a9f519506e38071f33"
+   },
+   "procthor10k-0.1.2-train-09216": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09216/s7/observe",
+    "receipt_sha256": "4e4a025a7944c08b7240d21f80c137d432573387102c7a14bdca0ce4df8e010b"
+   },
+   "procthor10k-0.1.2-train-04366": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04366/s7/observe",
+    "receipt_sha256": "39c4af295b163cf3630a4093b0362b319d9a8bc1ac588d7e36e11f76e28cae7a"
+   },
+   "procthor10k-0.1.2-train-08546": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08546/s7/observe",
+    "receipt_sha256": "dd7d80963c7787b3a6494422453387ace3fc16d9bfedc19287c3ab9e4ab533f7"
+   },
+   "procthor10k-0.1.2-train-04134": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04134/s7/observe",
+    "receipt_sha256": "19e3566beb101e1ba8da00417486c5dfbb4cb43e98b2294d06d6611da9f26e6d"
+   },
+   "procthor10k-0.1.2-train-07598": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07598/s7/observe",
+    "receipt_sha256": "e31345321eebf45ebbb483010ecd7928262e44e465f54d8548292c9f34397c48"
+   },
+   "procthor10k-0.1.2-train-00395": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00395/s7/observe",
+    "receipt_sha256": "c4fa92c089f3394e0ea57cad8788a1d5e8d4645abe1a5253618b779465675594"
+   },
+   "procthor10k-0.1.2-train-09052": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09052/s7/observe",
+    "receipt_sha256": "aad6989b8807105c9362ee77d71cf9c2cb0a7f712410c834d9b697b5cbbb60c5"
+   },
+   "procthor10k-0.1.2-train-04679": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04679/s7/observe",
+    "receipt_sha256": "d785d39a4dd01b33566f168b7637743baeb0ce53ac53ed02144cabc35e311ab8"
+   },
+   "procthor10k-0.1.2-train-07685": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07685/s7/observe",
+    "receipt_sha256": "b5ecc9e15e475c4e93a13de41180e6b20acc23dc061772ee5b6cf6ecacecc843"
+   },
+   "procthor10k-0.1.2-train-03000": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03000/s7/observe",
+    "receipt_sha256": "dc2902ccb76d913d15e46aaef3bc18b7a61952f7be7b0da50206f8b70ea57fad"
+   },
+   "procthor10k-0.1.2-train-09287": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09287/s7/observe",
+    "receipt_sha256": "61ebe82e3ee76b3069eff01c16d05b7a93e1c86d54f3e66e2a798305dce7ab5f"
+   },
+   "procthor10k-0.1.2-train-00314": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00314/s7/observe",
+    "receipt_sha256": "d0a52b12f40c623276d12919214e29d1ffb400eb4931556d75ad85b8b081a000"
+   },
+   "procthor10k-0.1.2-train-08667": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08667/s7/observe",
+    "receipt_sha256": "989290d833aea1da4d2796021903013ae03d37db6be5e70257a30f6b349276ad"
+   },
+   "procthor10k-0.1.2-train-09362": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09362/s7/observe",
+    "receipt_sha256": "153999940377ebed878e6a06ecb5045c80df71216ecdb806356584ba583a76fc"
+   },
+   "procthor10k-0.1.2-train-00919": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00919/s7/observe",
+    "receipt_sha256": "47578a8f81cbf42700df966377039852e96c5d1655fa78943161484934cfd7f9"
+   },
+   "procthor10k-0.1.2-train-03263": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03263/s7/observe",
+    "receipt_sha256": "9f30cf2082180acdc76ea19d598ccbbfac14461b4c4f2aea15e59708a3211ae0"
+   },
+   "procthor10k-0.1.2-train-00232": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00232/s7/observe",
+    "receipt_sha256": "7ef6046a2cf37da1c90c8721ae735bddeaa664b43c6fb5f794be6f2810840c27"
+   },
+   "procthor10k-0.1.2-train-01123": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01123/s7/observe",
+    "receipt_sha256": "bfec4578313c6a2834e6a113d08813b2b8d7290b718dcc24fc20d046b069b4f1"
+   },
+   "procthor10k-0.1.2-train-02688": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02688/s7/observe",
+    "receipt_sha256": "e168bbf6af30f3fe9285f6877a35e3e499ef88a5d90301cb0f2d7fb558d947e3"
+   },
+   "procthor10k-0.1.2-train-08490": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08490/s7/observe",
+    "receipt_sha256": "f0f8e3a49a6028a3d5ffb97ed895627542f4739e173e43eafc00dfaeceea53cf"
+   },
+   "procthor10k-0.1.2-train-02672": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02672/s7/observe",
+    "receipt_sha256": "9adc7041c06ac8e451a57994aad2cb67fbb129865e916e6d34da699e0e08b98f"
+   },
+   "procthor10k-0.1.2-train-00900": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00900/s7/observe",
+    "receipt_sha256": "800829717915854ea66be170617570b9ec99d214670cff3f0c95d764a6988fea"
+   },
+   "procthor10k-0.1.2-train-09018": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09018/s7/observe",
+    "receipt_sha256": "7e2b9e6c2fb2858a386840e7a3d1bb2df7d603978653cf0c346b8ffdd659650b"
+   },
+   "procthor10k-0.1.2-train-00225": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00225/s7/observe",
+    "receipt_sha256": "0a27a6d16ddf5b00dfbd440471a7b45a313de34f4da4af2b952f136b0e2f9def"
+   },
+   "procthor10k-0.1.2-train-01433": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01433/s7/observe",
+    "receipt_sha256": "ef4fa16ab47e0b34636b8268b07eff85d5e4af521f4b140fe1bf1a1b53c79b42"
+   },
+   "procthor10k-0.1.2-train-02779": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02779/s7/observe",
+    "receipt_sha256": "f1a5b0c809eb438530fa5573469f9e447be82da14bc4589acc670a91a2516b35"
+   }
+  },
+  "T_B1": {
+   "procthor10k-0.1.2-train-01369": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01369/s7/T_B1-b-archived",
+    "receipt_sha256": "4b2250553551a21e8d63f7608eaf0690b450d9abe491eb4b35115578312b95ef"
+   },
+   "procthor10k-0.1.2-train-03681": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03681/s7/T_B1-b-archived",
+    "receipt_sha256": "81e1b8433fdc70824777cc579ea41953bc32f203eb59021ffc155e8f240e1f7b"
+   },
+   "procthor10k-0.1.2-train-02280": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02280/s7/T_B1-b-archived",
+    "receipt_sha256": "e6b39c6bc2b56ab648b3a160dffa5049282fd4ccff264d3ef3b791f931040e00"
+   },
+   "procthor10k-0.1.2-train-00504": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00504/s7/T_B1-b-archived",
+    "receipt_sha256": "e5b25ddcb7739ad25c1cc5d0d5fda19932f656ea137a131ca51fc83b172ee6c4"
+   },
+   "procthor10k-0.1.2-train-02392": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02392/s7/T_B1-b-archived",
+    "receipt_sha256": "dcda290fa57765d09c71a3ba303114fe2093cf882264722348e3e01d9efa172e"
+   },
+   "procthor10k-0.1.2-train-03995": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03995/s7/T_B1-b-archived",
+    "receipt_sha256": "0ffdbfc8c797025330c51ea2addcefa49a685663763a01404624f823cb010e1a"
+   },
+   "procthor10k-0.1.2-train-04428": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04428/s7/T_B1-b-archived",
+    "receipt_sha256": "d212c6a8112549f51ab052491e9302ff17ce799dcaaea573e4c97d551bf143bf"
+   },
+   "procthor10k-0.1.2-train-08044": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08044/s7/T_B1-b-archived",
+    "receipt_sha256": "c6a75cbd09b552c1a18fa83b5f45cb8ab4fc294f4b082bd6278622447937f250"
+   },
+   "procthor10k-0.1.2-train-09293": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09293/s7/T_B1-b-archived",
+    "receipt_sha256": "2e15875d8bc5843e018d2346c71d49ddb8cb710e18d40cbfa10293d4dc456ed8"
+   },
+   "procthor10k-0.1.2-train-01409": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01409/s7/T_B1-b-archived",
+    "receipt_sha256": "820868169986110537e213dc9e291cd3c6b701b08a6fb48683afd3c793099a22"
+   },
+   "procthor10k-0.1.2-train-02125": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02125/s7/T_B1-b-archived",
+    "receipt_sha256": "9b3630912059cdd7cad446ee5203b2e9a432d4cb64158797474b5673bb9332f9"
+   },
+   "procthor10k-0.1.2-train-00845": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00845/s7/T_B1-b-archived",
+    "receipt_sha256": "bc1dac529748b993e5e8269f04ff71b9d0c053efa3535c6b439e8d32da849e39"
+   },
+   "procthor10k-0.1.2-train-08256": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08256/s7/T_B1-b-archived",
+    "receipt_sha256": "8392a350cf034c921295345141ac72ca292f66b79665b68a5bcface9be7ec316"
+   },
+   "procthor10k-0.1.2-train-06464": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06464/s7/T_B1-b-archived",
+    "receipt_sha256": "1085b9137ef8bf82ed3b060630134a0e96db90095e50f4044a61c2f6b3792ef3"
+   },
+   "procthor10k-0.1.2-train-07077": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07077/s7/T_B1-b-archived",
+    "receipt_sha256": "03a89567a312952354fe16bdcc95fd003a6f7c4234a50fdf41ae9eb664f5da6b"
+   },
+   "procthor10k-0.1.2-train-04357": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04357/s7/T_B1-b-archived",
+    "receipt_sha256": "4f76a7e406a140a3d7186290fbc1b0730da96fc1b7830c536b09d2ff2bffd438"
+   },
+   "procthor10k-0.1.2-train-03985": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03985/s7/T_B1-b-archived",
+    "receipt_sha256": "a67404b869ce32e309b4da401420f698f15cf481ccf55bd416a0d0cb70a41269"
+   },
+   "procthor10k-0.1.2-train-05223": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-05223/s7/T_B1-b-archived",
+    "receipt_sha256": "aff3b38dc159fa514a17e8b1d490b4d3e8d09008a76499c06d0b5e37808012ed"
+   },
+   "procthor10k-0.1.2-train-01089": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01089/s7/T_B1-b-archived",
+    "receipt_sha256": "d8c78a1850cc6604d0d08c8da1f59e988504a9e85d1ede444ab6b6b9c67a67fd"
+   },
+   "procthor10k-0.1.2-train-02204": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02204/s7/T_B1-b-archived",
+    "receipt_sha256": "da3a93aa9ba8dfc8915c1efbf57e7b7e64676a0c02dac63dc2273fd7f80be94f"
+   },
+   "procthor10k-0.1.2-train-03157": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03157/s7/T_B1-b-archived",
+    "receipt_sha256": "1a3024a48225fd1dd79e7ad77b5542810edf51d50454f0c8ab76ae8fadbe45a8"
+   },
+   "procthor10k-0.1.2-train-06112": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06112/s7/T_B1-b-archived",
+    "receipt_sha256": "2071caff979290e0d7442811ff4f4a6d2da55bea1786a2899428d562815e8435"
+   },
+   "procthor10k-0.1.2-train-02887": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02887/s7/T_B1-b-archived",
+    "receipt_sha256": "100a5a3a776764f02fd524b2ad7927ede948384310cc0fa26d29c721126a6c1b"
+   },
+   "procthor10k-0.1.2-train-04256": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04256/s7/T_B1-b-archived",
+    "receipt_sha256": "9446785b126f2740d0eef84841394611e110364be8f63d37805b73bf1590b253"
+   },
+   "procthor10k-0.1.2-train-06908": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06908/s7/T_B1-b-archived",
+    "receipt_sha256": "993bef7ddc210e4db6a751f2e3f23c91e2b4743b591f308e9e3efc78ce853d13"
+   },
+   "procthor10k-0.1.2-train-06068": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06068/s7/T_B1-b-archived",
+    "receipt_sha256": "5073e1ad2277bab9f2e2619c40bede0d39a0c445a5b494edb68e8ce2c0d664be"
+   },
+   "procthor10k-0.1.2-train-07549": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07549/s7/T_B1-b-archived",
+    "receipt_sha256": "2ab997b17e582e86948c77014bdc0aa69d326dbab406dcf087a5fc0295bb3aaa"
+   },
+   "procthor10k-0.1.2-train-09891": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09891/s7/T_B1-b-archived",
+    "receipt_sha256": "f88200d7e6680d1012b0a0e7bea90da825b5fec83a9b23e3f9c387e903849e6c"
+   },
+   "procthor10k-0.1.2-train-09190": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09190/s7/T_B1-b-archived",
+    "receipt_sha256": "9e60fa33b88f86ba1b3b3adf30df54e610343485e5f9dfb19dae61d0726efb1c"
+   },
+   "procthor10k-0.1.2-train-04169": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04169/s7/T_B1-b-archived",
+    "receipt_sha256": "2b1baaa6ff83a51c9aefab6e6464407491ad6d5f8a10f218e9f432189f18ba26"
+   },
+   "procthor10k-0.1.2-train-00401": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00401/s7/T_B1-b-archived",
+    "receipt_sha256": "9725cfe65c59c2a025f1c7480cbe1728b9552536a739abcb7d2e052e50be4fba"
+   },
+   "procthor10k-0.1.2-train-06974": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06974/s7/T_B1-b-archived",
+    "receipt_sha256": "fd0de88d2bc526627a24e1638abbb2ac44fa4ba9b33122ea64ab5ffe440c70df"
+   },
+   "procthor10k-0.1.2-train-07105": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07105/s7/T_B1-b-archived",
+    "receipt_sha256": "a54fa329f239a6bb4c443bd8f3d4ff29ddf0f49bea80d766aa6e5d51ed22c1b4"
+   },
+   "procthor10k-0.1.2-train-03096": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03096/s7/T_B1-b-archived",
+    "receipt_sha256": "ef46e8caa514831a926b360a22748215e3825e73b376a7fbcd37243995ddd9a7"
+   },
+   "procthor10k-0.1.2-train-09216": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09216/s7/T_B1-b-archived",
+    "receipt_sha256": "c70c90d62b15efa04c548cb4b3a260c6b3a7942c98bdec3811d9c0eef2d2a9e8"
+   },
+   "procthor10k-0.1.2-train-04366": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04366/s7/T_B1-b-archived",
+    "receipt_sha256": "903a174e5c328257ff527f526c572485e5e9498c4f77d56233338140a2ee8bbe"
+   },
+   "procthor10k-0.1.2-train-08546": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08546/s7/T_B1-b-archived",
+    "receipt_sha256": "d65b3ebfcee4ac504a00de4aecf701b1f29306299ab6fe8e22bc352e94c3818e"
+   },
+   "procthor10k-0.1.2-train-04134": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04134/s7/T_B1-b-archived",
+    "receipt_sha256": "d57e5ed9a65baf3a2a4e6b85d4d1095cb0e0eb11de79301d6dab38748c1605bf"
+   },
+   "procthor10k-0.1.2-train-07598": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07598/s7/T_B1-b-archived",
+    "receipt_sha256": "b01a79ad8d302e30b4029ad9585bdd99fbf337463c9e0a411b635b9ddb3a6cd3"
+   },
+   "procthor10k-0.1.2-train-00395": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00395/s7/T_B1-b-archived",
+    "receipt_sha256": "e9aa3d18c715c032dbadefe5c6c97ad678c342d4bec448f8a221fa276ea52b76"
+   },
+   "procthor10k-0.1.2-train-09052": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09052/s7/T_B1-b-archived",
+    "receipt_sha256": "b8f54bc07873a1a78c1f0497d7398924a3c29a10862dd7ebc7455dd2c0eb1bce"
+   },
+   "procthor10k-0.1.2-train-04679": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04679/s7/T_B1-b-archived",
+    "receipt_sha256": "34ed3f0ec97911cb7efcd9d3ca812b865c8e8cfc34bcd9e3fb687c57dbfba822"
+   },
+   "procthor10k-0.1.2-train-07685": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07685/s7/T_B1-b-archived",
+    "receipt_sha256": "dadf810f4d5311ebec9af47cdd36323482a725b3f1580fdb8e8b16968d92ee90"
+   },
+   "procthor10k-0.1.2-train-03000": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03000/s7/T_B1-b-archived",
+    "receipt_sha256": "3bdb269928571f205c5252063542137fd1586047a5e5f4cabd29caeb669017a3"
+   },
+   "procthor10k-0.1.2-train-09287": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09287/s7/T_B1-b-archived",
+    "receipt_sha256": "d6bf11806ea8efac0b0ca6548222a7fe698e8aeb5fd3f6a40e3e41312517ada3"
+   },
+   "procthor10k-0.1.2-train-00314": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00314/s7/T_B1-b-archived",
+    "receipt_sha256": "7a2658ab3d3e0bdd3bd79d5242ac49ddebe6a1197444093d75c21421731fc55e"
+   },
+   "procthor10k-0.1.2-train-08667": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08667/s7/T_B1-b-archived",
+    "receipt_sha256": "a15d50f20aa86e7d98d37bb82396ec0d6642f5d473da217b8171cb18fafd546f"
+   },
+   "procthor10k-0.1.2-train-09362": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09362/s7/T_B1-b-archived",
+    "receipt_sha256": "e83d3f6192131a93ab4a090bd4a4747c3a942be4aaf873f51c0e45847d563dc6"
+   },
+   "procthor10k-0.1.2-train-00919": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00919/s7/T_B1-b-archived",
+    "receipt_sha256": "573571412192c111d273de80f36da6b1f342673ef5e2ce31aa60a511fd985dc9"
+   },
+   "procthor10k-0.1.2-train-03263": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03263/s7/T_B1-b-archived",
+    "receipt_sha256": "e92c31d18c35478c7a9926e2130d0031f5b3e47102032002f2c60e6094b65901"
+   },
+   "procthor10k-0.1.2-train-00232": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00232/s7/T_B1-b-archived",
+    "receipt_sha256": "450a9cf3db0d523e1e7fa9f3769ae154de577780ecfb662bf75c50e3ce2e8370"
+   },
+   "procthor10k-0.1.2-train-01123": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01123/s7/T_B1-b-archived",
+    "receipt_sha256": "54d1dc464b1d46fa5c87f43de90cee5607b61129bf3866001261158e6b1120a8"
+   },
+   "procthor10k-0.1.2-train-02688": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02688/s7/T_B1-b-archived",
+    "receipt_sha256": "d9235fd56df46f59a955b07280b9cb9b45c076b190fbb6728a6795fbce0d1f21"
+   },
+   "procthor10k-0.1.2-train-08490": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08490/s7/T_B1-b-archived",
+    "receipt_sha256": "6b8e1939f346b05b583ee4e3c75e33d9edf1eb00774c720d304e66d9eacfa6df"
+   },
+   "procthor10k-0.1.2-train-02672": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02672/s7/T_B1-b-archived",
+    "receipt_sha256": "2fa548ddcf39f77f9a27c3bc1832aa6f59c82dcb08390f28121b2ce8e56b916f"
+   },
+   "procthor10k-0.1.2-train-00900": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00900/s7/T_B1-b-archived",
+    "receipt_sha256": "c91b9e21046488f31d7185a20856f8398a3b8c599dada941277133d409ab335a"
+   },
+   "procthor10k-0.1.2-train-09018": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09018/s7/T_B1-b-archived",
+    "receipt_sha256": "fe52d4ba2044c80ea3011f9b2a5352392c95d9aa857f0139a54fcd2be037e9a8"
+   },
+   "procthor10k-0.1.2-train-00225": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00225/s7/T_B1-b-archived",
+    "receipt_sha256": "bad1e3bc8be36480024c303201a870b7f949e4ad4f7bbc1e829abf55980d75d2"
+   },
+   "procthor10k-0.1.2-train-01433": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01433/s7/T_B1-b-archived",
+    "receipt_sha256": "66a5dacc4d99d21b54c1b76bc4d16438bac4d6d2873958457f3bdf979ec3f197"
+   },
+   "procthor10k-0.1.2-train-02779": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02779/s7/T_B1-b-archived",
+    "receipt_sha256": "0834cf4385811892aea19402693858e6f5c04c750415ad267932e53afb93160b"
+   }
+  },
+  "T_P": {
+   "procthor10k-0.1.2-train-01369": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01369/s7/T_P-b",
+    "receipt_sha256": "7f27be304ab0880598b8632c315724b335b328ebc82aa2d1a4252eda4a4a7d1b"
+   },
+   "procthor10k-0.1.2-train-03681": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03681/s7/T_P-b",
+    "receipt_sha256": "eacc92d5d9c006d81db021e8697ad652315da21ee6e3d2bd98047b5ea78ab10e"
+   },
+   "procthor10k-0.1.2-train-02280": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02280/s7/T_P-b",
+    "receipt_sha256": "d5f74f444bd48831c1c030c8dde5d62c8330bba84a01525e986a7c869314d5fc"
+   },
+   "procthor10k-0.1.2-train-00504": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00504/s7/T_P-b",
+    "receipt_sha256": "73e9598899ae80d364f41b4ba96b14e8885c823f881c5f722a2b51cd0ed8b6b0"
+   },
+   "procthor10k-0.1.2-train-02392": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02392/s7/T_P-b",
+    "receipt_sha256": "7c6d6ec86f1e0d886fc38696594deae098419a8ffd61dc880fdfd6d32fa1c87d"
+   },
+   "procthor10k-0.1.2-train-03995": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03995/s7/T_P-b",
+    "receipt_sha256": "eba0b5ac33ea8ed20eb5c1d16233fe3d131ffc82ea4b13e7b8d437df04a5f8cd"
+   },
+   "procthor10k-0.1.2-train-04428": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04428/s7/T_P-b",
+    "receipt_sha256": "7de493591015ccd4b49c41e1d4e932c9b51a13e6996fd5cf745b91b0d7cf04e7"
+   },
+   "procthor10k-0.1.2-train-08044": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08044/s7/T_P-b",
+    "receipt_sha256": "d3f6a3710795519dcbea48fe8210f7f9068fe12658a73a4774f34601c3dbb03f"
+   },
+   "procthor10k-0.1.2-train-09293": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09293/s7/T_P-b",
+    "receipt_sha256": "cf1ddb9538ede0670863358227e43ea047109c7329e90349f754f68513446b46"
+   },
+   "procthor10k-0.1.2-train-01409": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01409/s7/T_P-b",
+    "receipt_sha256": "2db73a810fb191c34bfbfd6c941ba88164179ff9e8532b334434a8660d4a1ffe"
+   },
+   "procthor10k-0.1.2-train-02125": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02125/s7/T_P-b",
+    "receipt_sha256": "c363ed321be7c63d30406b439e805b30d44334a9a950f21a8c30ee62d07dfada"
+   },
+   "procthor10k-0.1.2-train-00845": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00845/s7/T_P-b",
+    "receipt_sha256": "71328c15608a1b0c9734959df091782203b1eb3aa9fa7d2ce4de2f7d752094dc"
+   },
+   "procthor10k-0.1.2-train-08256": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08256/s7/T_P-b",
+    "receipt_sha256": "c7be72641dc7a998013d0460b847b308d022139086674f2503f0bc1a5e981317"
+   },
+   "procthor10k-0.1.2-train-06464": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06464/s7/T_P-b",
+    "receipt_sha256": "8820bfd64631e30a42cbd4b5a151342229a2d2a70297e7ad493e48ed20e21e5a"
+   },
+   "procthor10k-0.1.2-train-07077": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07077/s7/T_P-b",
+    "receipt_sha256": "14a40cb9b5f773554eb9517b4f0c1536bd2bc6f9a08a50e92b68d140a9472824"
+   },
+   "procthor10k-0.1.2-train-04357": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04357/s7/T_P-b",
+    "receipt_sha256": "72e84a00df2e0d5f8904715130357141811cb37b602453c2f3460a98c68eeff3"
+   },
+   "procthor10k-0.1.2-train-03985": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03985/s7/T_P-b",
+    "receipt_sha256": "c06536e54ce315228521c8634318aa0b1f9c12a8dc1ebd9476d52c8dbed6e396"
+   },
+   "procthor10k-0.1.2-train-05223": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-05223/s7/T_P-b",
+    "receipt_sha256": "f1a1d6d8c5b07a3daca47cc75795666cd47ef0c77a60be8e1f10659b50fb2827"
+   },
+   "procthor10k-0.1.2-train-01089": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01089/s7/T_P-b",
+    "receipt_sha256": "6485ebf1c22fa66409299615137ee8ed9755c55dc732daba6ece184def36e6f0"
+   },
+   "procthor10k-0.1.2-train-02204": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02204/s7/T_P-b",
+    "receipt_sha256": "e4c3cf0851df8caa4f303e1c5a3c66d06905129554a3088d23382ce4a604f248"
+   },
+   "procthor10k-0.1.2-train-03157": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03157/s7/T_P-b",
+    "receipt_sha256": "ba498595ac290b5c24be1dae01c01104ef5fcec9ec1dcec99f4d3f99150337bf"
+   },
+   "procthor10k-0.1.2-train-06112": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06112/s7/T_P-b",
+    "receipt_sha256": "f75f9a799d4f08da4823f93902d3cb0249cf00360c3d3ece8d581cb4a919e082"
+   },
+   "procthor10k-0.1.2-train-02887": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02887/s7/T_P-b",
+    "receipt_sha256": "048dbb3fb6b4e66a7b9288f2d10ed0f81fa95f681b23aa0dac9ed0c30425b807"
+   },
+   "procthor10k-0.1.2-train-04256": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04256/s7/T_P-b",
+    "receipt_sha256": "7f0b34e419b8480fef90be489a2e8d2a1e714668d5bb723c9feec59c0adfef2e"
+   },
+   "procthor10k-0.1.2-train-06908": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06908/s7/T_P-b",
+    "receipt_sha256": "314974bd753af2c3398ce32aa911ff5f51b32db7354d8ac087c51dcd4eb27c4a"
+   },
+   "procthor10k-0.1.2-train-06068": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06068/s7/T_P-b",
+    "receipt_sha256": "9787a6515bdde1cc7499def091995afcd07b6c1c6f0269328865297a25de9e0d"
+   },
+   "procthor10k-0.1.2-train-07549": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07549/s7/T_P-b",
+    "receipt_sha256": "6f1b0cbdb46390907b42486ec68c0b165889cbba8cd2e0e209a420ed9018c07a"
+   },
+   "procthor10k-0.1.2-train-09891": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09891/s7/T_P-b",
+    "receipt_sha256": "7cad970880cf317b1ec3a0af51b742b82e9bf6c8bfff04507fee4bf157e979a0"
+   },
+   "procthor10k-0.1.2-train-09190": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09190/s7/T_P-b",
+    "receipt_sha256": "13eadcd6c2984b8e19f309046dbb780e2fb75762623b47038598e56796b406d4"
+   },
+   "procthor10k-0.1.2-train-04169": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04169/s7/T_P-b",
+    "receipt_sha256": "2d7c94461643688d7e071eea99bc24f08c726a190c537bc24fac22c3ba9fe80a"
+   },
+   "procthor10k-0.1.2-train-00401": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00401/s7/T_P-b",
+    "receipt_sha256": "a99247a827cf83b6b25de462953a2e926b8b4bfeb17354c5f9d36b744fe051ed"
+   },
+   "procthor10k-0.1.2-train-06974": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06974/s7/T_P-b",
+    "receipt_sha256": "171adc07d31e5e2ff8094e66319f6efdd0198d53d4dca522dcb03ad09959ffe5"
+   },
+   "procthor10k-0.1.2-train-07105": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07105/s7/T_P-b",
+    "receipt_sha256": "b8baf4636fa9d5254b8c741f956e08ab83e3a460d5e45528d63a123a28dc2492"
+   },
+   "procthor10k-0.1.2-train-03096": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03096/s7/T_P-b",
+    "receipt_sha256": "51bdb8edcf2b430ea7dff33f2529f43c1a44015c56a685bce0203396ab76dd65"
+   },
+   "procthor10k-0.1.2-train-09216": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09216/s7/T_P-b",
+    "receipt_sha256": "6b2283038664d17cd766411708afc9cb2c2750f445cb0d746c461b1f9862553b"
+   },
+   "procthor10k-0.1.2-train-04366": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04366/s7/T_P-b",
+    "receipt_sha256": "4191a63ab43fd65b09708b88289d33278fac3df983ad214fd0ce8f8adf272688"
+   },
+   "procthor10k-0.1.2-train-08546": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08546/s7/T_P-b",
+    "receipt_sha256": "36c7dfbac0d5b7891860b8c78d335702932b3096ff4a77234d9388e6e6610a7b"
+   },
+   "procthor10k-0.1.2-train-04134": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04134/s7/T_P-b",
+    "receipt_sha256": "236a0c05caf33c6a48574c94982bacdbb3951b33d601ae929227c2f7b07d6e6f"
+   },
+   "procthor10k-0.1.2-train-07598": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07598/s7/T_P-b",
+    "receipt_sha256": "47e33e5fd37218953a7bcdb38c57569ae46f7a0259da0da47a9f64397666e393"
+   },
+   "procthor10k-0.1.2-train-00395": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00395/s7/T_P-b",
+    "receipt_sha256": "9bd63d745f43dfa6be91df7e6099f47d241980b4461e6143b11ae0a0614f82a0"
+   },
+   "procthor10k-0.1.2-train-09052": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09052/s7/T_P-b",
+    "receipt_sha256": "f788537edd24b6c9f78c7899bc584c476ccb0d9d21cc2e41949d6e70b179e853"
+   },
+   "procthor10k-0.1.2-train-04679": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04679/s7/T_P-b",
+    "receipt_sha256": "ed1412fc1cfe4f9b0074a02971339854c51aae84a256e4fa03988226d83eae66"
+   },
+   "procthor10k-0.1.2-train-07685": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07685/s7/T_P-b",
+    "receipt_sha256": "94590e0bd8751941e26cb365e601d02c1a303b7cdbbc09cf713e1c54f56cb00c"
+   },
+   "procthor10k-0.1.2-train-03000": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03000/s7/T_P-b",
+    "receipt_sha256": "d83b7cab42082e0821d305a8b51bb919f7de2e120a9b3b9b48e73c442b1f72e9"
+   },
+   "procthor10k-0.1.2-train-09287": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09287/s7/T_P-b",
+    "receipt_sha256": "199b96ac9bd95c915900851f21dd9e8249cead461bf7526a69e90ff51f6b17ea"
+   },
+   "procthor10k-0.1.2-train-00314": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00314/s7/T_P-b",
+    "receipt_sha256": "cd6786bc738d40fd7a176b4e99f2f967a86b6404f7066fa44f4f4f80d16a7527"
+   },
+   "procthor10k-0.1.2-train-08667": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08667/s7/T_P-b",
+    "receipt_sha256": "3a9af4cac66790fe87889643167f594902d3e9542f44d6d79cbe29fff8c8b20d"
+   },
+   "procthor10k-0.1.2-train-09362": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09362/s7/T_P-b",
+    "receipt_sha256": "6d392a060acf335621765251536fada2cd0315fb37fd9fdf3501597e370f459b"
+   },
+   "procthor10k-0.1.2-train-00919": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00919/s7/T_P-b",
+    "receipt_sha256": "580256bcfe5bbcd5eb635ec9bb1779f6290fa3f2149e05a6b68f36036a0e62aa"
+   },
+   "procthor10k-0.1.2-train-03263": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03263/s7/T_P-b",
+    "receipt_sha256": "be672a12d59839300475718497951e02f500af955a7bd1fce98b7959ce5f5ddd"
+   },
+   "procthor10k-0.1.2-train-00232": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00232/s7/T_P-b",
+    "receipt_sha256": "212b701006b2bc085eca66adc2732f7d30559c175475b88e80b88ed6fe644730"
+   },
+   "procthor10k-0.1.2-train-01123": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01123/s7/T_P-b",
+    "receipt_sha256": "73455feb3b168a29f664cf91efb3fd13a8db399ac8d5059e033066bb6f91546a"
+   },
+   "procthor10k-0.1.2-train-02688": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02688/s7/T_P-b",
+    "receipt_sha256": "3344d8f314423974c0778dacba5429a77557d8bd7dcee1f901d470ec2bda8571"
+   },
+   "procthor10k-0.1.2-train-08490": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08490/s7/T_P-b",
+    "receipt_sha256": "59964badfe0fbf05c9313d40333868173146f6fd6a963d0460e2360b97ef4d85"
+   },
+   "procthor10k-0.1.2-train-02672": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02672/s7/T_P-b",
+    "receipt_sha256": "9bccb5563648c10f991d32facf171a7f5733ed40698591d7a8d810ecf0d0d76a"
+   },
+   "procthor10k-0.1.2-train-00900": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00900/s7/T_P-b",
+    "receipt_sha256": "2cab61af2041ff6faeefad799db52c9ad94fbe1f7fbc122767eeb1e2c61433c1"
+   },
+   "procthor10k-0.1.2-train-09018": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09018/s7/T_P-b",
+    "receipt_sha256": "1b10d98b858d13aad1d4b36b8346e21a59be725edf33c66aeb6cf9751c252517"
+   },
+   "procthor10k-0.1.2-train-00225": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00225/s7/T_P-b",
+    "receipt_sha256": "47a8b5192cacb96378de07246c15a63b65d06d74a8b0852e512772e159acc98a"
+   },
+   "procthor10k-0.1.2-train-01433": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01433/s7/T_P-b",
+    "receipt_sha256": "02ed261f3120de3afe1897e5bf5c224a7c374e13db41fe38e474dbc8669f718b"
+   },
+   "procthor10k-0.1.2-train-02779": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02779/s7/T_P-b",
+    "receipt_sha256": "4df9df86e4b4b5fd481833099dfc0bbceeb4a77a2e6d0171ab795b2c4c8b20ea"
+   }
+  },
+  "T_CR": {
+   "procthor10k-0.1.2-train-01369": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01369/s7/T_CR-b",
+    "receipt_sha256": "ea6b39a4c9cc6c568bb230d79ffb817a13488a5ac59f24f0f360b2a594e1fea6"
+   },
+   "procthor10k-0.1.2-train-03681": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03681/s7/T_CR-b",
+    "receipt_sha256": "234181e02ddcdd4a1e8c8d2a514a26460f40d052374dc3308f542cae5e86f60e"
+   },
+   "procthor10k-0.1.2-train-02280": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02280/s7/T_CR-b",
+    "receipt_sha256": "5c6ed9ce8fe75413f2b1e343a300a8401e3a101bbfa9f616a91c2ca0466be339"
+   },
+   "procthor10k-0.1.2-train-00504": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00504/s7/T_CR-b",
+    "receipt_sha256": "a8042b7c9f896f4dbb7d0ea20d2c3fccb2e41c0ba44d20a18f8957e78ff6e51a"
+   },
+   "procthor10k-0.1.2-train-02392": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02392/s7/T_CR-b",
+    "receipt_sha256": "773000fe995a671378864a6d0838df7167c7690a29106f3c6806f2aae06f1184"
+   },
+   "procthor10k-0.1.2-train-03995": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03995/s7/T_CR-b",
+    "receipt_sha256": "d5ffcde068e68972d5e77a1f9ccc506d12231491c1e80cc4b54d4f90525880be"
+   },
+   "procthor10k-0.1.2-train-04428": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04428/s7/T_CR-b",
+    "receipt_sha256": "04f79d9758cda51e15df868f91baa4d2d1bf86a36332b158138c4b2773da6b42"
+   },
+   "procthor10k-0.1.2-train-08044": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08044/s7/T_CR-b",
+    "receipt_sha256": "523ef0d9fb020c634a4537216aff1247526ab1bfbc2ec5c4c216ab1288f8516f"
+   },
+   "procthor10k-0.1.2-train-09293": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09293/s7/T_CR-b",
+    "receipt_sha256": "31aba7fab5765898d6c49dd3c6e1bf63ef92ca25d054c78987d00139ad99ff76"
+   },
+   "procthor10k-0.1.2-train-01409": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01409/s7/T_CR-b",
+    "receipt_sha256": "6c093f28332004235fc8f9f612d05cd4fbdb3c9d8d783d12d85fce05b187c103"
+   },
+   "procthor10k-0.1.2-train-02125": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02125/s7/T_CR-b",
+    "receipt_sha256": "5b43d270122a452d7752048b33030348b5536626d6bc8c1b47d75620d98492ae"
+   },
+   "procthor10k-0.1.2-train-00845": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00845/s7/T_CR-b",
+    "receipt_sha256": "ea8efa81d9ae43c055d1999cf1c2114b6b25a003b0b6df07de63396078f39768"
+   },
+   "procthor10k-0.1.2-train-08256": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08256/s7/T_CR-b",
+    "receipt_sha256": "e10b2415e13d43def1a9d4c45cdd8b1d92f26d332fafc50f68593eb96d733912"
+   },
+   "procthor10k-0.1.2-train-06464": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06464/s7/T_CR-b",
+    "receipt_sha256": "335d3abaaae301c3212f5006f67208010953d43e686fe0cfd29cd36492144f9b"
+   },
+   "procthor10k-0.1.2-train-07077": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07077/s7/T_CR-b",
+    "receipt_sha256": "d51699a65705410a1e7575145a3d025bdc964d9b235c345dc3a604d8eee95dd9"
+   },
+   "procthor10k-0.1.2-train-04357": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04357/s7/T_CR-b",
+    "receipt_sha256": "5eaa2fa8e4e6f2cac26824bae3f55c8e8fe2a874456818b0ffd744c57e96e0d0"
+   },
+   "procthor10k-0.1.2-train-03985": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03985/s7/T_CR-b",
+    "receipt_sha256": "22024e853cb6466d73d1f95890a888a9a9a75ad6f9b382807382bfb18fcc2841"
+   },
+   "procthor10k-0.1.2-train-05223": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-05223/s7/T_CR-b",
+    "receipt_sha256": "e4f6c875033b34182a6f55142757edb0dfd5432eeee7ed09393d3e4da4f57efc"
+   },
+   "procthor10k-0.1.2-train-01089": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01089/s7/T_CR-b",
+    "receipt_sha256": "135adfc307f3162615e1c09a37e21e9f99e77172ec66fa2586761edc56c0cd76"
+   },
+   "procthor10k-0.1.2-train-02204": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02204/s7/T_CR-b",
+    "receipt_sha256": "d2857020c19baec4c5e35bae5a69c85054df1749704d647f95f386775c554ae4"
+   },
+   "procthor10k-0.1.2-train-03157": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03157/s7/T_CR-b",
+    "receipt_sha256": "0c4dc7b5a0c05cc357e42f8a659e6cee0fee81bac6ba72f41efb0f4c3f4aeb58"
+   },
+   "procthor10k-0.1.2-train-06112": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06112/s7/T_CR-b",
+    "receipt_sha256": "9623e327e3066e25f43a6af3f8469383e687c27af281b32b288d354da399ae8e"
+   },
+   "procthor10k-0.1.2-train-02887": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02887/s7/T_CR-b",
+    "receipt_sha256": "cbda998ed1f3fcf3930eb845438a32b87deb75ac3483147739392f39af57400c"
+   },
+   "procthor10k-0.1.2-train-04256": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04256/s7/T_CR-b",
+    "receipt_sha256": "a396174ad64c4b1d5e1f17a056373ba0db56647b18a3be4a3185df4d6eb0a587"
+   },
+   "procthor10k-0.1.2-train-06908": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06908/s7/T_CR-b",
+    "receipt_sha256": "e18f509e2cb1b1b96e84e547fb1d2191e67095a486731233fae0240a17039f32"
+   },
+   "procthor10k-0.1.2-train-06068": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06068/s7/T_CR-b",
+    "receipt_sha256": "f7d6844dc353516bfe0c5d58d9a986a7c90cb3d5d5e529b306d66846c3662b3b"
+   },
+   "procthor10k-0.1.2-train-07549": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07549/s7/T_CR-b",
+    "receipt_sha256": "d6d43ef8321003e6b474c60f74b311068b89136cfed1d32815749940d1531a01"
+   },
+   "procthor10k-0.1.2-train-09891": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09891/s7/T_CR-b",
+    "receipt_sha256": "260a2e2ba982e10def0fbc99feae065696455c19066c0d94a6ad8ae83fab02de"
+   },
+   "procthor10k-0.1.2-train-09190": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09190/s7/T_CR-b",
+    "receipt_sha256": "57dc8d37f5b3fd4f2947500a79a46dcc338b77b5002c5115d9d6be2ac2da51ad"
+   },
+   "procthor10k-0.1.2-train-04169": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04169/s7/T_CR-b",
+    "receipt_sha256": "9f733c0fdb627a86677486b4ed39a117e3be9e5c8f295ee0d8d0fb23b108eba4"
+   },
+   "procthor10k-0.1.2-train-00401": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00401/s7/T_CR-b",
+    "receipt_sha256": "2ccc5a4f7c7252fa7e15acb6119900a95c86136d01029e629b57d7406a05af21"
+   },
+   "procthor10k-0.1.2-train-06974": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06974/s7/T_CR-b",
+    "receipt_sha256": "5d957dfd11fffee10a40635d244ee7856598df833152259d26d283295ef58fd7"
+   },
+   "procthor10k-0.1.2-train-07105": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07105/s7/T_CR-b",
+    "receipt_sha256": "df799a3d3278f840d50828a004d368e89b28c510aafe75347fa409a20010f275"
+   },
+   "procthor10k-0.1.2-train-03096": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03096/s7/T_CR-b",
+    "receipt_sha256": "bb4cd74e179be6cb5d5528f2db0a615aca3deaf3b97c66f5c2f02e26bf001ba4"
+   },
+   "procthor10k-0.1.2-train-09216": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09216/s7/T_CR-b",
+    "receipt_sha256": "c184801fe246f990671b88a3294f87b4f6b4ec5b170d818e1fc926ef1a41f0f3"
+   },
+   "procthor10k-0.1.2-train-04366": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04366/s7/T_CR-b",
+    "receipt_sha256": "08d71d84521f6d4e18f29a4e844a7fadb38a7c776616f11ead14bfb372273e81"
+   },
+   "procthor10k-0.1.2-train-08546": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08546/s7/T_CR-b",
+    "receipt_sha256": "f88e4b62961a135074fbef748996f59ac8604f24b2eb610c4c1ada2ff7fecf16"
+   },
+   "procthor10k-0.1.2-train-04134": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04134/s7/T_CR-b",
+    "receipt_sha256": "4367fa8e909e752b598f0126f8492fcc814fc48c7078b3b691a35cc0062735ee"
+   },
+   "procthor10k-0.1.2-train-07598": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07598/s7/T_CR-b",
+    "receipt_sha256": "e11cdfed1650fc4acbe341fe44bf90c7655f906a08c509f5740a7a50ada1b24a"
+   },
+   "procthor10k-0.1.2-train-00395": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00395/s7/T_CR-b",
+    "receipt_sha256": "34dbc5463235357c64787b841726e48b2993dfde53a11f10e3e5a4a1ba169d08"
+   },
+   "procthor10k-0.1.2-train-09052": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09052/s7/T_CR-b",
+    "receipt_sha256": "37ffd55be777c6d20bc456bdbfd1c57a91c5ed69de6429b790866f3ce890a0f1"
+   },
+   "procthor10k-0.1.2-train-04679": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04679/s7/T_CR-b",
+    "receipt_sha256": "3e06880a5b18f5d1a69ca807b9ae820a473df732a5aeac867ce9dcc09a21c054"
+   },
+   "procthor10k-0.1.2-train-07685": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07685/s7/T_CR-b",
+    "receipt_sha256": "24a0f8a7da9fd20476a4f032df583703ba81174ccbb9ea14edb7305d6dd81e41"
+   },
+   "procthor10k-0.1.2-train-03000": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03000/s7/T_CR-b",
+    "receipt_sha256": "6c9dcb72128cc616903f83d4dc949ecd2e3aa9b5b0163bee8dc0831f8380c590"
+   },
+   "procthor10k-0.1.2-train-09287": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09287/s7/T_CR-b",
+    "receipt_sha256": "86985bc51cb4a5b542f413680a69678b8d1b85aa9ddc96fe30d3112ed00da7b7"
+   },
+   "procthor10k-0.1.2-train-00314": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00314/s7/T_CR-b",
+    "receipt_sha256": "8563c9af8a1949263fb46a2200c04aea0a77c276d3610341e3856fbcc514d241"
+   },
+   "procthor10k-0.1.2-train-08667": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08667/s7/T_CR-b",
+    "receipt_sha256": "fbef59d8fa49718f0c0248207a2a202e97bda4ec7c64043b91a0ba1443646d18"
+   },
+   "procthor10k-0.1.2-train-09362": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09362/s7/T_CR-b",
+    "receipt_sha256": "11c3109288bfbcf58bc062c1410b8de73da09a2c43b2ef316015935e9d6b80ff"
+   },
+   "procthor10k-0.1.2-train-00919": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00919/s7/T_CR-b",
+    "receipt_sha256": "0bfbe3fd1c8c3b3b4ed9dff204308951cb0a4a92cf29226cf6c6eb0d943c3aa0"
+   },
+   "procthor10k-0.1.2-train-03263": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03263/s7/T_CR-b",
+    "receipt_sha256": "7810b614343078436194ced5013e3bc3ff4a11fe15726239e44722df967e0853"
+   },
+   "procthor10k-0.1.2-train-00232": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00232/s7/T_CR-b",
+    "receipt_sha256": "72fba0ae68987e42af4bdca6f03ea86a5cbef608688ad886e6f3c8994d3e3959"
+   },
+   "procthor10k-0.1.2-train-01123": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01123/s7/T_CR-b",
+    "receipt_sha256": "b6f86ba6eec164ec741cab074e0fea15856dd58593e72e76391fd527a775d9a5"
+   },
+   "procthor10k-0.1.2-train-02688": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02688/s7/T_CR-b",
+    "receipt_sha256": "22bb2f3ebf79c14b44c3c834254baf309519c2af71cc9daf6c2bcff45ef38f07"
+   },
+   "procthor10k-0.1.2-train-08490": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08490/s7/T_CR-b",
+    "receipt_sha256": "b38fa69fa898bb0d0876274c6c60f722d3dd348c1d9f12be80106db6981f0912"
+   },
+   "procthor10k-0.1.2-train-02672": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02672/s7/T_CR-b",
+    "receipt_sha256": "567de033e8f0cf526210f7771de3a36afa5a23ca97e58496a2e4422812927b13"
+   },
+   "procthor10k-0.1.2-train-00900": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00900/s7/T_CR-b",
+    "receipt_sha256": "b2ad0cdbb8385835359e588961cb90538ad111485d001df569387e16e6f4d1c1"
+   },
+   "procthor10k-0.1.2-train-09018": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09018/s7/T_CR-b",
+    "receipt_sha256": "07875b8b135acae488fc7ba26ce693aa4e6b2c687c354135fd2c75c504611956"
+   },
+   "procthor10k-0.1.2-train-00225": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00225/s7/T_CR-b",
+    "receipt_sha256": "eca1c4123a508adce580ca0462f147ac29a8cf24c7d1efb448e8bba4a7331f5a"
+   },
+   "procthor10k-0.1.2-train-01433": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01433/s7/T_CR-b",
+    "receipt_sha256": "db2d3a3e2843460b9c1ee208d7cf9657d8a10394ab1989c458c52cf32efad81a"
+   },
+   "procthor10k-0.1.2-train-02779": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02779/s7/T_CR-b",
+    "receipt_sha256": "2a827022de64604e4f435806bcde19ec354af103ec32a4eaa4e2a05ce8dd8880"
+   }
+  },
+  "OG": {
+   "procthor10k-0.1.2-train-01369": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01369/s7/OG-b-archived",
+    "receipt_sha256": "1107fc22389a275366fbaffb44515e6da60c58701198521eaefdeba45d981a73"
+   },
+   "procthor10k-0.1.2-train-03681": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03681/s7/OG-b-archived",
+    "receipt_sha256": "e68f5eb5a30f568776dc4973b5b01ce171ccbc2b45e36e8ebc57d9df63699f9a"
+   },
+   "procthor10k-0.1.2-train-02280": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02280/s7/OG-b-archived",
+    "receipt_sha256": "9ecd872cadedb0de166aae3e391ea6745293c4aad1b64093c252d1538ad52422"
+   },
+   "procthor10k-0.1.2-train-00504": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00504/s7/OG-b-archived",
+    "receipt_sha256": "069426942d2dcd7f949a2b7d6c8fb19c80718081107e82c014557ba8a9f5f4b2"
+   },
+   "procthor10k-0.1.2-train-02392": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02392/s7/OG-b-archived",
+    "receipt_sha256": "63a5ce00ae7995082c6faa8fb30bcf8c7ac2fb689ed931eb4b9531f41a846d40"
+   },
+   "procthor10k-0.1.2-train-03995": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03995/s7/OG-b-archived",
+    "receipt_sha256": "19a022f766e07111a1b123aca1b2789003131d5e76c41a4e3f69d1e189815d1f"
+   },
+   "procthor10k-0.1.2-train-04428": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04428/s7/OG-b-archived",
+    "receipt_sha256": "fd1f637ae7fbed296f2be097d9f5beb78cceafad378b9ec8e03f3ce7923bc354"
+   },
+   "procthor10k-0.1.2-train-08044": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08044/s7/OG-b-archived",
+    "receipt_sha256": "6cecea788a14200eb5ffe2b533cfeb48ef9ed5a5fcffcd72297599eb183f2f0a"
+   },
+   "procthor10k-0.1.2-train-09293": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09293/s7/OG-b-archived",
+    "receipt_sha256": "5c770c76bbe7f51f437145ca073c767c360c430eeb6f5c684dd2d6ed4831605c"
+   },
+   "procthor10k-0.1.2-train-01409": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01409/s7/OG-b-archived",
+    "receipt_sha256": "6ed2554466d089ffc9a54eab18d2f8309a2c367f695c14bea7d8dafc7e9f6b10"
+   },
+   "procthor10k-0.1.2-train-02125": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02125/s7/OG-b-archived",
+    "receipt_sha256": "d8a6e18a64364a41deeeddb68143dea6cdd476136bbde4dc0c0ea74e82d7b3d3"
+   },
+   "procthor10k-0.1.2-train-00845": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00845/s7/OG-b-archived",
+    "receipt_sha256": "9f0da52a8b2b66acee0a97fa777f01103ead45eda120c1d1e6025be78b19690e"
+   },
+   "procthor10k-0.1.2-train-08256": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08256/s7/OG-b-archived",
+    "receipt_sha256": "85446f3771d018ec8c9363a3b54d06982768e26dd574c82c1665b07123a546b6"
+   },
+   "procthor10k-0.1.2-train-06464": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06464/s7/OG-b-archived",
+    "receipt_sha256": "b2bcb36cfc29f82db148228c2aabd46b502d7b86899917d60971ebabb3bd8acc"
+   },
+   "procthor10k-0.1.2-train-07077": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07077/s7/OG-b-archived",
+    "receipt_sha256": "676b6067d310eb457e677d2442e028c5b092249607735078e5609089df978c24"
+   },
+   "procthor10k-0.1.2-train-04357": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04357/s7/OG-b-archived",
+    "receipt_sha256": "8a27d1f5bf896b9e93187a15f984d10cd59d983dd53b3886623a03815c6dbae5"
+   },
+   "procthor10k-0.1.2-train-03985": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03985/s7/OG-b-archived",
+    "receipt_sha256": "70fcb8a63f08feaac0a5e11280fed106fda6256f638d40c8406546ac9f95029b"
+   },
+   "procthor10k-0.1.2-train-05223": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-05223/s7/OG-b-archived",
+    "receipt_sha256": "8fd24306b15fb17cac09ae698d05a73e3481858b1b9ac2358cd566ebbe86c6d5"
+   },
+   "procthor10k-0.1.2-train-01089": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01089/s7/OG-b-archived",
+    "receipt_sha256": "489603be7dad673814ae119e364ccfd85040ba24ecc1f9fa686288df18e32df2"
+   },
+   "procthor10k-0.1.2-train-02204": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02204/s7/OG-b-archived",
+    "receipt_sha256": "01acf1b4b16eb043ede3d0ed53ebdfe538b57cea38468157d79667a9087d4ca7"
+   },
+   "procthor10k-0.1.2-train-03157": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03157/s7/OG-b-archived",
+    "receipt_sha256": "35820372d5b2f6e0a4af034f335201c051f1533a4c92e99f6c2cee97191d43c8"
+   },
+   "procthor10k-0.1.2-train-06112": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06112/s7/OG-b-archived",
+    "receipt_sha256": "21befbb947e0902dce203665192ed1a5b773f60c896d615d68708c6f25fb1d1e"
+   },
+   "procthor10k-0.1.2-train-02887": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02887/s7/OG-b-archived",
+    "receipt_sha256": "682d8d525558016f85cfa9991e7994c6379fe64c8cc33cf3015b2d27ba39bbf9"
+   },
+   "procthor10k-0.1.2-train-04256": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04256/s7/OG-b-archived",
+    "receipt_sha256": "128c21ef93dc0ac2f7565ca588cef734752298fe3a9070413a2099c5e8af1f69"
+   },
+   "procthor10k-0.1.2-train-06908": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06908/s7/OG-b-archived",
+    "receipt_sha256": "573e01170e97461beccf0b4b3482aae3a91eb76561437d498cec73b586f68f60"
+   },
+   "procthor10k-0.1.2-train-06068": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06068/s7/OG-b-archived",
+    "receipt_sha256": "a8eee54f70393ab2be1e039b5f6a3389fea780c8707ebbeab5066942b7ac8619"
+   },
+   "procthor10k-0.1.2-train-07549": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07549/s7/OG-b-archived",
+    "receipt_sha256": "e87d81f587f957cdab90246b48f93d70292f59f0a450aa618aee58d4afe350d0"
+   },
+   "procthor10k-0.1.2-train-09891": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09891/s7/OG-b-archived",
+    "receipt_sha256": "7b68c605a2672305228a0b728967cb337686a41dca79d02615251ec0c4723e4c"
+   },
+   "procthor10k-0.1.2-train-09190": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09190/s7/OG-b-archived",
+    "receipt_sha256": "1a66cbf9fb778b18c157174cfb169c04598608b0c43a384e14d765a67b9cfe54"
+   },
+   "procthor10k-0.1.2-train-04169": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04169/s7/OG-b-archived",
+    "receipt_sha256": "e5f68e01c392e09b4e81daa915d7422d87b868074a4ed9aa7290d2933e074005"
+   },
+   "procthor10k-0.1.2-train-00401": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00401/s7/OG-b-archived",
+    "receipt_sha256": "785fa1741c8f87f45c397c111e9d7d3316d0c6ed9d80f8fbe85c85891471a800"
+   },
+   "procthor10k-0.1.2-train-06974": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-06974/s7/OG-b-archived",
+    "receipt_sha256": "dd88c30fe0876d3bdee311faa5a8bc8cd1570369524a31de2ee1e4b932da6015"
+   },
+   "procthor10k-0.1.2-train-07105": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07105/s7/OG-b-archived",
+    "receipt_sha256": "764a9990fb6f32316b396267bcb65faf4600f9e860936f4cfaedc6e5612603b0"
+   },
+   "procthor10k-0.1.2-train-03096": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03096/s7/OG-b-archived",
+    "receipt_sha256": "57e015c3721129486c7468a5cf37d98271cd2ebdf2e05f3d4c99b31a949847df"
+   },
+   "procthor10k-0.1.2-train-09216": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09216/s7/OG-b-archived",
+    "receipt_sha256": "7421e2b4c52daa52af0b0b88a990661dcb87520f0b63d05c23ba4ebd88277171"
+   },
+   "procthor10k-0.1.2-train-04366": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04366/s7/OG-b-archived",
+    "receipt_sha256": "27b525bcb927a82d078c33bb6dc64fa9d3de879bef3b56155ed9e32e4df37c92"
+   },
+   "procthor10k-0.1.2-train-08546": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08546/s7/OG-b-archived",
+    "receipt_sha256": "496049a305857c24046f4238dcdbf4a5f410b1cc4189729f0490ba0183d39135"
+   },
+   "procthor10k-0.1.2-train-04134": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04134/s7/OG-b-archived",
+    "receipt_sha256": "32d687f33f3f8a843f427cb3561f2c706dd33d429822e916dcf83f98027ad858"
+   },
+   "procthor10k-0.1.2-train-07598": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07598/s7/OG-b-archived",
+    "receipt_sha256": "5e75f10a5d4316499fbdc0625317bdf1c80ac8137afe054903c63b9758f9b7fb"
+   },
+   "procthor10k-0.1.2-train-00395": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00395/s7/OG-b-archived",
+    "receipt_sha256": "7c195e5ec1028faecc39df75cf7a29293e7d5cd2d0c72fbbe1d99c98b8c64389"
+   },
+   "procthor10k-0.1.2-train-09052": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09052/s7/OG-b-archived",
+    "receipt_sha256": "d702a01f829909be0f93d5c950b51d1ac8e1492859a9e440a95f88337694f058"
+   },
+   "procthor10k-0.1.2-train-04679": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-04679/s7/OG-b-archived",
+    "receipt_sha256": "e0596df6d104a3712f67a3d030f90637eac81d084c73e90b39fcd53163857f23"
+   },
+   "procthor10k-0.1.2-train-07685": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-07685/s7/OG-b-archived",
+    "receipt_sha256": "fee5ec7ee457cb9e1487313e4ce16787d607037114604fe3347c40f5ee3b1ade"
+   },
+   "procthor10k-0.1.2-train-03000": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03000/s7/OG-b-archived",
+    "receipt_sha256": "566035a484a39be9464d4c393821f71b93b83ba6118e87cfbfac80909a0cc33d"
+   },
+   "procthor10k-0.1.2-train-09287": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09287/s7/OG-b-archived",
+    "receipt_sha256": "4ad2d6bd656496ceb813bcc60199a490c9741ce0937a6d675a4885de4b3958ee"
+   },
+   "procthor10k-0.1.2-train-00314": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00314/s7/OG-b-archived",
+    "receipt_sha256": "92b2fd7ee63fb582e0aa81583957aa941eb3f0d063eded46748cf75c4c9d9c16"
+   },
+   "procthor10k-0.1.2-train-08667": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08667/s7/OG-b-archived",
+    "receipt_sha256": "05adb59ac7a4d778e5b5949d75f10b965b6e2960a5f4b97adabb5ca0654b39ff"
+   },
+   "procthor10k-0.1.2-train-09362": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09362/s7/OG-b-archived",
+    "receipt_sha256": "73976879c6a032a009402bd4d8d98df99f05fedc041020149dc0fd6574eef147"
+   },
+   "procthor10k-0.1.2-train-00919": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00919/s7/OG-b-archived",
+    "receipt_sha256": "c283520ffa9f65486bfbaed157dddf99a7d39f2102a74f2ec91a1d8cf559d540"
+   },
+   "procthor10k-0.1.2-train-03263": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-03263/s7/OG-b-archived",
+    "receipt_sha256": "2f42bfcd47eac0e8683b37a3ca1125d6c28f5512b51dd08e71ad983ce398b440"
+   },
+   "procthor10k-0.1.2-train-00232": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00232/s7/OG-b-archived",
+    "receipt_sha256": "23a5ba5b7495319dde4eded9439d137f17d7c110a1fbcf8276e32d3edd1b63dd"
+   },
+   "procthor10k-0.1.2-train-01123": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01123/s7/OG-b-archived",
+    "receipt_sha256": "9771eb9dcdbf97f1cb4c7a0b3c14368391af06749da735822e205ffe538647eb"
+   },
+   "procthor10k-0.1.2-train-02688": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02688/s7/OG-b-archived",
+    "receipt_sha256": "ed2cdd3d8eccce7a6a2f1d9e020fc5340378c591dc7cc5ff636ac1c2e9228b4c"
+   },
+   "procthor10k-0.1.2-train-08490": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-08490/s7/OG-b-archived",
+    "receipt_sha256": "fb377b11617b1cbd0145d10433441405eb03c84b7c50cf0b9feb2bb36175ec24"
+   },
+   "procthor10k-0.1.2-train-02672": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02672/s7/OG-b-archived",
+    "receipt_sha256": "06083d71b07cf9496aadab8502f5f0f55355f4a816f0e9dd738e07909f30eb26"
+   },
+   "procthor10k-0.1.2-train-00900": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00900/s7/OG-b-archived",
+    "receipt_sha256": "178ac9fe8f723147c7e5037cf840ed48790354ea0b24d7b28a159132e0faa883"
+   },
+   "procthor10k-0.1.2-train-09018": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-09018/s7/OG-b-archived",
+    "receipt_sha256": "e6d4c2ab1afefb556a0209551b5c0e7b48f0a64fe142bcaf2981eb86a382d0dd"
+   },
+   "procthor10k-0.1.2-train-00225": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-00225/s7/OG-b-archived",
+    "receipt_sha256": "bdc8d339db30108433917d9941e6f011cbd7e47e254ae1f592b492f69d81aa49"
+   },
+   "procthor10k-0.1.2-train-01433": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-01433/s7/OG-b-archived",
+    "receipt_sha256": "d2e3ee747cd01c60d8872d269e488ea5659c11b49ed9e12f7d64eb74a9c56a7a"
+   },
+   "procthor10k-0.1.2-train-02779": {
+    "job": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_2/instance/p2_dev2/procthor10k-0.1.2-train-02779/s7/OG-b-archived",
+    "receipt_sha256": "5cf67a5704421b6f9fcf76f532dfefb4df0437645bf2129e4cc914f3c821ac77"
+   }
+  }
+ },
+ "on_failure": "P2-dev2 is read once; a front end that fails C-CR is a negative result of CR; no further ceiling design for learned SPLIT and MERGE on the frozen memory in the second paper without a new decision that names the houses it reads"
+}
