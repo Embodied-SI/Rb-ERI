@@ -168,12 +168,17 @@ class HarvestObserver(arms_c.ConstrainedArmObserver):
                      f"labels_differ_from_rows:{tick}")
             self.sink.write({"tick": int(entry["tick"]), "pass": 2 if second else 1, "previous": entry["previous"],
                              "rows_sha256": entry["rows_sha256"], "seal": entry["seal"], "rows": entry["candidates"],
-                             "labels": labelled["labels"]})
+                             "labels": labelled["labels"], **self._pass_fields(tick, second)})
             entry["candidates"] = [{"candidate_id": row["candidate_id"], "type": row["type"]} for row in entry["candidates"]]
             entry["rows_in"] = ROWS_FILE
             labelled["labels"] = {cid: {"positive": bool(label["positive"])} for cid, label in labelled["labels"].items()}
             labelled["labels_in"] = ROWS_FILE
         self._pending.clear()
+
+    def _pass_fields(self, tick: int, second: bool) -> dict[str, Any]:
+        """Further fields of a pass in the stream; none for T-CR (the learned arm adds its probabilities)."""
+
+        return {}
 
     def summary(self) -> dict[str, Any]:
         body = super().summary()
