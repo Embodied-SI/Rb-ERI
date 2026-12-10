@@ -1,7 +1,7 @@
 {
   "schema_version": "p2-03c-protocol-v1",
   "decision": "DECISIONS, 'Ruling on 2026-12-08: P2-03c, constrained repair after B1' (the user: 「全按推荐批准」, on items Q1 to Q8 of docs/reviews/2026-12-08_p2_03c_constrained_repair_draft.md)",
-  "status": "delivery 1 (P2-03c-1, the mechanism check M1) reviewed and run (results/p2_03c_m1_<front_end>_13458b1.json: both front ends proceed, G included, CF not built); delivery 2 (P2-03c-2) implemented, not reviewed, not run",
+  "status": "delivery 1 (P2-03c-1, the mechanism check M1) reviewed and run (results/p2_03c_m1_<front_end>_13458b1.json: both front ends proceed, G included, CF not built); delivery 2 (P2-03c-2) reviewed and run (results/p2_03c_2_gate_<front_end>_23f1f11.json: C-CR passed on both front ends); the cause-table reader (subcommand causes) implemented, not reviewed, not run",
   "seed": 7,
   "front_ends": ["instance", "sam2"],
   "base": {
@@ -48,7 +48,7 @@
     "cf_cosine_min": 0.6
   },
   "p2_03c_2": {
-    "status": "implemented, not reviewed, not run; T-CR+CF, component execution and the cause-table reader are not implemented (CF is not built on either front end by the M1 line)",
+    "status": "the five sets and the gate reviewed and run; the cause-table reader implemented, not reviewed, not run; T-CR+CF and component execution are not implemented (CF is not built on either front end by the M1 line)",
     "split": "P2-dev2: the next 60 succeeded episodes of the frozen S3-01 train list in manifest order after the P2-dev subset (train-block positions from 171 on); SAM 2.1 uses those with a usable cache",
     "list": {
       "rule": "boundary.p2_dev_episodes(extended=True)[60:], joined by newlines",
@@ -75,13 +75,39 @@
       "comparisons": [["T_P", "T_B1"], ["T_CR", "T_P"], ["T_CR", "OG"], ["T_B1", "frozen"], ["T_P", "frozen"], ["OG", "frozen"]],
       "metrics": ["idf1", "node_f1", "b3_precision", "b3_recall", "identity_continuity", "retrieval_success", "false_retract_rate"]
     },
+    "causes": {
+      "schema": "p2-03c-causes-v1",
+      "causes": ["split_residual", "fold_other", "refold", "wrong_bind", "merge_joined", "merge_carried", "other"],
+      "strata": ["same_object", "same_type", "other_type", "no_majority"],
+      "reads": "history.json.gz of every job of the five sets, after the gate step; no job runs",
+      "per_worker_gib": 3.0,
+      "definitions": {
+        "misplaced": "an in-scope fragment of a live record at the episode end whose instance is not the record's in-scope strict majority; every in-scope fragment of a record without one (as D-B1 counts)",
+        "fragmented": "an in-place fragment outside the largest record that carries its instance",
+        "origin": "the record that took the fragment at its BIRTH, BIND or REACTIVATE, then the successor after a SPLIT, then the canonical record after an executed MERGE; a deduplication fold does not change it",
+        "home": "the origin that holds most fragments of the record's majority (ties: the smaller ID); the record itself when it has no majority",
+        "refold": "the origin is not the home and both are split successors of one lineage",
+        "fold_other": "the origin is not the home (joined by a deduplication fold)",
+        "split_residual": "the origin is the home and a SPLIT placed the fragment there",
+        "merge_joined": "an executed MERGE placed the fragment there and it was of its source record's majority",
+        "merge_carried": "an executed MERGE placed the fragment there and it was already misplaced in its source record",
+        "wrong_bind": "bound by BIND or REACTIVATE to a record whose in-scope strict majority before that tick was another instance",
+        "other": "none of the above",
+        "same_object": "the fragment's instance and the majority are equal up to the part suffix ___k",
+        "same_type": "the same first label field",
+        "other_type": "another first label field",
+        "no_majority": "the record has no in-scope strict majority"
+      }
+    },
     "cap": "P2-dev2 is read once; a front end that fails C-CR is a negative result of CR; no further ceiling design for learned SPLIT and MERGE on the frozen memory in the second paper without a new decision that names the houses it reads"
   },
   "steps": {
     "m1": "steps/p2_03c_m1_<front_end>.json", "inventory": "steps/p2_03c_2_inventory_<front_end>.json",
-    "sets": "steps/run_p2_03c_2_<set>_<front_end>.json", "gate": "steps/p2_03c_2_gate_<front_end>.json"
+    "sets": "steps/run_p2_03c_2_<set>_<front_end>.json", "gate": "steps/p2_03c_2_gate_<front_end>.json",
+    "causes": "steps/p2_03c_2_causes_<front_end>.json"
   },
-  "exports": {"m1": "results/p2_03c_m1_<front_end>_<commit7>.json", "gate": "results/p2_03c_2_gate_<front_end>_<commit7>.json"},
+  "exports": {"m1": "results/p2_03c_m1_<front_end>_<commit7>.json", "gate": "results/p2_03c_2_gate_<front_end>_<commit7>.json",
+              "causes": "results/p2_03c_2_causes_<front_end>_<commit7>.json"},
   "estimate": {
     "m1_cpu_hours": "60 to 100 for both front ends (one ceiling set each; the revision round's ceilings took 30 to 50 per set)",
     "p2_03c_2_cpu_hours": "130 to 200 per front end"

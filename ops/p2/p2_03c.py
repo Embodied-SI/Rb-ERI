@@ -46,8 +46,13 @@ the train roots; T-B1, T-P and T-CR read the episode's ``train`` side file of P2
         rows, positives and executions per candidate family; links and vetoes; edits per house; splits per lineage.
         -> <out>/steps/p2_03c_2_gate_F.json; exit 0 passed, 3 not passed
 
-Not in this file (planned, reviewed before it reads): the cause table and the strata same object, same type, other
-type of the ruling's reported items, a reader of the stored job files.
+  causes --front-end F [--export]
+        reported, not gating: the cause table and the strata same object, same type, other type of the misplaced
+        fragments at the episode end, per arm (``identity_revision.p2_03c_causes``).  A reader of the stored
+        ``history.json.gz`` of the five sets, one process per job; it runs no job.  Refuses until the gate step of F
+        exists and unless every job is done (its files are those its receipt names) and is the job the gate read
+        (receipt digest).  Each replay must give the job's stored IDF1 counts.
+        -> <out>/steps/p2_03c_2_causes_F.json; exit 0, 3 when a replay differs from its job, 1 when a job fails
 
 The jobs, the worker count and the job states are those of ``p2_03b.run_jobs``; its pool starts the script named by
 ``p2_03b.JOB_SCRIPT``, which ``m1`` and ``ceilings --arm T_P|T_CR`` point at their job script for this process.
@@ -58,6 +63,7 @@ Readers refuse any path containing ``/test/`` or ``s3-05-run``.  Exit 2: refused
     python ops/p2/p2_03c.py inventory --front-end instance
     python ops/p2/p2_03c.py ceilings --front-end instance --arm T_CR --frozen-root <dea8c20 worktree>
     python ops/p2/p2_03c.py gate --front-end instance --export
+    python ops/p2/p2_03c.py causes --front-end instance --export
 """
 
 from __future__ import annotations
@@ -65,6 +71,8 @@ from __future__ import annotations
 import argparse
 import shutil
 import sys
+import traceback
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -86,6 +94,8 @@ SCHEMA_VERSION = "p2-03c-protocol-v1"
 #: P2-03c-2: the job sets of one front end, in the order they run.
 SETS = ("frozen", "T_B1", "T_P", "T_CR", "OG")
 CEILINGS = ("T_B1", "T_P", "T_CR")
+#: The one job file the subcommand ``causes`` reads.
+CAUSES_FILE = "history.json.gz"
 
 
 def say(text: str) -> None:
@@ -95,6 +105,7 @@ def say(text: str) -> None:
 def load_config() -> dict[str, Any]:
     from identity_revision import p2_03b_report as report
     from identity_revision import p2_03c_arms as cr
+    from identity_revision import p2_03c_causes as causes
     from identity_revision import p2_03c_reading as m1
 
     config = common.load_json(CONFIG_PATH)
@@ -103,6 +114,7 @@ def load_config() -> dict[str, Any]:
     try:
         m1.validate_protocol(config)
         cr.validate_protocol(config)
+        causes.validate_protocol(config)
     except ValueError as exc:
         raise common.EntryRefusal(f"{CONFIG_PATH.name} differs from the registered constants: {exc}") from exc
     gate = config["p2_03c_2"]["gate"]
@@ -468,7 +480,7 @@ def cmd_gate(args: argparse.Namespace) -> int:
                                        for kind in ("splits", "merges")} for name, found in journals.items()},
             "splits_per_lineage": lineages,
             "integrity": {"t_p_jobs_without_a_vetoed_pair": len(unvetoed), "ending_in_t_b1_final_memory": len(unvetoed)},
-            "not_in_this_file": "the cause table and the strata same object, same type, other type (planned reader)"},
+            "not_in_this_file": "the cause table and the strata same object, same type, other type (subcommand causes)"},
         "inputs": {name: {job["episode_id"]: {"job": job["out"],
                                               "receipt_sha256": common.file_sha256(Path(job["out"]) / "receipt.json")}
                           for job in jobs} for name, jobs in sets.items()},
@@ -485,11 +497,116 @@ def cmd_gate(args: argparse.Namespace) -> int:
     return 0 if body["passed"] else 3
 
 
+def _peak_rss_mib() -> float | None:
+    try:
+        import resource
+    except ImportError:  # not on Linux
+        return None
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1)
+
+
+def causes_task(task: dict[str, Any]) -> dict[str, Any]:
+    """One worker: the reading of one stored job's ``history.json.gz``."""
+
+    from identity_revision import p2_03c_causes as causes
+
+    found = {"set": task["set"], "episode": task["episode"]}
+    try:
+        reading = causes.read_job(common.load_json_gz(Path(task["job"]) / CAUSES_FILE))
+        return {**found, "status": "ok", "reading": reading, "peak_rss_mib": _peak_rss_mib()}
+    except Exception as exc:  # recorded per job; the step reports it
+        return {**found, "status": "failed", "error": f"{type(exc).__name__}: {exc}",
+                "traceback": traceback.format_exc(limit=8), "peak_rss_mib": _peak_rss_mib()}
+
+
+def cmd_causes(args: argparse.Namespace) -> int:
+    from identity_revision import p2_03c_causes as causes
+
+    config = load_config()
+    ctx = stage.context(args)
+    if args.export and ctx["state"]["dirty"]:
+        raise common.EntryRefusal("no export from a dirty checkout")
+    front, out, block = args.front_end, Path(args.out), config["p2_03c_2"]
+    gate = stage.require_step(out, f"p2_03c_2_gate_{front}")  # the gate is read first; this reader comes after it
+    sets = {name: dev2_jobs(ctx, config, front, name) for name in SETS}
+    common.refuse_paths([job["out"] for jobs in sets.values() for job in jobs], reader=READER)
+    tasks, stored = [], {}
+    for name, jobs in sets.items():
+        for job in sorted(jobs, key=lambda j: j["episode_id"]):
+            folder, episode = Path(job["out"]), job["episode_id"]
+            if replay.job_state(folder) != "done":  # done: every file the receipt names has the digest it names
+                raise common.EntryRefusal(f"{job['job_id']} is not done")
+            read_by_gate = ((gate["inputs"].get(name) or {}).get(episode) or {}).get("receipt_sha256")
+            if common.file_sha256(folder / "receipt.json") != read_by_gate:
+                raise common.EntryRefusal(f"{job['job_id']} is not the job the gate read (receipt digest)")
+            if CAUSES_FILE not in (common.load_json(folder / "receipt.json").get("outputs") or {}):
+                raise common.EntryRefusal(f"{job['job_id']}: its receipt names no {CAUSES_FILE}")
+            stored[(name, episode)] = common.load_json(folder / "p2_job.json")["analysis"]["idf1"]
+            tasks.append({"set": name, "episode": episode, "job": str(folder)})
+    info = common.resources()
+    per_worker = float(block["causes"]["per_worker_gib"])
+    cpu = common.cpu_workers(info)
+    memory = common.memory_workers(info, reserve_gib=8.0, per_worker_gib=per_worker)
+    workers = max(1, min(len(tasks), cpu, memory or cpu))
+    if args.workers:
+        workers = min(workers, args.workers)
+    say(f"{front}: {len(tasks)} jobs of {len(SETS)} sets, {workers} workers")
+    results: dict[tuple[str, str], dict[str, Any]] = {}
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for future in as_completed([pool.submit(causes_task, task) for task in tasks]):
+            result = future.result()
+            results[(result["set"], result["episode"])] = result
+            if result["status"] != "ok":
+                say(f"{result['set']} {result['episode']}: {result['error']}")
+    failed = sorted(f"{name}/{episode}" for (name, episode), r in results.items() if r["status"] != "ok")
+    differing = []
+    for key, result in sorted(results.items()):
+        if result["status"] == "ok":
+            found = result["reading"]["idf1_counts"]
+            if any(int(found[field]) != int(stored[key][field]) for field in found):
+                differing.append({"set": key[0], "episode": key[1], "replayed": found,
+                                  "stored": {field: stored[key][field] for field in found}})
+    readings = {name: {episode: results[(name, episode)]["reading"] for (found, episode) in sorted(results)
+                       if found == name and results[(name, episode)]["status"] == "ok"} for name in SETS}
+    body = {
+        "check": "P2-03c-2, reported beside C-CR, not gating: causes and strata of the misplaced fragments at the "
+                 "episode end (P2-dev2)",
+        "decision": config["decision"], "code": ctx["state"], "config_sha256": common.file_sha256(CONFIG_PATH),
+        "written_utc": common.utc_now(), "front_end": front, "set": block["split_name"], "seed": stage.DEV_SEED,
+        "schema_version": causes.SCHEMA_VERSION, "gate_step": {"passed": gate["passed"], "code": gate["code"]},
+        "definitions": block["causes"]["definitions"],
+        "arms": {name: causes.pool(readings[name]) if readings[name] else None for name in SETS},
+        "consistency": {"jobs": len(tasks), "failed": failed, "replays_differing_from_their_job": differing,
+                        "passed": not failed and not differing},
+        "workers": {"requested_cpu_workers": cpu, "memory_cap": memory, "per_worker_gib": per_worker, "workers": workers,
+                    "workers_cap": args.workers, "resources": info, "order": "set, then episode ID",
+                    "peak_rss_mib_max": max((r.get("peak_rss_mib") or 0.0 for r in results.values()), default=None)},
+        "episodes": {name: {episode: {k: v for k, v in reading.items() if k != "schema_version"}
+                            for episode, reading in readings[name].items()} for name in SETS},
+        "errors": {f"{name}/{episode}": r["error"] for (name, episode), r in sorted(results.items()) if r["status"] != "ok"},
+    }
+    path = stage.step_path(out, f"p2_03c_2_causes_{front}")
+    common.write_json(path, body)
+    for name in SETS:
+        arm = body["arms"][name]
+        if arm:
+            say(f"{front} {name}: misplaced {arm['misplaced']} of {arm['in_scope']} in-scope fragments, "
+                f"fragmented {arm['fragmented']}")
+    say(f"{front}: {len(tasks) - len(failed)} jobs read, {len(failed)} failed, {len(differing)} replays differ; wrote {path}")
+    if args.export:
+        target = common.ROOT / "results" / f"p2_03c_2_causes_{front}_{str(ctx['state']['commit'])[:7]}.json"
+        shutil.copyfile(path, target)
+        say(f"exported {target} (sha256 {common.file_sha256(target)})")
+    if failed:
+        return 1
+    return 0 if not differing else 3
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     commands = (("m1", cmd_m1), ("m1-report", cmd_m1_report), ("inventory", cmd_inventory), ("frozen", cmd_frozen),
-                ("ceilings", cmd_ceilings), ("og", cmd_og), ("gate", cmd_gate))
+                ("ceilings", cmd_ceilings), ("og", cmd_og), ("gate", cmd_gate), ("causes", cmd_causes))
     runs = ("m1", "frozen", "ceilings", "og")
     for name, func in commands:
         p = sub.add_parser(name)
