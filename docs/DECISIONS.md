@@ -6132,3 +6132,16 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 
   Export: `results/p2_03c_s3_s_sel_instance_2213ccc.json` (sha256 `993dd9c2…`). The SAM 2.1 steps of the
   delivery-3 chain started at 12:11 CST. `harvest-r1` and `train --round t1` are not released.
+- **Release of instance r1 and t1 (2026-12-11 afternoon).** After the instance S-sel report the user answered
+  「放行 instance r1/t1」 to the question "release `harvest-r1` and `train --round t1` of the instance front end,
+  to start when the four SAM 2.1 steps have ended" (the offered sentence: 「放行 instance 前端的 harvest-r1 和
+  train --round t1，配置 W，在 SAM 2.1 四步结束后启动，失败即停，跑完汇报」). Released: `harvest-r1 --front-end
+  instance` and `train --round t1 --front-end instance`, configuration W as kept by item S3. Not released: r1 and
+  t1 of SAM 2.1 (decided after its S-sel report), delivery 4, validation reads.
+  *How it runs (implementer's reading, engineering only).* A third chain on westc, from the worktree at
+  `2213ccc` (the commits after it change no code). It waits until the delivery-3 chain has ended: the SAM 2.1
+  `select` step sizes itself to 15 workers x 3.36 GiB of the 52 GiB the entry may use, so nothing runs next to
+  it. It starts when that chain is complete, or stopped at `s_sel_sam2` (S-sel not met, the SAM 2.1 front end
+  then waits for a ruling and the host is free); after any other stop it does not start. The two steps size
+  themselves; any non-zero exit stops the chain. SAM 2.1 so far: `train --round t0` 12:11 to 12:45 CST, `frozen`
+  47/47 at 13:47, `select` running.
