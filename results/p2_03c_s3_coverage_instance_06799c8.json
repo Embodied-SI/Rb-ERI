@@ -1,0 +1,4604 @@
+{
+ "check": "P2-S3 CR, item S5: coverage of round r0 on the training houses",
+ "decision": "docs/DECISIONS.md, Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads",
+ "code": {
+  "commit": "06799c85da1fdbf3faf8d522e8d86c60497a21ca",
+  "dirty": false
+ },
+ "config_sha256": "2849d6384cda1ce778998a08c6ff67245aacda4b526c585596d3a4be17f5d622",
+ "written_utc": "2026-12-11T00:37:03Z",
+ "front_end": "instance",
+ "round": "r0",
+ "seed": 7,
+ "houses": {
+  "training": 205,
+  "selection": 47
+ },
+ "coverage": {
+  "heads": {
+   "split": {
+    "rows": 3528821,
+    "positives": 10084,
+    "houses": 200,
+    "passed": true
+   },
+   "merge": {
+    "rows": 804906,
+    "positives": 3086,
+    "houses": 190,
+    "passed": true
+   }
+  },
+  "split_families": {
+   "registered": {
+    "rows": 1581375,
+    "positives": 3967,
+    "houses": 196,
+    "passed": true
+   },
+   "F": {
+    "rows": 936472,
+    "positives": 3500,
+    "houses": 190,
+    "passed": true
+   },
+   "G": {
+    "rows": 1010974,
+    "positives": 2617,
+    "houses": 192,
+    "passed": true
+   }
+  },
+  "lines": {
+   "positives": 200,
+   "training_houses": 15
+  },
+  "failing": [],
+  "passed": true
+ },
+ "selection_rows": {
+  "head:split": 629163,
+  "head:merge": 97748
+ },
+ "selection_rows_missing": [],
+ "replay": {
+  "jobs": 60,
+  "passed": 60
+ },
+ "jobs": {
+  "workers": 30,
+  "wall_hours": 95.0,
+  "peak_rss_mib_max": 1494.1,
+  "rows": 5060638
+ },
+ "per_house": {
+  "procthor10k-0.1.2-train-00086": {
+   "role": "training",
+   "rows": {
+    "family:F": 901,
+    "family:G": 2687,
+    "family:registered": 3917,
+    "head:merge": 385,
+    "head:split": 7505
+   },
+   "positives": {
+    "family:F": 6,
+    "family:G": 3,
+    "family:registered": 11,
+    "head:merge": 6,
+    "head:split": 20
+   },
+   "peak_rss_mib": 705.1
+  },
+  "procthor10k-0.1.2-train-00089": {
+   "role": "selection",
+   "rows": {
+    "family:F": 2088,
+    "family:G": 2292,
+    "family:registered": 3319,
+    "head:merge": 630,
+    "head:split": 7699
+   },
+   "positives": {
+    "family:F": 26,
+    "family:G": 16,
+    "family:registered": 19,
+    "head:merge": 21,
+    "head:split": 61
+   },
+   "peak_rss_mib": 710.7
+  },
+  "procthor10k-0.1.2-train-00107": {
+   "role": "training",
+   "rows": {
+    "family:F": 663,
+    "family:G": 986,
+    "family:registered": 1348,
+    "head:merge": 252,
+    "head:split": 2997
+   },
+   "positives": {
+    "family:F": 14,
+    "family:G": 14,
+    "family:registered": 18,
+    "head:merge": 7,
+    "head:split": 46
+   },
+   "peak_rss_mib": 675.1
+  },
+  "procthor10k-0.1.2-train-00118": {
+   "role": "training",
+   "rows": {
+    "family:F": 2491,
+    "family:G": 4304,
+    "family:registered": 7093,
+    "head:merge": 1076,
+    "head:split": 13888
+   },
+   "positives": {
+    "family:F": 16,
+    "family:G": 13,
+    "family:registered": 33,
+    "head:merge": 13,
+    "head:split": 62
+   },
+   "peak_rss_mib": 772.6
+  },
+  "procthor10k-0.1.2-train-00162": {
+   "role": "training",
+   "rows": {
+    "family:F": 32924,
+    "family:G": 25274,
+    "family:registered": 42511,
+    "head:merge": 30469,
+    "head:split": 100709
+   },
+   "positives": {
+    "family:F": 36,
+    "family:G": 40,
+    "family:registered": 61,
+    "head:merge": 50,
+    "head:split": 137
+   },
+   "peak_rss_mib": 1388.4
+  },
+  "procthor10k-0.1.2-train-00187": {
+   "role": "selection",
+   "rows": {
+    "family:F": 3674,
+    "family:G": 7503,
+    "family:registered": 11447,
+    "head:merge": 2910,
+    "head:split": 22624
+   },
+   "positives": {
+    "family:F": 13,
+    "family:G": 9,
+    "family:registered": 17,
+    "head:merge": 5,
+    "head:split": 39
+   },
+   "peak_rss_mib": 858.0
+  },
+  "procthor10k-0.1.2-train-00204": {
+   "role": "selection",
+   "rows": {
+    "family:F": 1659,
+    "family:G": 2547,
+    "family:registered": 4146,
+    "head:merge": 922,
+    "head:split": 8352
+   },
+   "positives": {
+    "family:F": 25,
+    "family:G": 15,
+    "family:registered": 15,
+    "head:merge": 12,
+    "head:split": 55
+   },
+   "peak_rss_mib": 728.9
+  },
+  "procthor10k-0.1.2-train-00225": {
+   "role": "training",
+   "rows": {
+    "family:F": 11759,
+    "family:G": 9273,
+    "family:registered": 15411,
+    "head:merge": 10378,
+    "head:split": 36443
+   },
+   "positives": {
+    "family:F": 59,
+    "family:G": 33,
+    "family:registered": 38,
+    "head:merge": 32,
+    "head:split": 130
+   },
+   "peak_rss_mib": 992.8
+  },
+  "procthor10k-0.1.2-train-00232": {
+   "role": "training",
+   "rows": {
+    "family:F": 24504,
+    "family:G": 15528,
+    "family:registered": 26913,
+    "head:merge": 14280,
+    "head:split": 66945
+   },
+   "positives": {
+    "family:F": 49,
+    "family:G": 38,
+    "family:registered": 61,
+    "head:merge": 43,
+    "head:split": 148
+   },
+   "peak_rss_mib": 1179.6
+  },
+  "procthor10k-0.1.2-train-00234": {
+   "role": "training",
+   "rows": {
+    "family:F": 46,
+    "family:G": 618,
+    "family:registered": 790,
+    "head:merge": 27,
+    "head:split": 1454
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 2,
+    "family:registered": 4,
+    "head:merge": 0,
+    "head:split": 6
+   },
+   "peak_rss_mib": 641.1
+  },
+  "procthor10k-0.1.2-train-00263": {
+   "role": "selection",
+   "rows": {
+    "family:F": 1544,
+    "family:G": 3869,
+    "family:registered": 5945,
+    "head:merge": 1060,
+    "head:split": 11358
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 5,
+    "family:registered": 8,
+    "head:merge": 6,
+    "head:split": 16
+   },
+   "peak_rss_mib": 746.8
+  },
+  "procthor10k-0.1.2-train-00297": {
+   "role": "training",
+   "rows": {
+    "family:F": 231,
+    "family:G": 1581,
+    "family:registered": 2429,
+    "head:merge": 207,
+    "head:split": 4241
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 3,
+    "family:registered": 2,
+    "head:merge": 1,
+    "head:split": 6
+   },
+   "peak_rss_mib": 687.6
+  },
+  "procthor10k-0.1.2-train-00314": {
+   "role": "training",
+   "rows": {
+    "family:F": 28109,
+    "family:G": 28969,
+    "family:registered": 46092,
+    "head:merge": 46133,
+    "head:split": 103170
+   },
+   "positives": {
+    "family:F": 33,
+    "family:G": 30,
+    "family:registered": 52,
+    "head:merge": 25,
+    "head:split": 115
+   },
+   "peak_rss_mib": 1270.7
+  },
+  "procthor10k-0.1.2-train-00329": {
+   "role": "training",
+   "rows": {
+    "family:F": 1008,
+    "family:G": 2023,
+    "family:registered": 3213,
+    "head:merge": 446,
+    "head:split": 6244
+   },
+   "positives": {
+    "family:F": 15,
+    "family:G": 11,
+    "family:registered": 16,
+    "head:merge": 9,
+    "head:split": 42
+   },
+   "peak_rss_mib": 707.4
+  },
+  "procthor10k-0.1.2-train-00335": {
+   "role": "training",
+   "rows": {
+    "family:F": 1760,
+    "family:G": 3029,
+    "family:registered": 4441,
+    "head:merge": 883,
+    "head:split": 9230
+   },
+   "positives": {
+    "family:F": 16,
+    "family:G": 11,
+    "family:registered": 25,
+    "head:merge": 14,
+    "head:split": 52
+   },
+   "peak_rss_mib": 745.3
+  },
+  "procthor10k-0.1.2-train-00343": {
+   "role": "training",
+   "rows": {
+    "family:F": 2589,
+    "family:G": 4690,
+    "family:registered": 7276,
+    "head:merge": 770,
+    "head:split": 14555
+   },
+   "positives": {
+    "family:F": 9,
+    "family:G": 5,
+    "family:registered": 6,
+    "head:merge": 6,
+    "head:split": 20
+   },
+   "peak_rss_mib": 818.3
+  },
+  "procthor10k-0.1.2-train-00395": {
+   "role": "training",
+   "rows": {
+    "family:F": 2184,
+    "family:G": 3842,
+    "family:registered": 5784,
+    "head:merge": 462,
+    "head:split": 11810
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 2,
+    "family:registered": 9,
+    "head:merge": 5,
+    "head:split": 19
+   },
+   "peak_rss_mib": 759.5
+  },
+  "procthor10k-0.1.2-train-00401": {
+   "role": "training",
+   "rows": {
+    "family:F": 4425,
+    "family:G": 7541,
+    "family:registered": 11463,
+    "head:merge": 4371,
+    "head:split": 23429
+   },
+   "positives": {
+    "family:F": 14,
+    "family:G": 10,
+    "family:registered": 29,
+    "head:merge": 15,
+    "head:split": 53
+   },
+   "peak_rss_mib": 857.0
+  },
+  "procthor10k-0.1.2-train-00438": {
+   "role": "training",
+   "rows": {
+    "family:F": 73,
+    "family:G": 324,
+    "family:registered": 425,
+    "head:merge": 21,
+    "head:split": 822
+   },
+   "positives": {
+    "family:F": 6,
+    "family:G": 6,
+    "family:registered": 5,
+    "head:merge": 1,
+    "head:split": 17
+   },
+   "peak_rss_mib": 613.2
+  },
+  "procthor10k-0.1.2-train-00444": {
+   "role": "training",
+   "rows": {
+    "family:F": 389,
+    "family:G": 740,
+    "family:registered": 1004,
+    "head:merge": 341,
+    "head:split": 2133
+   },
+   "positives": {
+    "family:F": 7,
+    "family:G": 11,
+    "family:registered": 13,
+    "head:merge": 7,
+    "head:split": 31
+   },
+   "peak_rss_mib": 661.8
+  },
+  "procthor10k-0.1.2-train-00493": {
+   "role": "training",
+   "rows": {
+    "family:F": 1996,
+    "family:G": 2669,
+    "family:registered": 4072,
+    "head:merge": 2851,
+    "head:split": 8737
+   },
+   "positives": {
+    "family:F": 22,
+    "family:G": 18,
+    "family:registered": 15,
+    "head:merge": 16,
+    "head:split": 55
+   },
+   "peak_rss_mib": 743.1
+  },
+  "procthor10k-0.1.2-train-00504": {
+   "role": "training",
+   "rows": {
+    "family:F": 2014,
+    "family:G": 4675,
+    "family:registered": 6993,
+    "head:merge": 871,
+    "head:split": 13682
+   },
+   "positives": {
+    "family:F": 4,
+    "family:G": 3,
+    "family:registered": 12,
+    "head:merge": 3,
+    "head:split": 19
+   },
+   "peak_rss_mib": 785.0
+  },
+  "procthor10k-0.1.2-train-00533": {
+   "role": "training",
+   "rows": {
+    "family:F": 1045,
+    "family:G": 1622,
+    "family:registered": 2710,
+    "head:merge": 2618,
+    "head:split": 5377
+   },
+   "positives": {
+    "family:F": 25,
+    "family:G": 12,
+    "family:registered": 21,
+    "head:merge": 8,
+    "head:split": 58
+   },
+   "peak_rss_mib": 691.5
+  },
+  "procthor10k-0.1.2-train-00536": {
+   "role": "training",
+   "rows": {
+    "family:F": 1942,
+    "family:G": 3537,
+    "family:registered": 4912,
+    "head:merge": 2221,
+    "head:split": 10391
+   },
+   "positives": {
+    "family:F": 48,
+    "family:G": 10,
+    "family:registered": 12,
+    "head:merge": 14,
+    "head:split": 70
+   },
+   "peak_rss_mib": 751.3
+  },
+  "procthor10k-0.1.2-train-00586": {
+   "role": "training",
+   "rows": {
+    "family:F": 841,
+    "family:G": 1445,
+    "family:registered": 2010,
+    "head:merge": 1198,
+    "head:split": 4296
+   },
+   "positives": {
+    "family:F": 27,
+    "family:G": 16,
+    "family:registered": 12,
+    "head:merge": 7,
+    "head:split": 55
+   },
+   "peak_rss_mib": 672.3
+  },
+  "procthor10k-0.1.2-train-00624": {
+   "role": "training",
+   "rows": {
+    "family:F": 4257,
+    "family:G": 6057,
+    "family:registered": 9238,
+    "head:merge": 1833,
+    "head:split": 19552
+   },
+   "positives": {
+    "family:F": 9,
+    "family:G": 9,
+    "family:registered": 15,
+    "head:merge": 8,
+    "head:split": 33
+   },
+   "peak_rss_mib": 863.1
+  },
+  "procthor10k-0.1.2-train-00630": {
+   "role": "selection",
+   "rows": {
+    "family:F": 3145,
+    "family:G": 4260,
+    "family:registered": 6562,
+    "head:merge": 1766,
+    "head:split": 13967
+   },
+   "positives": {
+    "family:F": 13,
+    "family:G": 18,
+    "family:registered": 26,
+    "head:merge": 18,
+    "head:split": 57
+   },
+   "peak_rss_mib": 798.1
+  },
+  "procthor10k-0.1.2-train-00749": {
+   "role": "training",
+   "rows": {
+    "family:F": 3957,
+    "family:G": 7539,
+    "family:registered": 11350,
+    "head:merge": 1380,
+    "head:split": 22846
+   },
+   "positives": {
+    "family:F": 11,
+    "family:G": 9,
+    "family:registered": 19,
+    "head:merge": 10,
+    "head:split": 39
+   },
+   "peak_rss_mib": 878.8
+  },
+  "procthor10k-0.1.2-train-00764": {
+   "role": "selection",
+   "rows": {
+    "family:F": 6515,
+    "family:G": 9160,
+    "family:registered": 15037,
+    "head:merge": 3442,
+    "head:split": 30712
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 4,
+    "family:registered": 13,
+    "head:merge": 7,
+    "head:split": 20
+   },
+   "peak_rss_mib": 838.6
+  },
+  "procthor10k-0.1.2-train-00840": {
+   "role": "training",
+   "rows": {
+    "family:F": 757,
+    "family:G": 1378,
+    "family:registered": 2164,
+    "head:merge": 206,
+    "head:split": 4299
+   },
+   "positives": {
+    "family:F": 6,
+    "family:G": 4,
+    "family:registered": 10,
+    "head:merge": 9,
+    "head:split": 20
+   },
+   "peak_rss_mib": 685.0
+  },
+  "procthor10k-0.1.2-train-00845": {
+   "role": "training",
+   "rows": {
+    "family:F": 334,
+    "family:G": 439,
+    "family:registered": 565,
+    "head:merge": 118,
+    "head:split": 1338
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 9,
+    "family:registered": 14,
+    "head:merge": 6,
+    "head:split": 35
+   },
+   "peak_rss_mib": 625.7
+  },
+  "procthor10k-0.1.2-train-00900": {
+   "role": "training",
+   "rows": {
+    "family:F": 1692,
+    "family:G": 1353,
+    "family:registered": 1984,
+    "head:merge": 2017,
+    "head:split": 5029
+   },
+   "positives": {
+    "family:F": 47,
+    "family:G": 24,
+    "family:registered": 37,
+    "head:merge": 24,
+    "head:split": 108
+   },
+   "peak_rss_mib": 687.1
+  },
+  "procthor10k-0.1.2-train-00919": {
+   "role": "training",
+   "rows": {
+    "family:F": 28,
+    "family:G": 256,
+    "family:registered": 365,
+    "head:merge": 91,
+    "head:split": 649
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 0,
+    "family:registered": 2,
+    "head:merge": 0,
+    "head:split": 2
+   },
+   "peak_rss_mib": 610.4
+  },
+  "procthor10k-0.1.2-train-00930": {
+   "role": "training",
+   "rows": {
+    "family:F": 3290,
+    "family:G": 2724,
+    "family:registered": 3998,
+    "head:merge": 2313,
+    "head:split": 10012
+   },
+   "positives": {
+    "family:F": 29,
+    "family:G": 31,
+    "family:registered": 29,
+    "head:merge": 35,
+    "head:split": 89
+   },
+   "peak_rss_mib": 747.1
+  },
+  "procthor10k-0.1.2-train-00946": {
+   "role": "selection",
+   "rows": {
+    "family:G": 40,
+    "family:registered": 65,
+    "head:merge": 1,
+    "head:split": 105
+   },
+   "positives": {
+    "family:G": 0,
+    "family:registered": 0,
+    "head:merge": 0,
+    "head:split": 0
+   },
+   "peak_rss_mib": 562.7
+  },
+  "procthor10k-0.1.2-train-00968": {
+   "role": "training",
+   "rows": {
+    "family:F": 3105,
+    "family:G": 3846,
+    "family:registered": 5521,
+    "head:merge": 1538,
+    "head:split": 12472
+   },
+   "positives": {
+    "family:F": 14,
+    "family:G": 11,
+    "family:registered": 11,
+    "head:merge": 9,
+    "head:split": 36
+   },
+   "peak_rss_mib": 777.9
+  },
+  "procthor10k-0.1.2-train-00987": {
+   "role": "training",
+   "rows": {
+    "family:F": 919,
+    "family:G": 2096,
+    "family:registered": 3292,
+    "head:merge": 735,
+    "head:split": 6307
+   },
+   "positives": {
+    "family:F": 7,
+    "family:G": 4,
+    "family:registered": 7,
+    "head:merge": 1,
+    "head:split": 18
+   },
+   "peak_rss_mib": 707.6
+  },
+  "procthor10k-0.1.2-train-01025": {
+   "role": "training",
+   "rows": {
+    "family:F": 156,
+    "family:G": 588,
+    "family:registered": 804,
+    "head:merge": 113,
+    "head:split": 1548
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 3,
+    "family:registered": 5,
+    "head:merge": 4,
+    "head:split": 10
+   },
+   "peak_rss_mib": 637.3
+  },
+  "procthor10k-0.1.2-train-01037": {
+   "role": "selection",
+   "rows": {
+    "family:F": 317,
+    "family:G": 1102,
+    "family:registered": 1599,
+    "head:merge": 39,
+    "head:split": 3018
+   },
+   "positives": {
+    "family:F": 5,
+    "family:G": 4,
+    "family:registered": 5,
+    "head:merge": 1,
+    "head:split": 14
+   },
+   "peak_rss_mib": 662.8
+  },
+  "procthor10k-0.1.2-train-01066": {
+   "role": "selection",
+   "rows": {
+    "family:F": 904,
+    "family:G": 858,
+    "family:registered": 1610,
+    "head:merge": 431,
+    "head:split": 3372
+   },
+   "positives": {
+    "family:F": 18,
+    "family:G": 11,
+    "family:registered": 16,
+    "head:merge": 7,
+    "head:split": 45
+   },
+   "peak_rss_mib": 671.1
+  },
+  "procthor10k-0.1.2-train-01089": {
+   "role": "training",
+   "rows": {
+    "family:F": 1696,
+    "family:G": 2862,
+    "family:registered": 5391,
+    "head:merge": 376,
+    "head:split": 9949
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 8,
+    "family:registered": 10,
+    "head:merge": 15,
+    "head:split": 21
+   },
+   "peak_rss_mib": 734.4
+  },
+  "procthor10k-0.1.2-train-01096": {
+   "role": "training",
+   "rows": {
+    "family:F": 2552,
+    "family:G": 2241,
+    "family:registered": 3559,
+    "head:merge": 6519,
+    "head:split": 8352
+   },
+   "positives": {
+    "family:F": 92,
+    "family:G": 25,
+    "family:registered": 78,
+    "head:merge": 41,
+    "head:split": 195
+   },
+   "peak_rss_mib": 732.0
+  },
+  "procthor10k-0.1.2-train-01123": {
+   "role": "training",
+   "rows": {
+    "family:F": 2786,
+    "family:G": 5811,
+    "family:registered": 8635,
+    "head:merge": 1423,
+    "head:split": 17232
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 10,
+    "family:registered": 17,
+    "head:merge": 11,
+    "head:split": 35
+   },
+   "peak_rss_mib": 835.2
+  },
+  "procthor10k-0.1.2-train-01239": {
+   "role": "training",
+   "rows": {
+    "family:F": 690,
+    "family:G": 2901,
+    "family:registered": 4167,
+    "head:merge": 358,
+    "head:split": 7758
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 3,
+    "family:registered": 3,
+    "head:merge": 1,
+    "head:split": 8
+   },
+   "peak_rss_mib": 725.6
+  },
+  "procthor10k-0.1.2-train-01369": {
+   "role": "training",
+   "rows": {
+    "family:F": 39,
+    "family:G": 181,
+    "family:registered": 282,
+    "head:merge": 15,
+    "head:split": 502
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 1,
+    "family:registered": 5,
+    "head:merge": 0,
+    "head:split": 9
+   },
+   "peak_rss_mib": 595.9
+  },
+  "procthor10k-0.1.2-train-01409": {
+   "role": "training",
+   "rows": {
+    "family:F": 4187,
+    "family:G": 4159,
+    "family:registered": 6543,
+    "head:merge": 3535,
+    "head:split": 14889
+   },
+   "positives": {
+    "family:F": 25,
+    "family:G": 20,
+    "family:registered": 23,
+    "head:merge": 27,
+    "head:split": 68
+   },
+   "peak_rss_mib": 792.9
+  },
+  "procthor10k-0.1.2-train-01433": {
+   "role": "training",
+   "rows": {
+    "family:F": 2272,
+    "family:G": 3975,
+    "family:registered": 6321,
+    "head:merge": 2149,
+    "head:split": 12568
+   },
+   "positives": {
+    "family:F": 5,
+    "family:G": 4,
+    "family:registered": 17,
+    "head:merge": 10,
+    "head:split": 26
+   },
+   "peak_rss_mib": 773.2
+  },
+  "procthor10k-0.1.2-train-01520": {
+   "role": "training",
+   "rows": {
+    "family:F": 47,
+    "family:G": 304,
+    "family:registered": 532,
+    "head:merge": 29,
+    "head:split": 883
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 1,
+    "family:registered": 2,
+    "head:merge": 3,
+    "head:split": 3
+   },
+   "peak_rss_mib": 613.1
+  },
+  "procthor10k-0.1.2-train-01609": {
+   "role": "selection",
+   "rows": {
+    "family:F": 137,
+    "family:G": 222,
+    "family:registered": 344,
+    "head:merge": 28,
+    "head:split": 703
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 0,
+    "family:registered": 4,
+    "head:merge": 3,
+    "head:split": 5
+   },
+   "peak_rss_mib": 604.9
+  },
+  "procthor10k-0.1.2-train-01633": {
+   "role": "selection",
+   "rows": {
+    "family:F": 1124,
+    "family:G": 3366,
+    "family:registered": 4545,
+    "head:merge": 469,
+    "head:split": 9035
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 1,
+    "family:registered": 5,
+    "head:merge": 1,
+    "head:split": 6
+   },
+   "peak_rss_mib": 755.6
+  },
+  "procthor10k-0.1.2-train-01698": {
+   "role": "training",
+   "rows": {
+    "family:F": 3061,
+    "family:G": 3821,
+    "family:registered": 5693,
+    "head:merge": 3539,
+    "head:split": 12575
+   },
+   "positives": {
+    "family:F": 11,
+    "family:G": 10,
+    "family:registered": 13,
+    "head:merge": 4,
+    "head:split": 34
+   },
+   "peak_rss_mib": 781.0
+  },
+  "procthor10k-0.1.2-train-01844": {
+   "role": "training",
+   "rows": {
+    "family:F": 2804,
+    "family:G": 3218,
+    "family:registered": 5199,
+    "head:merge": 1476,
+    "head:split": 11221
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 8,
+    "family:registered": 28,
+    "head:merge": 12,
+    "head:split": 48
+   },
+   "peak_rss_mib": 760.5
+  },
+  "procthor10k-0.1.2-train-01871": {
+   "role": "training",
+   "rows": {
+    "family:F": 1624,
+    "family:G": 3568,
+    "family:registered": 5334,
+    "head:merge": 1897,
+    "head:split": 10526
+   },
+   "positives": {
+    "family:F": 11,
+    "family:G": 6,
+    "family:registered": 15,
+    "head:merge": 5,
+    "head:split": 32
+   },
+   "peak_rss_mib": 744.6
+  },
+  "procthor10k-0.1.2-train-01993": {
+   "role": "training",
+   "rows": {
+    "family:F": 24766,
+    "family:G": 18961,
+    "family:registered": 30119,
+    "head:merge": 39038,
+    "head:split": 73846
+   },
+   "positives": {
+    "family:F": 56,
+    "family:G": 50,
+    "family:registered": 74,
+    "head:merge": 57,
+    "head:split": 180
+   },
+   "peak_rss_mib": 1149.4
+  },
+  "procthor10k-0.1.2-train-02038": {
+   "role": "training",
+   "rows": {
+    "family:F": 988,
+    "family:G": 2055,
+    "family:registered": 3054,
+    "head:merge": 623,
+    "head:split": 6097
+   },
+   "positives": {
+    "family:F": 18,
+    "family:G": 11,
+    "family:registered": 15,
+    "head:merge": 8,
+    "head:split": 44
+   },
+   "peak_rss_mib": 734.9
+  },
+  "procthor10k-0.1.2-train-02125": {
+   "role": "training",
+   "rows": {
+    "family:F": 2405,
+    "family:G": 4030,
+    "family:registered": 6775,
+    "head:merge": 1938,
+    "head:split": 13210
+   },
+   "positives": {
+    "family:F": 4,
+    "family:G": 8,
+    "family:registered": 12,
+    "head:merge": 6,
+    "head:split": 24
+   },
+   "peak_rss_mib": 772.4
+  },
+  "procthor10k-0.1.2-train-02151": {
+   "role": "training",
+   "rows": {
+    "family:F": 3192,
+    "family:G": 4894,
+    "family:registered": 6974,
+    "head:merge": 1820,
+    "head:split": 15060
+   },
+   "positives": {
+    "family:F": 17,
+    "family:G": 9,
+    "family:registered": 18,
+    "head:merge": 10,
+    "head:split": 44
+   },
+   "peak_rss_mib": 781.6
+  },
+  "procthor10k-0.1.2-train-02161": {
+   "role": "training",
+   "rows": {
+    "family:F": 10655,
+    "family:G": 14373,
+    "family:registered": 22195,
+    "head:merge": 9267,
+    "head:split": 47223
+   },
+   "positives": {
+    "family:F": 24,
+    "family:G": 25,
+    "family:registered": 31,
+    "head:merge": 29,
+    "head:split": 80
+   },
+   "peak_rss_mib": 1032.8
+  },
+  "procthor10k-0.1.2-train-02204": {
+   "role": "training",
+   "rows": {
+    "family:F": 804,
+    "family:G": 2142,
+    "family:registered": 3345,
+    "head:merge": 975,
+    "head:split": 6291
+   },
+   "positives": {
+    "family:F": 11,
+    "family:G": 6,
+    "family:registered": 12,
+    "head:merge": 8,
+    "head:split": 29
+   },
+   "peak_rss_mib": 716.3
+  },
+  "procthor10k-0.1.2-train-02234": {
+   "role": "training",
+   "rows": {
+    "family:F": 757,
+    "family:G": 1724,
+    "family:registered": 2598,
+    "head:merge": 357,
+    "head:split": 5079
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 7,
+    "family:registered": 14,
+    "head:merge": 19,
+    "head:split": 31
+   },
+   "peak_rss_mib": 704.9
+  },
+  "procthor10k-0.1.2-train-02235": {
+   "role": "training",
+   "rows": {
+    "family:F": 92,
+    "family:G": 321,
+    "family:registered": 465,
+    "head:merge": 44,
+    "head:split": 878
+   },
+   "positives": {
+    "family:F": 4,
+    "family:G": 4,
+    "family:registered": 6,
+    "head:merge": 2,
+    "head:split": 14
+   },
+   "peak_rss_mib": 622.4
+  },
+  "procthor10k-0.1.2-train-02262": {
+   "role": "training",
+   "rows": {
+    "family:F": 17,
+    "family:G": 163,
+    "family:registered": 239,
+    "head:merge": 14,
+    "head:split": 419
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 2,
+    "family:registered": 0,
+    "head:merge": 0,
+    "head:split": 2
+   },
+   "peak_rss_mib": 589.9
+  },
+  "procthor10k-0.1.2-train-02280": {
+   "role": "training",
+   "rows": {
+    "family:F": 751,
+    "family:G": 1341,
+    "family:registered": 2039,
+    "head:merge": 162,
+    "head:split": 4131
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 5,
+    "family:registered": 12,
+    "head:merge": 5,
+    "head:split": 27
+   },
+   "peak_rss_mib": 667.9
+  },
+  "procthor10k-0.1.2-train-02392": {
+   "role": "training",
+   "rows": {
+    "family:F": 2305,
+    "family:G": 2362,
+    "family:registered": 3725,
+    "head:merge": 1047,
+    "head:split": 8392
+   },
+   "positives": {
+    "family:F": 72,
+    "family:G": 21,
+    "family:registered": 26,
+    "head:merge": 35,
+    "head:split": 119
+   },
+   "peak_rss_mib": 729.5
+  },
+  "procthor10k-0.1.2-train-02450": {
+   "role": "training",
+   "rows": {
+    "family:F": 1565,
+    "family:G": 3652,
+    "family:registered": 5422,
+    "head:merge": 731,
+    "head:split": 10639
+   },
+   "positives": {
+    "family:F": 13,
+    "family:G": 6,
+    "family:registered": 15,
+    "head:merge": 5,
+    "head:split": 34
+   },
+   "peak_rss_mib": 772.9
+  },
+  "procthor10k-0.1.2-train-02500": {
+   "role": "training",
+   "rows": {
+    "family:F": 3665,
+    "family:G": 3831,
+    "family:registered": 5607,
+    "head:merge": 1772,
+    "head:split": 13103
+   },
+   "positives": {
+    "family:F": 22,
+    "family:G": 17,
+    "family:registered": 31,
+    "head:merge": 26,
+    "head:split": 70
+   },
+   "peak_rss_mib": 798.9
+  },
+  "procthor10k-0.1.2-train-02509": {
+   "role": "training",
+   "rows": {
+    "family:F": 2215,
+    "family:G": 3422,
+    "family:registered": 5250,
+    "head:merge": 779,
+    "head:split": 10887
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 8,
+    "family:registered": 13,
+    "head:merge": 4,
+    "head:split": 31
+   },
+   "peak_rss_mib": 756.1
+  },
+  "procthor10k-0.1.2-train-02593": {
+   "role": "training",
+   "rows": {
+    "family:F": 166,
+    "family:G": 652,
+    "family:registered": 983,
+    "head:merge": 85,
+    "head:split": 1801
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 4,
+    "family:registered": 7,
+    "head:merge": 3,
+    "head:split": 14
+   },
+   "peak_rss_mib": 634.8
+  },
+  "procthor10k-0.1.2-train-02672": {
+   "role": "training",
+   "rows": {
+    "family:F": 994,
+    "family:G": 3086,
+    "family:registered": 4412,
+    "head:merge": 310,
+    "head:split": 8492
+   },
+   "positives": {
+    "family:F": 4,
+    "family:G": 4,
+    "family:registered": 7,
+    "head:merge": 4,
+    "head:split": 15
+   },
+   "peak_rss_mib": 732.1
+  },
+  "procthor10k-0.1.2-train-02688": {
+   "role": "training",
+   "rows": {
+    "family:F": 20782,
+    "family:G": 13068,
+    "family:registered": 21955,
+    "head:merge": 13918,
+    "head:split": 55805
+   },
+   "positives": {
+    "family:F": 36,
+    "family:G": 24,
+    "family:registered": 30,
+    "head:merge": 26,
+    "head:split": 90
+   },
+   "peak_rss_mib": 1034.4
+  },
+  "procthor10k-0.1.2-train-02721": {
+   "role": "training",
+   "rows": {
+    "family:F": 87,
+    "family:G": 228,
+    "family:registered": 290,
+    "head:merge": 57,
+    "head:split": 605
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 0,
+    "family:registered": 3,
+    "head:merge": 1,
+    "head:split": 4
+   },
+   "peak_rss_mib": 608.3
+  },
+  "procthor10k-0.1.2-train-02779": {
+   "role": "training",
+   "rows": {
+    "family:F": 186,
+    "family:G": 264,
+    "family:registered": 361,
+    "head:merge": 46,
+    "head:split": 811
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 2,
+    "family:registered": 14,
+    "head:merge": 19,
+    "head:split": 19
+   },
+   "peak_rss_mib": 613.7
+  },
+  "procthor10k-0.1.2-train-02859": {
+   "role": "training",
+   "rows": {
+    "family:F": 7864,
+    "family:G": 7750,
+    "family:registered": 11902,
+    "head:merge": 5218,
+    "head:split": 27516
+   },
+   "positives": {
+    "family:F": 26,
+    "family:G": 21,
+    "family:registered": 35,
+    "head:merge": 25,
+    "head:split": 82
+   },
+   "peak_rss_mib": 937.6
+  },
+  "procthor10k-0.1.2-train-02877": {
+   "role": "training",
+   "rows": {
+    "family:F": 5737,
+    "family:G": 4989,
+    "family:registered": 7454,
+    "head:merge": 4549,
+    "head:split": 18180
+   },
+   "positives": {
+    "family:F": 28,
+    "family:G": 23,
+    "family:registered": 37,
+    "head:merge": 23,
+    "head:split": 88
+   },
+   "peak_rss_mib": 866.8
+  },
+  "procthor10k-0.1.2-train-02883": {
+   "role": "training",
+   "rows": {
+    "family:F": 13969,
+    "family:G": 19240,
+    "family:registered": 31799,
+    "head:merge": 10236,
+    "head:split": 65008
+   },
+   "positives": {
+    "family:F": 25,
+    "family:G": 15,
+    "family:registered": 36,
+    "head:merge": 12,
+    "head:split": 76
+   },
+   "peak_rss_mib": 1106.5
+  },
+  "procthor10k-0.1.2-train-02887": {
+   "role": "training",
+   "rows": {
+    "family:F": 148,
+    "family:G": 509,
+    "family:registered": 718,
+    "head:merge": 9,
+    "head:split": 1375
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 1,
+    "family:registered": 2,
+    "head:merge": 1,
+    "head:split": 3
+   },
+   "peak_rss_mib": 639.7
+  },
+  "procthor10k-0.1.2-train-02969": {
+   "role": "training",
+   "rows": {
+    "family:F": 9192,
+    "family:G": 6618,
+    "family:registered": 11199,
+    "head:merge": 1720,
+    "head:split": 27009
+   },
+   "positives": {
+    "family:F": 30,
+    "family:G": 17,
+    "family:registered": 38,
+    "head:merge": 46,
+    "head:split": 85
+   },
+   "peak_rss_mib": 941.2
+  },
+  "procthor10k-0.1.2-train-02987": {
+   "role": "training",
+   "rows": {
+    "family:F": 3498,
+    "family:G": 4262,
+    "family:registered": 6660,
+    "head:merge": 2483,
+    "head:split": 14420
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 11,
+    "family:registered": 26,
+    "head:merge": 22,
+    "head:split": 49
+   },
+   "peak_rss_mib": 784.7
+  },
+  "procthor10k-0.1.2-train-03000": {
+   "role": "training",
+   "rows": {
+    "family:F": 567,
+    "family:G": 1056,
+    "family:registered": 1665,
+    "head:merge": 374,
+    "head:split": 3288
+   },
+   "positives": {
+    "family:F": 14,
+    "family:G": 7,
+    "family:registered": 9,
+    "head:merge": 5,
+    "head:split": 30
+   },
+   "peak_rss_mib": 672.1
+  },
+  "procthor10k-0.1.2-train-03005": {
+   "role": "selection",
+   "rows": {
+    "family:F": 3086,
+    "family:G": 5258,
+    "family:registered": 8519,
+    "head:merge": 1056,
+    "head:split": 16863
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 6,
+    "family:registered": 12,
+    "head:merge": 7,
+    "head:split": 19
+   },
+   "peak_rss_mib": 802.7
+  },
+  "procthor10k-0.1.2-train-03051": {
+   "role": "selection",
+   "rows": {
+    "family:F": 328,
+    "family:G": 499,
+    "family:registered": 723,
+    "head:merge": 366,
+    "head:split": 1550
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 5,
+    "family:registered": 11,
+    "head:merge": 2,
+    "head:split": 24
+   },
+   "peak_rss_mib": 637.2
+  },
+  "procthor10k-0.1.2-train-03096": {
+   "role": "training",
+   "rows": {
+    "family:F": 2357,
+    "family:G": 3517,
+    "family:registered": 5348,
+    "head:merge": 2984,
+    "head:split": 11222
+   },
+   "positives": {
+    "family:F": 11,
+    "family:G": 14,
+    "family:registered": 14,
+    "head:merge": 10,
+    "head:split": 39
+   },
+   "peak_rss_mib": 754.7
+  },
+  "procthor10k-0.1.2-train-03107": {
+   "role": "selection",
+   "rows": {
+    "family:F": 3601,
+    "family:G": 4125,
+    "family:registered": 6233,
+    "head:merge": 671,
+    "head:split": 13959
+   },
+   "positives": {
+    "family:F": 47,
+    "family:G": 12,
+    "family:registered": 14,
+    "head:merge": 15,
+    "head:split": 73
+   },
+   "peak_rss_mib": 781.7
+  },
+  "procthor10k-0.1.2-train-03121": {
+   "role": "selection",
+   "rows": {
+    "family:F": 137,
+    "family:G": 946,
+    "family:registered": 1487,
+    "head:merge": 20,
+    "head:split": 2570
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 1,
+    "family:registered": 3,
+    "head:merge": 2,
+    "head:split": 6
+   },
+   "peak_rss_mib": 648.1
+  },
+  "procthor10k-0.1.2-train-03157": {
+   "role": "training",
+   "rows": {
+    "family:F": 233,
+    "family:G": 512,
+    "family:registered": 898,
+    "head:merge": 167,
+    "head:split": 1643
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 1,
+    "family:registered": 3,
+    "head:merge": 2,
+    "head:split": 5
+   },
+   "peak_rss_mib": 624.9
+  },
+  "procthor10k-0.1.2-train-03190": {
+   "role": "training",
+   "rows": {
+    "family:F": 22100,
+    "family:G": 17065,
+    "family:registered": 28341,
+    "head:merge": 22514,
+    "head:split": 67506
+   },
+   "positives": {
+    "family:F": 26,
+    "family:G": 13,
+    "family:registered": 24,
+    "head:merge": 16,
+    "head:split": 63
+   },
+   "peak_rss_mib": 1117.3
+  },
+  "procthor10k-0.1.2-train-03263": {
+   "role": "training",
+   "rows": {
+    "family:F": 8864,
+    "family:G": 8623,
+    "family:registered": 14619,
+    "head:merge": 7332,
+    "head:split": 32106
+   },
+   "positives": {
+    "family:F": 27,
+    "family:G": 16,
+    "family:registered": 24,
+    "head:merge": 9,
+    "head:split": 67
+   },
+   "peak_rss_mib": 964.5
+  },
+  "procthor10k-0.1.2-train-03322": {
+   "role": "training",
+   "rows": {
+    "family:F": 3556,
+    "family:G": 3838,
+    "family:registered": 5194,
+    "head:merge": 2289,
+    "head:split": 12588
+   },
+   "positives": {
+    "family:F": 22,
+    "family:G": 26,
+    "family:registered": 38,
+    "head:merge": 37,
+    "head:split": 86
+   },
+   "peak_rss_mib": 786.3
+  },
+  "procthor10k-0.1.2-train-03362": {
+   "role": "selection",
+   "rows": {
+    "family:F": 391,
+    "family:G": 890,
+    "family:registered": 1196,
+    "head:merge": 308,
+    "head:split": 2477
+   },
+   "positives": {
+    "family:F": 16,
+    "family:G": 7,
+    "family:registered": 10,
+    "head:merge": 5,
+    "head:split": 33
+   },
+   "peak_rss_mib": 652.9
+  },
+  "procthor10k-0.1.2-train-03397": {
+   "role": "training",
+   "rows": {
+    "family:F": 1902,
+    "family:G": 1983,
+    "family:registered": 2833,
+    "head:merge": 1186,
+    "head:split": 6718
+   },
+   "positives": {
+    "family:F": 67,
+    "family:G": 29,
+    "family:registered": 27,
+    "head:merge": 21,
+    "head:split": 123
+   },
+   "peak_rss_mib": 730.1
+  },
+  "procthor10k-0.1.2-train-03420": {
+   "role": "selection",
+   "rows": {
+    "family:F": 469,
+    "family:G": 827,
+    "family:registered": 1516,
+    "head:merge": 164,
+    "head:split": 2812
+   },
+   "positives": {
+    "family:F": 9,
+    "family:G": 8,
+    "family:registered": 9,
+    "head:merge": 6,
+    "head:split": 26
+   },
+   "peak_rss_mib": 645.8
+  },
+  "procthor10k-0.1.2-train-03554": {
+   "role": "training",
+   "rows": {
+    "family:F": 232,
+    "family:G": 474,
+    "family:registered": 709,
+    "head:merge": 159,
+    "head:split": 1415
+   },
+   "positives": {
+    "family:F": 4,
+    "family:G": 5,
+    "family:registered": 7,
+    "head:merge": 8,
+    "head:split": 16
+   },
+   "peak_rss_mib": 624.7
+  },
+  "procthor10k-0.1.2-train-03642": {
+   "role": "training",
+   "rows": {
+    "family:G": 45,
+    "family:registered": 73,
+    "head:split": 118
+   },
+   "positives": {
+    "family:G": 0,
+    "family:registered": 0,
+    "head:split": 0
+   },
+   "peak_rss_mib": 561.3
+  },
+  "procthor10k-0.1.2-train-03681": {
+   "role": "training",
+   "rows": {
+    "family:F": 113,
+    "family:G": 614,
+    "family:registered": 887,
+    "head:merge": 55,
+    "head:split": 1614
+   },
+   "positives": {
+    "family:F": 6,
+    "family:G": 2,
+    "family:registered": 2,
+    "head:merge": 1,
+    "head:split": 10
+   },
+   "peak_rss_mib": 630.3
+  },
+  "procthor10k-0.1.2-train-03700": {
+   "role": "training",
+   "rows": {
+    "family:F": 1742,
+    "family:G": 2818,
+    "family:registered": 4249,
+    "head:merge": 755,
+    "head:split": 8809
+   },
+   "positives": {
+    "family:F": 7,
+    "family:G": 7,
+    "family:registered": 11,
+    "head:merge": 6,
+    "head:split": 25
+   },
+   "peak_rss_mib": 736.3
+  },
+  "procthor10k-0.1.2-train-03702": {
+   "role": "selection",
+   "rows": {
+    "family:F": 106,
+    "family:G": 296,
+    "family:registered": 504,
+    "head:merge": 74,
+    "head:split": 906
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 2,
+    "family:registered": 7,
+    "head:merge": 3,
+    "head:split": 17
+   },
+   "peak_rss_mib": 609.5
+  },
+  "procthor10k-0.1.2-train-03767": {
+   "role": "selection",
+   "rows": {
+    "family:F": 11263,
+    "family:G": 9153,
+    "family:registered": 13295,
+    "head:merge": 10396,
+    "head:split": 33711
+   },
+   "positives": {
+    "family:F": 50,
+    "family:G": 38,
+    "family:registered": 58,
+    "head:merge": 60,
+    "head:split": 146
+   },
+   "peak_rss_mib": 989.3
+  },
+  "procthor10k-0.1.2-train-03795": {
+   "role": "training",
+   "rows": {
+    "family:F": 7487,
+    "family:G": 6666,
+    "family:registered": 11028,
+    "head:merge": 4661,
+    "head:split": 25181
+   },
+   "positives": {
+    "family:F": 19,
+    "family:G": 11,
+    "family:registered": 23,
+    "head:merge": 14,
+    "head:split": 53
+   },
+   "peak_rss_mib": 908.6
+  },
+  "procthor10k-0.1.2-train-03879": {
+   "role": "training",
+   "rows": {
+    "family:F": 195,
+    "family:G": 482,
+    "family:registered": 736,
+    "head:merge": 143,
+    "head:split": 1413
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 1,
+    "family:registered": 4,
+    "head:merge": 1,
+    "head:split": 6
+   },
+   "peak_rss_mib": 627.1
+  },
+  "procthor10k-0.1.2-train-03962": {
+   "role": "selection",
+   "rows": {
+    "family:F": 2606,
+    "family:G": 3451,
+    "family:registered": 5850,
+    "head:merge": 3424,
+    "head:split": 11907
+   },
+   "positives": {
+    "family:F": 41,
+    "family:G": 11,
+    "family:registered": 21,
+    "head:merge": 7,
+    "head:split": 73
+   },
+   "peak_rss_mib": 782.4
+  },
+  "procthor10k-0.1.2-train-03985": {
+   "role": "training",
+   "rows": {
+    "family:F": 1995,
+    "family:G": 2823,
+    "family:registered": 4242,
+    "head:merge": 799,
+    "head:split": 9060
+   },
+   "positives": {
+    "family:F": 21,
+    "family:G": 17,
+    "family:registered": 20,
+    "head:merge": 21,
+    "head:split": 58
+   },
+   "peak_rss_mib": 725.3
+  },
+  "procthor10k-0.1.2-train-03995": {
+   "role": "training",
+   "rows": {
+    "family:F": 345,
+    "family:G": 775,
+    "family:registered": 1126,
+    "head:merge": 364,
+    "head:split": 2246
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 4,
+    "family:registered": 8,
+    "head:merge": 1,
+    "head:split": 24
+   },
+   "peak_rss_mib": 644.2
+  },
+  "procthor10k-0.1.2-train-04004": {
+   "role": "selection",
+   "rows": {
+    "family:F": 2288,
+    "family:G": 2807,
+    "family:registered": 4873,
+    "head:merge": 1733,
+    "head:split": 9968
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 3,
+    "family:registered": 16,
+    "head:merge": 2,
+    "head:split": 22
+   },
+   "peak_rss_mib": 745.4
+  },
+  "procthor10k-0.1.2-train-04116": {
+   "role": "selection",
+   "rows": {
+    "family:F": 3586,
+    "family:G": 5464,
+    "family:registered": 7467,
+    "head:merge": 2009,
+    "head:split": 16517
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 9,
+    "family:registered": 19,
+    "head:merge": 12,
+    "head:split": 40
+   },
+   "peak_rss_mib": 788.0
+  },
+  "procthor10k-0.1.2-train-04134": {
+   "role": "training",
+   "rows": {
+    "family:F": 115,
+    "family:G": 449,
+    "family:registered": 659,
+    "head:merge": 25,
+    "head:split": 1223
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 4,
+    "family:registered": 3,
+    "head:merge": 3,
+    "head:split": 15
+   },
+   "peak_rss_mib": 623.8
+  },
+  "procthor10k-0.1.2-train-04169": {
+   "role": "training",
+   "rows": {
+    "family:F": 29227,
+    "family:G": 15061,
+    "family:registered": 24369,
+    "head:merge": 16266,
+    "head:split": 68657
+   },
+   "positives": {
+    "family:F": 64,
+    "family:G": 62,
+    "family:registered": 89,
+    "head:merge": 114,
+    "head:split": 215
+   },
+   "peak_rss_mib": 1218.0
+  },
+  "procthor10k-0.1.2-train-04256": {
+   "role": "training",
+   "rows": {
+    "family:F": 2415,
+    "family:G": 4581,
+    "family:registered": 6586,
+    "head:merge": 1200,
+    "head:split": 13582
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 7,
+    "family:registered": 16,
+    "head:merge": 12,
+    "head:split": 33
+   },
+   "peak_rss_mib": 762.7
+  },
+  "procthor10k-0.1.2-train-04272": {
+   "role": "training",
+   "rows": {
+    "family:F": 8525,
+    "family:G": 10127,
+    "family:registered": 16431,
+    "head:merge": 4853,
+    "head:split": 35083
+   },
+   "positives": {
+    "family:F": 26,
+    "family:G": 21,
+    "family:registered": 32,
+    "head:merge": 28,
+    "head:split": 79
+   },
+   "peak_rss_mib": 934.2
+  },
+  "procthor10k-0.1.2-train-04274": {
+   "role": "training",
+   "rows": {
+    "family:F": 1032,
+    "family:G": 2314,
+    "family:registered": 3458,
+    "head:merge": 687,
+    "head:split": 6804
+   },
+   "positives": {
+    "family:F": 18,
+    "family:G": 11,
+    "family:registered": 10,
+    "head:merge": 13,
+    "head:split": 39
+   },
+   "peak_rss_mib": 706.6
+  },
+  "procthor10k-0.1.2-train-04320": {
+   "role": "training",
+   "rows": {
+    "family:F": 4293,
+    "family:G": 3865,
+    "family:registered": 6635,
+    "head:merge": 1801,
+    "head:split": 14793
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 7,
+    "family:registered": 23,
+    "head:merge": 10,
+    "head:split": 40
+   },
+   "peak_rss_mib": 780.5
+  },
+  "procthor10k-0.1.2-train-04355": {
+   "role": "training",
+   "rows": {
+    "family:F": 2570,
+    "family:G": 3468,
+    "family:registered": 5427,
+    "head:merge": 1888,
+    "head:split": 11465
+   },
+   "positives": {
+    "family:F": 31,
+    "family:G": 11,
+    "family:registered": 19,
+    "head:merge": 12,
+    "head:split": 61
+   },
+   "peak_rss_mib": 750.1
+  },
+  "procthor10k-0.1.2-train-04357": {
+   "role": "training",
+   "rows": {
+    "family:F": 307,
+    "family:G": 470,
+    "family:registered": 750,
+    "head:merge": 310,
+    "head:split": 1527
+   },
+   "positives": {
+    "family:F": 18,
+    "family:G": 5,
+    "family:registered": 8,
+    "head:merge": 0,
+    "head:split": 31
+   },
+   "peak_rss_mib": 626.5
+  },
+  "procthor10k-0.1.2-train-04366": {
+   "role": "training",
+   "rows": {
+    "family:F": 616,
+    "family:G": 1394,
+    "family:registered": 2033,
+    "head:merge": 280,
+    "head:split": 4043
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 9,
+    "family:registered": 12,
+    "head:merge": 11,
+    "head:split": 29
+   },
+   "peak_rss_mib": 681.9
+  },
+  "procthor10k-0.1.2-train-04428": {
+   "role": "training",
+   "rows": {
+    "family:F": 18105,
+    "family:G": 22363,
+    "family:registered": 32360,
+    "head:merge": 8134,
+    "head:split": 72828
+   },
+   "positives": {
+    "family:F": 22,
+    "family:G": 27,
+    "family:registered": 51,
+    "head:merge": 53,
+    "head:split": 100
+   },
+   "peak_rss_mib": 1163.5
+  },
+  "procthor10k-0.1.2-train-04431": {
+   "role": "training",
+   "rows": {
+    "family:F": 3706,
+    "family:G": 5010,
+    "family:registered": 8429,
+    "head:merge": 2262,
+    "head:split": 17145
+   },
+   "positives": {
+    "family:F": 34,
+    "family:G": 24,
+    "family:registered": 34,
+    "head:merge": 30,
+    "head:split": 92
+   },
+   "peak_rss_mib": 802.9
+  },
+  "procthor10k-0.1.2-train-04466": {
+   "role": "training",
+   "rows": {
+    "family:F": 28,
+    "family:G": 170,
+    "family:registered": 231,
+    "head:merge": 5,
+    "head:split": 429
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 1,
+    "family:registered": 3,
+    "head:merge": 1,
+    "head:split": 5
+   },
+   "peak_rss_mib": 597.0
+  },
+  "procthor10k-0.1.2-train-04487": {
+   "role": "selection",
+   "rows": {
+    "family:F": 353,
+    "family:G": 1113,
+    "family:registered": 1559,
+    "head:merge": 174,
+    "head:split": 3025
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 4,
+    "family:registered": 7,
+    "head:merge": 2,
+    "head:split": 19
+   },
+   "peak_rss_mib": 662.8
+  },
+  "procthor10k-0.1.2-train-04521": {
+   "role": "training",
+   "rows": {
+    "family:F": 11413,
+    "family:G": 16802,
+    "family:registered": 25723,
+    "head:merge": 15781,
+    "head:split": 53938
+   },
+   "positives": {
+    "family:F": 24,
+    "family:G": 12,
+    "family:registered": 31,
+    "head:merge": 23,
+    "head:split": 67
+   },
+   "peak_rss_mib": 1051.1
+  },
+  "procthor10k-0.1.2-train-04598": {
+   "role": "selection",
+   "rows": {
+    "family:F": 3197,
+    "family:G": 4855,
+    "family:registered": 6876,
+    "head:merge": 1963,
+    "head:split": 14928
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 9,
+    "family:registered": 14,
+    "head:merge": 12,
+    "head:split": 33
+   },
+   "peak_rss_mib": 792.1
+  },
+  "procthor10k-0.1.2-train-04622": {
+   "role": "training",
+   "rows": {
+    "family:F": 3556,
+    "family:G": 4612,
+    "family:registered": 7391,
+    "head:merge": 824,
+    "head:split": 15559
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 8,
+    "family:registered": 17,
+    "head:merge": 17,
+    "head:split": 37
+   },
+   "peak_rss_mib": 806.8
+  },
+  "procthor10k-0.1.2-train-04657": {
+   "role": "selection",
+   "rows": {
+    "family:F": 10235,
+    "family:G": 17606,
+    "family:registered": 27374,
+    "head:merge": 8613,
+    "head:split": 55215
+   },
+   "positives": {
+    "family:F": 13,
+    "family:G": 19,
+    "family:registered": 23,
+    "head:merge": 9,
+    "head:split": 55
+   },
+   "peak_rss_mib": 1067.5
+  },
+  "procthor10k-0.1.2-train-04679": {
+   "role": "training",
+   "rows": {
+    "family:F": 10541,
+    "family:G": 10357,
+    "family:registered": 15854,
+    "head:merge": 6852,
+    "head:split": 36752
+   },
+   "positives": {
+    "family:F": 31,
+    "family:G": 24,
+    "family:registered": 35,
+    "head:merge": 22,
+    "head:split": 90
+   },
+   "peak_rss_mib": 1012.5
+  },
+  "procthor10k-0.1.2-train-04694": {
+   "role": "selection",
+   "rows": {
+    "family:F": 1590,
+    "family:G": 1962,
+    "family:registered": 3076,
+    "head:merge": 419,
+    "head:split": 6628
+   },
+   "positives": {
+    "family:F": 20,
+    "family:G": 4,
+    "family:registered": 7,
+    "head:merge": 5,
+    "head:split": 31
+   },
+   "peak_rss_mib": 694.7
+  },
+  "procthor10k-0.1.2-train-04706": {
+   "role": "training",
+   "rows": {
+    "family:F": 5666,
+    "family:G": 5410,
+    "family:registered": 8459,
+    "head:merge": 1887,
+    "head:split": 19535
+   },
+   "positives": {
+    "family:F": 25,
+    "family:G": 33,
+    "family:registered": 48,
+    "head:merge": 45,
+    "head:split": 106
+   },
+   "peak_rss_mib": 833.5
+  },
+  "procthor10k-0.1.2-train-04755": {
+   "role": "training",
+   "rows": {
+    "family:F": 4206,
+    "family:G": 8603,
+    "family:registered": 14364,
+    "head:merge": 1555,
+    "head:split": 27173
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 6,
+    "family:registered": 8,
+    "head:merge": 8,
+    "head:split": 16
+   },
+   "peak_rss_mib": 865.5
+  },
+  "procthor10k-0.1.2-train-04763": {
+   "role": "training",
+   "rows": {
+    "family:F": 33,
+    "family:G": 141,
+    "family:registered": 180,
+    "head:merge": 4,
+    "head:split": 354
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 2,
+    "family:registered": 0,
+    "head:merge": 2,
+    "head:split": 2
+   },
+   "peak_rss_mib": 590.9
+  },
+  "procthor10k-0.1.2-train-04786": {
+   "role": "training",
+   "rows": {
+    "family:F": 1926,
+    "family:G": 2441,
+    "family:registered": 4009,
+    "head:merge": 1266,
+    "head:split": 8376
+   },
+   "positives": {
+    "family:F": 6,
+    "family:G": 5,
+    "family:registered": 9,
+    "head:merge": 2,
+    "head:split": 20
+   },
+   "peak_rss_mib": 716.8
+  },
+  "procthor10k-0.1.2-train-04867": {
+   "role": "training",
+   "rows": {
+    "family:F": 2495,
+    "family:G": 4578,
+    "family:registered": 7066,
+    "head:merge": 1447,
+    "head:split": 14139
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 6,
+    "family:registered": 8,
+    "head:merge": 2,
+    "head:split": 22
+   },
+   "peak_rss_mib": 769.9
+  },
+  "procthor10k-0.1.2-train-04928": {
+   "role": "training",
+   "rows": {
+    "family:F": 9392,
+    "family:G": 12513,
+    "family:registered": 20247,
+    "head:merge": 6214,
+    "head:split": 42152
+   },
+   "positives": {
+    "family:F": 32,
+    "family:G": 27,
+    "family:registered": 29,
+    "head:merge": 17,
+    "head:split": 88
+   },
+   "peak_rss_mib": 936.4
+  },
+  "procthor10k-0.1.2-train-04968": {
+   "role": "selection",
+   "rows": {
+    "family:F": 827,
+    "family:G": 1276,
+    "family:registered": 1947,
+    "head:merge": 312,
+    "head:split": 4050
+   },
+   "positives": {
+    "family:F": 7,
+    "family:G": 6,
+    "family:registered": 8,
+    "head:merge": 6,
+    "head:split": 21
+   },
+   "peak_rss_mib": 693.2
+  },
+  "procthor10k-0.1.2-train-04982": {
+   "role": "training",
+   "rows": {
+    "family:F": 5913,
+    "family:G": 9244,
+    "family:registered": 14511,
+    "head:merge": 3361,
+    "head:split": 29668
+   },
+   "positives": {
+    "family:F": 17,
+    "family:G": 21,
+    "family:registered": 18,
+    "head:merge": 23,
+    "head:split": 56
+   },
+   "peak_rss_mib": 929.4
+  },
+  "procthor10k-0.1.2-train-05006": {
+   "role": "selection",
+   "rows": {
+    "family:F": 4832,
+    "family:G": 7476,
+    "family:registered": 11304,
+    "head:merge": 2849,
+    "head:split": 23612
+   },
+   "positives": {
+    "family:F": 13,
+    "family:G": 16,
+    "family:registered": 20,
+    "head:merge": 14,
+    "head:split": 49
+   },
+   "peak_rss_mib": 860.1
+  },
+  "procthor10k-0.1.2-train-05033": {
+   "role": "training",
+   "rows": {
+    "family:F": 57,
+    "family:G": 238,
+    "family:registered": 371,
+    "head:merge": 37,
+    "head:split": 666
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 2,
+    "family:registered": 4,
+    "head:merge": 1,
+    "head:split": 8
+   },
+   "peak_rss_mib": 603.6
+  },
+  "procthor10k-0.1.2-train-05044": {
+   "role": "training",
+   "rows": {
+    "family:F": 3238,
+    "family:G": 5159,
+    "family:registered": 7625,
+    "head:merge": 2360,
+    "head:split": 16022
+   },
+   "positives": {
+    "family:F": 22,
+    "family:G": 12,
+    "family:registered": 17,
+    "head:merge": 11,
+    "head:split": 51
+   },
+   "peak_rss_mib": 860.4
+  },
+  "procthor10k-0.1.2-train-05051": {
+   "role": "training",
+   "rows": {
+    "family:F": 1068,
+    "family:G": 2093,
+    "family:registered": 3542,
+    "head:merge": 1004,
+    "head:split": 6703
+   },
+   "positives": {
+    "family:F": 24,
+    "family:G": 13,
+    "family:registered": 23,
+    "head:merge": 9,
+    "head:split": 60
+   },
+   "peak_rss_mib": 714.8
+  },
+  "procthor10k-0.1.2-train-05093": {
+   "role": "training",
+   "rows": {
+    "family:F": 15294,
+    "family:G": 18905,
+    "family:registered": 28756,
+    "head:merge": 17200,
+    "head:split": 62955
+   },
+   "positives": {
+    "family:F": 21,
+    "family:G": 25,
+    "family:registered": 53,
+    "head:merge": 28,
+    "head:split": 99
+   },
+   "peak_rss_mib": 1132.6
+  },
+  "procthor10k-0.1.2-train-05095": {
+   "role": "training",
+   "rows": {
+    "family:F": 456,
+    "family:G": 1553,
+    "family:registered": 2181,
+    "head:merge": 263,
+    "head:split": 4190
+   },
+   "positives": {
+    "family:F": 6,
+    "family:G": 12,
+    "family:registered": 6,
+    "head:merge": 8,
+    "head:split": 24
+   },
+   "peak_rss_mib": 685.6
+  },
+  "procthor10k-0.1.2-train-05180": {
+   "role": "training",
+   "rows": {
+    "family:F": 167,
+    "family:G": 554,
+    "family:registered": 756,
+    "head:merge": 78,
+    "head:split": 1477
+   },
+   "positives": {
+    "family:F": 4,
+    "family:G": 0,
+    "family:registered": 6,
+    "head:merge": 2,
+    "head:split": 10
+   },
+   "peak_rss_mib": 627.0
+  },
+  "procthor10k-0.1.2-train-05186": {
+   "role": "selection",
+   "rows": {
+    "family:F": 2315,
+    "family:G": 3214,
+    "family:registered": 4784,
+    "head:merge": 726,
+    "head:split": 10313
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 7,
+    "family:registered": 12,
+    "head:merge": 12,
+    "head:split": 27
+   },
+   "peak_rss_mib": 750.4
+  },
+  "procthor10k-0.1.2-train-05223": {
+   "role": "training",
+   "rows": {
+    "family:F": 5968,
+    "family:G": 4621,
+    "family:registered": 6852,
+    "head:merge": 3383,
+    "head:split": 17441
+   },
+   "positives": {
+    "family:F": 29,
+    "family:G": 45,
+    "family:registered": 49,
+    "head:merge": 57,
+    "head:split": 123
+   },
+   "peak_rss_mib": 850.6
+  },
+  "procthor10k-0.1.2-train-05231": {
+   "role": "training",
+   "rows": {
+    "family:F": 4736,
+    "family:G": 9749,
+    "family:registered": 15982,
+    "head:merge": 4186,
+    "head:split": 30467
+   },
+   "positives": {
+    "family:F": 9,
+    "family:G": 3,
+    "family:registered": 9,
+    "head:merge": 6,
+    "head:split": 21
+   },
+   "peak_rss_mib": 917.3
+  },
+  "procthor10k-0.1.2-train-05268": {
+   "role": "training",
+   "rows": {
+    "family:F": 326,
+    "family:G": 575,
+    "family:registered": 892,
+    "head:merge": 219,
+    "head:split": 1793
+   },
+   "positives": {
+    "family:F": 26,
+    "family:G": 9,
+    "family:registered": 10,
+    "head:merge": 8,
+    "head:split": 45
+   },
+   "peak_rss_mib": 624.4
+  },
+  "procthor10k-0.1.2-train-05275": {
+   "role": "training",
+   "rows": {
+    "family:F": 1204,
+    "family:G": 2610,
+    "family:registered": 4158,
+    "head:merge": 718,
+    "head:split": 7972
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 3,
+    "family:registered": 12,
+    "head:merge": 6,
+    "head:split": 27
+   },
+   "peak_rss_mib": 721.8
+  },
+  "procthor10k-0.1.2-train-05280": {
+   "role": "training",
+   "rows": {
+    "family:F": 94,
+    "family:G": 538,
+    "family:registered": 757,
+    "head:merge": 96,
+    "head:split": 1389
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 1,
+    "family:registered": 1,
+    "head:merge": 1,
+    "head:split": 4
+   },
+   "peak_rss_mib": 624.0
+  },
+  "procthor10k-0.1.2-train-05292": {
+   "role": "training",
+   "rows": {
+    "family:F": 17241,
+    "family:G": 18528,
+    "family:registered": 30084,
+    "head:merge": 16110,
+    "head:split": 65853
+   },
+   "positives": {
+    "family:F": 13,
+    "family:G": 12,
+    "family:registered": 26,
+    "head:merge": 21,
+    "head:split": 51
+   },
+   "peak_rss_mib": 1140.4
+  },
+  "procthor10k-0.1.2-train-05355": {
+   "role": "training",
+   "rows": {
+    "family:F": 8148,
+    "family:G": 5331,
+    "family:registered": 7631,
+    "head:merge": 5364,
+    "head:split": 21110
+   },
+   "positives": {
+    "family:F": 36,
+    "family:G": 33,
+    "family:registered": 62,
+    "head:merge": 55,
+    "head:split": 131
+   },
+   "peak_rss_mib": 880.4
+  },
+  "procthor10k-0.1.2-train-05385": {
+   "role": "selection",
+   "rows": {
+    "family:F": 714,
+    "family:G": 1817,
+    "family:registered": 2624,
+    "head:merge": 118,
+    "head:split": 5155
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 4,
+    "family:registered": 3,
+    "head:merge": 3,
+    "head:split": 8
+   },
+   "peak_rss_mib": 693.1
+  },
+  "procthor10k-0.1.2-train-05519": {
+   "role": "training",
+   "rows": {
+    "family:F": 60,
+    "family:G": 419,
+    "family:registered": 567,
+    "head:merge": 63,
+    "head:split": 1046
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 4,
+    "family:registered": 6,
+    "head:merge": 7,
+    "head:split": 12
+   },
+   "peak_rss_mib": 630.7
+  },
+  "procthor10k-0.1.2-train-05521": {
+   "role": "selection",
+   "rows": {
+    "family:F": 1102,
+    "family:G": 2553,
+    "family:registered": 3716,
+    "head:merge": 977,
+    "head:split": 7371
+   },
+   "positives": {
+    "family:F": 26,
+    "family:G": 18,
+    "family:registered": 20,
+    "head:merge": 10,
+    "head:split": 64
+   },
+   "peak_rss_mib": 733.3
+  },
+  "procthor10k-0.1.2-train-05573": {
+   "role": "training",
+   "rows": {
+    "family:F": 35,
+    "family:G": 433,
+    "family:registered": 725,
+    "head:merge": 4,
+    "head:split": 1193
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 0,
+    "family:registered": 0,
+    "head:merge": 0,
+    "head:split": 1
+   },
+   "peak_rss_mib": 623.8
+  },
+  "procthor10k-0.1.2-train-05836": {
+   "role": "selection",
+   "rows": {
+    "family:F": 1250,
+    "family:G": 2245,
+    "family:registered": 3805,
+    "head:merge": 938,
+    "head:split": 7300
+   },
+   "positives": {
+    "family:F": 21,
+    "family:G": 10,
+    "family:registered": 26,
+    "head:merge": 12,
+    "head:split": 57
+   },
+   "peak_rss_mib": 736.6
+  },
+  "procthor10k-0.1.2-train-05924": {
+   "role": "training",
+   "rows": {
+    "family:F": 14644,
+    "family:G": 18508,
+    "family:registered": 31073,
+    "head:merge": 11575,
+    "head:split": 64225
+   },
+   "positives": {
+    "family:F": 22,
+    "family:G": 19,
+    "family:registered": 31,
+    "head:merge": 23,
+    "head:split": 72
+   },
+   "peak_rss_mib": 1120.8
+  },
+  "procthor10k-0.1.2-train-05947": {
+   "role": "training",
+   "rows": {
+    "family:F": 2426,
+    "family:G": 3384,
+    "family:registered": 5139,
+    "head:merge": 1321,
+    "head:split": 10949
+   },
+   "positives": {
+    "family:F": 13,
+    "family:G": 11,
+    "family:registered": 17,
+    "head:merge": 12,
+    "head:split": 41
+   },
+   "peak_rss_mib": 741.6
+  },
+  "procthor10k-0.1.2-train-05980": {
+   "role": "training",
+   "rows": {
+    "family:F": 715,
+    "family:G": 1667,
+    "family:registered": 2868,
+    "head:merge": 465,
+    "head:split": 5250
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 4,
+    "family:registered": 9,
+    "head:merge": 2,
+    "head:split": 21
+   },
+   "peak_rss_mib": 692.2
+  },
+  "procthor10k-0.1.2-train-06002": {
+   "role": "training",
+   "rows": {
+    "family:F": 1697,
+    "family:G": 1683,
+    "family:registered": 2556,
+    "head:merge": 439,
+    "head:split": 5936
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 8,
+    "family:registered": 23,
+    "head:merge": 13,
+    "head:split": 41
+   },
+   "peak_rss_mib": 691.1
+  },
+  "procthor10k-0.1.2-train-06063": {
+   "role": "training",
+   "rows": {
+    "family:F": 248,
+    "family:G": 588,
+    "family:registered": 968,
+    "head:merge": 170,
+    "head:split": 1804
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 1,
+    "family:registered": 3,
+    "head:merge": 2,
+    "head:split": 6
+   },
+   "peak_rss_mib": 627.6
+  },
+  "procthor10k-0.1.2-train-06068": {
+   "role": "training",
+   "rows": {
+    "family:F": 78,
+    "family:G": 443,
+    "family:registered": 681,
+    "head:merge": 45,
+    "head:split": 1202
+   },
+   "positives": {
+    "family:F": 11,
+    "family:G": 4,
+    "family:registered": 9,
+    "head:merge": 3,
+    "head:split": 24
+   },
+   "peak_rss_mib": 611.9
+  },
+  "procthor10k-0.1.2-train-06071": {
+   "role": "selection",
+   "rows": {
+    "family:F": 10297,
+    "family:G": 12888,
+    "family:registered": 19657,
+    "head:merge": 4938,
+    "head:split": 42842
+   },
+   "positives": {
+    "family:F": 19,
+    "family:G": 19,
+    "family:registered": 35,
+    "head:merge": 16,
+    "head:split": 73
+   },
+   "peak_rss_mib": 1002.7
+  },
+  "procthor10k-0.1.2-train-06106": {
+   "role": "training",
+   "rows": {
+    "family:F": 37549,
+    "family:G": 24467,
+    "family:registered": 38304,
+    "head:merge": 32754,
+    "head:split": 100320
+   },
+   "positives": {
+    "family:F": 61,
+    "family:G": 69,
+    "family:registered": 63,
+    "head:merge": 76,
+    "head:split": 193
+   },
+   "peak_rss_mib": 1494.1
+  },
+  "procthor10k-0.1.2-train-06112": {
+   "role": "training",
+   "rows": {
+    "family:F": 25714,
+    "family:G": 26496,
+    "family:registered": 41639,
+    "head:merge": 17221,
+    "head:split": 93849
+   },
+   "positives": {
+    "family:F": 41,
+    "family:G": 37,
+    "family:registered": 67,
+    "head:merge": 67,
+    "head:split": 145
+   },
+   "peak_rss_mib": 1253.8
+  },
+  "procthor10k-0.1.2-train-06159": {
+   "role": "training",
+   "rows": {
+    "family:F": 7434,
+    "family:G": 6887,
+    "family:registered": 10538,
+    "head:merge": 6035,
+    "head:split": 24859
+   },
+   "positives": {
+    "family:F": 22,
+    "family:G": 20,
+    "family:registered": 20,
+    "head:merge": 14,
+    "head:split": 62
+   },
+   "peak_rss_mib": 880.5
+  },
+  "procthor10k-0.1.2-train-06186": {
+   "role": "selection",
+   "rows": {
+    "family:F": 5542,
+    "family:G": 5391,
+    "family:registered": 8276,
+    "head:merge": 4096,
+    "head:split": 19209
+   },
+   "positives": {
+    "family:F": 17,
+    "family:G": 23,
+    "family:registered": 35,
+    "head:merge": 45,
+    "head:split": 75
+   },
+   "peak_rss_mib": 830.6
+  },
+  "procthor10k-0.1.2-train-06299": {
+   "role": "training",
+   "rows": {
+    "family:F": 166,
+    "family:G": 193,
+    "family:registered": 306,
+    "head:merge": 36,
+    "head:split": 665
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 5,
+    "family:registered": 12,
+    "head:merge": 10,
+    "head:split": 20
+   },
+   "peak_rss_mib": 602.3
+  },
+  "procthor10k-0.1.2-train-06308": {
+   "role": "training",
+   "rows": {
+    "family:F": 2542,
+    "family:G": 3226,
+    "family:registered": 5127,
+    "head:merge": 1479,
+    "head:split": 10895
+   },
+   "positives": {
+    "family:F": 25,
+    "family:G": 12,
+    "family:registered": 33,
+    "head:merge": 17,
+    "head:split": 70
+   },
+   "peak_rss_mib": 752.8
+  },
+  "procthor10k-0.1.2-train-06338": {
+   "role": "selection",
+   "rows": {
+    "family:F": 2226,
+    "family:G": 2983,
+    "family:registered": 4717,
+    "head:merge": 1382,
+    "head:split": 9926
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 3,
+    "family:registered": 14,
+    "head:merge": 13,
+    "head:split": 29
+   },
+   "peak_rss_mib": 749.4
+  },
+  "procthor10k-0.1.2-train-06346": {
+   "role": "training",
+   "rows": {
+    "family:F": 2069,
+    "family:G": 3755,
+    "family:registered": 5804,
+    "head:merge": 860,
+    "head:split": 11628
+   },
+   "positives": {
+    "family:F": 6,
+    "family:G": 6,
+    "family:registered": 15,
+    "head:merge": 11,
+    "head:split": 27
+   },
+   "peak_rss_mib": 758.0
+  },
+  "procthor10k-0.1.2-train-06415": {
+   "role": "training",
+   "rows": {
+    "family:F": 101,
+    "family:G": 224,
+    "family:registered": 336,
+    "head:merge": 90,
+    "head:split": 661
+   },
+   "positives": {
+    "family:F": 7,
+    "family:G": 4,
+    "family:registered": 7,
+    "head:merge": 2,
+    "head:split": 18
+   },
+   "peak_rss_mib": 610.2
+  },
+  "procthor10k-0.1.2-train-06438": {
+   "role": "training",
+   "rows": {
+    "family:F": 2926,
+    "family:G": 3755,
+    "family:registered": 5314,
+    "head:merge": 1437,
+    "head:split": 11995
+   },
+   "positives": {
+    "family:F": 16,
+    "family:G": 10,
+    "family:registered": 22,
+    "head:merge": 18,
+    "head:split": 48
+   },
+   "peak_rss_mib": 752.4
+  },
+  "procthor10k-0.1.2-train-06464": {
+   "role": "training",
+   "rows": {
+    "family:F": 141,
+    "family:G": 619,
+    "family:registered": 966,
+    "head:merge": 145,
+    "head:split": 1726
+   },
+   "positives": {
+    "family:F": 13,
+    "family:G": 8,
+    "family:registered": 12,
+    "head:merge": 2,
+    "head:split": 33
+   },
+   "peak_rss_mib": 638.1
+  },
+  "procthor10k-0.1.2-train-06485": {
+   "role": "training",
+   "rows": {
+    "family:F": 316,
+    "family:G": 909,
+    "family:registered": 1248,
+    "head:merge": 172,
+    "head:split": 2473
+   },
+   "positives": {
+    "family:F": 5,
+    "family:G": 7,
+    "family:registered": 5,
+    "head:merge": 2,
+    "head:split": 17
+   },
+   "peak_rss_mib": 654.9
+  },
+  "procthor10k-0.1.2-train-06516": {
+   "role": "training",
+   "rows": {
+    "family:F": 2664,
+    "family:G": 3370,
+    "family:registered": 5076,
+    "head:merge": 3376,
+    "head:split": 11110
+   },
+   "positives": {
+    "family:F": 37,
+    "family:G": 27,
+    "family:registered": 25,
+    "head:merge": 22,
+    "head:split": 89
+   },
+   "peak_rss_mib": 746.7
+  },
+  "procthor10k-0.1.2-train-06519": {
+   "role": "selection",
+   "rows": {
+    "family:F": 16,
+    "family:G": 71,
+    "family:registered": 103,
+    "head:merge": 1,
+    "head:split": 190
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 0,
+    "family:registered": 0,
+    "head:merge": 0,
+    "head:split": 0
+   },
+   "peak_rss_mib": 567.1
+  },
+  "procthor10k-0.1.2-train-06592": {
+   "role": "training",
+   "rows": {
+    "family:F": 1384,
+    "family:G": 2428,
+    "family:registered": 3606,
+    "head:merge": 1263,
+    "head:split": 7418
+   },
+   "positives": {
+    "family:F": 16,
+    "family:G": 16,
+    "family:registered": 29,
+    "head:merge": 20,
+    "head:split": 61
+   },
+   "peak_rss_mib": 711.0
+  },
+  "procthor10k-0.1.2-train-06630": {
+   "role": "training",
+   "rows": {
+    "family:F": 1425,
+    "family:G": 2359,
+    "family:registered": 3464,
+    "head:merge": 723,
+    "head:split": 7248
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 13,
+    "family:registered": 17,
+    "head:merge": 16,
+    "head:split": 42
+   },
+   "peak_rss_mib": 716.2
+  },
+  "procthor10k-0.1.2-train-06660": {
+   "role": "selection",
+   "rows": {
+    "family:F": 705,
+    "family:G": 1838,
+    "family:registered": 2815,
+    "head:merge": 270,
+    "head:split": 5358
+   },
+   "positives": {
+    "family:F": 4,
+    "family:G": 4,
+    "family:registered": 5,
+    "head:merge": 5,
+    "head:split": 13
+   },
+   "peak_rss_mib": 694.1
+  },
+  "procthor10k-0.1.2-train-06672": {
+   "role": "training",
+   "rows": {
+    "family:F": 3162,
+    "family:G": 5512,
+    "family:registered": 8628,
+    "head:merge": 2154,
+    "head:split": 17302
+   },
+   "positives": {
+    "family:F": 16,
+    "family:G": 9,
+    "family:registered": 12,
+    "head:merge": 8,
+    "head:split": 37
+   },
+   "peak_rss_mib": 851.2
+  },
+  "procthor10k-0.1.2-train-06756": {
+   "role": "training",
+   "rows": {
+    "family:F": 18,
+    "family:G": 117,
+    "family:registered": 179,
+    "head:merge": 17,
+    "head:split": 314
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 1,
+    "family:registered": 1,
+    "head:merge": 1,
+    "head:split": 5
+   },
+   "peak_rss_mib": 586.6
+  },
+  "procthor10k-0.1.2-train-06760": {
+   "role": "training",
+   "rows": {
+    "family:F": 30626,
+    "family:G": 16479,
+    "family:registered": 27109,
+    "head:merge": 44373,
+    "head:split": 74214
+   },
+   "positives": {
+    "family:F": 53,
+    "family:G": 29,
+    "family:registered": 57,
+    "head:merge": 28,
+    "head:split": 139
+   },
+   "peak_rss_mib": 1395.7
+  },
+  "procthor10k-0.1.2-train-06777": {
+   "role": "training",
+   "rows": {
+    "family:F": 233,
+    "family:G": 545,
+    "family:registered": 735,
+    "head:merge": 49,
+    "head:split": 1513
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 4,
+    "family:registered": 8,
+    "head:merge": 7,
+    "head:split": 14
+   },
+   "peak_rss_mib": 623.3
+  },
+  "procthor10k-0.1.2-train-06797": {
+   "role": "training",
+   "rows": {
+    "family:F": 3638,
+    "family:G": 5317,
+    "family:registered": 8111,
+    "head:merge": 1593,
+    "head:split": 17066
+   },
+   "positives": {
+    "family:F": 11,
+    "family:G": 8,
+    "family:registered": 13,
+    "head:merge": 8,
+    "head:split": 32
+   },
+   "peak_rss_mib": 826.2
+  },
+  "procthor10k-0.1.2-train-06806": {
+   "role": "training",
+   "rows": {
+    "family:F": 12677,
+    "family:G": 16944,
+    "family:registered": 27062,
+    "head:merge": 16799,
+    "head:split": 56683
+   },
+   "positives": {
+    "family:F": 17,
+    "family:G": 30,
+    "family:registered": 46,
+    "head:merge": 24,
+    "head:split": 93
+   },
+   "peak_rss_mib": 1068.9
+  },
+  "procthor10k-0.1.2-train-06835": {
+   "role": "training",
+   "rows": {
+    "family:F": 4031,
+    "family:G": 5303,
+    "family:registered": 8629,
+    "head:merge": 2144,
+    "head:split": 17963
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 6,
+    "family:registered": 24,
+    "head:merge": 21,
+    "head:split": 40
+   },
+   "peak_rss_mib": 826.2
+  },
+  "procthor10k-0.1.2-train-06908": {
+   "role": "training",
+   "rows": {
+    "family:F": 2,
+    "family:G": 54,
+    "family:registered": 74,
+    "head:merge": 10,
+    "head:split": 130
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 0,
+    "family:registered": 0,
+    "head:merge": 0,
+    "head:split": 0
+   },
+   "peak_rss_mib": 567.9
+  },
+  "procthor10k-0.1.2-train-06924": {
+   "role": "training",
+   "rows": {
+    "family:F": 35,
+    "family:G": 408,
+    "family:registered": 707,
+    "head:merge": 23,
+    "head:split": 1150
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 0,
+    "family:registered": 2,
+    "head:merge": 0,
+    "head:split": 2
+   },
+   "peak_rss_mib": 615.6
+  },
+  "procthor10k-0.1.2-train-06974": {
+   "role": "training",
+   "rows": {
+    "family:F": 6786,
+    "family:G": 4617,
+    "family:registered": 6931,
+    "head:merge": 7685,
+    "head:split": 18334
+   },
+   "positives": {
+    "family:F": 24,
+    "family:G": 54,
+    "family:registered": 77,
+    "head:merge": 108,
+    "head:split": 155
+   },
+   "peak_rss_mib": 814.6
+  },
+  "procthor10k-0.1.2-train-06984": {
+   "role": "selection",
+   "rows": {
+    "family:F": 4254,
+    "family:G": 3316,
+    "family:registered": 4595,
+    "head:merge": 2644,
+    "head:split": 12165
+   },
+   "positives": {
+    "family:F": 25,
+    "family:G": 30,
+    "family:registered": 32,
+    "head:merge": 39,
+    "head:split": 87
+   },
+   "peak_rss_mib": 772.9
+  },
+  "procthor10k-0.1.2-train-07077": {
+   "role": "training",
+   "rows": {
+    "family:F": 59,
+    "family:G": 247,
+    "family:registered": 357,
+    "head:merge": 56,
+    "head:split": 663
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 1,
+    "family:registered": 7,
+    "head:merge": 1,
+    "head:split": 9
+   },
+   "peak_rss_mib": 610.4
+  },
+  "procthor10k-0.1.2-train-07105": {
+   "role": "training",
+   "rows": {
+    "family:F": 19684,
+    "family:G": 25191,
+    "family:registered": 38257,
+    "head:merge": 11223,
+    "head:split": 83132
+   },
+   "positives": {
+    "family:F": 34,
+    "family:G": 34,
+    "family:registered": 53,
+    "head:merge": 34,
+    "head:split": 121
+   },
+   "peak_rss_mib": 1234.4
+  },
+  "procthor10k-0.1.2-train-07172": {
+   "role": "training",
+   "rows": {
+    "family:F": 537,
+    "family:G": 1590,
+    "family:registered": 2164,
+    "head:merge": 344,
+    "head:split": 4291
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 2,
+    "family:registered": 7,
+    "head:merge": 4,
+    "head:split": 11
+   },
+   "peak_rss_mib": 683.4
+  },
+  "procthor10k-0.1.2-train-07185": {
+   "role": "training",
+   "rows": {
+    "family:F": 5144,
+    "family:G": 3890,
+    "family:registered": 6159,
+    "head:merge": 4424,
+    "head:split": 15193
+   },
+   "positives": {
+    "family:F": 34,
+    "family:G": 24,
+    "family:registered": 30,
+    "head:merge": 27,
+    "head:split": 88
+   },
+   "peak_rss_mib": 791.6
+  },
+  "procthor10k-0.1.2-train-07200": {
+   "role": "training",
+   "rows": {
+    "family:F": 397,
+    "family:G": 838,
+    "family:registered": 1086,
+    "head:merge": 249,
+    "head:split": 2321
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 14,
+    "family:registered": 14,
+    "head:merge": 15,
+    "head:split": 40
+   },
+   "peak_rss_mib": 642.7
+  },
+  "procthor10k-0.1.2-train-07208": {
+   "role": "selection",
+   "rows": {
+    "family:F": 3606,
+    "family:G": 3194,
+    "family:registered": 5009,
+    "head:merge": 2477,
+    "head:split": 11809
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 12,
+    "family:registered": 25,
+    "head:merge": 25,
+    "head:split": 47
+   },
+   "peak_rss_mib": 826.4
+  },
+  "procthor10k-0.1.2-train-07228": {
+   "role": "training",
+   "rows": {
+    "family:F": 30,
+    "family:G": 253,
+    "family:registered": 317,
+    "head:merge": 5,
+    "head:split": 600
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 2,
+    "family:registered": 0,
+    "head:merge": 1,
+    "head:split": 2
+   },
+   "peak_rss_mib": 608.2
+  },
+  "procthor10k-0.1.2-train-07236": {
+   "role": "training",
+   "rows": {
+    "family:F": 12153,
+    "family:G": 14369,
+    "family:registered": 21895,
+    "head:merge": 31450,
+    "head:split": 48417
+   },
+   "positives": {
+    "family:F": 52,
+    "family:G": 36,
+    "family:registered": 45,
+    "head:merge": 45,
+    "head:split": 133
+   },
+   "peak_rss_mib": 1084.3
+  },
+  "procthor10k-0.1.2-train-07287": {
+   "role": "selection",
+   "rows": {
+    "family:F": 136,
+    "family:G": 933,
+    "family:registered": 1324,
+    "head:merge": 42,
+    "head:split": 2393
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 1,
+    "family:registered": 0,
+    "head:merge": 1,
+    "head:split": 1
+   },
+   "peak_rss_mib": 635.7
+  },
+  "procthor10k-0.1.2-train-07306": {
+   "role": "training",
+   "rows": {
+    "family:F": 15325,
+    "family:G": 16180,
+    "family:registered": 24796,
+    "head:merge": 13980,
+    "head:split": 56301
+   },
+   "positives": {
+    "family:F": 28,
+    "family:G": 25,
+    "family:registered": 43,
+    "head:merge": 33,
+    "head:split": 96
+   },
+   "peak_rss_mib": 1101.3
+  },
+  "procthor10k-0.1.2-train-07312": {
+   "role": "selection",
+   "rows": {
+    "family:F": 1913,
+    "family:G": 4244,
+    "family:registered": 6863,
+    "head:merge": 1676,
+    "head:split": 13020
+   },
+   "positives": {
+    "family:F": 11,
+    "family:G": 7,
+    "family:registered": 11,
+    "head:merge": 15,
+    "head:split": 29
+   },
+   "peak_rss_mib": 762.1
+  },
+  "procthor10k-0.1.2-train-07316": {
+   "role": "training",
+   "rows": {
+    "family:F": 90,
+    "family:G": 150,
+    "family:registered": 188,
+    "head:merge": 51,
+    "head:split": 428
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 4,
+    "family:registered": 6,
+    "head:merge": 3,
+    "head:split": 11
+   },
+   "peak_rss_mib": 593.5
+  },
+  "procthor10k-0.1.2-train-07376": {
+   "role": "training",
+   "rows": {
+    "family:F": 624,
+    "family:G": 1579,
+    "family:registered": 2501,
+    "head:merge": 345,
+    "head:split": 4704
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 3,
+    "family:registered": 4,
+    "head:merge": 3,
+    "head:split": 10
+   },
+   "peak_rss_mib": 708.4
+  },
+  "procthor10k-0.1.2-train-07383": {
+   "role": "training",
+   "rows": {
+    "family:F": 4,
+    "family:G": 57,
+    "family:registered": 69,
+    "head:merge": 1,
+    "head:split": 130
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 2,
+    "family:registered": 1,
+    "head:merge": 1,
+    "head:split": 4
+   },
+   "peak_rss_mib": 565.3
+  },
+  "procthor10k-0.1.2-train-07454": {
+   "role": "selection",
+   "rows": {
+    "family:F": 26621,
+    "family:G": 30266,
+    "family:registered": 48351,
+    "head:merge": 25489,
+    "head:split": 105238
+   },
+   "positives": {
+    "family:F": 38,
+    "family:G": 29,
+    "family:registered": 49,
+    "head:merge": 38,
+    "head:split": 116
+   },
+   "peak_rss_mib": 1319.3
+  },
+  "procthor10k-0.1.2-train-07549": {
+   "role": "training",
+   "rows": {
+    "family:F": 5,
+    "family:G": 101,
+    "family:registered": 129,
+    "head:merge": 6,
+    "head:split": 235
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 0,
+    "family:registered": 0,
+    "head:merge": 0,
+    "head:split": 0
+   },
+   "peak_rss_mib": 574.7
+  },
+  "procthor10k-0.1.2-train-07592": {
+   "role": "training",
+   "rows": {
+    "family:F": 4702,
+    "family:G": 6017,
+    "family:registered": 8756,
+    "head:merge": 4245,
+    "head:split": 19475
+   },
+   "positives": {
+    "family:F": 34,
+    "family:G": 19,
+    "family:registered": 29,
+    "head:merge": 21,
+    "head:split": 82
+   },
+   "peak_rss_mib": 821.1
+  },
+  "procthor10k-0.1.2-train-07598": {
+   "role": "training",
+   "rows": {
+    "family:F": 917,
+    "family:G": 2214,
+    "family:registered": 3625,
+    "head:merge": 929,
+    "head:split": 6756
+   },
+   "positives": {
+    "family:F": 15,
+    "family:G": 13,
+    "family:registered": 9,
+    "head:merge": 9,
+    "head:split": 37
+   },
+   "peak_rss_mib": 723.3
+  },
+  "procthor10k-0.1.2-train-07604": {
+   "role": "training",
+   "rows": {
+    "family:F": 2038,
+    "family:G": 5443,
+    "family:registered": 7532,
+    "head:merge": 1446,
+    "head:split": 15013
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 4,
+    "family:registered": 8,
+    "head:merge": 4,
+    "head:split": 22
+   },
+   "peak_rss_mib": 785.2
+  },
+  "procthor10k-0.1.2-train-07605": {
+   "role": "training",
+   "rows": {
+    "family:F": 19580,
+    "family:G": 19672,
+    "family:registered": 28523,
+    "head:merge": 21315,
+    "head:split": 67775
+   },
+   "positives": {
+    "family:F": 48,
+    "family:G": 29,
+    "family:registered": 47,
+    "head:merge": 33,
+    "head:split": 124
+   },
+   "peak_rss_mib": 1138.4
+  },
+  "procthor10k-0.1.2-train-07612": {
+   "role": "training",
+   "rows": {
+    "family:F": 28,
+    "family:G": 165,
+    "family:registered": 232,
+    "head:merge": 8,
+    "head:split": 425
+   },
+   "positives": {
+    "family:F": 6,
+    "family:G": 0,
+    "family:registered": 1,
+    "head:merge": 3,
+    "head:split": 7
+   },
+   "peak_rss_mib": 593.5
+  },
+  "procthor10k-0.1.2-train-07634": {
+   "role": "training",
+   "rows": {
+    "family:F": 5368,
+    "family:G": 4812,
+    "family:registered": 7915,
+    "head:merge": 1142,
+    "head:split": 18095
+   },
+   "positives": {
+    "family:F": 22,
+    "family:G": 14,
+    "family:registered": 29,
+    "head:merge": 11,
+    "head:split": 65
+   },
+   "peak_rss_mib": 854.0
+  },
+  "procthor10k-0.1.2-train-07685": {
+   "role": "training",
+   "rows": {
+    "family:F": 26926,
+    "family:G": 23555,
+    "family:registered": 37973,
+    "head:merge": 32719,
+    "head:split": 88454
+   },
+   "positives": {
+    "family:F": 31,
+    "family:G": 46,
+    "family:registered": 42,
+    "head:merge": 47,
+    "head:split": 119
+   },
+   "peak_rss_mib": 1209.5
+  },
+  "procthor10k-0.1.2-train-07715": {
+   "role": "training",
+   "rows": {
+    "family:F": 11,
+    "family:G": 94,
+    "family:registered": 154,
+    "head:merge": 1,
+    "head:split": 259
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 0,
+    "family:registered": 0,
+    "head:merge": 0,
+    "head:split": 0
+   },
+   "peak_rss_mib": 581.5
+  },
+  "procthor10k-0.1.2-train-07839": {
+   "role": "training",
+   "rows": {
+    "family:F": 1899,
+    "family:G": 3659,
+    "family:registered": 5854,
+    "head:merge": 854,
+    "head:split": 11412
+   },
+   "positives": {
+    "family:F": 7,
+    "family:G": 7,
+    "family:registered": 12,
+    "head:merge": 5,
+    "head:split": 26
+   },
+   "peak_rss_mib": 771.7
+  },
+  "procthor10k-0.1.2-train-07897": {
+   "role": "training",
+   "rows": {
+    "family:F": 91,
+    "family:G": 353,
+    "family:registered": 470,
+    "head:merge": 32,
+    "head:split": 914
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 0,
+    "family:registered": 5,
+    "head:merge": 3,
+    "head:split": 6
+   },
+   "peak_rss_mib": 608.0
+  },
+  "procthor10k-0.1.2-train-08044": {
+   "role": "training",
+   "rows": {
+    "family:F": 2615,
+    "family:G": 3109,
+    "family:registered": 4517,
+    "head:merge": 1070,
+    "head:split": 10241
+   },
+   "positives": {
+    "family:F": 10,
+    "family:G": 22,
+    "family:registered": 31,
+    "head:merge": 39,
+    "head:split": 63
+   },
+   "peak_rss_mib": 737.0
+  },
+  "procthor10k-0.1.2-train-08069": {
+   "role": "training",
+   "rows": {
+    "family:F": 1534,
+    "family:G": 4262,
+    "family:registered": 5768,
+    "head:merge": 1031,
+    "head:split": 11564
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 6,
+    "family:registered": 15,
+    "head:merge": 7,
+    "head:split": 29
+   },
+   "peak_rss_mib": 786.9
+  },
+  "procthor10k-0.1.2-train-08256": {
+   "role": "training",
+   "rows": {
+    "family:F": 59,
+    "family:G": 209,
+    "family:registered": 346,
+    "head:merge": 75,
+    "head:split": 614
+   },
+   "positives": {
+    "family:F": 4,
+    "family:G": 3,
+    "family:registered": 3,
+    "head:merge": 2,
+    "head:split": 10
+   },
+   "peak_rss_mib": 595.5
+  },
+  "procthor10k-0.1.2-train-08318": {
+   "role": "training",
+   "rows": {
+    "family:F": 596,
+    "family:G": 1454,
+    "family:registered": 2190,
+    "head:merge": 306,
+    "head:split": 4240
+   },
+   "positives": {
+    "family:F": 5,
+    "family:G": 4,
+    "family:registered": 5,
+    "head:merge": 5,
+    "head:split": 14
+   },
+   "peak_rss_mib": 666.9
+  },
+  "procthor10k-0.1.2-train-08444": {
+   "role": "selection",
+   "rows": {
+    "family:F": 2677,
+    "family:G": 4277,
+    "family:registered": 6384,
+    "head:merge": 596,
+    "head:split": 13338
+   },
+   "positives": {
+    "family:F": 5,
+    "family:G": 2,
+    "family:registered": 11,
+    "head:merge": 7,
+    "head:split": 18
+   },
+   "peak_rss_mib": 790.1
+  },
+  "procthor10k-0.1.2-train-08490": {
+   "role": "training",
+   "rows": {
+    "family:F": 30051,
+    "family:G": 22489,
+    "family:registered": 33818,
+    "head:merge": 11915,
+    "head:split": 86358
+   },
+   "positives": {
+    "family:F": 61,
+    "family:G": 69,
+    "family:registered": 58,
+    "head:merge": 106,
+    "head:split": 188
+   },
+   "peak_rss_mib": 1243.8
+  },
+  "procthor10k-0.1.2-train-08546": {
+   "role": "training",
+   "rows": {
+    "family:F": 3133,
+    "family:G": 3037,
+    "family:registered": 4506,
+    "head:merge": 1288,
+    "head:split": 10676
+   },
+   "positives": {
+    "family:F": 50,
+    "family:G": 24,
+    "family:registered": 27,
+    "head:merge": 11,
+    "head:split": 101
+   },
+   "peak_rss_mib": 762.9
+  },
+  "procthor10k-0.1.2-train-08570": {
+   "role": "training",
+   "rows": {
+    "family:F": 569,
+    "family:G": 2268,
+    "family:registered": 3643,
+    "head:merge": 216,
+    "head:split": 6480
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 1,
+    "family:registered": 7,
+    "head:merge": 1,
+    "head:split": 9
+   },
+   "peak_rss_mib": 714.0
+  },
+  "procthor10k-0.1.2-train-08601": {
+   "role": "training",
+   "rows": {
+    "family:F": 2723,
+    "family:G": 3993,
+    "family:registered": 5853,
+    "head:merge": 1490,
+    "head:split": 12569
+   },
+   "positives": {
+    "family:F": 25,
+    "family:G": 11,
+    "family:registered": 15,
+    "head:merge": 9,
+    "head:split": 51
+   },
+   "peak_rss_mib": 773.8
+  },
+  "procthor10k-0.1.2-train-08644": {
+   "role": "training",
+   "rows": {
+    "family:F": 7377,
+    "family:G": 7063,
+    "family:registered": 10977,
+    "head:merge": 6333,
+    "head:split": 25417
+   },
+   "positives": {
+    "family:F": 20,
+    "family:G": 16,
+    "family:registered": 18,
+    "head:merge": 16,
+    "head:split": 54
+   },
+   "peak_rss_mib": 882.5
+  },
+  "procthor10k-0.1.2-train-08667": {
+   "role": "training",
+   "rows": {
+    "family:F": 1142,
+    "family:G": 2105,
+    "family:registered": 3217,
+    "head:merge": 964,
+    "head:split": 6464
+   },
+   "positives": {
+    "family:F": 9,
+    "family:G": 10,
+    "family:registered": 13,
+    "head:merge": 16,
+    "head:split": 32
+   },
+   "peak_rss_mib": 742.0
+  },
+  "procthor10k-0.1.2-train-08733": {
+   "role": "training",
+   "rows": {
+    "family:F": 200,
+    "family:G": 154,
+    "family:registered": 201,
+    "head:merge": 212,
+    "head:split": 555
+   },
+   "positives": {
+    "family:F": 7,
+    "family:G": 7,
+    "family:registered": 11,
+    "head:merge": 12,
+    "head:split": 25
+   },
+   "peak_rss_mib": 608.9
+  },
+  "procthor10k-0.1.2-train-08964": {
+   "role": "training",
+   "rows": {
+    "family:F": 1871,
+    "family:G": 2433,
+    "family:registered": 3400,
+    "head:merge": 1073,
+    "head:split": 7704
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 12,
+    "family:registered": 26,
+    "head:merge": 18,
+    "head:split": 50
+   },
+   "peak_rss_mib": 740.9
+  },
+  "procthor10k-0.1.2-train-08976": {
+   "role": "training",
+   "rows": {
+    "family:F": 19,
+    "family:G": 306,
+    "family:registered": 426,
+    "head:merge": 8,
+    "head:split": 751
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 0,
+    "family:registered": 2,
+    "head:merge": 1,
+    "head:split": 2
+   },
+   "peak_rss_mib": 608.6
+  },
+  "procthor10k-0.1.2-train-09013": {
+   "role": "selection",
+   "rows": {
+    "family:F": 3096,
+    "family:G": 4505,
+    "family:registered": 7294,
+    "head:merge": 3212,
+    "head:split": 14895
+   },
+   "positives": {
+    "family:F": 9,
+    "family:G": 11,
+    "family:registered": 19,
+    "head:merge": 18,
+    "head:split": 39
+   },
+   "peak_rss_mib": 783.0
+  },
+  "procthor10k-0.1.2-train-09018": {
+   "role": "training",
+   "rows": {
+    "family:F": 4737,
+    "family:G": 4411,
+    "family:registered": 6637,
+    "head:merge": 3470,
+    "head:split": 15785
+   },
+   "positives": {
+    "family:F": 12,
+    "family:G": 11,
+    "family:registered": 19,
+    "head:merge": 13,
+    "head:split": 42
+   },
+   "peak_rss_mib": 805.0
+  },
+  "procthor10k-0.1.2-train-09052": {
+   "role": "training",
+   "rows": {
+    "family:F": 902,
+    "family:G": 996,
+    "family:registered": 1456,
+    "head:merge": 353,
+    "head:split": 3354
+   },
+   "positives": {
+    "family:F": 17,
+    "family:G": 12,
+    "family:registered": 18,
+    "head:merge": 13,
+    "head:split": 47
+   },
+   "peak_rss_mib": 673.3
+  },
+  "procthor10k-0.1.2-train-09086": {
+   "role": "selection",
+   "rows": {
+    "family:F": 443,
+    "family:G": 316,
+    "family:registered": 437,
+    "head:merge": 306,
+    "head:split": 1196
+   },
+   "positives": {
+    "family:F": 7,
+    "family:G": 12,
+    "family:registered": 26,
+    "head:merge": 29,
+    "head:split": 45
+   },
+   "peak_rss_mib": 622.2
+  },
+  "procthor10k-0.1.2-train-09095": {
+   "role": "training",
+   "rows": {
+    "family:F": 125,
+    "family:G": 581,
+    "family:registered": 806,
+    "head:merge": 91,
+    "head:split": 1512
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 3,
+    "family:registered": 4,
+    "head:merge": 0,
+    "head:split": 9
+   },
+   "peak_rss_mib": 630.3
+  },
+  "procthor10k-0.1.2-train-09185": {
+   "role": "training",
+   "rows": {
+    "family:G": 43,
+    "family:registered": 97,
+    "head:split": 140
+   },
+   "positives": {
+    "family:G": 0,
+    "family:registered": 0,
+    "head:split": 0
+   },
+   "peak_rss_mib": 565.4
+  },
+  "procthor10k-0.1.2-train-09190": {
+   "role": "training",
+   "rows": {
+    "family:F": 22577,
+    "family:G": 22716,
+    "family:registered": 36375,
+    "head:merge": 24304,
+    "head:split": 81668
+   },
+   "positives": {
+    "family:F": 96,
+    "family:G": 35,
+    "family:registered": 55,
+    "head:merge": 33,
+    "head:split": 186
+   },
+   "peak_rss_mib": 1251.5
+  },
+  "procthor10k-0.1.2-train-09193": {
+   "role": "training",
+   "rows": {
+    "family:F": 988,
+    "family:G": 1791,
+    "family:registered": 2627,
+    "head:merge": 882,
+    "head:split": 5406
+   },
+   "positives": {
+    "family:F": 8,
+    "family:G": 9,
+    "family:registered": 17,
+    "head:merge": 10,
+    "head:split": 34
+   },
+   "peak_rss_mib": 696.5
+  },
+  "procthor10k-0.1.2-train-09199": {
+   "role": "training",
+   "rows": {
+    "family:F": 23,
+    "family:G": 250,
+    "family:registered": 445,
+    "head:merge": 2,
+    "head:split": 718
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 1,
+    "family:registered": 1,
+    "head:merge": 0,
+    "head:split": 3
+   },
+   "peak_rss_mib": 605.9
+  },
+  "procthor10k-0.1.2-train-09202": {
+   "role": "training",
+   "rows": {
+    "family:F": 1360,
+    "family:G": 2479,
+    "family:registered": 3965,
+    "head:merge": 359,
+    "head:split": 7804
+   },
+   "positives": {
+    "family:F": 4,
+    "family:G": 9,
+    "family:registered": 6,
+    "head:merge": 9,
+    "head:split": 19
+   },
+   "peak_rss_mib": 723.7
+  },
+  "procthor10k-0.1.2-train-09216": {
+   "role": "training",
+   "rows": {
+    "family:F": 23,
+    "family:G": 117,
+    "family:registered": 178,
+    "head:merge": 6,
+    "head:split": 318
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 1,
+    "family:registered": 2,
+    "head:merge": 0,
+    "head:split": 5
+   },
+   "peak_rss_mib": 583.4
+  },
+  "procthor10k-0.1.2-train-09287": {
+   "role": "training",
+   "rows": {
+    "family:F": 1394,
+    "family:G": 1683,
+    "family:registered": 2875,
+    "head:merge": 671,
+    "head:split": 5952
+   },
+   "positives": {
+    "family:F": 5,
+    "family:G": 3,
+    "family:registered": 4,
+    "head:merge": 1,
+    "head:split": 12
+   },
+   "peak_rss_mib": 705.5
+  },
+  "procthor10k-0.1.2-train-09293": {
+   "role": "training",
+   "rows": {
+    "family:F": 12645,
+    "family:G": 7565,
+    "family:registered": 12470,
+    "head:merge": 11987,
+    "head:split": 32680
+   },
+   "positives": {
+    "family:F": 71,
+    "family:G": 57,
+    "family:registered": 51,
+    "head:merge": 46,
+    "head:split": 179
+   },
+   "peak_rss_mib": 976.5
+  },
+  "procthor10k-0.1.2-train-09302": {
+   "role": "training",
+   "rows": {
+    "family:F": 1579,
+    "family:G": 2588,
+    "family:registered": 4337,
+    "head:merge": 479,
+    "head:split": 8504
+   },
+   "positives": {
+    "family:F": 16,
+    "family:G": 8,
+    "family:registered": 13,
+    "head:merge": 4,
+    "head:split": 37
+   },
+   "peak_rss_mib": 729.2
+  },
+  "procthor10k-0.1.2-train-09362": {
+   "role": "training",
+   "rows": {
+    "family:F": 2139,
+    "family:G": 1905,
+    "family:registered": 2894,
+    "head:merge": 946,
+    "head:split": 6938
+   },
+   "positives": {
+    "family:F": 93,
+    "family:G": 27,
+    "family:registered": 27,
+    "head:merge": 37,
+    "head:split": 147
+   },
+   "peak_rss_mib": 705.5
+  },
+  "procthor10k-0.1.2-train-09408": {
+   "role": "training",
+   "rows": {
+    "family:F": 7958,
+    "family:G": 9456,
+    "family:registered": 14591,
+    "head:merge": 12821,
+    "head:split": 32005
+   },
+   "positives": {
+    "family:F": 20,
+    "family:G": 14,
+    "family:registered": 26,
+    "head:merge": 6,
+    "head:split": 60
+   },
+   "peak_rss_mib": 928.6
+  },
+  "procthor10k-0.1.2-train-09491": {
+   "role": "selection",
+   "rows": {
+    "family:F": 1027,
+    "family:G": 2289,
+    "family:registered": 3635,
+    "head:merge": 81,
+    "head:split": 6951
+   },
+   "positives": {
+    "family:F": 3,
+    "family:G": 2,
+    "family:registered": 8,
+    "head:merge": 6,
+    "head:split": 13
+   },
+   "peak_rss_mib": 691.0
+  },
+  "procthor10k-0.1.2-train-09527": {
+   "role": "training",
+   "rows": {
+    "family:F": 124,
+    "family:G": 530,
+    "family:registered": 722,
+    "head:merge": 188,
+    "head:split": 1376
+   },
+   "positives": {
+    "family:F": 2,
+    "family:G": 1,
+    "family:registered": 6,
+    "head:merge": 4,
+    "head:split": 9
+   },
+   "peak_rss_mib": 634.3
+  },
+  "procthor10k-0.1.2-train-09605": {
+   "role": "training",
+   "rows": {
+    "family:F": 148,
+    "family:G": 288,
+    "family:registered": 443,
+    "head:merge": 93,
+    "head:split": 879
+   },
+   "positives": {
+    "family:F": 13,
+    "family:G": 7,
+    "family:registered": 11,
+    "head:merge": 2,
+    "head:split": 31
+   },
+   "peak_rss_mib": 612.0
+  },
+  "procthor10k-0.1.2-train-09621": {
+   "role": "training",
+   "rows": {
+    "family:F": 32,
+    "family:G": 283,
+    "family:registered": 400,
+    "head:merge": 146,
+    "head:split": 715
+   },
+   "positives": {
+    "family:F": 0,
+    "family:G": 1,
+    "family:registered": 2,
+    "head:merge": 1,
+    "head:split": 3
+   },
+   "peak_rss_mib": 604.5
+  },
+  "procthor10k-0.1.2-train-09675": {
+   "role": "training",
+   "rows": {
+    "family:F": 2371,
+    "family:G": 5672,
+    "family:registered": 8934,
+    "head:merge": 2029,
+    "head:split": 16977
+   },
+   "positives": {
+    "family:F": 5,
+    "family:G": 9,
+    "family:registered": 15,
+    "head:merge": 5,
+    "head:split": 29
+   },
+   "peak_rss_mib": 812.7
+  },
+  "procthor10k-0.1.2-train-09716": {
+   "role": "training",
+   "rows": {
+    "family:F": 499,
+    "family:G": 357,
+    "family:registered": 449,
+    "head:merge": 517,
+    "head:split": 1305
+   },
+   "positives": {
+    "family:F": 26,
+    "family:G": 12,
+    "family:registered": 14,
+    "head:merge": 10,
+    "head:split": 52
+   },
+   "peak_rss_mib": 621.9
+  },
+  "procthor10k-0.1.2-train-09801": {
+   "role": "training",
+   "rows": {
+    "family:F": 27601,
+    "family:G": 24473,
+    "family:registered": 38082,
+    "head:merge": 18032,
+    "head:split": 90156
+   },
+   "positives": {
+    "family:F": 53,
+    "family:G": 49,
+    "family:registered": 47,
+    "head:merge": 57,
+    "head:split": 149
+   },
+   "peak_rss_mib": 1191.9
+  },
+  "procthor10k-0.1.2-train-09838": {
+   "role": "selection",
+   "rows": {
+    "family:F": 1351,
+    "family:G": 3063,
+    "family:registered": 4437,
+    "head:merge": 1530,
+    "head:split": 8851
+   },
+   "positives": {
+    "family:F": 18,
+    "family:G": 15,
+    "family:registered": 19,
+    "head:merge": 18,
+    "head:split": 52
+   },
+   "peak_rss_mib": 766.5
+  },
+  "procthor10k-0.1.2-train-09879": {
+   "role": "training",
+   "rows": {
+    "family:F": 922,
+    "family:G": 1972,
+    "family:registered": 3161,
+    "head:merge": 941,
+    "head:split": 6055
+   },
+   "positives": {
+    "family:F": 16,
+    "family:G": 8,
+    "family:registered": 8,
+    "head:merge": 14,
+    "head:split": 32
+   },
+   "peak_rss_mib": 715.4
+  },
+  "procthor10k-0.1.2-train-09891": {
+   "role": "training",
+   "rows": {
+    "family:F": 570,
+    "family:G": 2069,
+    "family:registered": 3156,
+    "head:merge": 443,
+    "head:split": 5795
+   },
+   "positives": {
+    "family:F": 1,
+    "family:G": 2,
+    "family:registered": 9,
+    "head:merge": 5,
+    "head:split": 12
+   },
+   "peak_rss_mib": 697.8
+  }
+ },
+ "on_failure": "a head or SPLIT family below the lines, or a head without selection rows, stops the stage for a ruling (item S5); nothing is dropped by this entry",
+ "passed": true
+}
