@@ -6075,3 +6075,60 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
      jobs not measured, about 1.5 GiB each assumed. Without the r0 chain the entry sizes itself.
   4. *Stops.* Any non-zero exit stops the delivery-3 chain, S-sel not met (exit 3) on the instance front end
      included: the SAM 2.1 steps then wait for a ruling.
+- **r0 complete and coverage on both front ends (2026-12-11 08:39 CST, code `06799c8`).** `all_instance`:
+  252/252 done (192 run on 20 workers, 0 failed), replay 60/60 identical, largest peak 1,494.1 MiB. `all_sam2`:
+  249/249 done (190 run on 15 workers, 0 failed, 02:12 to 08:36 CST), replay 59/59 identical, largest peak
+  2,688.7 MiB. Coverage (item S5; lines: 200 positive rows from 15 training houses), passed on both, no failing
+  head or family:
+
+  | Front end | Head or family | Rows | Positives | Houses |
+  |---|---|---:|---:|---:|
+  | instance | split head | 3,528,821 | 10,084 | 200 |
+  | instance | merge head | 804,906 | 3,086 | 190 |
+  | instance | registered split | 1,581,375 | 3,967 | 196 |
+  | instance | F | 936,472 | 3,500 | 190 |
+  | instance | G | 1,010,974 | 2,617 | 192 |
+  | SAM 2.1 | split head | 10,918,453 | 31,341 | 202 |
+  | SAM 2.1 | merge head | 10,977,172 | 14,566 | 197 |
+  | SAM 2.1 | registered split | 2,657,382 | 14,334 | 201 |
+  | SAM 2.1 | F | 6,696,517 | 10,259 | 200 |
+  | SAM 2.1 | G | 1,564,554 | 6,748 | 198 |
+
+  Exports: `results/p2_03c_s3_coverage_instance_06799c8.json` (sha256 `1bbed154…`),
+  `results/p2_03c_s3_coverage_sam2_06799c8.json` (sha256 `18db53d1…`).
+- **Instance t0, selection runs and S-sel (2026-12-11 12:11 CST, code `2213ccc`).**
+  1. *Training t0.* Four trainings in 1,950.5 s on 2 workers. W: split `pos_weight` 348.94, best epoch 3,
+     selection loss 0.5251 (training 0.5410); merge `pos_weight` 259.83, best epoch 8, selection loss 1.4808
+     (training 0.7495). U: split best epoch 15, selection loss 0.00492 (training 0.00413); merge best epoch 10,
+     selection loss 0.01385 (training 0.00843).
+  2. *Runs.* 47 frozen jobs and 96 learned jobs (47 W, 47 U, 2 all-refused), 0 failed. Integrity: both
+     all-refused jobs end in the frozen job's final memory; the 47 frozen jobs are edit-free.
+  3. *Reading on the 47 selection houses, memory seed 7, means.*
+
+     | Arm | IDF1 | Node F1 | B³ precision | B³ recall |
+     |---|---:|---:|---:|---:|
+     | frozen | 0.8929 | 0.8586 | 0.8722 | 0.9396 |
+     | T-CR (r0) | 0.9770 | 0.9154 | 0.9806 | 0.9662 |
+     | CR, W | 0.9445 | 0.8790 | 0.9495 | 0.9388 |
+     | CR, U | 0.9430 | 0.8803 | 0.9409 | 0.9391 |
+
+  4. *Item S3.* U minus W = −0.0015, below 0.005: W is kept.
+  5. *Item S5, S-sel.* W minus frozen = +0.0516; T-CR minus frozen = +0.0841; needed +0.0420: **passed**
+     (share 0.613). Per house, W minus frozen is positive in 42, zero in 4 and negative in 1 (−0.0012).
+  6. *Rows above 0.5 against the labels (pooled over the 47 houses; a row above 0.5 is not an executed edit:
+     `p2_03c_arms.select` still takes one SPLIT per record and MERGE one to one).* W: registered split 20,175
+     accepted, 859 positive; F 88,620 / 2,063; G 12,805 / 627; registered merge 3,949 / 68; second-pass merge
+     146,461 / 1,755. U: registered split 452 / 353; F 700 / 608; G 376 / 333; registered merge 16 / 13;
+     second-pass merge 212 / 122. The W jobs seal 8,383,985 rows, the U jobs 750,995.
+  7. *Cost.* Job wall time summed over the 47 houses: W 27.3 h (longest job 26,898 s, largest peak 3,093 MiB),
+     U 11.4 h (longest 8,238 s, 1,318 MiB), frozen 11.3 h.
+  8. *Implementer's reading (hypotheses).* (a) The two configurations reach the same IDF1 from opposite
+     behaviour: W puts many negative rows above 0.5, U few rows at all; the reading does not say which errors
+     limit either, since executed edits are not counted in it. (b) Both leave about 0.033 IDF1 to T-CR, in B³
+     precision and B³ recall alike; B³ recall stays at the frozen level. (c) On the selection houses the W jobs
+     seal 7,368,035 merge rows against 97,748 in r0 (75 times) and 1,015,950 split rows against 629,163; if the
+     training houses behave alike, the t1 merge tables consist almost only of r1 rows. This follows from item S4
+     as registered and is stated here before r1 runs.
+
+  Export: `results/p2_03c_s3_s_sel_instance_2213ccc.json` (sha256 `993dd9c2…`). The SAM 2.1 steps of the
+  delivery-3 chain started at 12:11 CST. `harvest-r1` and `train --round t1` are not released.
