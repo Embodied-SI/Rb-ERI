@@ -6184,3 +6184,19 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
      sat just above 10,000, and raising it again would lengthen the job without bounding it.
   6. *Rough time.* The 187 houses not yet started hold 173,595 frames and took 49.6 wall hours in r0; at the
      ratios of item 3 the pool ends on the morning of 2026-12-13.
+- **Instance r1 stopped by the user (2026-12-13 02:24:48 CST).** After the report of the failed job the user first
+  chose 「跑完再裁」 and then, before anything else was done: 「现在停掉吧，感觉没啥用啊」. The chain, the
+  `harvest-r1` entry and its ten running jobs were ended by signal (processes the implementer had started; the
+  SAM 2.1 `select` step was not touched).
+  1. *State at the stop.* 12.1 h after the start, 20 of the 205 jobs had been started (the 20 largest houses) and
+     10 had ended: 9 succeeded (`train-09801`, `-08490`, `-06112`, `-05292`, `-04428`, `-09190`, `-07105`,
+     `-05924`, `-02883`), 1 failed (`train-06760`, the runaway guard). The ten interrupted job directories and the
+     failed one are left as they are; nothing was deleted. The step receipt `run_p2_03c_s3_r1_instance.json` was
+     not written, so round r1 of the instance front end is not complete and `train --round t1` stays refused.
+  2. *The time estimate of the previous entry was wrong.* It gave the morning of 2026-12-13 for the whole pool;
+     at the stop four of the first ten jobs were still running after 12.1 h. The cost under W on the large houses
+     is far above the ratios of the seven jobs that had ended by then.
+  3. *SAM 2.1.* `select` is at 95 of 96, 0 failed: `train-04657` W ended at 02:03 CST after 130,558.8 s;
+     `train-07454` W is at frame 3,050 of 3,652 after 36.6 h, about 28 frames per hour.
+  4. *Open.* What replaces round r1 and training t1 of item S4 on the instance front end, and whether
+     configuration W stays, wait for the user's ruling.
