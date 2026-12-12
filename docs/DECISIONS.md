@@ -6205,3 +6205,53 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   training t1 of the instance front end are set aside; the SAM 2.1 `select` step runs to its end (one job left,
   `train-07454` W) and `s-sel --front-end sam2 --export` follows as released. Nothing else runs on either front end
   until the user rules on configuration W and on what replaces r1 and t1.
+
+
+### Ruling on 2026-12-13: revision of item S3 of the P2-S3 supplement, U kept below the margin (conditional, pre-ruled by the user; code not reviewed, nothing run)
+
+- **Context.** Item S3 of the ruling of 2026-12-10 chooses, per front end, the configuration of the higher mean
+  IDF1 on the selection houses and keeps W when the difference is below 0.005. On the instance front end (47
+  selection houses, export `results/p2_03c_s3_s_sel_instance_2213ccc.json`) the mean IDF1 is frozen 0.8929, U
+  0.9430, W 0.9445, T-CR 0.9770: W - U = +0.0015, inside the margin, so W was kept. W is ahead on 21 houses and U
+  on 23. What separates the two is their behaviour in closed loop:
+  - of the rows W accepts at 0.5, 1 to 5 % are positive; of the rows U accepts, 58 to 89 %;
+  - the 47 selection jobs took 27.3 wall hours under W and 11.4 under U (frozen 11.3); the longest job 26,898 s
+    against 8,238 s; W sealed 8,383,985 rows and U 750,995;
+  - in round r1 on the training houses one of the first ten W jobs was stopped by the runaway guard and four were
+    still running after 12.1 h; the user stopped the round (entries above).
+- **Ruling.** The user, 2026-12-13: 「写好待审」, on the offered sentence 「预先裁决：SAM 2.1 上若 W − U < 0.005
+  且 U 自身过 S-sel 线，两个前端都改用 U；先写修订条款和入口改动待审，评审前不运行」.
+- **Item S3 as revised.** U is the configuration kept below the margin: per front end, W replaces U only if its
+  mean IDF1 on the selection houses is higher by at least 0.005. Everything else of item S3 stands: one training
+  per configuration at head seed 7, the same selection houses and memory seed, no third configuration. The check
+  S-sel of item S5 is read on the chosen configuration. The all-refused jobs of item S5 stay the W jobs that ran;
+  they accept no row, so the weighting does not act in them.
+- **Condition, fixed before the SAM 2.1 selection numbers are read.** The revision takes effect on both front
+  ends if the SAM 2.1 reading of the `s-sel` step at `2213ccc` shows all of:
+  1. W - U < 0.005 in mean IDF1 on the 47 selection houses;
+  2. U - frozen is at least half of T-CR - frozen (S-sel met by U itself);
+  3. the all-refused integrity check passes.
+  The instance front end already meets them: W - U = +0.0015; U - frozen = +0.0500 against +0.0420 needed (share
+  0.595; W 0.613); 2 of 2 all-refused jobs identical. If on SAM 2.1 W is ahead by 0.005 or more, or U does not
+  meet S-sel, or the last W selection job fails so that the step cannot be read, the revision takes effect on
+  neither front end, nothing runs, and the user rules again.
+- **Basis and limits.** The revision does not rest on IDF1: the difference is inside the registered margin and U
+  is the lower of the two. It rests on cost and on the guard failure, both observed on selection and training
+  houses; no validation, P2-dev2 or test path was read. It is a change of a registered tie rule made after the
+  selection numbers of one front end were seen, and the paper has to say so and report the W round r1 as a
+  failed run. Not shown: how U behaves in round r1 (no U job has run on a training house); whether t1 closes
+  any of the 0.034 IDF1 that U leaves to T-CR on the selection houses.
+- **Implementation (for review; nothing run).** `REGISTERED_CONFIGURATION` in
+  `src/identity_revision/p2_03c_heads.py` becomes `"U"` and `choose_configuration` returns W only when W - U is at
+  least `SELECTION_MARGIN`; the returned fields are unchanged (`chosen`, `u_minus_w`, `margin`, `mean_idf1`). A
+  new constant `INTEGRITY_CONFIGURATION = "W"` names the configuration of the all-refused jobs, which
+  `ops/p2/p2_03c_s3_learn.py` used to take from `REGISTERED_CONFIGURATION`, so their job directories
+  (`CR-b-W-refuse_all`) are the ones already done. `configs/p2/p2_03c_heads.json` states both constants (edited
+  in place; the protocol check compares them). No job, heads payload or row stream depends on these constants;
+  the done r0 and selection jobs are kept. Tests: the rule on both sides of the margin, the instance numbers,
+  S-sel read on U when W is ahead by less than the margin.
+- **Order after the review, each step released by the user (none is released).** If the condition holds:
+  `s-sel --front-end <front> --export` at the reviewed commit on each front end, which reads the done jobs again
+  and writes the step with U chosen (the exports at `2213ccc` stay as the reading under the first rule); then
+  `harvest-r1` and `train --round t1` as item S4 states them, now under U. The r1 jobs go to `CR-b-U` directories;
+  the 20 W directories of the stopped instance round are not read and not removed.
