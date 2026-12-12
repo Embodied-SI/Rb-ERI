@@ -6200,3 +6200,8 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
      `train-07454` W is at frame 3,050 of 3,652 after 36.6 h, about 28 frames per hour.
   4. *Open.* What replaces round r1 and training t1 of item S4 on the instance front end, and whether
      configuration W stays, wait for the user's ruling.
+- **The ruling on W, r1 and t1 waits for the SAM 2.1 S-sel (user, 2026-12-13).** The user: 「等 S-sel 再裁」, on the
+  offered sentence 「instance 的 r1/t1 搁置，等 SAM 2.1 的 S-sel 出来后一并裁决 W/U 和 r1/t1」. Round r1 and
+  training t1 of the instance front end are set aside; the SAM 2.1 `select` step runs to its end (one job left,
+  `train-07454` W) and `s-sel --front-end sam2 --export` follows as released. Nothing else runs on either front end
+  until the user rules on configuration W and on what replaces r1 and t1.
