@@ -6145,3 +6145,14 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   then waits for a ruling and the host is free); after any other stop it does not start. The two steps size
   themselves; any non-zero exit stops the chain. SAM 2.1 so far: `train --round t0` 12:11 to 12:45 CST, `frozen`
   47/47 at 13:47, `select` running.
+- **Instance r1 starts next to the last two SAM 2.1 selection jobs (2026-12-12 14:30 CST; implementer's
+  reading, engineering only).** The wait recorded above had one reason, the memory of the SAM 2.1 `select` step
+  at 15 workers. At 14:16 CST that step has 94 of 96 jobs done, 0 failed, and two W jobs left, both running for
+  24.5 h: `train-07454` at frame 2,700 of 3,652 (3.0 GiB; 600 frames in the last 10.2 h, after 2,100 in the first
+  14.3 h) and `train-04657` at frame 2,290 of 2,525 (2.8 GiB). At these rates the step ends on 2026-12-13 at the
+  earliest, and 30 of the 32 cores are idle until then. The waiting chain is replaced by one that starts
+  `harvest-r1 --front-end instance` now with `--workers 10` while the delivery-3 chain runs: 10 x 3.78 GiB (1.25
+  x the largest measured peak, 3.02 GiB) = 37.8 GiB, plus at most 8 GiB for the two SAM 2.1 jobs, within the
+  52 GiB the entries may use. `train --round t1` follows with `--workers 5` if the delivery-3 chain still runs,
+  uncapped otherwise. The released steps, their code (`2213ccc`), their inputs and the stop at the first non-zero
+  exit are unchanged; an r1 job does not read anything of the SAM 2.1 front end.
