@@ -232,9 +232,10 @@ class Selection(unittest.TestCase):
     def reading(self, w: float, u: float, ceiling: float = 0.52) -> dict:
         return learned.selection_reading({house: {"frozen": 0.40, "T_CR": ceiling, "W": w, "U": u} for house in ("h1", "h2")})
 
-    def test_the_weighted_configuration_stays_below_the_margin(self) -> None:
-        found = self.reading(0.470, 0.474)
-        self.assertEqual((found["houses"], found["configuration"]["chosen"]), (2, "W"))
+    def test_the_unweighted_configuration_stays_below_the_margin(self) -> None:
+        found = self.reading(0.474, 0.470)
+        self.assertEqual((found["houses"], found["configuration"]["chosen"]), (2, "U"))
+        self.assertEqual(self.reading(0.476, 0.470)["configuration"]["chosen"], "W")
         self.assertEqual(self.reading(0.470, 0.476)["configuration"]["chosen"], "U")
 
     def test_s_sel_is_half_of_the_ceiling_gain_on_the_chosen_configuration(self) -> None:
@@ -244,6 +245,8 @@ class Selection(unittest.TestCase):
         self.assertFalse(failing["s_sel"]["passed"])
         self.assertAlmostEqual(failing["s_sel"]["needed"], 0.06)
         self.assertTrue(self.reading(0.41, 0.47)["s_sel"]["passed"])     # U chosen and above the line
+        kept = self.reading(0.463, 0.459)                                # W above the line but inside the margin:
+        self.assertEqual((kept["configuration"]["chosen"], kept["s_sel"]["passed"]), ("U", False))   # U is read
         self.assertFalse(self.reading(0.47, 0.47, ceiling=0.40)["s_sel"]["passed"])   # no ceiling gain: not passed
 
     def test_every_house_states_every_arm(self) -> None:

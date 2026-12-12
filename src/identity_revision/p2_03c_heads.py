@@ -90,8 +90,11 @@ FOLD_KINDS = ("dedup", "merge")
 #: SPLIT families of the head (``p2_03c_arms.family_of``).
 SPLIT_FAMILIES = (arms_c.REGISTERED, "F", "G")
 CONFIGURATIONS = ("W", "U")
-REGISTERED_CONFIGURATION = "W"
-#: Item S3: U replaces W only if its mean IDF1 on the selection houses is higher by at least this.
+#: Item S3 as revised on 2026-12-13: the configuration kept below the margin (W before the revision).
+REGISTERED_CONFIGURATION = "U"
+#: The all-refused jobs of item S5 load the W heads; they accept no row, so the configuration does not act in them.
+INTEGRITY_CONFIGURATION = "W"
+#: Item S3 as revised: W replaces U only if its mean IDF1 on the selection houses is higher by at least this.
 SELECTION_MARGIN = 0.005
 #: Item S5: positives per head and per SPLIT family on the r0 rows of the training houses, and their houses.
 COVERAGE_POSITIVES = 200
@@ -123,7 +126,8 @@ def protocol_constants() -> dict[str, Any]:
             "extra_columns": {head: list(EXTRA[head]) for head in HEADS},
             "extra_encoding": dict(EXTRA_ENCODING), "split_families": list(SPLIT_FAMILIES),
             "configurations": {"W": {"pos_weight": "negatives / positives"}, "U": {"pos_weight": None}},
-            "registered_configuration": REGISTERED_CONFIGURATION, "selection_margin": SELECTION_MARGIN,
+            "registered_configuration": REGISTERED_CONFIGURATION, "integrity_configuration": INTEGRITY_CONFIGURATION,
+            "selection_margin": SELECTION_MARGIN,
             "coverage": {"positives": COVERAGE_POSITIVES, "training_houses": COVERAGE_TRAINING_HOUSES},
             "s_sel_share": S_SEL_SHARE, "recipe": "configs/p2/p2_03b_protocol.json, heads (P2-03b-P item 9)",
             "seeds": list(heads_b.SEEDS), "accept_probability": arms.ACCEPT_PROBABILITY}
@@ -514,11 +518,15 @@ def coverage(train_groups: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
 
 def choose_configuration(mean_idf1: Mapping[str, float]) -> dict[str, Any]:
-    """Item S3: the configuration of the higher mean IDF1 on the selection houses; below the margin W is kept."""
+    """Item S3 as revised on 2026-12-13: U is kept unless W's mean IDF1 on the selection houses is higher by the margin.
+
+    Example: ``{"W": 0.9445, "U": 0.9430}`` -> ``{"chosen": "U", "u_minus_w": -0.0015, "margin": 0.005, ...}``;
+    ``{"W": 0.950, "U": 0.943}`` -> ``"chosen": "W"``.
+    """
 
     _require(set(mean_idf1) == set(CONFIGURATIONS), "configurations_differ")
     difference = float(mean_idf1["U"]) - float(mean_idf1["W"])
-    chosen = "U" if difference >= SELECTION_MARGIN else REGISTERED_CONFIGURATION
+    chosen = "W" if -difference >= SELECTION_MARGIN else REGISTERED_CONFIGURATION
     return {"chosen": chosen, "u_minus_w": difference, "margin": SELECTION_MARGIN,
             "mean_idf1": {name: float(mean_idf1[name]) for name in CONFIGURATIONS}}
 
@@ -533,7 +541,8 @@ def s_sel(*, learned_minus_frozen: float, ceiling_minus_frozen: float) -> dict[s
 
 
 __all__ = ["BASE_COLUMNS", "COLUMNS", "CONFIGURATIONS", "COVERAGE_POSITIVES", "COVERAGE_TRAINING_HOUSES", "EXTRA",
-           "EXTRA_ENCODING", "FOLD_KINDS", "FoldFacts", "HEADS", "HEAD_SET", "MERGE_EXTRA", "P2ConstrainedHeadsError",
+           "EXTRA_ENCODING", "FOLD_KINDS", "FoldFacts", "HEADS", "HEAD_SET", "INTEGRITY_CONFIGURATION", "MERGE_EXTRA",
+           "P2ConstrainedHeadsError",
            "REGISTERED_CONFIGURATION", "SCHEMA_VERSION", "SELECTION_MARGIN", "SPLIT_EXTRA", "SPLIT_FAMILIES", "S_SEL_SHARE",
            "Scorer", "attach", "choose_configuration", "coverage", "encode", "encoded_tensor", "encoding_of", "encoding_statistics",
            "group_batches", "mean_loss", "merge_extra", "protocol_constants", "registered_features", "row_values", "s_sel",

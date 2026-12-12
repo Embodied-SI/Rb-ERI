@@ -319,10 +319,14 @@ class Checks(unittest.TestCase):
         self.assertEqual(found["failing"], ["family:G", "family:registered"])
         self.assertFalse(found["passed"])
 
-    def test_the_configuration_rule_keeps_w_below_the_margin(self) -> None:
-        self.assertEqual(heads.choose_configuration({"W": 0.700, "U": 0.704})["chosen"], "W")
-        self.assertEqual(heads.choose_configuration({"W": 0.700, "U": 0.706})["chosen"], "U")
-        self.assertEqual(heads.choose_configuration({"W": 0.710, "U": 0.700})["chosen"], "W")
+    def test_the_configuration_rule_keeps_u_below_the_margin(self) -> None:
+        # item S3 as revised on 2026-12-13: W replaces U only when it is higher by the margin of 0.005
+        self.assertEqual(heads.choose_configuration({"W": 0.704, "U": 0.700})["chosen"], "U")
+        self.assertEqual(heads.choose_configuration({"W": 0.706, "U": 0.700})["chosen"], "W")
+        self.assertEqual(heads.choose_configuration({"W": 0.700, "U": 0.710})["chosen"], "U")
+        found = heads.choose_configuration({"W": 0.9445, "U": 0.9430})          # the instance reading of 2213ccc
+        self.assertEqual((found["chosen"], round(found["u_minus_w"], 4), found["margin"]), ("U", -0.0015, 0.005))
+        self.assertEqual((heads.REGISTERED_CONFIGURATION, heads.INTEGRITY_CONFIGURATION), ("U", "W"))
         with self.assertRaisesRegex(heads.P2ConstrainedHeadsError, "configurations_differ"):
             heads.choose_configuration({"W": 0.7})
 

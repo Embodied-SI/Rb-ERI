@@ -283,6 +283,14 @@ class Entry(unittest.TestCase):
         body = self.step("p2_03c_s3_s_sel")
         self.assertEqual((body["configuration"]["chosen"], body["s_sel"]["passed"], body["passed"]), ("W", False, False))
 
+    def test_s_sel_keeps_u_when_w_is_ahead_by_less_than_the_margin(self) -> None:
+        sets = self.write_selection(w=0.493, u=0.49)                          # item S3 as revised on 2026-12-13
+        self.assertEqual(entry.main(self.args("s-sel")), 0)
+        body = self.step("p2_03c_s3_s_sel")
+        self.assertEqual((body["configuration"]["chosen"], body["passed"]), ("U", True))
+        self.assertAlmostEqual(body["s_sel"]["learned_minus_frozen"], 0.09)   # S-sel is read on U, not on W
+        self.assertTrue(all(job["learned"]["configuration"] == "W" for job in sets["all_refused"]))
+
     def test_s_sel_refuses_job_files_of_other_jobs(self) -> None:
         sets = self.write_selection(w=0.47, u=0.49)
         job = sets["frozen"][0]                                               # a frozen job that executed an edit

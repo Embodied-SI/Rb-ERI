@@ -31,8 +31,8 @@ Selection reading (items S3 and S5).  ``selection_reading`` takes, per selection
 job, of the T-CR job (round r0) and of CR under each configuration::
 
     selection_reading({"h1": {"frozen": 0.40, "T_CR": 0.52, "W": 0.47, "U": 0.48}, ...})
-    -> {"houses": 47, "mean_idf1": {...}, "configuration": {"chosen": "W", ...},
-        "s_sel": {"passed": True, "learned_minus_frozen": 0.07, "ceiling_minus_frozen": 0.12, ...}}
+    -> {"houses": 47, "mean_idf1": {...}, "configuration": {"chosen": "U", ...},
+        "s_sel": {"passed": True, "learned_minus_frozen": 0.08, "ceiling_minus_frozen": 0.12, ...}}
 """
 
 from __future__ import annotations

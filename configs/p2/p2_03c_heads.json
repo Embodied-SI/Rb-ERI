@@ -105,7 +105,8 @@
       "pos_weight": null
     }
   },
-  "registered_configuration": "W",
+  "registered_configuration": "U",
+  "integrity_configuration": "W",
   "selection_margin": 0.005,
   "coverage": {
     "positives": 200,

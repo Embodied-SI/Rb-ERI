@@ -3,7 +3,8 @@
 the configuration and S-sel, round r1 and training t1.
 
 Registered in docs/DECISIONS.md, "Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads"
-(items S3 to S5).  Planned: reviewed by the user before any run (D-059).  Config: ``configs/p2/p2_03c_heads.json``.
+(items S3 to S5), and "Ruling on 2026-12-13: revision of item S3" (U is kept unless W is higher by the margin; W was
+kept before).  Planned: reviewed by the user before any run (D-059).  Config: ``configs/p2/p2_03c_heads.json``.
 Round r0 and its coverage are ``p2_03c_s3.py``.
 
 Subcommands, in the order they run (each needs ``--front-end instance|sam2``; job sets need ``--frozen-root``):
@@ -46,7 +47,7 @@ Example ``steps/p2_03c_s3_s_sel_instance.json`` (abridged)::
 
   {"front_end": "instance", "houses": 47,
    "mean_idf1": {"frozen": 0.41, "T_CR": 0.53, "W": 0.49, "U": 0.47},
-   "configuration": {"chosen": "W", "difference": 0.02, "margin": 0.005},
+   "configuration": {"chosen": "W", "u_minus_w": -0.02, "margin": 0.005, "mean_idf1": {"W": 0.49, "U": 0.47}},
    "s_sel": {"learned_minus_frozen": 0.08, "ceiling_minus_frozen": 0.12, "needed": 0.06, "passed": true},
    "integrity": {"all_refused": {"jobs": 2, "identical": 2}, "frozen_edit_free": 47},
    "agreement": {"W": {"registered:split": {"rows": 901234, "positives": 812, "accepted": 954, ...}, ...}, "U": {...}},
@@ -160,7 +161,7 @@ def selection_jobs(ctx: dict[str, Any], config: dict[str, Any], front: str, foun
                                            configuration=configuration) for episode in houses]
     frozen_out = {job["episode_id"]: Path(job["out"]) for job in sets["frozen"]}
     sets["all_refused"] = [learned_job(ctx, config, front, found, episode, round_name="sel",
-                                       configuration=heads.REGISTERED_CONFIGURATION, refuse="all", frozen=frozen_out[episode])
+                                       configuration=heads.INTEGRITY_CONFIGURATION, refuse="all", frozen=frozen_out[episode])
                            for episode in houses[:int(config["learned"]["integrity_houses"])]]
     return sets
 
