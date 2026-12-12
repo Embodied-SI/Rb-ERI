@@ -6156,3 +6156,31 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   52 GiB the entries may use. `train --round t1` follows with `--workers 5` if the delivery-3 chain still runs,
   uncapped otherwise. The released steps, their code (`2213ccc`), their inputs and the stop at the first non-zero
   exit are unchanged; an r1 job does not read anything of the SAM 2.1 front end.
+- **Instance r1: one job stopped by the runaway guard (read 2026-12-12 20:51 CST, code `2213ccc`; implementer's
+  reading, nothing ruled).** Correction of the entry above: `harvest-r1 --front-end instance --workers 10` started
+  at 14:19:40 CST, not 14:30.
+  1. *State.* The pool runs the 205 jobs from the largest house down (`p2_03b.run_jobs` sorts by frames). After
+     6.5 h, 8 jobs have ended: 7 succeeded, 1 failed; 10 run; the 18 houses started are the 18 largest (56,440 of
+     the 230,035 training frames).
+  2. *The failure.* `p2_03c_s3_r1/instance/train/procthor10k-0.1.2-train-06760/s7/CR-b-W` (3,331 frames) ended
+     after 15,989.3 s with `P2CandidatesError: runaway_candidates:1430:51108`: tick 1430 offered 51,108 candidate
+     rows, above the guard of 50,000 (`RUNAWAY_CANDIDATES`, a registered P2-03b constant, raised from 10,000 by
+     the ruling of 2026-12-07). With the teacher acting (r0) the same house offered 118,261 candidates over the
+     whole episode and took 9,039.7 s. The receipt holds the error and the traceback; a failed job keeps no row
+     stream.
+  3. *The finished jobs.* Wall seconds under W against r0 on the same house: `train-09801` 5,728.1 / 6,841.4,
+     `train-08490` 8,369.7 / 5,780.2, `train-06112` 9,380.3 / 5,596.7, `train-05292` 13,898.7 / 6,366.7,
+     `train-04428` 6,388.5 / 4,800.9, `train-09190` 6,351.7 / 5,400.4, `train-07105` 16,370.4 / 5,347.2 (0.8 to
+     3.1 times). `train-09801` offered 312,460 candidates under W against 107,818 in r0. On the 47 selection houses
+     no W job reached the guard; the largest episode total there is 1,458,716 candidates (3,652 frames, 26,898.1 s).
+  4. *What the code does next.* The pool goes on with the other houses. `harvest-r1` then exits 1 (`complete`
+     false), the chain stops, and `train --round t1` is not started; it would refuse, because it requires every
+     r1 job done. The supplement has no rule for a failed r1 job, so t1 on the instance front end waits for a
+     ruling. Nothing was stopped, retried, set aside or changed.
+  5. *Hypothesis (not verified; candidate counts per tick were not read).* The W heads accept at 0.5 far more rows
+     than the labels support (1 to 5 % of the accepted rows are positive on the selection houses, item 6 of the
+     S-sel entry). Executed edits add records, the next ticks offer more candidates, and the cost per frame rises
+     along the episode. On this reading the guard stops a real growth, unlike the single job of 2026-12-07 that
+     sat just above 10,000, and raising it again would lengthen the job without bounding it.
+  6. *Rough time.* The 187 houses not yet started hold 173,595 frames and took 49.6 wall hours in r0; at the
+     ratios of item 3 the pool ends on the morning of 2026-12-13.
