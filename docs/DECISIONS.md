@@ -6255,3 +6255,8 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   and writes the step with U chosen (the exports at `2213ccc` stay as the reading under the first rule); then
   `harvest-r1` and `train --round t1` as item S4 states them, now under U. The r1 jobs go to `CR-b-U` directories;
   the 20 W directories of the stopped instance round are not read and not removed.
+- **Code review (user, 2026-12-13).** The user reviewed the implementation at `2af6418` and approved it with the
+  words 「评审通过」. The approval covers the code and the ruling text; it releases no run. The condition above is
+  still open: at 14:26 CST on 2026-12-13 the last SAM 2.1 selection job (`train-07454`, W) had sealed frame 3,640
+  of 3,652 after 48.6 h, with 95 of 96 jobs done and none failed. Each step of the order above still waits for
+  the user's release after the SAM 2.1 reading.
