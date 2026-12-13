@@ -6377,3 +6377,9 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   +0.06, `t1_minus_t0` +0.06, passed; `t1` 0.45 gives +0.05, not passed, exit 3. Tests: the 16 `tests/test_p2_03c*`
   modules, 149 tests, pass on the development machine; the full suite and the server were not run. Not written:
   the refusal of the validation arms on a failed S-sel-t1, which belongs to the validation entry (delivery 4).
+- **Code review (2026-12-13).** The user reviewed the ruling text (`49e9c04`), the implementation (`8bfaf3e`,
+  `8052047`) and its record (`37be29c`) and approved them («评审通过»). The four implementer's readings stand as
+  written: S-sel-t1 reads head seed 7 only; `s-sel` keeps exit 3 when S-sel on the t0 heads is not met; a step
+  written under the first configuration rule is refused until `s-sel` is run again; the t1 selection jobs go to
+  phase `p2_03c_s3_sel_t1`. The approval releases no run: each step of the order above waits for the user's
+  release, and the code and configuration bytes of the runs are those of `8052047`.
