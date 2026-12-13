@@ -6300,3 +6300,64 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   0.612 while B³ precision rises, which is consistent with wrong splits fragmenting identities; the kinds of
   the executed edits were not read. Not shown by this reading: any t1 behaviour on either front end; whether a
   different accept threshold or weight would meet S-sel (item S3 allows no third configuration).
+
+### Ruling on 2026-12-13: rounds r1 and t1 run under U on both front ends, S-sel is read again on the t1 heads before validation (approved by the user; code not reviewed, nothing run)
+
+- **Context.** Selection readings at `2213ccc`, 47 selection houses, seed 7 (entries above). Instance: frozen
+  0.8929, T-CR 0.9770, W 0.9445, U 0.9430; S-sel met by either configuration; round r1 under W stopped after a
+  runaway-guard failure. SAM 2.1: frozen 0.7506, T-CR 0.8242, W 0.6893, U 0.7588; U is chosen and recovers 0.111
+  of the teacher's gain, so S-sel is not met and the pre-ruled condition of the S3 revision failed on its second
+  point.
+- **Ruling.** The user, 2026-12-13: 「按推荐 A」, on the offered sentence 「按推荐 A：两个前端在 U 下跑 r1/t1，
+  t1 后在选择房子上重读 S-sel 作为验证前关口；先写裁决条款和代码待审，评审前不运行」. The options not taken:
+  B, SAM 2.1 registered as a negative result at t0 and the instance front end alone continued; C, a third
+  configuration between W and U; D, both front ends stopped.
+- **What changes in the P2-S3 supplement.**
+  1. *Item S3.* The revision of 2026-12-13 (U kept unless W is higher by 0.005) takes effect on both front ends by
+     this ruling; the condition attached to it is replaced. On SAM 2.1 U is chosen under either rule.
+  2. *Item S5, S-sel before r1.* S-sel on the t0 heads stays a reading of the `s-sel` step and no longer stops
+     the stage. Rounds r1 and t1 are refused only when the all-refused integrity check fails or when the step
+     was written under another configuration rule. Coverage and the integrity checks are unchanged.
+  3. *Item S4.* Unchanged: the U heads of t0 act on the training houses (round r1, seed 7); t1 trains five head
+     seeds on the r0 and r1 rows, with the selection loss on the r0 rows of the selection houses and the rows of
+     their U selection run. One round; no r2.
+  4. *New check S-sel-t1, before any validation file is read.* The t1 heads of head seed 7 act in closed loop on
+     the 47 selection houses, memory seed 7. With the frozen and T-CR jobs already done on those houses:
+     CR(t1) - frozen in mean IDF1 is at least half of T-CR - frozen. Met: the front end goes on to the
+     validation arms of item S6 (their release is separate). Not met: the learned arm of that front end is
+     registered as a negative result on the selection houses, no validation arm of that front end runs, and the
+     user rules on what is reported. Reported with the check: CR(t0), CR(t1) - CR(t0), node F1, B³ precision and
+     recall, the agreement counts of the t1 run.
+  5. *Item S8.* The cap stands: one head set, the two configurations, one recipe, no threshold, column or house
+     list change.
+- **What the round tests.** Hypothesis (a) of the SAM 2.1 reading: the t0 U heads refuse almost every row
+  because round r0 holds no state in which a needed edit stays undone (0.29 % and 0.13 % positive rows in r0
+  against 9.5 % in U's own closed loop). Round r1 under U collects such states with teacher labels. Against the
+  hypothesis: S-sel-t1 not met on SAM 2.1 with CR(t1) near CR(t0). The competing explanation, that the SAM 2.1
+  columns do not separate positive rows at any state, predicts the same outcome and would be read from the t1
+  agreement counts (accepted rows and their positive share).
+- **Limits, to be stated in the paper.** S-sel was registered as a stop before r1 and was not met on SAM 2.1;
+  the round runs by a ruling made after the selection numbers of both front ends were read. The selection
+  houses give the checkpoint rule, the configuration and part of the t1 selection loss (their U rows), so a
+  reading on them is optimistic for validation; S-sel-t1 is a mechanism check (ruling 88), not evidence for a
+  claim. It is read on one head seed; the spread over the five head seeds is first seen on validation. On SAM
+  2.1 the U heads of t0 executed few edits (446 accepted rows on 47 houses), so the r1 states there are close to
+  the frozen memory's states; the states the t1 heads visit are not in the training rows. No validation,
+  P2-dev2 or test path is read by this round.
+- **Implementer's readings, to confirm or change at the code review.**
+  1. S-sel-t1 uses head seed 7 only, the seed of the t0 reading, so that CR(t1) - CR(t0) changes the rows and
+     nothing else. The alternative, all five head seeds with the check on their mean, costs five times the jobs.
+  2. The `s-sel` step keeps exit code 3 when S-sel is not met on the t0 heads; the code is a reading and no
+     later step is refused by it.
+  3. Rounds r1 and t1 refuse an `s-sel` step whose recorded choice differs from what the configuration rule in
+     the running code gives on the step's own means, so that the instance step written at `2213ccc` (W chosen)
+     cannot start a W round again.
+  4. The t1 selection jobs go to a phase of their own, `p2_03c_s3_sel_t1`, in directories `CR-b-U`.
+- **Compute (rough; two earlier estimates of this stage were too short).** Round r1 under U: about 50 job
+  hours on instance and 72 on SAM 2.1 if a training house costs what a selection house cost under U (11.4 and
+  16.8 job hours for 47 houses). The t1 selection runs: 47 jobs per front end, 11 to 17 job hours at the cost
+  of the t0 U jobs and more if the t1 heads accept more rows. CPU only, westc.
+- **Order after the review, each step released by the user (none is released).** Per front end, at the reviewed
+  commit: `s-sel --export` (reads the done jobs again; instance then records U); `harvest-r1`; `train --round
+  t1`; `select-t1`; `s-sel-t1 --export`. A failed job stops the step and is reported; nothing is retried without
+  the user. The 20 W directories of the stopped instance round are not read and not removed.
