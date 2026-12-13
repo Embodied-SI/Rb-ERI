@@ -6260,3 +6260,43 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   still open: at 14:26 CST on 2026-12-13 the last SAM 2.1 selection job (`train-07454`, W) had sealed frame 3,640
   of 3,652 after 48.6 h, with 95 of 96 jobs done and none failed. Each step of the order above still waits for
   the user's release after the SAM 2.1 reading.
+
+### SAM 2.1 selection reading at `2213ccc` (2026-12-13 14:27 CST): S-sel not met, the conditional revision of item S3 takes effect on neither front end
+
+- **Run.** SAM 2.1 `select` ended with 96 of 96 jobs succeeded and none failed; the last job (`train-07454`, W)
+  took 175,211 s. The released chain then ran `s-sel --front-end sam2 --export` at `2213ccc`, which exited 3
+  (S-sel not met), and the chain stopped at `s_sel_sam2`. Export:
+  `results/p2_03c_s3_s_sel_sam2_2213ccc.json` (sha256 `93f862bb...649eafc`, the same on the host and in this
+  branch). Nothing of P2-03c is running on westc. No validation, P2-dev2 or test path was read.
+- **Reading (47 selection houses, seed 7, means over houses).**
+
+  | arm | IDF1 | node F1 | B³ precision | B³ recall | job hours (47 houses) |
+  |---|---:|---:|---:|---:|---:|
+  | frozen | 0.7506 | 0.5318 | 0.7601 | 0.7840 | 11.4 |
+  | T-CR | 0.8242 | 0.5851 | 0.9457 | 0.7468 | (round r0) |
+  | W | 0.6893 | 0.5098 | 0.9259 | 0.6116 | 181.9 |
+  | U | 0.7588 | 0.5344 | 0.7783 | 0.7775 | 16.8 |
+
+  U - W = +0.0695, so the rule at `2213ccc` chose U (the revised rule gives the same choice). S-sel on U:
+  U - frozen = +0.0082 against the +0.0368 needed (half of T-CR - frozen = +0.0736); U recovers 0.111 of the
+  teacher's gain. W is below frozen by 0.0613. Integrity: both all-refused jobs identical to frozen, 47 frozen
+  jobs edit-free.
+- **Per house (IDF1).** U against frozen: higher on 21, lower on 10, equal on 16. W against frozen: higher on 12,
+  lower on 35. U against W: higher on 36. T-CR against frozen: higher on 45.
+- **Accepted rows (all streams).** W accepted 2,711,575 of 21,701,477 sealed rows, 4.6 % of them labelled
+  positive by the teacher. U accepted 446 of 2,678,118 rows, 63 % of them positive, while the teacher labelled
+  253,896 rows of U's stream positive. On the instance front end U accepted 1,756 of 750,995 rows at 81 %.
+- **The pre-ruled condition (ruling of 2026-12-13 above).** (1) W - U < 0.005: holds (W - U = -0.0695).
+  (2) U - frozen at least half of T-CR - frozen: **fails** (+0.0082 < +0.0368). (3) All-refused integrity:
+  holds. By the pre-ruled text the revision takes effect on neither front end, nothing runs, and the user rules
+  again. By item S5 round r1 and training t1 on SAM 2.1 are refused. The instance front end stays as recorded:
+  W chosen under the first rule, S-sel met, round r1 stopped after the guard failure.
+- **Hypotheses (not verified; stated to frame the ruling, not as findings).** (a) U refuses almost every row
+  on SAM 2.1 because the r0 training rows hold 0.29 % positives for split (31,341 of 10,918,453) and 0.13 % for
+  merge (14,566 of 10,977,172), while in U's own closed loop 9.5 % of the rows are positive: an edit that is
+  not executed comes back at every later tick, and round r0, where the teacher executes it at once, holds no
+  such state. This is the state shift round r1 of item S4 was registered for; whether r1 rows remove it is not
+  known. (b) W at 0.5 executes edits of which under 5 % are labelled positive; B³ recall falls from 0.784 to
+  0.612 while B³ precision rises, which is consistent with wrong splits fragmenting identities; the kinds of
+  the executed edits were not read. Not shown by this reading: any t1 behaviour on either front end; whether a
+  different accept threshold or weight would meet S-sel (item S3 allows no third configuration).
