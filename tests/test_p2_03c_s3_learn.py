@@ -82,6 +82,13 @@ class Entry(unittest.TestCase):
     def write_step(self, name: str, body: dict) -> None:
         common.write_json(self.out / "steps" / f"{name}_{FRONT}.json", body)
 
+    def write_s_sel(self, *, chosen: str = "U", w: float = 0.47, u: float = 0.49, identical: int = 2,
+                    passed: bool = True) -> None:
+        """The S-sel step as far as round r1 and training t1 read it."""
+
+        self.write_step("p2_03c_s3_s_sel", {"passed": passed, "integrity": {"all_refused": {"jobs": 2, "identical": identical}},
+                                            "configuration": {"chosen": chosen, "mean_idf1": {"W": w, "U": u}}})
+
     def write_payload(self, configuration: str, round_name: str = "t0", seed: int = 7) -> Path:
         path = entry.heads_file(self.out, FRONT, round_name, configuration, seed)
         common.write_json(path, {"configuration": configuration, "seed": seed})
@@ -164,9 +171,11 @@ class Entry(unittest.TestCase):
                 self.write_done(job)
             self.assertEqual(run("select"), 0)                                # 1.25 x 2 GiB = 2.5 GiB: 20 workers
             self.assertEqual(run("harvest-r1"), 2)                            # no S-sel step
-            self.write_step("p2_03c_s3_s_sel", {"passed": False, "configuration": {"chosen": "U"}})
-            self.assertEqual(run("harvest-r1"), 2)                            # S-sel not met: a ruling comes first
-            self.write_step("p2_03c_s3_s_sel", {"passed": True, "configuration": {"chosen": "U"}})
+            self.write_s_sel(identical=1)
+            self.assertEqual(run("harvest-r1"), 2)                            # an all-refused job left the frozen memory
+            self.write_s_sel(chosen="W", w=0.493, u=0.49)
+            self.assertEqual(run("harvest-r1"), 2)                            # a step of the first rule of item S3
+            self.write_s_sel(w=0.40, u=0.41, passed=False)                    # S-sel not met at t0: a reading (2026-12-13)
             self.write_done(sets["U"][0], peak_mib=4096.0)                    # a learned job peaked at 4 GiB: 10 workers
             self.assertEqual(run("harvest-r1"), 0)
         self.assertEqual(ran, [(f"p2_03c_s3_sel_frozen_{FRONT}", 47, "p2_03b_job.py", None),
@@ -223,7 +232,7 @@ class Entry(unittest.TestCase):
         for job in self.found["r0"].values():
             self.write_done(job, groups=self.rows_of(job["episode_id"]))
         self.assertEqual(self.train("t1"), 2)                                 # no S-sel step
-        self.write_step("p2_03c_s3_s_sel", {"passed": True, "configuration": {"chosen": "U"}})
+        self.write_s_sel(passed=False)                                        # S-sel at t0 does not refuse t1
         self.assertEqual(self.train("t1"), 2)                                 # the r1 jobs are not done
         r1 = [*entry.r1_jobs(self.ctx, self.config, FRONT, self.found, "U"),
               *entry.selection_jobs(self.ctx, self.config, FRONT, self.found)["U"]]

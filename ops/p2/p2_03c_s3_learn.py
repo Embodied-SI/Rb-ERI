@@ -3,9 +3,10 @@
 the configuration and S-sel, round r1 and training t1.
 
 Registered in docs/DECISIONS.md, "Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads"
-(items S3 to S5), and "Ruling on 2026-12-13: revision of item S3" (U is kept unless W is higher by the margin; W was
-kept before).  Planned: reviewed by the user before any run (D-059).  Config: ``configs/p2/p2_03c_heads.json``.
-Round r0 and its coverage are ``p2_03c_s3.py``.
+(items S3 to S5), "Ruling on 2026-12-13: revision of item S3" (U is kept unless W is higher by the margin; W was
+kept before) and "Ruling on 2026-12-13: rounds r1 and t1 run under U on both front ends" (S-sel on the t0 heads is a
+reading and stops nothing).  Planned: reviewed by the user before any run (D-059).  Config:
+``configs/p2/p2_03c_heads.json``.  Round r0 and its coverage are ``p2_03c_s3.py``.
 
 Subcommands, in the order they run (each needs ``--front-end instance|sam2``; job sets need ``--frozen-root``):
 
@@ -17,10 +18,11 @@ Subcommands, in the order they run (each needs ``--front-end instance|sam2``; jo
                        ``learned.integrity_houses`` selection houses, a W job that refuses every row and must end
                        in the frozen job's final memory (item S5)
   s-sel [--export]     per selection house the IDF1 of frozen, T-CR (its r0 job), CR W and CR U: the
-                       configuration of item S3 and the check S-sel of item S5.  Exit 3 when S-sel is not met:
-                       the stage stops for a ruling
+                       configuration of item S3 and the check S-sel of item S5.  Exit 3 when S-sel is not met
+                       or the integrity check fails; S-sel on the t0 heads refuses no later step (ruling of
+                       2026-12-13)
   harvest-r1           the chosen t0 heads act on the training houses, seed 7 (round r1).  Refused unless the
-                       S-sel step passed
+                       S-sel step holds the integrity check and the choice of the configuration rule in force
   train --round t1     the chosen configuration, head seeds 7, 19, 31, 43, 59, on the r0 and r1 rows of the
                        training houses; selection loss on the r0 and r1 rows of the selection houses (their r1
                        rows are those of the ``select`` run of the chosen configuration, item S4)
@@ -240,6 +242,29 @@ def sources_of(found: dict[str, Any], round_jobs: dict[str, dict[str, list]]) ->
             for job in sorted(round_jobs[round_name][role], key=lambda item: item["episode_id"])]
 
 
+def chosen_configuration(out: Path, front: str) -> str:
+    """The configuration of the front end's S-sel step, for round r1 and training t1.
+
+    Ruling of 2026-12-13: S-sel on the t0 heads is a reading and refuses nothing.  Refused: a step whose
+    all-refused jobs did not all end in the frozen memory, and a step whose choice is not the one the configuration
+    rule of this code gives on the step's means (a step written before the revision of item S3; run ``s-sel`` again).
+    Example: {"configuration": {"chosen": "U", "mean_idf1": {"W": 0.689, "U": 0.759}},
+              "integrity": {"all_refused": {"jobs": 2, "identical": 2}}, "passed": false} -> "U"."""
+
+    from identity_revision import p2_03c_heads as heads
+
+    s_sel = stage.require_step(out, f"p2_03c_s3_s_sel_{front}")
+    held = s_sel["integrity"]["all_refused"]
+    if not held["jobs"] == held["identical"] > 0:
+        raise common.EntryRefusal(f"the integrity check of the S-sel step of {front} did not pass: {held}")
+    chosen = s_sel["configuration"]["chosen"]
+    ruled = heads.choose_configuration(s_sel["configuration"]["mean_idf1"])["chosen"]
+    if chosen != ruled:
+        raise common.EntryRefusal(f"the S-sel step of {front} records {chosen}; the configuration rule gives {ruled} on "
+                                  "its means; run s-sel again")
+    return chosen
+
+
 def cmd_train(args: argparse.Namespace) -> int:
     from identity_revision import p2_03c_harvest as harvest
     from identity_revision import p2_03c_heads as heads
@@ -258,10 +283,7 @@ def cmd_train(args: argparse.Namespace) -> int:
     if args.round == "t0":
         wanted = [(configuration, int(block["t0_seed"])) for configuration in heads.CONFIGURATIONS]
     else:
-        s_sel = stage.require_step(out, f"p2_03c_s3_s_sel_{front}")
-        if not s_sel["passed"]:
-            raise common.EntryRefusal(f"the S-sel step of {front} did not pass; the stage stopped for a ruling")
-        chosen = s_sel["configuration"]["chosen"]
+        chosen = chosen_configuration(out, front)
         round_jobs["r1"] = {"training": r1_jobs(ctx, config, front, found, chosen),
                             "selection": selection_jobs(ctx, config, front, found)[chosen]}
         wanted = [(chosen, int(seed)) for seed in block["t1_seeds"]]
@@ -447,7 +469,8 @@ def cmd_s_sel(args: argparse.Namespace) -> int:
             "payloads": {configuration: next(iter(bodies[configuration].values()))["learned"]["payload_sha256"]
                          for configuration in heads.CONFIGURATIONS},
             "per_house": {episode: {name: metrics[name][episode] for name in learned.SELECTION_ARMS} for episode in houses},
-            "on_failure": "S-sel not met stops the stage for a ruling (item S5); round r1 and training t1 are refused",
+            "on_failure": "S-sel on the t0 heads is a reading and refuses no later step (ruling of 2026-12-13); a failed "
+                          "integrity check refuses round r1 and training t1",
             "passed": passed}
     path = stage.step_path(out, f"p2_03c_s3_s_sel_{front}")
     common.write_json(path, body)
@@ -465,11 +488,9 @@ def cmd_harvest_r1(args: argparse.Namespace) -> int:
     ctx = stage.context(args)
     front = args.front_end
     found = setting(ctx, config, front)
-    s_sel = stage.require_step(Path(args.out), f"p2_03c_s3_s_sel_{front}")
-    if not s_sel["passed"]:
-        raise common.EntryRefusal(f"the S-sel step of {front} did not pass; the stage stopped for a ruling")
-    jobs = r1_jobs(ctx, config, front, found, s_sel["configuration"]["chosen"])
-    measured = [*found["r0"].values(), *selection_jobs(ctx, config, front, found)[s_sel["configuration"]["chosen"]]]
+    chosen = chosen_configuration(Path(args.out), front)
+    jobs = r1_jobs(ctx, config, front, found, chosen)
+    measured = [*found["r0"].values(), *selection_jobs(ctx, config, front, found)[chosen]]
     receipt = run_learned(ctx, config, jobs, step=f"p2_03c_s3_r1_{front}", measured=measured)
     return 0 if receipt["complete"] else 1
 
