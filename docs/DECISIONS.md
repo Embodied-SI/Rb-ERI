@@ -6474,5 +6474,14 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - Not a failed job of the closed loop: no decision of a head was run and nothing was written. The fix that
     changes no byte of a head is the entry's own `--workers` argument (one thread per training, seeds per
     training): 5 workers give two waves of 5 trainings, an estimated 33 GiB of process memory if the reading
-    process keeps what it held this time, and about 2 h instead of 1 h. The sizing rule of `learned.training_workers_rule` is left as it is; a change of
-    the rule is a change of the configuration file and waits for the user.
+    process keeps what it held this time, and about 2 h instead of 1 h. The sizing rule of
+    `learned.training_workers_rule` is left as it is; a change of the rule is a change of the configuration
+    file and waits for the user.
+  - Re-run, started 2026-12-14 05:41 CST. The stop and the proposal were reported to the user; no answer came
+    in 20 minutes and the implementer started the re-run under the user's standing rule for operations
+    choices that block a released run (act on the recommendation, then report). It is not an approval by the
+    user, who can stop it. Chain `/root/autodl-tmp/p2-03c-2/s3/t1s2_chain.sh` (sha256 `30cc7439...0e36e2`)
+    at `0c6977a`: `train --round t1 --front-end sam2 --workers 5`, then `select-t1` and `s-sel-t1 --export`
+    as released, with `PYTHONFAULTHANDLER=1` so that a crash of a training process prints its stack. The
+    argument also caps the table readers at 5, so reading the 498 streams takes about 20 minutes. Logs
+    `t1s2_*.log`; the logs of the stopped run are kept as `t1s_*.log`.
