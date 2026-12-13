@@ -6404,3 +6404,37 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - `harvest-r1` on SAM 2.1: 202 jobs (the training houses outside selection) on 15 workers, 3.28 GiB per
     worker from the largest measured peak 2.63 GiB. Instance follows with 205 jobs; the memory rule leaves no
     room to run it next to SAM 2.1.
+- **Round r1 under U on SAM 2.1: complete (2026-12-14 00:48 CST).** 202 of 202 jobs succeeded, none failed, on
+  15 workers in 7.6 h; 113.6 job hours against 111.7 for the r0 jobs of the same houses (the estimate before the
+  release was 72 and was too short: an r1 job also labels with the teacher and writes the row stream). Largest
+  peak 2.14 GiB per job. Instance r1 started at 00:49 on 20 workers (205 jobs) and is running.
+  - Rows of the 202 training houses, r0 (teacher acting) against r1 (the t0 U heads acting), counted read-only
+    from the sealed streams (`/root/autodl-tmp/p2-03c-2/s3/r1u_rows2.py`; a positive record set is the sorted
+    `records` of a positive row):
+
+    | head | round | rows | positive rows | share | distinct positive record sets | passes with a positive |
+    |---|---|---:|---:|---:|---:|---:|
+    | split | r0 | 10,918,453 | 31,341 | 0.29 % | 20,820 | 12,002 of 22,424 |
+    | split | r1 | 10,754,015 | 1,518,625 | 14.12 % | 10,494 | 21,893 of 22,424 |
+    | merge | r0 | 10,977,172 | 14,566 | 0.13 % | 13,861 | 8,447 of 29,781 |
+    | merge | r1 | 10,147,106 | 17,193 | 0.17 % | 1,402 | 7,831 of 20,967 |
+
+    The t0 heads executed 1,434 edits in r1 (1,715 accepted); the teacher executed 31,944 in r0. Split has more
+    positive rows in r1 on 200 of the 202 houses, merge on 58.
+  - Reading, as a hypothesis. The first half of hypothesis (a) holds for split: r1 holds the states in which a
+    needed split stays undone, and r0 held almost none. The rows repeat: the 1.52 million positive split rows
+    come from 10,494 record sets, about 145 rows each, so by record sets r1 adds half of what r0 holds for split
+    and a tenth for merge. In the t1 table 98 % of the positive split rows come from r1, whose states are close
+    to frozen; the states the t1 heads reach once they split are not in it. Whether the columns separate these
+    positives is not shown by the counts; training t1 and S-sel-t1 test it.
+- **Release of the t1 steps on SAM 2.1 (2026-12-14).** The user asked for SAM 2.1 first and released
+  («放行 SAM t1») `train --round t1`, `select-t1` and `s-sel-t1 --export` on SAM 2.1, to start when instance r1
+  has ended (the memory rule leaves no room next to it), stopping at a failure and reporting. The instance t1
+  steps are not released. Chain `/root/autodl-tmp/p2-03c-2/s3/t1s_chain.sh`, armed 03:25 CST at `0c6977a`.
+  Readings registered before the run, for the outcome of S-sel-t1 (needed +0.0368): met, the validation entry
+  of delivery 4 is written for review; clearly above the t0 reading (+0.0082) and not met, the user rules on a
+  second round, which item 3 of the ruling excludes; near the t0 reading or below frozen, the learned arm on
+  SAM 2.1 is a negative result on the selection houses and the precision and recall of the t1 split head on the
+  selection rows are read offline to tell columns that do not separate from a shift of the states under the
+  acting heads. A job that fails (the runaway guard of 50,000 candidates per tick included) stops the chain and
+  is not retried.
