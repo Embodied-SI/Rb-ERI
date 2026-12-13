@@ -6438,3 +6438,41 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   selection rows are read offline to tell columns that do not separate from a shift of the states under the
   acting heads. A job that fails (the runaway guard of 50,000 candidates per tick included) stops the chain and
   is not retried.
+- **Round r1 under U on instance: complete (2026-12-14 05:06 CST).** 205 of 205 jobs succeeded, none failed, on
+  20 workers in 4.3 h; 85.7 job hours against 80.5 for the r0 jobs of the same houses.
+  - Rows of the 205 training houses, counted as for SAM 2.1:
+
+    | head | round | rows | positive rows | share | distinct positive record sets | passes with a positive |
+    |---|---|---:|---:|---:|---:|---:|
+    | split | r0 | 3,528,821 | 10,084 | 0.29 % | 5,774 | 4,413 of 22,910 |
+    | split | r1 | 3,611,319 | 270,360 | 7.49 % | 5,549 | 21,273 of 22,910 |
+    | merge | r0 | 804,906 | 3,086 | 0.38 % | 3,042 | 2,420 of 24,326 |
+    | merge | r1 | 1,043,929 | 42,873 | 4.11 % | 2,415 | 12,564 of 23,705 |
+
+    The t0 heads executed 5,414 edits in r1 (9,777 accepted); the teacher executed 8,623 in r0 (13,170
+    accepted). Split has more positive rows in r1 on 193 of the 205 houses, merge on 152; more distinct
+    positive record sets on 80 and 48.
+  - Reading, as a hypothesis. The t0 U heads act on instance (63 % of the teacher's executed edits) and hardly
+    act on SAM 2.1 (4.5 %), which agrees with the two S-sel readings at t0 (+0.0500 and +0.0082). On both front
+    ends r1 adds the undone states and few new record sets. The instance t1 steps are not released.
+- **Training t1 on SAM 2.1: stopped at start, no payload written (2026-12-14 05:12 CST).** The chain started
+  `train --round t1 --front-end sam2` at 05:07 at `0c6977a`. The 498 streams were read in 220.4 s; the t1 tables
+  hold the r0 and r1 rows (split 21,672,468 training rows with 1,549,966 positive, merge 21,124,278 with 31,759;
+  selection 3,775,474 with 255,046 and 1,740,376 with 8,063), float64 tables 5.50 and 3.75 GiB. The worker rule
+  gave 10 trainings on 10 workers (4.25 GiB per training). About 70 s after the fork the entry ended with
+  `BrokenProcessPool` (a training process was terminated), exit 1; the chain stopped, `select-t1` and
+  `s-sel-t1` did not start, and `heads/sam2/` holds no `t1` folder.
+  - Cause, as a hypothesis with its evidence. The platform's 5 s series
+    (`/root/autodl-tmp/.autodl/autopanel.monitor.db`, read on a copy) gives the container's memory in use, page
+    cache included: 42.0 GiB before the fork, 59.5 GiB at 05:12:36 against the limit of 60 GiB, 16.0 GiB after
+    the exit. So the entry held about 42 GiB of process memory when it ended, next to 16 GiB of page cache that
+    stayed. The rule counted 9.25 GiB of tables and 10 x 4.25 GiB, 51.75 GiB in all, and neither the page cache
+    nor what the reading process keeps after the per-stream tables are released. `memory.events` of the cgroup
+    shows `oom 0`, `oom_kill 0`, the kernel log cannot be read in the container, and no other job ran on the
+    host; what ended the process is not identified. The row count of instance r1 (8 processes) had ended at
+    05:09, before the fork.
+  - Not a failed job of the closed loop: no decision of a head was run and nothing was written. The fix that
+    changes no byte of a head is the entry's own `--workers` argument (one thread per training, seeds per
+    training): 5 workers give two waves of 5 trainings, an estimated 33 GiB of process memory if the reading
+    process keeps what it held this time, and about 2 h instead of 1 h. The sizing rule of `learned.training_workers_rule` is left as it is; a change of
+    the rule is a change of the configuration file and waits for the user.
