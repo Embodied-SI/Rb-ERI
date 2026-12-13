@@ -6383,3 +6383,24 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   written under the first configuration rule is refused until `s-sel` is run again; the t1 selection jobs go to
   phase `p2_03c_s3_sel_t1`. The approval releases no run: each step of the order above waits for the user's
   release, and the code and configuration bytes of the runs are those of `8052047`.
+- **Release and start of round r1 under U (2026-12-13).** The user released («放行 r1») the first steps of the
+  order above on both front ends: `s-sel --export` and `harvest-r1`, stopping at a failure and reporting;
+  `train --round t1`, `select-t1` and `s-sel-t1` are not released. Run on westc (32 vCPU, cgroup 60 GiB, idle at
+  the start: load 0.5) from a new worktree `/root/Rb-ERI-p203c-a` at `0c6977a`, whose code and configuration
+  bytes are those of `8052047`. The 16 `tests/test_p2_03c*` modules, 149 tests, pass there. Chain
+  `/root/autodl-tmp/p2-03c-2/s3/r1u_chain.sh`, started 17:13 CST: `s-sel` on instance, `s-sel` on SAM 2.1,
+  `harvest-r1` on SAM 2.1, then `harvest-r1` on instance; exit 3 of `s-sel` does not stop it, any other non-zero
+  exit does. The two step files written at `2213ccc` are kept as
+  `/root/autodl-tmp/p2-03c-2/s3/s_sel_<front>_2213ccc.step.json`.
+  - `s-sel` read again (no job run, same means as at `2213ccc`). Instance: U chosen (W − U +0.0015, below the
+    margin 0.005), U − frozen +0.0500 against +0.0420 needed, met, exit 0; export
+    `results/p2_03c_s3_s_sel_instance_0c6977a.json`, sha256
+    `dcd776ec46bca296f4d10c74033d861a9a243e87594f1d1cfb4721aecc5e1243`. SAM 2.1: U chosen, U − frozen +0.0082
+    against +0.0368 needed, not met, exit 3 (a reading under the ruling); export
+    `results/p2_03c_s3_s_sel_sam2_0c6977a.json`, sha256
+    `a4371c53198479b487fbaf6c231af042b6fd6f476daf9bb9ad4c0eeaf75c00a0`. Against the exports of `2213ccc` the
+    SAM 2.1 file differs only in `code`, `config_sha256`, `written_utc` and `on_failure`; the instance file also
+    in `configuration` and `s_sel`. Integrity 2/2 identical on both.
+  - `harvest-r1` on SAM 2.1: 202 jobs (the training houses outside selection) on 15 workers, 3.28 GiB per
+    worker from the largest measured peak 2.63 GiB. Instance follows with 205 jobs; the memory rule leaves no
+    room to run it next to SAM 2.1.
