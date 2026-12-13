@@ -91,7 +91,7 @@ class Entry(unittest.TestCase):
 
     def write_payload(self, configuration: str, round_name: str = "t0", seed: int = 7) -> Path:
         path = entry.heads_file(self.out, FRONT, round_name, configuration, seed)
-        common.write_json(path, {"configuration": configuration, "seed": seed})
+        common.write_json(path, {"configuration": configuration, "seed": seed, "round": round_name})
         return path
 
     def write_done(self, job: dict, *, groups: list | None = None, body: dict | None = None, peak_mib: float = 1024.0,
@@ -140,7 +140,17 @@ class Entry(unittest.TestCase):
         self.assertEqual(([job["episode_id"] for job in r1], r1[0]["learned"]["round"], r1[0]["learned"]["payload"]),
                          (self.found["houses"]["training"], "r1", str(payloads["U"])))
         self.assertEqual(Path(r1[0]["out"]).parts[-6:], ("p2_03c_s3_r1", FRONT, "train", r1[0]["episode_id"], "s7", "CR-b-U"))
-        for job in (frozen, w, r1[0]):
+        with self.assertRaisesRegex(common.EntryRefusal, "train --round t1 first"):
+            entry.selection_t1_jobs(self.ctx, self.config, FRONT, self.found, "U")
+        t1_payload = self.write_payload("U", "t1")                           # head seed 7 of the five t1 seeds
+        t1 = entry.selection_t1_jobs(self.ctx, self.config, FRONT, self.found, "U")
+        self.assertEqual([job["episode_id"] for job in t1], houses)
+        self.assertEqual(Path(t1[0]["out"]).parts[-6:], ("p2_03c_s3_sel_t1", FRONT, "train", houses[0], "s7", "CR-b-U"))
+        self.assertEqual(t1[0]["learned"], {"round": "sel_t1", "configuration": "U", "head_seed": 7, "payload": str(t1_payload),
+                                            "payload_sha256": common.file_sha256(t1_payload), "refuse": "none",
+                                            "frozen_job": None})
+        self.assertNotEqual(t1[0]["learned"]["payload_sha256"], sets["U"][0]["learned"]["payload_sha256"])
+        for job in (frozen, w, r1[0], t1[0]):
             for path in job["read_paths"]:
                 self.assertNotIn("validation", path)
 
@@ -178,9 +188,15 @@ class Entry(unittest.TestCase):
             self.write_s_sel(w=0.40, u=0.41, passed=False)                    # S-sel not met at t0: a reading (2026-12-13)
             self.write_done(sets["U"][0], peak_mib=4096.0)                    # a learned job peaked at 4 GiB: 10 workers
             self.assertEqual(run("harvest-r1"), 0)
+            self.assertEqual(run("select-t1"), 2)                             # no t1 training step
+            self.write_step("p2_03c_s3_train_t1", {})
+            self.assertEqual(run("select-t1"), 2)                             # no t1 heads of head seed 7
+            self.write_payload("U", "t1")
+            self.assertEqual(run("select-t1"), 0)
         self.assertEqual(ran, [(f"p2_03c_s3_sel_frozen_{FRONT}", 47, "p2_03b_job.py", None),
                                (f"p2_03c_s3_sel_cr_{FRONT}", 96, "p2_03c_learned_job.py", 20),
-                               (f"p2_03c_s3_r1_{FRONT}", 205, "p2_03c_learned_job.py", 10)])
+                               (f"p2_03c_s3_r1_{FRONT}", 205, "p2_03c_learned_job.py", 10),
+                               (f"p2_03c_s3_sel_t1_{FRONT}", 47, "p2_03c_learned_job.py", 10)])
 
     # ---- training ----
 
@@ -299,6 +315,37 @@ class Entry(unittest.TestCase):
         self.assertEqual((body["configuration"]["chosen"], body["passed"]), ("U", True))
         self.assertAlmostEqual(body["s_sel"]["learned_minus_frozen"], 0.09)   # S-sel is read on U, not on W
         self.assertTrue(all(job["learned"]["configuration"] == "W" for job in sets["all_refused"]))
+
+    def test_s_sel_t1_reads_the_t1_heads_against_the_jobs_of_the_t0_reading(self) -> None:
+        self.write_selection(w=0.40, u=0.41)                                  # U chosen: +0.01 of the +0.06 needed
+        self.assertEqual(entry.main(self.args("s-sel")), 3)                   # S-sel on the t0 heads not met: a reading
+        self.assertEqual(entry.main(self.args("s-sel-t1")), 2)                # no t1 heads
+        self.write_payload("U", "t1")
+        self.assertEqual(entry.main(self.args("s-sel-t1")), 2)                # the t1 jobs are not done
+        jobs = entry.selection_t1_jobs(self.ctx, self.config, FRONT, self.found, "U")
+
+        def done(idf1: float, sha: str | None = None) -> int:
+            for job in jobs:
+                block = {"configuration": "U", "refuse": "none", "payload_sha256": sha or job["learned"]["payload_sha256"]}
+                self.write_done(job, body=job_file(job, idf1=idf1, learned_block=block))
+            return entry.main(self.args("s-sel-t1"))
+
+        self.assertEqual(done(0.47), 0)                                       # +0.07 of the +0.06 needed
+        body = self.step("p2_03c_s3_s_sel_t1")
+        self.assertEqual((body["houses"], body["configuration"], body["seed"], body["head_seed"], body["passed"]),
+                         (47, "U", 7, 7, True))
+        self.assertEqual({name: round(value, 6) for name, value in body["mean_idf1"].items()},
+                         {"frozen": 0.40, "T_CR": 0.52, "t0": 0.41, "t1": 0.47})
+        self.assertAlmostEqual(body["s_sel"]["learned_minus_frozen"], 0.07)
+        self.assertAlmostEqual(body["s_sel"]["needed"], 0.06)
+        self.assertAlmostEqual(body["t1_minus_t0"], 0.06)
+        self.assertEqual(body["payloads"], {"t0": common.file_sha256(entry.heads_file(self.out, FRONT, "t0", "U", 7)),
+                                            "t1": common.file_sha256(entry.heads_file(self.out, FRONT, "t1", "U", 7))})
+        self.assertEqual(body["agreement"]["t1"]["registered:split"]["rows"], 47 * AGREEMENT["registered:split"]["rows"])
+        self.assertEqual((len(body["per_house"]), sorted(body["mean_metrics"])), (47, ["T_CR", "frozen", "t0", "t1"]))
+        self.assertEqual(done(0.45), 3)                                       # +0.05: the front end's negative result
+        self.assertEqual(self.step("p2_03c_s3_s_sel_t1")["passed"], False)
+        self.assertEqual(done(0.47, sha="x"), 2)                              # jobs that ran other heads than the t1 file
 
     def test_s_sel_refuses_job_files_of_other_jobs(self) -> None:
         sets = self.write_selection(w=0.47, u=0.49)

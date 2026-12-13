@@ -1,7 +1,8 @@
 """P2-S3 for constrained repair (CR): the learned arm CR, its tables and the selection reading.
 
 Registered in docs/DECISIONS.md, "Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads"
-(items S3 to S5).  Planned: reviewed by the user before any run (D-059).
+(items S3 to S5), and "Ruling on 2026-12-13: rounds r1 and t1 run under U on both front ends" (the check S-sel-t1).
+Planned: reviewed by the user before any run (D-059).
 
 ``LearnedObserver`` is the harvest observer of T-CR (``p2_03c_harvest.HarvestObserver``: same rows, same columns,
 same seal, same links and ``veto`` filter, same executor and second pass) in which head set CR decides:
@@ -33,6 +34,14 @@ job, of the T-CR job (round r0) and of CR under each configuration::
     selection_reading({"h1": {"frozen": 0.40, "T_CR": 0.52, "W": 0.47, "U": 0.48}, ...})
     -> {"houses": 47, "mean_idf1": {...}, "configuration": {"chosen": "U", ...},
         "s_sel": {"passed": True, "learned_minus_frozen": 0.08, "ceiling_minus_frozen": 0.12, ...}}
+
+S-sel-t1 (ruling of 2026-12-13).  ``selection_reading_t1`` takes, per selection house, the IDF1 of the frozen job,
+of the T-CR job and of CR of the chosen configuration under the t0 heads and under the t1 heads (head seed 7), and
+reads the check S-sel on the t1 heads::
+
+    selection_reading_t1({"h1": {"frozen": 0.40, "T_CR": 0.52, "t0": 0.41, "t1": 0.47}, ...})
+    -> {"houses": 47, "mean_idf1": {...}, "t1_minus_t0": 0.06,
+        "s_sel": {"passed": True, "learned_minus_frozen": 0.07, "ceiling_minus_frozen": 0.12, "needed": 0.06, ...}}
 """
 
 from __future__ import annotations
@@ -55,6 +64,10 @@ REFUSALS = {"none": (), "FG": ("F", "G"), "all": heads.SPLIT_FAMILIES}
 SECOND_PASS = "second_pass:merge"
 PROBABILITY_DECIMALS = 6
 SELECTION_ARMS = ("frozen", "T_CR", *heads.CONFIGURATIONS)
+#: The arms of the check S-sel-t1: ``t0`` and ``t1`` are CR of the chosen configuration under those heads.
+T1_ARMS = ("frozen", "T_CR", "t0", "t1")
+#: The head seed of the t1 heads read by S-sel-t1: the seed of the t0 heads, so that t1 - t0 changes the rows only.
+S_SEL_T1_SEED = 7
 AGREEMENT_FIELDS = ("rows", "positives", "accepted", "accepted_positive")
 
 
@@ -72,7 +85,8 @@ def protocol_constants() -> dict[str, Any]:
 
     return {"schema_version": SCHEMA_VERSION, "arm": ARM, "accept_probability": arms.ACCEPT_PROBABILITY,
             "refusals": {name: list(families) for name, families in REFUSALS.items()},
-            "selection_arms": list(SELECTION_ARMS), "t0_seed": 7, "t1_seeds": [7, 19, 31, 43, 59]}
+            "selection_arms": list(SELECTION_ARMS), "t0_seed": 7, "t1_seeds": [7, 19, 31, 43, 59],
+            "selection_arms_t1": list(T1_ARMS), "s_sel_t1_seed": S_SEL_T1_SEED}
 
 
 def validate_protocol(config: Mapping[str, Any]) -> None:
@@ -233,5 +247,20 @@ def selection_reading(idf1: Mapping[str, Mapping[str, float]]) -> dict[str, Any]
             "per_house": {house: {name: float(idf1[house][name]) for name in SELECTION_ARMS} for house in houses}}
 
 
+def selection_reading_t1(idf1: Mapping[str, Mapping[str, float]]) -> dict[str, Any]:
+    """Per selection house the IDF1 of ``T1_ARMS`` -> the check S-sel on the t1 heads (ruling of 2026-12-13): CR
+    under the t1 heads minus frozen is at least half of T-CR minus frozen, on the houses and jobs of the t0 reading."""
+
+    houses = sorted(idf1)
+    _require(len(houses) > 0, "no_selection_house")
+    for house in houses:
+        _require(set(idf1[house]) == set(T1_ARMS), f"selection_arms_differ:{house}")
+    mean = {name: float(np.mean([float(idf1[house][name]) for house in houses])) for name in T1_ARMS}
+    check = heads.s_sel(learned_minus_frozen=mean["t1"] - mean["frozen"], ceiling_minus_frozen=mean["T_CR"] - mean["frozen"])
+    return {"houses": len(houses), "mean_idf1": mean, "s_sel": check, "t1_minus_t0": mean["t1"] - mean["t0"],
+            "per_house": {house: {name: float(idf1[house][name]) for name in T1_ARMS} for house in houses}}
+
+
 __all__ = ["ARM", "LearnedObserver", "P2LearnedError", "REFUSALS", "SCHEMA_VERSION", "SECOND_PASS", "SELECTION_ARMS",
-           "concat", "protocol_constants", "selection_reading", "stream_table", "stream_tables", "validate_protocol"]
+           "S_SEL_T1_SEED", "T1_ARMS", "concat", "protocol_constants", "selection_reading", "selection_reading_t1",
+           "stream_table", "stream_tables", "validate_protocol"]

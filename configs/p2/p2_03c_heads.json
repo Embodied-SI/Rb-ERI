@@ -1,7 +1,7 @@
 {
   "check": "P2-S3 for constrained repair: head set CR",
   "decision": "docs/DECISIONS.md, Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads",
-  "status": "delivery 1 (columns, head set, the two loss configurations, coverage, the configuration rule and S-sel as pure code) reviewed by the user on 2026-12-10; delivery 2 (the feature writer of the T-CR job with rows streamed per tick, the r0 harvest in three sets (trial, reference, all) with its replay check, coverage per house) reviewed by the user on 2026-12-10 and released for round r0; delivery 3 (the learned arm CR, training t0, the selection runs with the configuration and S-sel, round r1, training t1) implemented, not reviewed, not run; the validation arms and the report are not implemented",
+  "status": "delivery 1 (columns, head set, the two loss configurations, coverage, the configuration rule and S-sel as pure code) reviewed by the user on 2026-12-10; delivery 2 (the feature writer of the T-CR job with rows streamed per tick, the r0 harvest in three sets (trial, reference, all) with its replay check, coverage per house) reviewed by the user on 2026-12-10 and released for round r0; delivery 3 (the learned arm CR, training t0, the selection runs with the configuration and S-sel, round r1, training t1) reviewed by the user and released through S-sel on both front ends, round r1 under W on instance stopped by the user on 2026-12-13; the revision of item S3 (U kept below the margin) reviewed by the user on 2026-12-13; the ruling of 2026-12-13 (rounds r1 and t1 under U on both front ends, S-sel on the t0 heads a reading, select-t1 and the check S-sel-t1) implemented, not reviewed, not run; the validation arms and the report are not implemented",
   "schema_version": "p2-03c-heads-v1",
   "head_set": "CR",
   "heads": [
@@ -213,14 +213,23 @@
       43,
       59
     ],
+    "selection_arms_t1": [
+      "frozen",
+      "T_CR",
+      "t0",
+      "t1"
+    ],
+    "s_sel_t1_seed": 7,
     "phase": {
       "sel": "p2_03c_s3_sel",
-      "r1": "p2_03c_s3_r1"
+      "r1": "p2_03c_s3_r1",
+      "sel_t1": "p2_03c_s3_sel_t1"
     },
     "decision": "first pass: a row is accepted when its head's sigmoid is at least accept_probability and is ordered by that probability; p2_03c_arms.select then picks as for T-CR. Second pass: the MERGE head on the second-pass rows. Labels are computed after the seal, as in T-CR, and reach no decision; they are the targets of round r1 and give the agreement counts per family",
     "integrity_houses": 2,
     "integrity": "on the first integrity_houses selection houses (by episode ID) a W job with refuse 'all' must end in the frozen job's final memory with no executed edit; the job fails otherwise (item S5)",
     "selection": "per selection house IDF1 of frozen (observe job), T_CR (the r0 job), W and U (the t0 heads act), memory seed 7; the configuration by heads.choose_configuration on the two means, S-sel by heads.s_sel on the chosen configuration",
+    "selection_t1": "ruling of 2026-12-13, check S-sel-t1: per selection house IDF1 of frozen and T_CR (the jobs of the t0 reading), t0 (the select run of the chosen configuration) and t1 (the t1 heads of head seed s_sel_t1_seed act, memory seed 7); S-sel by heads.s_sel on t1. S-sel on the t0 heads is a reading and refuses no later step; S-sel-t1 not met makes the front end's learned arm a negative result on the selection houses and no validation arm of the front end runs",
     "t1_rows": "training: r0 and r1 rows of the training houses; selection loss: r0 rows of the selection houses and the rows of the select run of the chosen configuration (item S4)",
     "heads_files": "<out>/heads/<front_end>/<t0|t1>/CR-<W|U>/s<seed>.json",
     "training_overhead_gib": 1.5,
@@ -230,10 +239,13 @@
       "frozen": "steps/run_p2_03c_s3_sel_frozen_<front_end>.json",
       "select": "steps/run_p2_03c_s3_sel_cr_<front_end>.json",
       "s_sel": "steps/p2_03c_s3_s_sel_<front_end>.json",
-      "r1": "steps/run_p2_03c_s3_r1_<front_end>.json"
+      "r1": "steps/run_p2_03c_s3_r1_<front_end>.json",
+      "select_t1": "steps/run_p2_03c_s3_sel_t1_<front_end>.json",
+      "s_sel_t1": "steps/p2_03c_s3_s_sel_t1_<front_end>.json"
     },
     "exports": {
-      "s_sel": "results/p2_03c_s3_s_sel_<front_end>_<commit7>.json"
+      "s_sel": "results/p2_03c_s3_s_sel_<front_end>_<commit7>.json",
+      "s_sel_t1": "results/p2_03c_s3_s_sel_t1_<front_end>_<commit7>.json"
     }
   }
 }

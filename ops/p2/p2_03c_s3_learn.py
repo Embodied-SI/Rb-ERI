@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """P2-S3 for constrained repair (CR): the stage entry after round r0.  Delivery 3: training t0, the selection runs,
-the configuration and S-sel, round r1 and training t1.
+the configuration and S-sel, round r1 and training t1; then the selection runs of the t1 heads and S-sel-t1.
 
 Registered in docs/DECISIONS.md, "Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads"
 (items S3 to S5), "Ruling on 2026-12-13: revision of item S3" (U is kept unless W is higher by the margin; W was
@@ -26,12 +26,18 @@ Subcommands, in the order they run (each needs ``--front-end instance|sam2``; jo
   train --round t1     the chosen configuration, head seeds 7, 19, 31, 43, 59, on the r0 and r1 rows of the
                        training houses; selection loss on the r0 and r1 rows of the selection houses (their r1
                        rows are those of the ``select`` run of the chosen configuration, item S4)
+  select-t1            the t1 heads of the chosen configuration, head seed 7, act on the selection houses, memory
+                       seed 7 (ruling of 2026-12-13).  Refused unless the t1 training step exists
+  s-sel-t1 [--export]  per selection house the IDF1 of frozen, T-CR, CR under the t0 heads and CR under the t1
+                       heads: the check S-sel-t1.  Exit 3 when it is not met: the learned arm of the front end is
+                       a negative result on the selection houses and no validation arm of the front end runs
 
 - Read boundary: as ``p2_03c_s3.py`` (train roots of the front end, side files); no validation, ``test/*`` or
   ``s3-05-run/*`` path (``p2_common.refuse_paths``).  P2-dev2 is not read.
 - Writes: ``<out>/heads/<front>/<t0|t1>/CR-<W|U>/s<seed>.json``;
   ``<out>/jobs/p2_03c_s3_sel/<front>/train/<episode>/s7/{observe,CR-b-W,CR-b-U,CR-b-W-refuse_all}/``;
-  ``<out>/jobs/p2_03c_s3_r1/<front>/train/<episode>/s7/CR-b-<W|U>/``; the steps below.
+  ``<out>/jobs/p2_03c_s3_r1/<front>/train/<episode>/s7/CR-b-<W|U>/``;
+  ``<out>/jobs/p2_03c_s3_sel_t1/<front>/train/<episode>/s7/CR-b-<W|U>/``; the steps below.
 - Resume: a job that is done is kept; a failed job blocks until ``--retry-failed`` sets it aside; a heads payload
   that exists is kept when it names the same source streams and is refused otherwise; nothing is overwritten.
 - Workers.  Jobs: the pool of ``p2_03b.run_jobs``; learned jobs are capped as the r0 jobs are, per worker =
@@ -42,8 +48,10 @@ Subcommands, in the order they run (each needs ``--front-end instance|sam2``; jo
   float32 copy) + ``learned.training_overhead_gib``.  One thread per training (the registered recipe).
 - Steps: ``steps/p2_03c_s3_train_<t0|t1>_<front>.json``, ``steps/run_p2_03c_s3_sel_frozen_<front>.json``,
   ``steps/run_p2_03c_s3_sel_cr_<front>.json``, ``steps/p2_03c_s3_s_sel_<front>.json`` (export
-  ``results/p2_03c_s3_s_sel_<front>_<commit7>.json``), ``steps/run_p2_03c_s3_r1_<front>.json``.
-- Exit: 0 done; 1 a job failed; 2 refused; 3 a mechanism check is not met (S-sel).
+  ``results/p2_03c_s3_s_sel_<front>_<commit7>.json``), ``steps/run_p2_03c_s3_r1_<front>.json``,
+  ``steps/run_p2_03c_s3_sel_t1_<front>.json``, ``steps/p2_03c_s3_s_sel_t1_<front>.json`` (export
+  ``results/p2_03c_s3_s_sel_t1_<front>_<commit7>.json``).
+- Exit: 0 done; 1 a job failed; 2 refused; 3 a mechanism check is not met (S-sel, S-sel-t1).
 
 Example ``steps/p2_03c_s3_s_sel_instance.json`` (abridged)::
 
@@ -54,6 +62,13 @@ Example ``steps/p2_03c_s3_s_sel_instance.json`` (abridged)::
    "integrity": {"all_refused": {"jobs": 2, "identical": 2}, "frozen_edit_free": 47},
    "agreement": {"W": {"registered:split": {"rows": 901234, "positives": 812, "accepted": 954, ...}, ...}, "U": {...}},
    "passed": true}
+
+Example ``steps/p2_03c_s3_s_sel_t1_sam2.json`` (abridged)::
+
+  {"front_end": "sam2", "houses": 47, "configuration": "U", "seed": 7, "head_seed": 7,
+   "mean_idf1": {"frozen": 0.75, "T_CR": 0.82, "t0": 0.76, "t1": 0.79}, "t1_minus_t0": 0.03,
+   "s_sel": {"learned_minus_frozen": 0.04, "ceiling_minus_frozen": 0.07, "needed": 0.035, "passed": true},
+   "agreement": {"t0": {...}, "t1": {...}}, "payloads": {"t0": "<sha256>", "t1": "<sha256>"}, "passed": true}
 """
 
 from __future__ import annotations
@@ -128,16 +143,19 @@ def frozen_job(ctx: dict[str, Any], config: dict[str, Any], front: str, found: d
 
 
 def learned_job(ctx: dict[str, Any], config: dict[str, Any], front: str, found: dict[str, Any], episode: str, *,
-                round_name: str, configuration: str, refuse: str = "none", frozen: Path | None = None) -> dict[str, Any]:
-    """One job of ``p2_03c_learned_job.py``: the t0 heads of ``configuration`` act on the house, memory seed 7."""
+                round_name: str, configuration: str, refuse: str = "none", frozen: Path | None = None,
+                heads_round: str = "t0") -> dict[str, Any]:
+    """One job of ``p2_03c_learned_job.py``: the heads of ``configuration`` trained in ``heads_round`` (head seed
+    ``t0_seed`` for t0, ``s_sel_t1_seed`` for t1; both 7) act on the house, memory seed 7."""
 
     from identity_revision import p2_03c_arms as cr
     from identity_revision import p2_03c_learned as learned
 
     settings, block = found["found"], config["learned"]
-    payload = heads_file(Path(ctx["args"].out), front, "t0", configuration, block["t0_seed"])
+    head_seed = int(block["t0_seed"] if heads_round == "t0" else block["s_sel_t1_seed"])
+    payload = heads_file(Path(ctx["args"].out), front, heads_round, configuration, head_seed)
     if not payload.is_file():
-        raise common.EntryRefusal(f"no t0 heads at {payload}; run train --round t0 first")
+        raise common.EntryRefusal(f"no {heads_round} heads at {payload}; run train --round {heads_round} first")
     name = configuration if refuse == "none" else f"{configuration}-refuse_{refuse}"
     job = stage.arm_job(ctx, phase=block["phase"][round_name], front=front, split="train", episode=episode,
                         frames=found["r0"][episode]["frames"], seed=stage.DEV_SEED, arm=learned.ARM, types=None,
@@ -145,7 +163,7 @@ def learned_job(ctx: dict[str, Any], config: dict[str, Any], front: str, found: 
                         label_rows=True, reading=False, side_file=stage.side_file(ctx["args"], front, "train", episode),
                         tag=f"{settings['initialisation']}-{name}")
     job["revision"] = {"variant": cr.CLOSURE, "constrained": {"arm": learned.ARM, "families": settings["m1"]["families"]}}
-    job["learned"] = {"round": round_name, "configuration": configuration, "head_seed": int(block["t0_seed"]),
+    job["learned"] = {"round": round_name, "configuration": configuration, "head_seed": head_seed,
                       "payload": str(payload), "payload_sha256": common.file_sha256(payload), "refuse": refuse,
                       "frozen_job": None if frozen is None else str(frozen)}
     return job
@@ -171,6 +189,13 @@ def selection_jobs(ctx: dict[str, Any], config: dict[str, Any], front: str, foun
 def r1_jobs(ctx: dict[str, Any], config: dict[str, Any], front: str, found: dict[str, Any], chosen: str) -> list:
     return [learned_job(ctx, config, front, found, episode, round_name="r1", configuration=chosen)
             for episode in found["houses"]["training"]]
+
+
+def selection_t1_jobs(ctx: dict[str, Any], config: dict[str, Any], front: str, found: dict[str, Any], chosen: str) -> list:
+    """The t1 heads of the chosen configuration on the selection houses (check S-sel-t1, ruling of 2026-12-13)."""
+
+    return [learned_job(ctx, config, front, found, episode, round_name="sel_t1", configuration=chosen, heads_round="t1")
+            for episode in found["houses"]["selection"]]
 
 
 def peak_gib(jobs: list[dict[str, Any]]) -> float | None:
@@ -416,6 +441,35 @@ def metrics_of(body: dict[str, Any]) -> dict[str, Any]:
     return {name: row["metrics"][name] for name in REPORTED_METRICS}
 
 
+def require_edit_free(bodies: dict[str, dict[str, Any]]) -> None:
+    for episode, body in bodies.items():
+        edits = gate_sam2.frozen_edits(body)
+        if not gate_sam2.edits_free(edits):
+            raise common.EntryRefusal(f"the frozen job of {episode} is not an edit-free observe job: {edits}")
+
+
+def one_payload(bodies: dict[str, dict[str, Any]], configuration: str) -> str:
+    """The sha256 of the heads payload a job set ran: one payload, of ``configuration``, no row refused."""
+
+    named = {(body["learned"]["configuration"], body["learned"]["refuse"], body["learned"]["payload_sha256"])
+             for body in bodies.values()}
+    if len(named) != 1 or next(iter(named))[:2] != (configuration, "none"):
+        raise common.EntryRefusal(f"the {configuration} jobs do not name one payload of that configuration: {named}")
+    return next(iter(named))[2]
+
+
+def pooled_agreement(bodies: dict[str, dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """The agreement counts of a job set, summed over its houses, per family and candidate type."""
+
+    pooled: dict[str, dict[str, int]] = {}
+    for body in bodies.values():
+        for name, entry in body["observer"]["summary"]["learned"]["agreement"].items():
+            slot = pooled.setdefault(name, {})
+            for field, value in entry.items():
+                slot[field] = slot.get(field, 0) + int(value)
+    return dict(sorted(pooled.items()))
+
+
 def cmd_s_sel(args: argparse.Namespace) -> int:
     from identity_revision import p2_03c_heads as heads
     from identity_revision import p2_03c_learned as learned
@@ -432,29 +486,14 @@ def cmd_s_sel(args: argparse.Namespace) -> int:
     for jobs in sets.values():  # nothing is read before every set is done
         stage.done_jobs(jobs)
     bodies = {name: {job["episode_id"]: job_body(job) for job in jobs} for name, jobs in sets.items()}
-    for episode, body in bodies["frozen"].items():
-        edits = gate_sam2.frozen_edits(body)
-        if not gate_sam2.edits_free(edits):
-            raise common.EntryRefusal(f"the frozen job of {episode} is not an edit-free observe job: {edits}")
-    for configuration in heads.CONFIGURATIONS:
-        named = {(body["learned"]["configuration"], body["learned"]["refuse"], body["learned"]["payload_sha256"])
-                 for body in bodies[configuration].values()}
-        if len(named) != 1 or next(iter(named))[:2] != (configuration, "none"):
-            raise common.EntryRefusal(f"the {configuration} jobs do not name one payload of that configuration: {named}")
+    require_edit_free(bodies["frozen"])
+    payloads = {configuration: one_payload(bodies[configuration], configuration) for configuration in heads.CONFIGURATIONS}
     metrics = {name: {episode: metrics_of(bodies[name][episode]) for episode in houses}
                for name in learned.SELECTION_ARMS}
     reading = learned.selection_reading({episode: {name: metrics[name][episode]["idf1"] for name in learned.SELECTION_ARMS}
                                          for episode in houses})
     refused = [common.load_json(Path(job["out"]) / stage.RECEIPT)["learned"]["all_refused"] for job in sets["all_refused"]]
-    agreement: dict[str, dict[str, dict[str, int]]] = {}
-    for configuration in heads.CONFIGURATIONS:
-        pooled: dict[str, dict[str, int]] = {}
-        for body in bodies[configuration].values():
-            for name, entry in body["observer"]["summary"]["learned"]["agreement"].items():
-                slot = pooled.setdefault(name, {})
-                for field, value in entry.items():
-                    slot[field] = slot.get(field, 0) + int(value)
-        agreement[configuration] = dict(sorted(pooled.items()))
+    agreement = {configuration: pooled_agreement(bodies[configuration]) for configuration in heads.CONFIGURATIONS}
     means = {name: {metric: sum(float(metrics[name][episode][metric]) for episode in houses) / len(houses)
                     for metric in REPORTED_METRICS} for name in learned.SELECTION_ARMS}
     integrity = {"all_refused": {"jobs": len(refused), "identical": sum(1 for item in refused if item["final_memory_identical"]),
@@ -465,9 +504,7 @@ def cmd_s_sel(args: argparse.Namespace) -> int:
             "decision": config["decision"], "code": ctx["state"], "config_sha256": common.file_sha256(r0_entry.CONFIG_PATH),
             "written_utc": common.utc_now(), "front_end": front, "seed": stage.DEV_SEED, "houses": reading["houses"],
             "mean_idf1": reading["mean_idf1"], "configuration": reading["configuration"], "s_sel": reading["s_sel"],
-            "integrity": integrity, "agreement": agreement, "mean_metrics": means,
-            "payloads": {configuration: next(iter(bodies[configuration].values()))["learned"]["payload_sha256"]
-                         for configuration in heads.CONFIGURATIONS},
+            "integrity": integrity, "agreement": agreement, "mean_metrics": means, "payloads": payloads,
             "per_house": {episode: {name: metrics[name][episode] for name in learned.SELECTION_ARMS} for episode in houses},
             "on_failure": "S-sel on the t0 heads is a reading and refuses no later step (ruling of 2026-12-13); a failed "
                           "integrity check refuses round r1 and training t1",
@@ -495,12 +532,80 @@ def cmd_harvest_r1(args: argparse.Namespace) -> int:
     return 0 if receipt["complete"] else 1
 
 
+def cmd_select_t1(args: argparse.Namespace) -> int:
+    config = load_config()
+    ctx = stage.context(args)
+    front, out = args.front_end, Path(args.out)
+    found = setting(ctx, config, front)
+    stage.require_step(out, f"p2_03c_s3_train_t1_{front}")
+    chosen = chosen_configuration(out, front)
+    measured = [*found["r0"].values(), *selection_jobs(ctx, config, front, found)[chosen],
+                *r1_jobs(ctx, config, front, found, chosen)]
+    jobs = selection_t1_jobs(ctx, config, front, found, chosen)
+    receipt = run_learned(ctx, config, jobs, step=f"p2_03c_s3_sel_t1_{front}", measured=measured)
+    return 0 if receipt["complete"] else 1
+
+
+def cmd_s_sel_t1(args: argparse.Namespace) -> int:
+    """The check S-sel-t1 (ruling of 2026-12-13): CR under the t1 heads against the frozen and T-CR jobs of the t0
+    reading, on the selection houses."""
+
+    from identity_revision import p2_03c_learned as learned
+
+    config = load_config()
+    ctx = stage.context(args)
+    front, out = args.front_end, Path(args.out)
+    if args.export and ctx["state"]["dirty"]:
+        raise common.EntryRefusal("an export needs a clean checkout")
+    found = setting(ctx, config, front)
+    houses = found["houses"]["selection"]
+    chosen = chosen_configuration(out, front)
+    first = selection_jobs(ctx, config, front, found)
+    sets = {"frozen": first["frozen"], "T_CR": [found["r0"][episode] for episode in houses], "t0": first[chosen],
+            "t1": selection_t1_jobs(ctx, config, front, found, chosen)}
+    for jobs in sets.values():  # nothing is read before every set is done
+        stage.done_jobs(jobs)
+    bodies = {name: {job["episode_id"]: job_body(job) for job in jobs} for name, jobs in sets.items()}
+    require_edit_free(bodies["frozen"])
+    payloads = {name: one_payload(bodies[name], chosen) for name in ("t0", "t1")}
+    for name, ran in payloads.items():  # the jobs ran the heads that are on disk now
+        on_disk = sets[name][0]["learned"]["payload_sha256"]
+        if ran != on_disk:
+            raise common.EntryRefusal(f"the {name} jobs ran the payload {ran[:12]}, the {name} heads file is {on_disk[:12]}")
+    metrics = {name: {episode: metrics_of(bodies[name][episode]) for episode in houses} for name in learned.T1_ARMS}
+    reading = learned.selection_reading_t1({episode: {name: metrics[name][episode]["idf1"] for name in learned.T1_ARMS}
+                                            for episode in houses})
+    means = {name: {metric: sum(float(metrics[name][episode][metric]) for episode in houses) / len(houses)
+                    for metric in REPORTED_METRICS} for name in learned.T1_ARMS}
+    passed = bool(reading["s_sel"]["passed"])
+    body = {"check": "P2-S3 CR, check S-sel-t1 on the selection houses (ruling of 2026-12-13)",
+            "decision": config["decision"], "code": ctx["state"], "config_sha256": common.file_sha256(r0_entry.CONFIG_PATH),
+            "written_utc": common.utc_now(), "front_end": front, "seed": stage.DEV_SEED,
+            "head_seed": int(config["learned"]["s_sel_t1_seed"]), "houses": reading["houses"], "configuration": chosen,
+            "mean_idf1": reading["mean_idf1"], "s_sel": reading["s_sel"], "t1_minus_t0": reading["t1_minus_t0"],
+            "agreement": {name: pooled_agreement(bodies[name]) for name in ("t0", "t1")}, "mean_metrics": means,
+            "payloads": payloads,
+            "per_house": {episode: {name: metrics[name][episode] for name in learned.T1_ARMS} for episode in houses},
+            "on_failure": "S-sel-t1 not met: the learned arm of the front end is a negative result on the selection houses; "
+                          "no validation arm of the front end runs and the user rules on what is reported",
+            "passed": passed}
+    path = stage.step_path(out, f"p2_03c_s3_s_sel_t1_{front}")
+    common.write_json(path, body)
+    say(f"{front}: mean IDF1 {reading['mean_idf1']}; {chosen} t1 - t0 {reading['t1_minus_t0']:+.4f}; S-sel-t1 "
+        f"{reading['s_sel']}; wrote {path}")
+    if args.export:
+        target = common.ROOT / "results" / f"p2_03c_s3_s_sel_t1_{front}_{ctx['state']['commit'][:7]}.json"
+        shutil.copyfile(path, target)
+        say(f"exported {target} (sha256 {common.file_sha256(target)})")
+    return 0 if passed else 3
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    runs = ("frozen", "select", "harvest-r1")
+    runs = ("frozen", "select", "harvest-r1", "select-t1")
     for name, func in (("train", cmd_train), ("frozen", cmd_frozen), ("select", cmd_select), ("s-sel", cmd_s_sel),
-                       ("harvest-r1", cmd_harvest_r1)):
+                       ("harvest-r1", cmd_harvest_r1), ("select-t1", cmd_select_t1), ("s-sel-t1", cmd_s_sel_t1)):
         p = sub.add_parser(name)
         p.add_argument("--data-root", default="/root/autodl-tmp")
         p.add_argument("--out", default="/root/autodl-tmp/p2_runs/p2-03b")
@@ -513,7 +618,7 @@ def main(argv: list[str] | None = None) -> int:
         if name in runs:
             p.add_argument("--retry-failed", action="store_true")
             p.add_argument("--min-free-gib", type=float, default=20.0)
-        if name == "s-sel":
+        if name in ("s-sel", "s-sel-t1"):
             p.add_argument("--export", action="store_true", help="copy the step file to results/")
         p.set_defaults(func=func)
     args = parser.parse_args(argv)

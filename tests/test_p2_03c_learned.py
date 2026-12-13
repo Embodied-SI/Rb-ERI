@@ -226,6 +226,8 @@ class Protocol(unittest.TestCase):
         learned.validate_protocol(config)
         with self.assertRaisesRegex(learned.P2LearnedError, "p2_03c_learned_config_differs:t1_seeds"):
             learned.validate_protocol({**config, "learned": {**config["learned"], "t1_seeds": [7]}})
+        with self.assertRaisesRegex(learned.P2LearnedError, "p2_03c_learned_config_differs:s_sel_t1_seed"):
+            learned.validate_protocol({**config, "learned": {**config["learned"], "s_sel_t1_seed": 19}})
 
 
 class Selection(unittest.TestCase):
@@ -252,6 +254,24 @@ class Selection(unittest.TestCase):
     def test_every_house_states_every_arm(self) -> None:
         with self.assertRaisesRegex(learned.P2LearnedError, "selection_arms_differ"):
             learned.selection_reading({"h1": {"frozen": 0.4, "T_CR": 0.5, "W": 0.45}})
+        with self.assertRaisesRegex(learned.P2LearnedError, "selection_arms_differ"):
+            learned.selection_reading_t1({"h1": {"frozen": 0.4, "T_CR": 0.5, "W": 0.45, "U": 0.45}})
+
+    def test_s_sel_t1_is_read_on_the_t1_heads(self) -> None:
+        def reading(t0: float, t1: float) -> dict:
+            return learned.selection_reading_t1({"h1": {"frozen": 0.38, "T_CR": 0.50, "t0": t0, "t1": t1 - 0.02},
+                                                 "h2": {"frozen": 0.42, "T_CR": 0.54, "t0": t0, "t1": t1 + 0.02}})
+
+        found = reading(0.41, 0.47)                                      # T-CR - frozen = +0.12: t1 needs +0.06
+        self.assertEqual((found["houses"], found["s_sel"]["passed"]), (2, True))
+        self.assertEqual({name: round(value, 6) for name, value in found["mean_idf1"].items()},
+                         {"frozen": 0.40, "T_CR": 0.52, "t0": 0.41, "t1": 0.47})
+        self.assertAlmostEqual(found["s_sel"]["learned_minus_frozen"], 0.07)
+        self.assertAlmostEqual(found["t1_minus_t0"], 0.06)
+        self.assertFalse(reading(0.47, 0.45)["s_sel"]["passed"])         # t0 above the line does not carry t1
+        # the SAM 2.1 means at t0 (frozen 0.7506, T-CR 0.8242): the t1 heads need +0.0368
+        sam2 = learned.selection_reading_t1({"h": {"frozen": 0.7506, "T_CR": 0.8242, "t0": 0.7588, "t1": 0.7880}})
+        self.assertEqual((sam2["s_sel"]["passed"], round(sam2["s_sel"]["needed"], 4)), (True, 0.0368))
 
 
 if __name__ == "__main__":
