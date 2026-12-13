@@ -6361,3 +6361,19 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   commit: `s-sel --export` (reads the done jobs again; instance then records U); `harvest-r1`; `train --round
   t1`; `select-t1`; `s-sel-t1 --export`. A failed job stops the step and is reported; nothing is retried without
   the user. The 20 W directories of the stopped instance round are not read and not removed.
+- **Implementation (for review; nothing run).** Two commits on `claude/p2-d-b1-revision-options-1e9164`.
+  `8bfaf3e`: `harvest-r1` and `train --round t1` of `ops/p2/p2_03c_s3_learn.py` take the configuration through
+  `chosen_configuration`, which refuses a step with a failed all-refused check and a step whose choice is not
+  the one the configuration rule gives on the step's means; the `s-sel` step keeps its fields and exit codes.
+  `8052047`: subcommands `select-t1` (the t1 heads of head seed 7 on the selection houses, phase
+  `p2_03c_s3_sel_t1`) and `s-sel-t1 [--export]` (step `steps/p2_03c_s3_s_sel_t1_<front>.json`, export
+  `results/p2_03c_s3_s_sel_t1_<front>_<commit7>.json`, exit 3 when the check is not met, refusal when the jobs
+  ran other heads than the files on disk); `p2_03c_learned.selection_reading_t1`; the round `sel_t1` in
+  `ops/p2/p2_03c_learned_job.py`; `configs/p2/p2_03c_heads.json` edited in place (`selection_arms_t1`,
+  `s_sel_t1_seed`, `phase.sel_t1`, the step and export names, the status text). `cmd_s_sel` now shares three
+  helpers with the new reading; its output is unchanged. No done job, heads payload or row stream depends on the
+  changed constants. Input and output of the new reading: per house
+  `{"frozen": 0.40, "T_CR": 0.52, "t0": 0.41, "t1": 0.47}` gives `learned_minus_frozen` +0.07 against `needed`
+  +0.06, `t1_minus_t0` +0.06, passed; `t1` 0.45 gives +0.05, not passed, exit 3. Tests: the 16 `tests/test_p2_03c*`
+  modules, 149 tests, pass on the development machine; the full suite and the server were not run. Not written:
+  the refusal of the validation arms on a failed S-sel-t1, which belongs to the validation entry (delivery 4).
