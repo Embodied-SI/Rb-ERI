@@ -274,6 +274,7 @@ class PairTable:
         self._code = code
         self._groups: dict[tuple[int, int], int] = {}
         self._sums: dict[str, np.ndarray] = {}
+        self._on_ticks: dict[tuple[int, int], list[int]] = {}
         rows = np.asarray(evidence._rows, dtype=np.float64).reshape(-1, 9)
         if rows.shape[0] == 0:
             return
@@ -319,6 +320,11 @@ class PairTable:
             sums[f"frames_{name}"] = frames(relation == n)
         sums["frames_on"] = frames(on)
         sums["frames_on_since"] = frames(on & (tick > self.since))
+        size = len(self.records)
+        for n in np.flatnonzero(on & (tick > self.since)):
+            ticks = self._on_ticks.setdefault((int(pair[n]) // size, int(pair[n]) % size), [])
+            if not ticks or ticks[-1] != int(tick[n]):
+                ticks.append(int(tick[n]))
         for name, quantity, reducer in _REDUCED:
             column = values[quantity][order]
             if reducer == "mean":
@@ -334,7 +340,6 @@ class PairTable:
         sums["first_tick"] = np.minimum.reduceat(tick, starts)
         sums["last_tick"] = np.maximum.reduceat(tick, starts)
         self._sums = sums
-        size = len(self.records)
         self._groups = {(int(code_pair) // size, int(code_pair) % size): n for n, code_pair in enumerate(pair[starts])}
 
     def pairs(self) -> list[tuple[str, str]]:
@@ -350,6 +355,12 @@ class PairTable:
             return None
         n = self._groups[(c, p)]
         return {name: float(self._sums[name][n]) for name in STATISTICS}
+
+    def on_ticks_since(self, child: str, parent: str) -> list[int]:
+        """The ticks after ``since`` with an ``on`` observation of (child, parent), in order."""
+
+        c, p = self._code.get(str(child)), self._code.get(str(parent))
+        return list(self._on_ticks.get((c, p), ())) if c is not None and p is not None else []
 
     def sightings(self, record: str, *, since: int | None = None) -> np.ndarray:
         """Indices of the fragments ``record`` owns, seen after ``since`` (default: the table's)."""

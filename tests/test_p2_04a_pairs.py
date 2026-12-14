@@ -110,6 +110,9 @@ class Table(unittest.TestCase):
         self.assertEqual(set(up), set(pairs.STATISTICS))
         self.assertEqual((up["rows"], up["frames_contact"], up["frames_touching"], up["frames_nested"]), (3.0, 3.0, 3.0, 0.0))
         self.assertEqual((up["frames_on"], up["frames_on_since"], up["first_tick"], up["last_tick"]), (3.0, 1.0, 1.0, 4.0))
+        self.assertEqual(table.on_ticks_since("entity:mug", "entity:table"), [4])
+        self.assertEqual(self.ev.table(self.owner, since=0).on_ticks_since("entity:mug", "entity:table"), [1, 2, 4])
+        self.assertEqual(table.on_ticks_since("entity:mug", "entity:wall"), [])
         self.assertAlmostEqual(up["gap_mean_m"], 0.02)       # mug bottom 0.80 - table top 0.78
         self.assertAlmostEqual(up["rise_mean_m"], 0.04)
         self.assertAlmostEqual(up["footprint_mean"], 1.0)
