@@ -7072,3 +7072,96 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
       met. IDF1 scores the partition at the end of the run and credits a repeated MERGE for the whole
       history; node F1 is the per-frame column. The comparison is against stored jobs of commit `06799c8`.
       No registered line, claim or number of record moves. Passed to P2-04 as motivation only.
+
+### Delivery 4 of the P2-S3 supplement on 2026-12-15: the validation entry, instance front end (implemented, not reviewed, not run)
+
+- **Asked for by the user (2026-12-15):** 「写 instance 的交付 4 供评审」, after S-sel-t1 was met on instance
+  (CR(t1) minus frozen +0.0534 against the needed +0.0420) and not met on SAM 2.1. Nothing of this delivery has
+  run on the host and no validation file has been read: the code was checked on fixture jobs only. A run needs
+  the user's code review (D-059) and a separate release.
+- **What is delivered (commits `8e61f77`, `1a042b2`, `d075ef6`, `4f5f027`).**
+  - `src/identity_revision/p2_03c_validation.py`: R-A, R-B1, the claim table of item S7 and the reported
+    comparisons as pure code on job rows; the statistic is `p2_03b_report.seeded_comparison`
+    (`lean_teacher.gate_metric`), imported.
+  - `ops/p2/p2_03c_s3_validate.py`: subcommands `inventory`, `frozen`, `cr`, `t-cr`, `og`, `report`, `causes`.
+  - `configs/p2/p2_03c_heads.json`: the block `validation`, added in place; no registered line of the other
+    blocks changes.
+  - Two reviewed job scripts admit the round name `val`: `ROUNDS` of `ops/p2/p2_03c_learned_job.py`
+    (`sel`, `r1`, `sel_t1`, `val`) and of `ops/p2/p2_03c_harvest_job.py` (`r0`, `val`).
+    `p2_03c_s3_learn.run_learned` takes the job script as an argument (default unchanged). The earlier rounds
+    behave as before (their tests pass unchanged).
+  - Tests: `tests/test_p2_03c_validation.py` (8), `tests/test_p2_03c_s3_validate.py` (11), one new test in
+    each of the two job-script test files.
+- **Input and output.** Input: the 43 validation episodes of the front end at memory seeds 7, 19, 31, 43, 59;
+  the five t1 heads files `heads/<front>/t1/CR-U/s<seed>.json`; the validation side files; with `--p2-02-out`
+  the released P2-02 frozen jobs. Jobs: `<out>/jobs/p2_03c_s3_val/<front>/validation/<episode>/s<seed>/` with
+  the leaves `observe`, `CR-b-U`, `CR-b-U-refuse_FG`, `T_CR-b`, `OG-b-archived`; 215 jobs per set, 1,075 in
+  all. Output of `report`: `steps/p2_03c_s3_val_report_<front>.json`, exported as
+  `results/p2_03c_s3_validation_<front>_<commit7>.json`, abridged:
+
+  ```
+  {"front_end": "instance", "houses": 43, "seeds": [7, 19, 31, 43, 59], "configuration": "U",
+   "bounds": {"T_CR": {"mean_advantage": ...}, "OG": {"mean_advantage": ...}},
+   "r_a": {"criteria": [{"name": "R-A IDF1", "needed_point": ..., "gate": {...}, "passed": ...},
+                        {"name": "R-A node F1", ...}, {"name": "R-A B3 recall", ...}], "passed": ...},
+   "r_b1": {"criteria": [...], "evaluated": ..., "passed": ...},
+   "claim": {"r_a": "pass" | "fail", "r_b1": "pass" | "fail" | "not_read", "allowed": "<row of item S7>"},
+   "shares": {"of_T_CR": ..., "of_OG": ...}, "reported": {"<metric>": {"CR-frozen": {...}, ...}},
+   "s_sel_t1": {"s_sel": {...}, "t1_minus_t0": ...}, "mean_metrics": {...}, "agreement": {...}, ...}
+  ```
+
+  Exit codes: 0 done (for `report`: R-A passed), 1 a job failed, 2 refused, 3 inputs missing or R-A not passed.
+- **Refusals, by test.** Every subcommand is refused on a front end whose S-sel-t1 step did not pass (item 4 of
+  the ruling of 2026-12-13), whose S-sel-t1 step names another configuration than the configuration rule,
+  whose C-CR gate step did not pass, or whose t1 heads files do not carry the digests the t1 training step
+  recorded; S-sel-t1 must have been read on the head-seed-7 file on disk. A run waits for a complete
+  inventory. `report` is refused until every job of the five sets is done, and refuses a frozen job that
+  executed an edit, a job file of another arm, house, seed or revision, and a CR job whose heads digest or
+  refusal differ from its spec. `causes` reads only jobs whose receipt digest the report recorded.
+- **Implementer's readings (to confirm or change at the code review; none moves a registered line).**
+  1. *R-A and R-B1, the IDF1 items.* "Lower bound above 0" with "82-1 through `gate_metric`" is read as
+     `gate_metric` passed (two-level lower bound above 0 and 82-1). "Point at least half of" is the mean
+     advantage of CR minus frozen against 0.5 times the mean advantage of the bound (T-CR or OG) minus frozen,
+     on the same houses.
+  2. *The guards.* Node F1 (CR minus frozen) and B³ recall (CR minus T-CR): two-level lower bound above -0.02,
+     82-1 reported and not required, because 82-1 is defined in the favourable direction only. This is how
+     `p2_03b_report` reads the node F1 item of R-B1.
+  3. *One exclusion list.* Per metric, over every run of the five arms (ruling 102-3), the reported arm
+     "CR with F and G rows refused" included: a house where that arm's metric is undefined leaves the rules
+     too. Alternative: the list over the four arms of the rules only.
+  4. *The frozen arm.* New `observe` jobs (215), checked edit-free, as in P2-03c-2 and S-sel. With
+     `--p2-02-out` each job names the P2-02 frozen job of its house and seed and fails unless it ends in that
+     job's final memory. Alternative: take the frozen rows from the P2-02 jobs without a run, which the
+     compute table of the supplement assumed (it has no instance frozen item); the frozen arm would then have
+     no history file for the cause table and its rows would come from another code commit.
+  5. *Heads frozen before the ceilings.* "T-CR, run after the t1 heads are frozen" is enforced as a digest
+     check on the five heads files in every subcommand; no order is imposed among the four runs.
+  6. *Seeding.* Memory seed s uses the first-paper heads of seed s; CR and its F,G-refused variant use the t1
+     CR heads of head seed s. Frozen, T-CR and OG run once per memory seed.
+  7. *Read once.* The cap of item S8 is kept by refusing the report on an incomplete set and by recording the
+     receipt digest of every job read; the code cannot stop a second `report` on the same jobs, which rewrites
+     the same step.
+  8. *Reported, not gating.* All ten metrics of `p2_03b_report.METRICS` for eight comparisons; means per arm
+     and per seed; agreement counts per family and candidate type for CR and its variant (the amortization
+     reading); rows, positives and executions per family, second pass, links, vetoed pairs, `recall_miss`,
+     splits per lineage; in `causes`, the cause table, the strata and the fragmented share per arm. "Wrong
+     merges by type" of P2-03b-P item 12 are read from the strata of the cause table; no separate count is
+     written. CR(t1) minus CR(t0) on the selection houses is copied from the S-sel-t1 step.
+  9. *SAM 2.1.* The entry accepts `--front-end sam2` and refuses it on the stored S-sel-t1 step. What is
+     reported for SAM 2.1 stays with the user.
+- **Sizing, from done jobs on training houses (receipts on westc, read 2026-12-15; no validation content).**
+  Largest peak 1.5 GiB (r0 T-CR), so the floor of 2.5 GiB per worker applies: 20 workers on westc. Largest
+  validation episode 3,872 frames against 3,757 measured. Rates per frame: frozen 0.83, CR 0.94, T-CR 1.22,
+  OG 0.79 CPU-seconds; on 45,826 frames and five seeds that gives about 53, 120 (two sets), 78 and 50
+  CPU-hours, about 300 in all (the supplement estimated 374 without a frozen item). Largest job directory
+  21 MiB, so under 5 GiB of the 67 GiB free. The P2-02 output on westc holds 215 frozen validation jobs with
+  receipts (names counted, not opened).
+- **Checked.** Locally, the 18 `tests/test_p2_03c*` modules and `tests/test_p2_03b_report.py` together: 178
+  tests, 177 passed, 1 failed. The failure was in the new entry test: it relied on a dirty checkout to see
+  `report --export` refused, and on the clean checkout after the commits it wrote a fixture report into
+  `results/`. That file was removed and never committed; the test now states the dirty checkout itself
+  (`4f5f027`), and the module passes again (11 of 11). The config block equals the
+  constants of the module by test.
+- **Not checked.** No job of this delivery has run on any house. The reference check against P2-02 jobs has
+  not been exercised on validation. `causes` on real histories of learned jobs is untested beyond P2-dev2
+  ceilings. One `evaluate` with 10,000 draws took 35 s on synthetic rows locally.
