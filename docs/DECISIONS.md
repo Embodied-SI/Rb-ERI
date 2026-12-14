@@ -7011,3 +7011,21 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     A report on the 44 houses where all four jobs had succeeded was produced at 19:06 CST to check the report
     script (`interim_report_1.json`, sha256 `1f6a1420…`, not an export): it is not the registered reading,
     because the 14 houses left out are the large ones.
+  - *Ruling by the user (2026-12-14, before the second start ended): no same-frame MERGE family is drafted.*
+    Asked whether the 44-house interim passes the earlier acceptance lines and whether the options of a
+    same-frame MERGE family need drafting, the reply stated: the interim meets the reading rule above on
+    both rules; the build line of family CF in the P2-03c ruling (precision of at least 0.5 at a reach of
+    0.88) stays not met and is not touched by a teacher ceiling. Recommendation A was to waive the
+    consequence registered above. The user answered 「按 A，不起草同帧 MERGE 族，58 栋结果转给 P2-04」.
+    - The registered consequence of `worth a proposal` is withdrawn: whatever the 58-house reading gives,
+      no same-frame MERGE family is drafted in P2-03c. Option (a) of 2026-12-07 stands.
+    - The 58-house reading is still completed and recorded against the rule as fixed. It is passed to P2-04
+      as a closed-loop teacher ceiling on same-frame pieces of one instance, as motivation only; it sets no
+      line and supports no claim there.
+    - Reasons stated to the user: the public columns do not separate these rows (reading of `d77c8e9`);
+      the MERGE is undone by the front end at the next frame (F2 births 3,843 under T-CR against 6,927 and
+      7,434 on the 44 houses; 14 % and 18 % of executed MERGEs fall on a record that takes at least 10);
+      the teacher's positive rows are by construction pieces of one ground-truth instance, the object of
+      relation R3 of P2-04-P, whose `part_of` edge keeps both records.
+    - Not ruled: a closed-loop `part_of` ceiling for P2-04 (needs a new decision and a code review); what
+      is reported for SAM 2.1; delivery 4 for the instance front end.
