@@ -1,7 +1,7 @@
 {
   "check": "P2-S3 for constrained repair: head set CR",
   "decision": "docs/DECISIONS.md, Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads",
-  "status": "delivery 1 (columns, head set, the two loss configurations, coverage, the configuration rule and S-sel as pure code) reviewed by the user on 2026-12-10; delivery 2 (the feature writer of the T-CR job with rows streamed per tick, the r0 harvest in three sets (trial, reference, all) with its replay check, coverage per house) reviewed by the user on 2026-12-10 and released for round r0; delivery 3 (the learned arm CR, training t0, the selection runs with the configuration and S-sel, round r1, training t1) reviewed by the user and released through S-sel on both front ends, round r1 under W on instance stopped by the user on 2026-12-13; the revision of item S3 (U kept below the margin) reviewed by the user on 2026-12-13; the ruling of 2026-12-13 (rounds r1 and t1 under U on both front ends, S-sel on the t0 heads a reading, select-t1 and the check S-sel-t1) implemented, not reviewed, not run; the validation arms and the report are not implemented",
+  "status": "delivery 1 (columns, head set, the two loss configurations, coverage, the configuration rule and S-sel as pure code) reviewed by the user on 2026-12-10; delivery 2 (the feature writer of the T-CR job with rows streamed per tick, the r0 harvest in three sets (trial, reference, all) with its replay check, coverage per house) reviewed by the user on 2026-12-10 and released for round r0; delivery 3 (the learned arm CR, training t0, the selection runs with the configuration and S-sel, round r1, training t1) reviewed by the user and released through S-sel on both front ends, round r1 under W on instance stopped by the user on 2026-12-13; the revision of item S3 (U kept below the margin) reviewed by the user on 2026-12-13; the ruling of 2026-12-13 (rounds r1 and t1 under U on both front ends, S-sel on the t0 heads a reading, select-t1 and the check S-sel-t1) reviewed by the user on 2026-12-13 and run on both front ends (S-sel-t1 met on instance, not met on SAM 2.1); delivery 4 (the validation arms of item S6 and the report with R-A and R-B1) implemented, not reviewed, not run",
   "schema_version": "p2-03c-heads-v1",
   "head_set": "CR",
   "heads": [
@@ -246,6 +246,140 @@
     "exports": {
       "s_sel": "results/p2_03c_s3_s_sel_<front_end>_<commit7>.json",
       "s_sel_t1": "results/p2_03c_s3_s_sel_t1_<front_end>_<commit7>.json"
+    }
+  },
+  "validation": {
+    "schema_version": "p2-03c-validation-v1",
+    "arms": [
+      "frozen",
+      "CR",
+      "CR_noFG",
+      "T_CR",
+      "OG"
+    ],
+    "seeds": [
+      7,
+      19,
+      31,
+      43,
+      59
+    ],
+    "houses": 43,
+    "bootstrap": {
+      "iterations": 10000,
+      "seed": 20261205,
+      "confidence_one_sided": 0.95
+    },
+    "r_a": [
+      {
+        "name": "R-A IDF1",
+        "metric": "idf1",
+        "arm": "CR",
+        "control": "frozen",
+        "kind": "superiority",
+        "share": 0.5,
+        "share_of": "T_CR"
+      },
+      {
+        "name": "R-A node F1",
+        "metric": "node_f1",
+        "arm": "CR",
+        "control": "frozen",
+        "kind": "non_inferiority",
+        "lower_bound_above": -0.02
+      },
+      {
+        "name": "R-A B3 recall",
+        "metric": "b3_recall",
+        "arm": "CR",
+        "control": "T_CR",
+        "kind": "non_inferiority",
+        "lower_bound_above": -0.02
+      }
+    ],
+    "r_b1": [
+      {
+        "name": "R-B1 IDF1",
+        "metric": "idf1",
+        "arm": "CR",
+        "control": "frozen",
+        "kind": "superiority",
+        "share": 0.5,
+        "share_of": "OG"
+      },
+      {
+        "name": "R-B1 node F1",
+        "metric": "node_f1",
+        "arm": "CR",
+        "control": "frozen",
+        "kind": "non_inferiority",
+        "lower_bound_above": -0.02
+      }
+    ],
+    "reported": [
+      [
+        "CR",
+        "frozen"
+      ],
+      [
+        "CR",
+        "T_CR"
+      ],
+      [
+        "CR",
+        "OG"
+      ],
+      [
+        "CR_noFG",
+        "frozen"
+      ],
+      [
+        "CR",
+        "CR_noFG"
+      ],
+      [
+        "T_CR",
+        "frozen"
+      ],
+      [
+        "OG",
+        "frozen"
+      ],
+      [
+        "T_CR",
+        "OG"
+      ]
+    ],
+    "claims": {
+      "pass|pass": "Learned SPLIT and MERGE recover at least half of the oracle bound",
+      "pass|fail": "The heads keep at least half of what the public candidates allow; the share of the oracle bound is reported and the half-of-oracle line is reported as not met",
+      "fail|not_read": "Negative result for the learned arm; the ceilings T-CR and OG are reported"
+    },
+    "phase": "p2_03c_s3_val",
+    "split": "validation",
+    "head_round": "t1",
+    "job_round": "val",
+    "sets": {
+      "frozen": "observe",
+      "CR": "CR-<initialisation>-<configuration>",
+      "CR_noFG": "CR-<initialisation>-<configuration>-refuse_FG",
+      "T_CR": "T_CR-<initialisation>",
+      "OG": "OG-<initialisation>-archived"
+    },
+    "requires": "the S-sel-t1 step of the front end passed; its configuration is the one of the configuration rule; the five t1 heads files carry the digests of the t1 training step; S-sel-t1 was read on the head-seed-7 file",
+    "seeding": "memory seed s runs the first-paper heads of seed s; CR and CR_noFG run the t1 CR heads of head seed s",
+    "frozen_reference": "with --p2-02-out a frozen job names the released P2-02 frozen job of its house and seed and fails unless it ends in that job's final memory",
+    "read_once": "the report is refused until every job of the five sets is done",
+    "causes_per_worker_gib": 3.0,
+    "steps": {
+      "inventory": "steps/p2_03c_s3_val_inventory_<front_end>.json",
+      "runs": "steps/run_p2_03c_s3_val_<frozen|cr|t_cr|og>_<front_end>.json",
+      "report": "steps/p2_03c_s3_val_report_<front_end>.json",
+      "causes": "steps/p2_03c_s3_val_causes_<front_end>.json"
+    },
+    "exports": {
+      "report": "results/p2_03c_s3_validation_<front_end>_<commit7>.json",
+      "causes": "results/p2_03c_s3_validation_causes_<front_end>_<commit7>.json"
     }
   }
 }
