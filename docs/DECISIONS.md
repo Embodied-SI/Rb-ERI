@@ -6464,9 +6464,11 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   `s-sel-t1` did not start, and `heads/sam2/` holds no `t1` folder.
   - Cause, as a hypothesis with its evidence. The platform's 5 s series
     (`/root/autodl-tmp/.autodl/autopanel.monitor.db`, read on a copy) gives the container's memory in use, page
-    cache included: 42.0 GiB before the fork, 59.5 GiB at 05:12:36 against the limit of 60 GiB, 16.0 GiB after
-    the exit. So the entry held about 42 GiB of process memory when it ended, next to 16 GiB of page cache that
-    stayed. The rule counted 9.25 GiB of tables and 10 x 4.25 GiB, 51.75 GiB in all, and neither the page cache
+    cache included: 41.0 GiB before the fork, 58.1 GiB at 05:12:36 against the limit of 60 GiB, 15.6 GiB after
+    the exit (corrected on 2026-12-14: the first text gave the series' MiB values divided by 1,000). So the
+    entry held about 41 GiB of process memory when it ended, next to 15.6 GiB of page cache that stayed; the
+    last 5 s sample is 1.9 GiB under the limit, with a growth of about 1.5 GiB per sample before it.
+    The rule counted 9.25 GiB of tables and 10 x 4.25 GiB, 51.75 GiB in all, and neither the page cache
     nor what the reading process keeps after the per-stream tables are released. `memory.events` of the cgroup
     shows `oom 0`, `oom_kill 0`, the kernel log cannot be read in the container, and no other job ran on the
     host; what ended the process is not identified. The row count of instance r1 (8 processes) had ended at
@@ -6485,3 +6487,41 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     as released, with `PYTHONFAULTHANDLER=1` so that a crash of a training process prints its stack. The
     argument also caps the table readers at 5, so reading the 498 streams takes about 20 minutes. Logs
     `t1s2_*.log`; the logs of the stopped run are kept as `t1s_*.log`.
+- **Training t1 on SAM 2.1: complete (2026-12-14 08:00 CST).** The re-run with 5 workers ended with exit 0 at
+  `0c6977a`: 498 streams read in 426.5 s, 10 trainings in 7,887.5 s (3,657 to 4,006 s each), five payloads
+  under `heads/sam2/t1/CR-U/` (head seed 7: sha256 `380f5ac7...14b61451`), step file
+  `steps/p2_03c_s3_train_t1_sam2.json` (sha256 `9ba11b4d...42b2e51c`). `select-t1` started at 08:00 (47 jobs
+  on 15 workers).
+  - Memory. Process memory was 15.3 GiB at the fork and 37.4 GiB at the end of the first epoch (3.8 to 4.4 GiB
+    per training), with 17.2 GiB of page cache: 55.8 of 60 GiB in use. The implementer then released the page
+    cache of the job files already read (`posix_fadvise(DONTNEED)` on the files under
+    `jobs/p2_03c_s3_{r0,r1,sel}/`; no byte of a file changes), 5.6 GiB; the largest value of the platform's
+    series for the rest of the training is 51.0 GiB. What ended the first run stays unidentified.
+  - Losses of the t1 heads (U, mean binary cross-entropy; selection rows are the r0 and r1 streams of the 47
+    selection houses; the epoch of the lowest selection loss is kept):
+
+    | head | seed | kept epoch | selection loss kept | selection loss, last epoch | training loss, last epoch |
+    |---|---:|---:|---:|---:|---:|
+    | split | 7 | 0 | 0.1896 | 0.2564 | 0.1170 |
+    | split | 19 | 0 | 0.1908 | 0.2466 | 0.1182 |
+    | split | 31 | 0 | 0.1908 | 0.2505 | 0.1159 |
+    | split | 43 | 0 | 0.1892 | 0.2581 | 0.1165 |
+    | split | 59 | 1 | 0.1898 | 0.2506 | 0.1167 |
+    | merge | 7 | 1 | 0.0264 | 0.0363 | 0.0059 |
+    | merge | 19 | 0 | 0.0274 | 0.0394 | 0.0060 |
+    | merge | 31 | 1 | 0.0261 | 0.0377 | 0.0057 |
+    | merge | 43 | 1 | 0.0243 | 0.0379 | 0.0059 |
+    | merge | 59 | 0 | 0.0241 | 0.0361 | 0.0061 |
+
+    At t0 the kept epochs of head seed 7 were 10 (split, selection loss 0.0108) and 8 (merge, 0.0085).
+  - Reading, as a hypothesis, written before S-sel-t1 is read. On the training houses the loss keeps falling
+    for 20 epochs; on the selection houses it is lowest after the first or second epoch and then rises, for all
+    ten trainings. The split positives of r1 repeat within a house (about 145 rows per record set), so later
+    epochs fit the training houses' record sets and not a rule that carries to other houses. A predictor that
+    knows only the round of a selection row and that round's share of positives (0.33 % of 1,898,299 r0 rows,
+    13.25 % of 1,877,175 r1 rows) has a loss of 0.206 on the split selection rows; the kept split heads reach
+    0.189 to 0.191, about 8 % below it, where the t0 split head was 51 % below the loss of the positive share
+    of its rows (0.0108 against 0.0222). This favours the reading that the columns hardly separate the
+    undone-split states on unseen houses, against the reading that only the states were missing; it is a loss
+    on rows and not a closed-loop reading, and the two shares are not the same baseline. Expected from it:
+    S-sel-t1 on SAM 2.1 is not met. S-sel-t1 is the registered test.
