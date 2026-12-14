@@ -7181,3 +7181,17 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Changed with this record.** Only the `status` text of `configs/p2/p2_03c_heads.json`; its config digest
   changes, no registered value does. The run worktree on westc (`/root/Rb-ERI-p203c-a`, `0c6977a`) does not
   hold delivery 4 and is moved to the reviewed commit at release time.
+
+### Release on 2026-12-15: the instance validation run of delivery 4 (released by the user; running)
+
+- **The user (2026-12-15):** 「放行 instance 验证」, answering the release asked for after the review (inventory to
+  causes at `47fad5c`, instance only).
+- **Started.** westc, run worktree `/root/Rb-ERI-p203c-a` moved from `0c6977a` to `47fad5c` (its four untracked
+  `s_sel` exports were identical to the files tracked at `47fad5c` and were moved to
+  `/root/autodl-tmp/p2-03c-2/s3/aside/run_worktree_results_0c6977a/`, not deleted). Digests on the host equal the
+  branch: `p2_03c_s3_validate.py` `4463f2c0…`, `p2_03c_validation.py` `2f413df8…`, `p2_03c_heads.json`
+  `07943437…`. `inventory --p2-02-out /root/autodl-tmp/p2-02-out`: 400 paths, none missing (exit 0). Chain
+  `/root/autodl-tmp/p2-03c-2/s3/val_chain.sh` started 02:54 CST: `frozen`, `cr`, `t-cr`, `og`, `report --export`,
+  `causes --export`, each with `--p2-02-out` and the frozen worktree `/root/p2-frozen-dea8c20`; it stops at the
+  first set that does not complete; exit 3 of `report` (R-A not passed) is a reading. The frozen set runs 215 jobs
+  on 20 workers. Expected about 300 CPU-hours, about 15 hours of wall time.
