@@ -6993,3 +6993,21 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - *Limits.* A teacher ceiling on one seed and one trajectory per house; P2-dev houses are training houses
     of the heads, so the ceiling says nothing about a head. The comparison is against stored jobs of another
     commit (`06799c8` against `0c6977a`), equal on the one house where it was tested.
+  - *First start (16:28 to 19:01 CST): 95 of 116 jobs succeeded, 21 were killed; second start for the 21.*
+    The 21 jobs (8 `together_near`, 13 `together`, in 14 houses, all among the 32 jobs started first) ended
+    with exit -9 and no receipt. 18 of them had written `p2_job.json` and were killed while writing
+    `candidates.json.gz`; 3 were killed during the run. Cause, as a hypothesis: memory. The worker count was
+    sized from the stored T-CR jobs (largest 2.0 GiB), which was wrong for the relaxed rules: the succeeded
+    trial jobs peaked at up to 16.8 GiB each (242 GiB summed over the 95), and the kills came while the
+    container held 38 to 42 GiB of anonymous memory at the two-minute samples. The cgroup counter `oom_kill`
+    reads 0, so the killer is not identified. `RUNAWAY_CANDIDATES` stopped no job.
+    The 21 job directories were moved, not deleted, to `aside/together_trial_58_killed_1/` with the final
+    memory digests of the 18 (`moved.json`); the log of the first start is kept as `t58_first_start.log`.
+    The same driver, job script, run worktree commit and specs were started again at 19:07 CST for these 21
+    jobs with 3 workers (a least-squares fit of peak memory on frames and candidate rows over the 95
+    succeeded jobs puts the three largest of the 21 at 36 GiB together at worst; largest residual 5.3 GiB).
+    The 95 receipts are kept. The reading rule and the read are unchanged; the report is written once, after
+    the second start, and states for each of the 18 whether the second run ends in the same memory.
+    A report on the 44 houses where all four jobs had succeeded was produced at 19:06 CST to check the report
+    script (`interim_report_1.json`, sha256 `1f6a1420…`, not an export): it is not the registered reading,
+    because the 14 houses left out are the large ones.
