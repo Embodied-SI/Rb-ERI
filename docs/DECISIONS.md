@@ -6632,3 +6632,47 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     stream tables carry no record-set key. The threshold of each recall figure is chosen on the rows it is
     read on, and the `sel` rows entered the choice of the kept epoch, so the figures are optimistic. One
     head seed.
+- **Offline reading on SAM 2.1: `columns` by the rule (2026-12-14).** Run at 13:53 CST on westc next to the
+  instance training, 141 streams read in 68 s, exit 0; `results/p2_03c_s3_ranking_sam2_0c6977a.json`, sha256
+  `35d3eb7f432f69bdbab87fa7a256aad6a7edb0f7e5b5796230f7358348fef76d`, the same on the host and here; script
+  sha256 `8c22a3c6...6f5493cf` (commit `bfda464`), entry code `0c6977a` clean. Check of the scoring: at 0.5
+  the t1 split head accepts 1,682 rows of `sel_t1`, 834 of them positive, and the t0 split head 319 rows of
+  `sel`, 246 positive, which are the agreement counts of the two closed-loop runs.
+  - Split head, head seed 7 (`P@R` precision at that row recall, `R@P` largest row recall at that
+    precision, `top` share of the passes with a positive row whose top-scored row is positive):
+
+    | heads | rows of | rows | positive | AUC | AP | R@P 0.8 | P@R 0.1 | P@R 0.25 | P@R 0.5 | top | accepted at 0.5 (positive) |
+    |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | t0 | `r0` | 1,898,299 | 6,280 | 0.982 | 0.375 | 0.090 | 0.79 | 0.58 | 0.34 | 0.58 | 1,733 (1,167) |
+    | t0 | `sel` | 1,877,175 | 248,766 | 0.545 | 0.161 | 0.001 | 0.20 | 0.14 | 0.15 | 0.37 | 319 (246) |
+    | t0 | `sel_t1` | 1,900,874 | 195,309 | 0.581 | 0.143 | 0.000 | 0.21 | 0.13 | 0.13 | 0.36 | 997 (506) |
+    | t1 | `r0` | 1,898,299 | 6,280 | 0.864 | 0.074 | 0.015 | 0.15 | 0.08 | 0.03 | 0.27 | 8,469 (956) |
+    | t1 | `sel` | 1,877,175 | 248,766 | 0.812 | 0.446 | 0.030 | 0.66 | 0.59 | 0.44 | 0.71 | 45,944 (29,940) |
+    | t1 | `sel_t1` | 1,900,874 | 195,309 | 0.742 | 0.275 | 0.000 | 0.45 | 0.36 | 0.26 | 0.50 | 1,682 (834) |
+
+    Per-house AUC of the t1 split head on `sel`: median 0.817, quartiles 0.775 and 0.855 (47 houses). Merge
+    head on `sel`: AUC 0.729 (t0) and 0.847 (t1), average precision 0.039 and 0.036 at 0.6 % positive rows.
+  - Rule: the row recall of the t1 split head at a precision of at least 0.8 is 0.030 on `sel`, below 0.10,
+    so the reading is `columns`. On states of the kind it was trained on, on houses outside its training
+    rows, the head does not reach a precision of 0.8 beyond 3 % of the positive rows; its most confident
+    tenth of the positive rows comes with a precision of 0.66.
+  - A fault of the rule, seen after the read. The clause on `sel_t1` cannot show a shift of states: a row
+    the acting head accepts is executed and leaves the later passes, so the rows of `sel_t1` are those the
+    t1 head refused, and their recall at high precision is near zero by construction. The same holds for
+    the t0 head on `sel`. The outcome did not rest on that clause. The repeat of undone rows also inflates
+    the counts on `sel` (45,944 accepted rows there against 1,682 accepted edits in closed loop).
+  - Readings, as hypotheses. (i) The hypothesis written from the losses was too strong: with the r1 rows
+    the split head does rank undone-split states on unseen houses (AUC 0.81 against 0.54 for the t0 head,
+    top-scored row positive in 71 % of the passes against 12 % by chance). What it lacks is precision at
+    the top: 0.66 at best, where the teacher's edits reach a B³ precision of 0.946. (ii) No head and no
+    state set shows more: the t0 head on its own kind of rows (`r0`) holds a precision of 0.8 for 9 % of the
+    positive rows. This is the support for `columns`, and it is on one head seed. (iii) The r1 rows changed
+    the head on teacher-like states: on `r0` the t1 split head accepts 8,469 rows of which 956 are positive
+    (11 %), the t0 head 1,733 of which 1,167 (67 %). The table of t1 holds 1.5 million positive split rows
+    of r1 against 31 thousand of r0 and is fit by rows, so once the head has made correct edits and the
+    state nears the teacher's, it meets rows on which it is now much less precise. This is an effect of
+    the recipe on top of the columns, and it is one more route to the false accepts of the closed loop. A
+    weighting by record set or by round would address (iii) and not (i); both lie outside the cap of item S8.
+  - For the decision: a second round under the registered columns and recipe would add rows of the kind
+    `sel_t1`, on which precision is lower still, and (i) and (iii) would remain. The record gives no ground
+    for it. What is reported for SAM 2.1 stays the user's ruling.
