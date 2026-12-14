@@ -229,5 +229,52 @@ class Propagation(unittest.TestCase):
                             cache_frame={}, private_record={}, base=run.base)
 
 
+class SeveralArmsInOneReplay(unittest.TestCase):
+    """One layer per arm beside one base observer; the first layer feeds the evidence the others read."""
+
+    ARMS = ("rule", "T-E", "observe")
+
+    def shared(self) -> Episode:
+        slot: dict = {}
+        first = layer_module.EdgeLayer(arm=self.ARMS[0], period=10, rule=RULE, on_rows=TRUTH, min_pixels=1, masks_slot=slot)
+        rest = [layer_module.EdgeLayer(arm=arm, period=10, rule=RULE, on_rows=TRUTH, min_pixels=1, masks_slot=slot,
+                                       evidence=first.evidence) for arm in self.ARMS[1:]]
+        return Episode([first, *rest], slot).move()
+
+    def test_each_layer_equals_its_own_replay(self) -> None:
+        run = self.shared()
+        self.assertEqual(run.base.seen, list(range(1, 31)))  # the base observer saw every frame once
+        for layer in run.layer:
+            alone = episode(layer.arm).move().layer.outputs()
+            self.assertEqual(layer.outputs(), alone, layer.arm)
+        self.assertEqual([len(layer.store.open_edges("on")) for layer in run.layer], [1, 1, 0])
+
+    def test_the_layers_must_share_the_first_layers_evidence(self) -> None:
+        slot: dict = {}
+        make = lambda arm, **kw: layer_module.EdgeLayer(arm=arm, period=10, rule=RULE, on_rows=TRUTH, min_pixels=1,  # noqa: E731
+                                                        masks_slot=slot, **kw)
+        first = make("rule")
+        with self.assertRaisesRegex(layer_module.P2EdgeLayerError, "layers_must_share_the_first_layers_evidence"):
+            layer_module.LayeredObserver(Base(), [first, make("T-E")])
+        with self.assertRaisesRegex(layer_module.P2EdgeLayerError, "first_layer_must_own_the_evidence"):
+            layer_module.LayeredObserver(Base(), [make("T-E", evidence=first.evidence), first])
+        with self.assertRaisesRegex(layer_module.P2EdgeLayerError, "edge_layer_arm_repeated"):
+            layer_module.LayeredObserver(Base(), [first, make("rule", evidence=first.evidence)])
+
+    def test_a_reading_layer_refuses_a_frame_its_evidence_has_not_seen(self) -> None:
+        slot: dict = {}
+        owner = layer_module.EdgeLayer(arm="rule", period=10, rule=RULE, on_rows=TRUTH, min_pixels=1, masks_slot=slot)
+        reader = layer_module.EdgeLayer(arm="T-E", period=10, rule=RULE, on_rows=TRUTH, min_pixels=1, masks_slot=slot,
+                                        evidence=owner.evidence)
+        run = Episode(reader, slot)
+        with self.assertRaisesRegex(layer_module.P2EdgeLayerError, "first_layer_must_own_the_evidence"):
+            run.frame(1, ON_TABLE, visible={MUG: 9, TABLE: 30})
+        slot.update({"frame_digest": "d1"})
+        memory = {"tick": 1, "entities": [], "transaction_log": [{"tick": 1, "transaction_id": "transaction:1"}]}
+        with self.assertRaisesRegex(layer_module.P2EdgeLayerError, "shared_evidence_not_fed_for_this_frame"):
+            reader.frame({"receipt": {"tick": 1, "frame_digest": "d1"}, "view": {"fragments": []}, "state": {"memory": memory}},
+                         cache_frame={}, private_record={}, base=run.base)
+
+
 if __name__ == "__main__":
     unittest.main()

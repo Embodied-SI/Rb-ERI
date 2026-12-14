@@ -24,6 +24,11 @@ One frame, in this order:
 Arms: ``p2_04a_arms.ARMS``.  ``count_persistence`` collects the counts of the persistence fit (a labelled rollout
 of the ``rule`` arm on the training houses).
 
+Several arms in one replay.  The node memory and the public evidence of step 1 do not depend on the edge arm, so a
+job may run one layer per arm beside one base observer (``LayeredObserver`` with a list).  The first layer owns the
+``PairEvidence`` and feeds it; the others are given it (``evidence=``) and only read it.  Everything from step 2 on
+is each layer's own, so the layers' records equal those of separate replays.
+
 Outputs (``outputs()``, JSON-ready)::
 
     {"arm": "rule", "frames": 1500, "candidates": [{"tick", "previous", "seal", "rows_sha256", "candidates": [...]}],
@@ -107,7 +112,7 @@ class EdgeLayer:
     def __init__(self, *, arm: str, period: int, rule: Mapping[str, Any], on_rows: Sequence[Mapping[str, Any]],
                  min_pixels: int, masks_slot: dict[str, Any], scorer: arms.Scorer | None = None,
                  persistence: Mapping[str, float] | None = None, label_rows: bool = True,
-                 count_persistence: bool = False, types: Sequence[str] = cand.TYPES) -> None:
+                 count_persistence: bool = False, types: Sequence[str] = cand.TYPES, evidence: Any = None) -> None:
         required = arms.needs(arm)
         _require(int(period) >= 1, "period_invalid")
         _require(not required["scorer"] or scorer is not None, "learned_arm_needs_a_scorer")
@@ -122,7 +127,9 @@ class EdgeLayer:
         self.filter_state: dict[str, float] = {}
         self.counter = arms.PersistenceCounter() if count_persistence else None
         self.store = stores.EdgeStore(keep_history=arms.ARMS[arm]["keep_history"])
-        self.evidence = cand.evidence_for(int(rule["vertical_axis"]))
+        self.owns_evidence = evidence is None
+        self.evidence = cand.evidence_for(int(rule["vertical_axis"])) if evidence is None else evidence
+        _require(self.evidence.vertical == int(rule["vertical_axis"]), "shared_evidence_of_another_rule")
         self.clock = edges.TruthClock(on_rows, min_pixels=min_pixels)
         self.split_closed: set[str] = set()
         self.previous_tick = 0
@@ -156,11 +163,13 @@ class EdgeLayer:
         _require(slot.get("frame_digest") == digest, "masks_not_of_this_frame")
 
         # 1. public evidence
-        fragments = {str(f["fragment_id"]): f for f in step["view"]["fragments"]}
-        self.evidence.add_frame(tick=tick, frame_digest=digest, fragment_ids=slot["fragment_ids"], fragments=fragments,
-                                masks=np.asarray(slot["masks"]["masks"]),
-                                surface_points=cache_frame[lr.PUBLIC_DEPTH_VIEW_KEY]["fragment_surface_points"])
-        self.evidence.add_log_record(log_record)
+        if self.owns_evidence:
+            fragments = {str(f["fragment_id"]): f for f in step["view"]["fragments"]}
+            self.evidence.add_frame(tick=tick, frame_digest=digest, fragment_ids=slot["fragment_ids"], fragments=fragments,
+                                    masks=np.asarray(slot["masks"]["masks"]),
+                                    surface_points=cache_frame[lr.PUBLIC_DEPTH_VIEW_KEY]["fragment_surface_points"])
+            self.evidence.add_log_record(log_record)
+        _require(self.evidence.last_tick == tick, "shared_evidence_not_fed_for_this_frame")
 
         # 2. propagation of the node memory's tick
         edits = list(base.edits_by_tick.get(tick, ()))
@@ -296,15 +305,27 @@ class EdgeLayer:
 
 
 class LayeredObserver:
-    """What the observed teacher calls per frame: the base observer, then the edge layer.  Every other attribute is
-    the base observer's, so a job reads its reports as before."""
+    """What the observed teacher calls per frame: the base observer, then each edge layer in the given order.  Every
+    other attribute is the base observer's, so a job reads its reports as before.
 
-    def __init__(self, base: Any, layer: EdgeLayer) -> None:
-        self.base, self.layer = base, layer
+    ``layers``: one ``EdgeLayer`` or a list with one layer per arm.  In a list the first layer owns the evidence and
+    every other layer must have been given it; arm names are distinct."""
+
+    def __init__(self, base: Any, layers: EdgeLayer | Sequence[EdgeLayer]) -> None:
+        self.base = base
+        self.layers = [layers] if isinstance(layers, EdgeLayer) else list(layers)
+        _require(len(self.layers) >= 1, "no_edge_layer")
+        _require(len({layer.arm for layer in self.layers}) == len(self.layers), "edge_layer_arm_repeated")
+        first = self.layers[0]
+        _require(first.owns_evidence, "first_layer_must_own_the_evidence")
+        _require(all(layer.evidence is first.evidence and not layer.owns_evidence for layer in self.layers[1:]),
+                 "layers_must_share_the_first_layers_evidence")
+        self.layer = first
 
     def observe(self, step: Mapping[str, Any], record: Mapping[str, Any], **kwargs: Any) -> None:
         self.base.observe(step, record, **kwargs)
-        self.layer.frame(step, cache_frame=kwargs["cache_frame"], private_record=kwargs["private_record"], base=self.base)
+        for layer in self.layers:
+            layer.frame(step, cache_frame=kwargs["cache_frame"], private_record=kwargs["private_record"], base=self.base)
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self.base, name)
