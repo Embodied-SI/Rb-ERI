@@ -5732,3 +5732,35 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   same-frame MERGE family in P2-03c. Item 4 (i) of 2026-12-15: P2-04 sets no public-precision line for R3-a. Not
   ruled: any run of a closed-loop `part_of` bound; item 3 (a) places it in P2-04-2, which needs its own go and the
   reviewed compose job.
+
+### Ruling on 2026-12-15: P2-04-1 batch 1 reviewed, five implementation items (approved by the user)
+
+- **What was presented.** Batch 1 of the P2-04-1 code (`533d05b` to `28ee6d5` on branch `claude/p2-04-exec-a48e27`:
+  the `on` edge store, pair evidence, candidates, teacher, arms, heads, edge layer and change metrics, unit tests on
+  stand-ins only) for the D-059 review, with five items that P2-04-P leaves open. The implementer's readings are
+  listed in `p2-04-1-batch-1-review-note.md` of the shared notes folder (20 readings; the five below are the ones
+  that needed a choice).
+  1. Code review of batch 1: review first (recommended), or continue with batch 2 before the review.
+  2. Constants: `contact_max_gap_m`, `on_below_tolerance_m` and `away_pad_m` at 0.25 m (`NODE_BOX_PAD_M` of ruling
+     77), `stale_at_frames` and `new_edge_at_frames` at 10 (one repair period), `persistence.close_below` at
+     log-odds 0, `parents_per_child` 3 and `plane_min_points` 3 as proposed; or other values.
+  3. Label of a LINK row whose parent or child is a structural record: (a) negative (recommended); (b) left out of
+     training.
+  4. Arm that the r0 harvest rolls out: (a) the `rule` arm (recommended; without open edges there is no UNLINK
+     row); (b) the teacher arm.
+  5. RELINK rows (a child with an open edge that has an UNLINK row also gets LINK rows marked `replaces`, executed
+     only when that edge closes in the same program; an exception to Section 7 item 9 of P2-04-P as written):
+     (a) keep (recommended); (b) the strict reading, a move takes two ticks and a new observation.
+  6. The `persist` arm may close an edge that has no UNLINK row: (a) allow (recommended; the arm is a per-edge
+     filter and not a decision over candidates); (b) only on candidate rows.
+- **Ruling.** The user, in the execution session on 2026-12-15: 「评审通过，按推荐」. Batch 1 is reviewed; items 2
+  to 6 take the recommended option.
+- **Effects.**
+  - `configs/p2/p2_04a_protocol.json` records the review of batch 1 and `constants_approved: true`; the block
+    `constants_proposed` becomes `constants`. No constant changes value.
+  - The review covers batch 1 only. Batch 2 (the job, the entry and the report of `on`) and the later batches
+    (R3-b, R3-a, R1, the item 3 (a) job) are reviewed when written.
+  - Nothing runs under this ruling. P2-04-2 keeps its own go; batch 1 is not merged into `main` by it.
+  - Known limits stay as stated in the review note: a move to an adjacent receptacle within 0.25 m fires no UNLINK
+    trigger; every arm, T-E included, is stale for up to 9 frames after a move because decisions fall on repair
+    ticks.
