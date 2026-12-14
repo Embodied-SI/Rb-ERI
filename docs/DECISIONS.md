@@ -6611,3 +6611,24 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     positive rows and the recipe is not at fault. It predicts kept epochs later than 1, the positive share
     kept and CR(t1) at or above CR(t0). No expectation between the two is registered before the losses are
     read; a mixed outcome is reported as mixed. The reading is on one head seed and 47 houses.
+- **Offline reading on SAM 2.1: what is read, fixed before the run (2026-12-14).** Script
+  `ops/p2/p2_03c_s3_ranking.py` (new, read-only: no closed loop, no training, no validation or test path; it
+  takes the job sets and the stream reader from `p2_03c_s3_learn.py` at `0c6977a`). The t0 and t1 heads of
+  head seed 7 score the sealed rows of three done job sets on the 47 selection houses: `r0` (the teacher
+  acts), `sel` (the t0 heads act; states of the kind round r1 collected, on houses outside the training
+  rows) and `sel_t1` (the t1 heads act). Per head round, candidate type and job set it writes rows, positive
+  rows, ROC AUC, average precision, the counts at the acting threshold 0.5, the largest row recall at a
+  precision of at least 0.9 and 0.8, the precision at a row recall of 0.1, 0.25 and 0.5, the share of passes
+  whose top-scored row is positive, and the per-house AUC.
+  - Decision it serves: whether a further round of states can help on SAM 2.1 or the learned arm there is
+    closed under the registered columns (cap of item S8).
+  - Rule, on the t1 split head and the row recall at a precision of at least 0.8 (the precision of the
+    accepted split rows of the t0 heads was 77 %). *Columns*: below 0.10 on `sel`. On states of the kind it
+    was trained on, the head cannot take a tenth of the positive rows without more than a fifth of its
+    accepted rows being wrong. *States*: at least 0.30 on `sel` and less than half of that on `sel_t1`.
+    *Mixed*: anything else. The marks 0.10 and 0.30 are set by judgement before the read and are not derived
+    from the check.
+  - Limits. Per row, not per needed edit: a positive row repeats while the edit stays undone, and the
+    stream tables carry no record-set key. The threshold of each recall figure is chosen on the rows it is
+    read on, and the `sel` rows entered the choice of the kept epoch, so the figures are optimistic. One
+    head seed.
