@@ -6591,3 +6591,23 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - Not done: the t1 steps on instance (not released), the offline reading, any validation read, delivery 4.
     The outputs of the chain stay on westc under `heads/sam2/t1/`, `jobs/p2_03c_s3_sel_t1/sam2/` and
     `steps/`.
+- **Release of the t1 steps on instance and of the offline reading on SAM 2.1 (2026-12-14).** After the
+  S-sel-t1 reading on SAM 2.1 the user released («放行 instance t1») `train --round t1`, `select-t1` and
+  `s-sel-t1 --export` on instance, and («放行离线读数») the offline reading of the t1 split head on SAM 2.1.
+  What is reported for SAM 2.1 is not ruled yet. Chain `/root/autodl-tmp/p2-03c-2/s3/t1i_chain.sh` at
+  `0c6977a` on westc, the same steps as the SAM 2.1 chain; a failure stops it and is not retried. The training
+  runs with `--workers 10`: the instance t1 tables are about a third of the SAM 2.1 tables (about 8.4 million
+  split rows against 25.4 million), and by the memory measured on SAM 2.1 (1.7 times the tables at the fork,
+  about 0.8 times the largest table and a fixed part per training) ten trainings stay near 20 GiB of 60.
+  - Registered before the run, for S-sel-t1 on instance (needed +0.0420; the t0 heads reached +0.0500, and
+    85 % of the split rows they accepted were positive, 1,294 of 1,528). Met: the validation entry of
+    delivery 4 is written for the user's review, for instance only, and CR(t1) − CR(t0) is reported with it.
+    Not met: item 4 applies, the learned arm on instance is a negative result on the selection houses, and
+    the record states that the t0 heads met the check which the heads trained with the r1 rows did not.
+  - Two readings of the SAM 2.1 outcome predict different things on instance. *Recipe*: adding the r1 rows,
+    where a positive row repeats on every tick on which the edit stays undone, makes the heads accept more at
+    lower precision on any front end. It predicts kept epochs 0 or 1, a lower positive share of the accepted
+    split rows than at t0 and CR(t1) at or below CR(t0). *Columns*: the SAM 2.1 columns do not separate the
+    positive rows and the recipe is not at fault. It predicts kept epochs later than 1, the positive share
+    kept and CR(t1) at or above CR(t0). No expectation between the two is registered before the losses are
+    read; a mixed outcome is reported as mixed. The reading is on one head seed and 47 houses.
