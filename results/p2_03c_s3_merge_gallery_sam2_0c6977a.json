@@ -1,0 +1,2696 @@
+{
+ "reading": "P2-S3 CR, MERGE outcomes of the t1 selection run on the selection houses (read-only)",
+ "decision": "docs/DECISIONS.md, Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads",
+ "code": {
+  "commit": "0c6977af4fdd9c0287c09d8d9b98ba95241de549",
+  "dirty": false
+ },
+ "script_sha256": "e1ec71e7a169bd6eb3099b1f871709cb642cb380dd5034187318d3f6c82df8f1",
+ "written_utc": "2026-12-14T06:40:20Z",
+ "front_end": "sam2",
+ "configuration": "U",
+ "houses": 47,
+ "totals": {
+  "wrong_merge_side_out_of_scope": 235,
+  "wrong_merge_two_objects": 29,
+  "needed": 1290,
+  "never_offered_shared_frame": 966,
+  "never_offered_apart": 128,
+  "offered_refused": 196,
+  "wrong_merge": 264,
+  "right_merge": 172
+ },
+ "merge_miss_conditions_summed_over_passes": {
+  "shared_frame": 84895,
+  "cosine_below_min": 40458,
+  "centroid_beyond_max": 347
+ },
+ "per_house": {
+  "procthor10k-0.1.2-train-00089": {
+   "needed": 28,
+   "counts": {
+    "never_offered_shared_frame": 22,
+    "never_offered_apart": 2,
+    "offered_refused": 4,
+    "wrong_merge": 9,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-00187": {
+   "needed": 48,
+   "counts": {
+    "never_offered_shared_frame": 34,
+    "never_offered_apart": 6,
+    "offered_refused": 8,
+    "wrong_merge": 6,
+    "right_merge": 7
+   }
+  },
+  "procthor10k-0.1.2-train-00204": {
+   "needed": 25,
+   "counts": {
+    "never_offered_shared_frame": 22,
+    "never_offered_apart": 1,
+    "offered_refused": 2,
+    "wrong_merge": 7,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-00263": {
+   "needed": 33,
+   "counts": {
+    "never_offered_shared_frame": 30,
+    "never_offered_apart": 2,
+    "offered_refused": 1,
+    "wrong_merge": 3,
+    "right_merge": 0
+   }
+  },
+  "procthor10k-0.1.2-train-00630": {
+   "needed": 17,
+   "counts": {
+    "never_offered_shared_frame": 14,
+    "never_offered_apart": 1,
+    "offered_refused": 2,
+    "wrong_merge": 3,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-00764": {
+   "needed": 21,
+   "counts": {
+    "never_offered_shared_frame": 17,
+    "never_offered_apart": 1,
+    "offered_refused": 3,
+    "wrong_merge": 9,
+    "right_merge": 1
+   }
+  },
+  "procthor10k-0.1.2-train-00946": {
+   "needed": 3,
+   "counts": {
+    "never_offered_shared_frame": 3,
+    "never_offered_apart": 0,
+    "offered_refused": 0,
+    "wrong_merge": 1,
+    "right_merge": 0
+   }
+  },
+  "procthor10k-0.1.2-train-01037": {
+   "needed": 20,
+   "counts": {
+    "never_offered_shared_frame": 18,
+    "never_offered_apart": 1,
+    "offered_refused": 1,
+    "wrong_merge": 0,
+    "right_merge": 1
+   }
+  },
+  "procthor10k-0.1.2-train-01066": {
+   "needed": 17,
+   "counts": {
+    "never_offered_shared_frame": 14,
+    "never_offered_apart": 1,
+    "offered_refused": 2,
+    "wrong_merge": 4,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-01609": {
+   "needed": 12,
+   "counts": {
+    "never_offered_shared_frame": 8,
+    "never_offered_apart": 2,
+    "offered_refused": 2,
+    "wrong_merge": 2,
+    "right_merge": 0
+   }
+  },
+  "procthor10k-0.1.2-train-01633": {
+   "needed": 30,
+   "counts": {
+    "never_offered_shared_frame": 22,
+    "never_offered_apart": 5,
+    "offered_refused": 3,
+    "wrong_merge": 0,
+    "right_merge": 0
+   }
+  },
+  "procthor10k-0.1.2-train-03005": {
+   "needed": 40,
+   "counts": {
+    "never_offered_shared_frame": 37,
+    "never_offered_apart": 3,
+    "offered_refused": 0,
+    "wrong_merge": 2,
+    "right_merge": 5
+   }
+  },
+  "procthor10k-0.1.2-train-03051": {
+   "needed": 9,
+   "counts": {
+    "never_offered_shared_frame": 8,
+    "never_offered_apart": 1,
+    "offered_refused": 0,
+    "wrong_merge": 6,
+    "right_merge": 1
+   }
+  },
+  "procthor10k-0.1.2-train-03107": {
+   "needed": 19,
+   "counts": {
+    "never_offered_shared_frame": 12,
+    "never_offered_apart": 3,
+    "offered_refused": 4,
+    "wrong_merge": 2,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-03121": {
+   "needed": 16,
+   "counts": {
+    "never_offered_shared_frame": 15,
+    "never_offered_apart": 1,
+    "offered_refused": 0,
+    "wrong_merge": 0,
+    "right_merge": 1
+   }
+  },
+  "procthor10k-0.1.2-train-03362": {
+   "needed": 25,
+   "counts": {
+    "never_offered_shared_frame": 19,
+    "never_offered_apart": 1,
+    "offered_refused": 5,
+    "wrong_merge": 7,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-03420": {
+   "needed": 18,
+   "counts": {
+    "never_offered_shared_frame": 15,
+    "never_offered_apart": 2,
+    "offered_refused": 1,
+    "wrong_merge": 1,
+    "right_merge": 1
+   }
+  },
+  "procthor10k-0.1.2-train-03702": {
+   "needed": 13,
+   "counts": {
+    "never_offered_shared_frame": 7,
+    "never_offered_apart": 2,
+    "offered_refused": 4,
+    "wrong_merge": 0,
+    "right_merge": 0
+   }
+  },
+  "procthor10k-0.1.2-train-03767": {
+   "needed": 48,
+   "counts": {
+    "never_offered_shared_frame": 31,
+    "never_offered_apart": 7,
+    "offered_refused": 10,
+    "wrong_merge": 7,
+    "right_merge": 8
+   }
+  },
+  "procthor10k-0.1.2-train-03962": {
+   "needed": 19,
+   "counts": {
+    "never_offered_shared_frame": 18,
+    "never_offered_apart": 1,
+    "offered_refused": 0,
+    "wrong_merge": 4,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-04004": {
+   "needed": 41,
+   "counts": {
+    "never_offered_shared_frame": 32,
+    "never_offered_apart": 6,
+    "offered_refused": 3,
+    "wrong_merge": 7,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-04116": {
+   "needed": 23,
+   "counts": {
+    "never_offered_shared_frame": 18,
+    "never_offered_apart": 2,
+    "offered_refused": 3,
+    "wrong_merge": 3,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-04487": {
+   "needed": 13,
+   "counts": {
+    "never_offered_shared_frame": 7,
+    "never_offered_apart": 6,
+    "offered_refused": 0,
+    "wrong_merge": 0,
+    "right_merge": 1
+   }
+  },
+  "procthor10k-0.1.2-train-04598": {
+   "needed": 32,
+   "counts": {
+    "never_offered_shared_frame": 29,
+    "never_offered_apart": 2,
+    "offered_refused": 1,
+    "wrong_merge": 1,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-04657": {
+   "needed": 63,
+   "counts": {
+    "never_offered_shared_frame": 44,
+    "never_offered_apart": 9,
+    "offered_refused": 10,
+    "wrong_merge": 23,
+    "right_merge": 12
+   }
+  },
+  "procthor10k-0.1.2-train-04694": {
+   "needed": 42,
+   "counts": {
+    "never_offered_shared_frame": 24,
+    "never_offered_apart": 1,
+    "offered_refused": 17,
+    "wrong_merge": 6,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-04968": {
+   "needed": 13,
+   "counts": {
+    "never_offered_shared_frame": 11,
+    "never_offered_apart": 1,
+    "offered_refused": 1,
+    "wrong_merge": 3,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-05006": {
+   "needed": 31,
+   "counts": {
+    "never_offered_shared_frame": 26,
+    "never_offered_apart": 1,
+    "offered_refused": 4,
+    "wrong_merge": 5,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-05186": {
+   "needed": 23,
+   "counts": {
+    "never_offered_shared_frame": 16,
+    "never_offered_apart": 4,
+    "offered_refused": 3,
+    "wrong_merge": 2,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-05385": {
+   "needed": 16,
+   "counts": {
+    "never_offered_shared_frame": 11,
+    "never_offered_apart": 2,
+    "offered_refused": 3,
+    "wrong_merge": 1,
+    "right_merge": 4
+   }
+  },
+  "procthor10k-0.1.2-train-05521": {
+   "needed": 51,
+   "counts": {
+    "never_offered_shared_frame": 41,
+    "never_offered_apart": 3,
+    "offered_refused": 7,
+    "wrong_merge": 2,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-05836": {
+   "needed": 37,
+   "counts": {
+    "never_offered_shared_frame": 23,
+    "never_offered_apart": 5,
+    "offered_refused": 9,
+    "wrong_merge": 2,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-06071": {
+   "needed": 68,
+   "counts": {
+    "never_offered_shared_frame": 55,
+    "never_offered_apart": 4,
+    "offered_refused": 9,
+    "wrong_merge": 26,
+    "right_merge": 12
+   }
+  },
+  "procthor10k-0.1.2-train-06186": {
+   "needed": 36,
+   "counts": {
+    "never_offered_shared_frame": 22,
+    "never_offered_apart": 2,
+    "offered_refused": 12,
+    "wrong_merge": 9,
+    "right_merge": 7
+   }
+  },
+  "procthor10k-0.1.2-train-06338": {
+   "needed": 21,
+   "counts": {
+    "never_offered_shared_frame": 16,
+    "never_offered_apart": 1,
+    "offered_refused": 4,
+    "wrong_merge": 3,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-06519": {
+   "needed": 4,
+   "counts": {
+    "never_offered_shared_frame": 4,
+    "never_offered_apart": 0,
+    "offered_refused": 0,
+    "wrong_merge": 0,
+    "right_merge": 0
+   }
+  },
+  "procthor10k-0.1.2-train-06660": {
+   "needed": 41,
+   "counts": {
+    "never_offered_shared_frame": 28,
+    "never_offered_apart": 4,
+    "offered_refused": 9,
+    "wrong_merge": 1,
+    "right_merge": 8
+   }
+  },
+  "procthor10k-0.1.2-train-06984": {
+   "needed": 26,
+   "counts": {
+    "never_offered_shared_frame": 20,
+    "never_offered_apart": 3,
+    "offered_refused": 3,
+    "wrong_merge": 0,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-07208": {
+   "needed": 37,
+   "counts": {
+    "never_offered_shared_frame": 22,
+    "never_offered_apart": 7,
+    "offered_refused": 8,
+    "wrong_merge": 28,
+    "right_merge": 10
+   }
+  },
+  "procthor10k-0.1.2-train-07287": {
+   "needed": 11,
+   "counts": {
+    "never_offered_shared_frame": 8,
+    "never_offered_apart": 0,
+    "offered_refused": 3,
+    "wrong_merge": 4,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-07312": {
+   "needed": 47,
+   "counts": {
+    "never_offered_shared_frame": 24,
+    "never_offered_apart": 4,
+    "offered_refused": 19,
+    "wrong_merge": 12,
+    "right_merge": 9
+   }
+  },
+  "procthor10k-0.1.2-train-07454": {
+   "needed": 61,
+   "counts": {
+    "never_offered_shared_frame": 46,
+    "never_offered_apart": 5,
+    "offered_refused": 10,
+    "wrong_merge": 15,
+    "right_merge": 22
+   }
+  },
+  "procthor10k-0.1.2-train-08444": {
+   "needed": 23,
+   "counts": {
+    "never_offered_shared_frame": 17,
+    "never_offered_apart": 4,
+    "offered_refused": 2,
+    "wrong_merge": 8,
+    "right_merge": 2
+   }
+  },
+  "procthor10k-0.1.2-train-09013": {
+   "needed": 22,
+   "counts": {
+    "never_offered_shared_frame": 19,
+    "never_offered_apart": 2,
+    "offered_refused": 1,
+    "wrong_merge": 17,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-09086": {
+   "needed": 6,
+   "counts": {
+    "never_offered_shared_frame": 5,
+    "never_offered_apart": 0,
+    "offered_refused": 1,
+    "wrong_merge": 1,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-09491": {
+   "needed": 14,
+   "counts": {
+    "never_offered_shared_frame": 12,
+    "never_offered_apart": 2,
+    "offered_refused": 0,
+    "wrong_merge": 1,
+    "right_merge": 3
+   }
+  },
+  "procthor10k-0.1.2-train-09838": {
+   "needed": 27,
+   "counts": {
+    "never_offered_shared_frame": 20,
+    "never_offered_apart": 5,
+    "offered_refused": 2,
+    "wrong_merge": 11,
+    "right_merge": 4
+   }
+  }
+ },
+ "drawn_houses": [
+  "procthor10k-0.1.2-train-06071",
+  "procthor10k-0.1.2-train-04657",
+  "procthor10k-0.1.2-train-07454",
+  "procthor10k-0.1.2-train-05521"
+ ],
+ "examples": [
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": "Sofa|4|1",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 80,
+   "shown_ticks": [
+    1337,
+    1337
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.526,
+   "a": {
+    "record": "ae9d36de",
+    "keys": 218,
+    "labels": "Sofa|4|1 x212, Pillow|surface|4|34 x2",
+    "first_tick": 150,
+    "last_tick": 1579
+   },
+   "b": {
+    "record": "dca185f0",
+    "keys": 188,
+    "labels": "Sofa|4|1 x167, ArmChair|8|4 x19",
+    "first_tick": 150,
+    "last_tick": 1863
+   },
+   "tiles": [
+    "06071_nosf_0_left.png",
+    "06071_nosf_0_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": "Painting|8|5",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 20,
+   "shown_ticks": [
+    315,
+    315
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.776,
+   "a": {
+    "record": "9f143c74",
+    "keys": 135,
+    "labels": "Painting|8|5 x109, Painting|4|6 x25",
+    "first_tick": 83,
+    "last_tick": 1862
+   },
+   "b": {
+    "record": "99baeb02",
+    "keys": 79,
+    "labels": "Painting|8|5 x79",
+    "first_tick": 315,
+    "last_tick": 1861
+   },
+   "tiles": [
+    "06071_nosf_1_left.png",
+    "06071_nosf_1_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": "Sofa|3|1",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 52,
+   "shown_ticks": [
+    1005,
+    1005
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.73,
+   "a": {
+    "record": "d3126883",
+    "keys": 109,
+    "labels": "Sofa|3|1 x107, wall|5|0.00|9.01|3.60|9.01 x1",
+    "first_tick": 146,
+    "last_tick": 1738
+   },
+   "b": {
+    "record": "30b3733b",
+    "keys": 69,
+    "labels": "Sofa|3|1 x69",
+    "first_tick": 995,
+    "last_tick": 1740
+   },
+   "tiles": [
+    "06071_nosf_2_left.png",
+    "06071_nosf_2_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": "ShelvingUnit|4|3___3",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    241,
+    234
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.175,
+   "a": {
+    "record": "7c04f006",
+    "keys": 20,
+    "labels": "ShelvingUnit|4|3___3 x19, ShelvingUnit|4|3___2 x1",
+    "first_tick": 213,
+    "last_tick": 241
+   },
+   "b": {
+    "record": "b185bd43",
+    "keys": 3,
+    "labels": "ShelvingUnit|4|3___3 x3",
+    "first_tick": 231,
+    "last_tick": 234
+   },
+   "tiles": [
+    "06071_noap_0_left.png",
+    "06071_noap_0_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": "Bed|8|1",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    1467,
+    1432
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.851,
+   "a": {
+    "record": "eb20eb14",
+    "keys": 649,
+    "labels": "Bed|8|1 x547, Laptop|surface|8|66 x65",
+    "first_tick": 26,
+    "last_tick": 1845
+   },
+   "b": {
+    "record": "b68ef4f9",
+    "keys": 2,
+    "labels": "Bed|8|1 x2",
+    "first_tick": 1274,
+    "last_tick": 1432
+   },
+   "tiles": [
+    "06071_noap_1_left.png",
+    "06071_noap_1_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": "Bed|6|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    644,
+    1661
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.668,
+   "a": {
+    "record": "8c15f000",
+    "keys": 225,
+    "labels": "Bed|6|0 x202, Pillow|surface|6|50 x12",
+    "first_tick": 2,
+    "last_tick": 1836
+   },
+   "b": {
+    "record": "00b262ff",
+    "keys": 1,
+    "labels": "Bed|6|0 x1",
+    "first_tick": 1661,
+    "last_tick": 1661
+   },
+   "tiles": [
+    "06071_noap_2_left.png",
+    "06071_noap_2_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": "Sofa|3|1",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 21,
+   "shown_ticks": [
+    1738,
+    1738
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.65,
+   "a": {
+    "record": "d3126883",
+    "keys": 109,
+    "labels": "Sofa|3|1 x107, wall|5|0.00|9.01|3.60|9.01 x1",
+    "first_tick": 146,
+    "last_tick": 1738
+   },
+   "b": {
+    "record": "bc8169be",
+    "keys": 25,
+    "labels": "Sofa|3|1 x19, Pillow|surface|3|17 x6",
+    "first_tick": 1001,
+    "last_tick": 1738
+   },
+   "tiles": [
+    "06071_offr_0_left.png",
+    "06071_offr_0_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": "DiningTable|10|1|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 53,
+    "best_probability": 0.036288,
+    "f_mean_cosine": 0.969808,
+    "centroid_distance_m": 4.204595
+   },
+   "shared_frames": 0,
+   "shown_ticks": [
+    417,
+    1138
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 1.275,
+   "a": {
+    "record": "585afb68",
+    "keys": 156,
+    "labels": "DiningTable|10|1|0 x110, DiningTable|4|0|0 x45",
+    "first_tick": 220,
+    "last_tick": 1560
+   },
+   "b": {
+    "record": "82f38ace",
+    "keys": 22,
+    "labels": "DiningTable|10|1|0 x22",
+    "first_tick": 1130,
+    "last_tick": 1195
+   },
+   "tiles": [
+    "06071_offr_1_left.png",
+    "06071_offr_1_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": "Sofa|3|1",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 37,
+    "best_probability": 0.327113,
+    "f_mean_cosine": 0.705364,
+    "centroid_distance_m": 1.103829
+   },
+   "shared_frames": 17,
+   "shown_ticks": [
+    1737,
+    1737
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.591,
+   "a": {
+    "record": "d3126883",
+    "keys": 109,
+    "labels": "Sofa|3|1 x107, wall|5|0.00|9.01|3.60|9.01 x1",
+    "first_tick": 146,
+    "last_tick": 1738
+   },
+   "b": {
+    "record": "823c2f72",
+    "keys": 18,
+    "labels": "Sofa|3|1 x18",
+    "first_tick": 1008,
+    "last_tick": 1738
+   },
+   "tiles": [
+    "06071_offr_2_left.png",
+    "06071_offr_2_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": null,
+   "tick": 470,
+   "probability": 0.530385,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": true,
+   "two_objects": true,
+   "refused": null,
+   "shared_frames": 2,
+   "shown_ticks": [
+    458,
+    458
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.608,
+   "a": {
+    "record": "86e847f0",
+    "keys": 9,
+    "labels": "Chair|10|1|3 x6, Chair|10|1|4 x3",
+    "first_tick": 431,
+    "last_tick": 463
+   },
+   "b": {
+    "record": "6af9763f",
+    "keys": 3,
+    "labels": "Chair|10|1|4 x3",
+    "first_tick": 458,
+    "last_tick": 465
+   },
+   "tiles": [
+    "06071_wrong_0_left.png",
+    "06071_wrong_0_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": null,
+   "tick": 1600,
+   "probability": 0.748396,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": false,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 5,
+   "shown_ticks": [
+    7,
+    7
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.973,
+   "a": {
+    "record": "00528946",
+    "keys": 33,
+    "labels": "wall|6|9.01|1.80|14.41|1.8 x22, door|6|7 x6",
+    "first_tick": 1,
+    "last_tick": 1292
+   },
+   "b": {
+    "record": "41c87cd3",
+    "keys": 31,
+    "labels": "wall|6|9.01|1.80|14.41|1.8 x14, wall|6|9.01|1.80|9.01|5.40 x14",
+    "first_tick": 5,
+    "last_tick": 1254
+   },
+   "tiles": [
+    "06071_wrong_1_left.png",
+    "06071_wrong_1_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": null,
+   "tick": 1750,
+   "probability": 0.993841,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": false,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 10,
+   "shown_ticks": [
+    45,
+    45
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 1.738,
+   "a": {
+    "record": "10ec67a6",
+    "keys": 132,
+    "labels": "wall|7|7.20|1.80|7.20|5.40 x113, wall|7|7.20|1.80|9.01|1.80 x16",
+    "first_tick": 1,
+    "last_tick": 1675
+   },
+   "b": {
+    "record": "944a2751",
+    "keys": 16,
+    "labels": "wall|7|7.20|1.80|7.20|5.40 x8, wall|7|7.20|5.40|9.01|5.40 x5",
+    "first_tick": 43,
+    "last_tick": 56
+   },
+   "tiles": [
+    "06071_wrong_2_left.png",
+    "06071_wrong_2_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": null,
+   "tick": 1340,
+   "probability": 0.9651,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": true,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 11,
+   "shown_ticks": [
+    1008,
+    1008
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.233,
+   "a": {
+    "record": "d3126883",
+    "keys": 59,
+    "labels": "Sofa|3|1 x58, wall|5|3.60|9.01|3.60|14.4 x1",
+    "first_tick": 146,
+    "last_tick": 1327
+   },
+   "b": {
+    "record": "3c664fd8",
+    "keys": 17,
+    "labels": "Sofa|3|1 x16, wall|5|0.00|9.01|3.60|9.01 x1",
+    "first_tick": 948,
+    "last_tick": 1075
+   },
+   "tiles": [
+    "06071_right_0_left.png",
+    "06071_right_0_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": null,
+   "tick": 1790,
+   "probability": 0.951178,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": true,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 12,
+   "shown_ticks": [
+    1660,
+    1660
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.264,
+   "a": {
+    "record": "8c15f000",
+    "keys": 208,
+    "labels": "Bed|6|0 x186, Pillow|surface|6|50 x12",
+    "first_tick": 2,
+    "last_tick": 1784
+   },
+   "b": {
+    "record": "7086a011",
+    "keys": 12,
+    "labels": "Bed|6|0 x12",
+    "first_tick": 1624,
+    "last_tick": 1784
+   },
+   "tiles": [
+    "06071_right_1_left.png",
+    "06071_right_1_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-06071",
+   "instance": null,
+   "tick": 340,
+   "probability": 0.537015,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": false,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 7,
+   "shown_ticks": [
+    277,
+    277
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.156,
+   "a": {
+    "record": "923ca868",
+    "keys": 39,
+    "labels": "Painting|4|6 x39",
+    "first_tick": 171,
+    "last_tick": 277
+   },
+   "b": {
+    "record": "9934f8fb",
+    "keys": 9,
+    "labels": "Painting|4|6 x9",
+    "first_tick": 206,
+    "last_tick": 278
+   },
+   "tiles": [
+    "06071_right_2_left.png",
+    "06071_right_2_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": "Sofa|3|2",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 157,
+   "shown_ticks": [
+    700,
+    700
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.614,
+   "a": {
+    "record": "55e6be1f",
+    "keys": 512,
+    "labels": "Sofa|3|2 x454, Sofa|4|2|1 x34",
+    "first_tick": 50,
+    "last_tick": 2508
+   },
+   "b": {
+    "record": "48e7364e",
+    "keys": 319,
+    "labels": "Sofa|3|2 x294, wall|3|3.44|1.72|3.44|8.59 x12",
+    "first_tick": 387,
+    "last_tick": 2502
+   },
+   "tiles": [
+    "04657_nosf_0_left.png",
+    "04657_nosf_0_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": "Dresser|8|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 34,
+   "shown_ticks": [
+    1895,
+    1895
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.443,
+   "a": {
+    "record": "b42defac",
+    "keys": 332,
+    "labels": "Dresser|8|0 x128, Dresser|8|0___2 x12",
+    "first_tick": 37,
+    "last_tick": 2457
+   },
+   "b": {
+    "record": "3a7fac26",
+    "keys": 106,
+    "labels": "Dresser|8|0 x43, Dresser|8|0___0 x10",
+    "first_tick": 826,
+    "last_tick": 2457
+   },
+   "tiles": [
+    "04657_nosf_1_left.png",
+    "04657_nosf_1_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": "TVStand|3|0|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 47,
+   "shown_ticks": [
+    606,
+    606
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.337,
+   "a": {
+    "record": "da179ac7",
+    "keys": 99,
+    "labels": "TVStand|3|0|0 x58, Sofa|3|2 x38",
+    "first_tick": 386,
+    "last_tick": 2501
+   },
+   "b": {
+    "record": "fcbd55ca",
+    "keys": 120,
+    "labels": "TVStand|3|0|0 x116, GarbageCan|2|2 x1",
+    "first_tick": 601,
+    "last_tick": 2490
+   },
+   "tiles": [
+    "04657_nosf_2_left.png",
+    "04657_nosf_2_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": "Painting|8|5",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    377,
+    2473
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 1.145,
+   "a": {
+    "record": "4dde285e",
+    "keys": 202,
+    "labels": "Painting|8|5 x120, Painting|3|6 x78",
+    "first_tick": 50,
+    "last_tick": 2502
+   },
+   "b": {
+    "record": "02f0716f",
+    "keys": 21,
+    "labels": "Painting|8|5 x21",
+    "first_tick": 2063,
+    "last_tick": 2477
+   },
+   "tiles": [
+    "04657_noap_0_left.png",
+    "04657_noap_0_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": "Bowl|surface|6|47",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    1380,
+    1740
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 4.577,
+   "a": {
+    "record": "ad5f667a",
+    "keys": 6,
+    "labels": "Bowl|surface|6|47 x5, Dresser|6|1 x1",
+    "first_tick": 1378,
+    "last_tick": 1716
+   },
+   "b": {
+    "record": "9d8c54a4",
+    "keys": 3,
+    "labels": "Bowl|surface|6|47 x3",
+    "first_tick": 1739,
+    "last_tick": 1741
+   },
+   "tiles": [
+    "04657_noap_1_left.png",
+    "04657_noap_1_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": "Television|4|2|2",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    2295,
+    961
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.76,
+   "a": {
+    "record": "3ad58e85",
+    "keys": 20,
+    "labels": "Television|4|2|2 x17, TVStand|4|2|0 x3",
+    "first_tick": 956,
+    "last_tick": 2295
+   },
+   "b": {
+    "record": "b3b315d8",
+    "keys": 2,
+    "labels": "Television|4|2|2 x2",
+    "first_tick": 961,
+    "last_tick": 1492
+   },
+   "tiles": [
+    "04657_noap_2_left.png",
+    "04657_noap_2_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": "Fridge|2|1",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 21,
+    "best_probability": 0.161193,
+    "f_mean_cosine": 0.835544,
+    "centroid_distance_m": 1.140554
+   },
+   "shared_frames": 54,
+   "shown_ticks": [
+    656,
+    656
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.182,
+   "a": {
+    "record": "35ef6fd9",
+    "keys": 191,
+    "labels": "Fridge|2|1 x190, wall|2|0.00|1.72|0.00|8.59 x1",
+    "first_tick": 412,
+    "last_tick": 2519
+   },
+   "b": {
+    "record": "46595f21",
+    "keys": 126,
+    "labels": "Fridge|2|1 x116, wall|2|0.00|1.72|0.00|8.59 x10",
+    "first_tick": 435,
+    "last_tick": 2521
+   },
+   "tiles": [
+    "04657_offr_0_left.png",
+    "04657_offr_0_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": "Bed|6|0|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 1,
+    "best_probability": 0.003729,
+    "f_mean_cosine": 0.667188,
+    "centroid_distance_m": 2.416065
+   },
+   "shared_frames": 39,
+   "shown_ticks": [
+    1390,
+    1390
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 1.731,
+   "a": {
+    "record": "db384a9d",
+    "keys": 96,
+    "labels": "Bed|6|0|0 x92, room|6 x3",
+    "first_tick": 66,
+    "last_tick": 2158
+   },
+   "b": {
+    "record": "7e73ce2c",
+    "keys": 112,
+    "labels": "Bed|6|0|0 x109, room|6 x3",
+    "first_tick": 729,
+    "last_tick": 2465
+   },
+   "tiles": [
+    "04657_offr_1_left.png",
+    "04657_offr_1_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": "Fridge|2|1",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 21,
+    "best_probability": 0.222573,
+    "f_mean_cosine": 0.781688,
+    "centroid_distance_m": 1.110357
+   },
+   "shared_frames": 24,
+   "shown_ticks": [
+    1618,
+    1618
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.541,
+   "a": {
+    "record": "35ef6fd9",
+    "keys": 191,
+    "labels": "Fridge|2|1 x190, wall|2|0.00|1.72|0.00|8.59 x1",
+    "first_tick": 412,
+    "last_tick": 2519
+   },
+   "b": {
+    "record": "31d21f4e",
+    "keys": 54,
+    "labels": "Fridge|2|1 x51, wall|2|0.00|1.72|0.00|8.59 x3",
+    "first_tick": 643,
+    "last_tick": 2318
+   },
+   "tiles": [
+    "04657_offr_2_left.png",
+    "04657_offr_2_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": null,
+   "tick": 1000,
+   "probability": 0.573575,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": false,
+   "two_objects": true,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    65,
+    927
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 6.685,
+   "a": {
+    "record": "f50617db",
+    "keys": 27,
+    "labels": "HousePlant|surface|8|59 x25, wall|8|12.03|5.16|12.03|10 x1",
+    "first_tick": 48,
+    "last_tick": 825
+   },
+   "b": {
+    "record": "2555bca6",
+    "keys": 2,
+    "labels": "HousePlant|4|3|0 x2",
+    "first_tick": 926,
+    "last_tick": 927
+   },
+   "tiles": [
+    "04657_wrong_0_left.png",
+    "04657_wrong_0_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": null,
+   "tick": 520,
+   "probability": 0.900529,
+   "symptoms": [
+    "never_together"
+   ],
+   "second_pass": true,
+   "two_objects": true,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    509,
+    517
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.678,
+   "a": {
+    "record": "7385ef19",
+    "keys": 1,
+    "labels": "TVStand|4|2|0 x1",
+    "first_tick": 509,
+    "last_tick": 509
+   },
+   "b": {
+    "record": "927aba46",
+    "keys": 1,
+    "labels": "Television|4|2|2 x1",
+    "first_tick": 517,
+    "last_tick": 517
+   },
+   "tiles": [
+    "04657_wrong_1_left.png",
+    "04657_wrong_1_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": null,
+   "tick": 1010,
+   "probability": 0.7813,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": true,
+   "two_objects": true,
+   "refused": null,
+   "shared_frames": 1,
+   "shown_ticks": [
+    201,
+    201
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.049,
+   "a": {
+    "record": "d0ad38ef",
+    "keys": 61,
+    "labels": "Sink|9|1|0 x54, wall|9|12.03|10.31|15.46|1 x7",
+    "first_tick": 82,
+    "last_tick": 207
+   },
+   "b": {
+    "record": "c795994f",
+    "keys": 1,
+    "labels": "Sink|9|1|0___0 x1",
+    "first_tick": 201,
+    "last_tick": 201
+   },
+   "tiles": [
+    "04657_wrong_2_left.png",
+    "04657_wrong_2_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": null,
+   "tick": 830,
+   "probability": 0.747919,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": true,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 4,
+   "shown_ticks": [
+    522,
+    522
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.164,
+   "a": {
+    "record": "4d23a123",
+    "keys": 39,
+    "labels": "Dresser|4|1 x10",
+    "first_tick": 446,
+    "last_tick": 533
+   },
+   "b": {
+    "record": "d186908a",
+    "keys": 11,
+    "labels": "Dresser|4|1 x11",
+    "first_tick": 520,
+    "last_tick": 541
+   },
+   "tiles": [
+    "04657_right_0_left.png",
+    "04657_right_0_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": null,
+   "tick": 2240,
+   "probability": 0.790546,
+   "symptoms": [
+    "never_together",
+    "reborn"
+   ],
+   "second_pass": true,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    603,
+    2095
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.183,
+   "a": {
+    "record": "de1310b9",
+    "keys": 35,
+    "labels": "FloorLamp|3|3 x27, HousePlant|4|3|0 x6",
+    "first_tick": 392,
+    "last_tick": 1994
+   },
+   "b": {
+    "record": "b984021e",
+    "keys": 10,
+    "labels": "FloorLamp|3|3 x10",
+    "first_tick": 2005,
+    "last_tick": 2097
+   },
+   "tiles": [
+    "04657_right_1_left.png",
+    "04657_right_1_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-04657",
+   "instance": null,
+   "tick": 1870,
+   "probability": 0.74564,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": false,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 6,
+   "shown_ticks": [
+    311,
+    311
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.182,
+   "a": {
+    "record": "ba69dafe",
+    "keys": 28,
+    "labels": "Toilet|11|0 x27, Dresser|10|1 x1",
+    "first_tick": 18,
+    "last_tick": 324
+   },
+   "b": {
+    "record": "f7f0c41e",
+    "keys": 7,
+    "labels": "Toilet|11|0 x7",
+    "first_tick": 311,
+    "last_tick": 324
+   },
+   "tiles": [
+    "04657_right_2_left.png",
+    "04657_right_2_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": "Bed|8|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 107,
+   "shown_ticks": [
+    1624,
+    1624
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 2.482,
+   "a": {
+    "record": "b172fea9",
+    "keys": 351,
+    "labels": "Bed|8|0 x287, Bed|4|0|0 x49",
+    "first_tick": 27,
+    "last_tick": 3547
+   },
+   "b": {
+    "record": "2ba12a26",
+    "keys": 130,
+    "labels": "Bed|8|0 x127, wall|8|0.00|12.61|3.60|12. x3",
+    "first_tick": 409,
+    "last_tick": 3213
+   },
+   "tiles": [
+    "07454_nosf_0_left.png",
+    "07454_nosf_0_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": "Television|8|3|1",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 63,
+   "shown_ticks": [
+    1653,
+    1653
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.245,
+   "a": {
+    "record": "0a32cff4",
+    "keys": 225,
+    "labels": "Television|8|3|1 x207, room|6 x3",
+    "first_tick": 282,
+    "last_tick": 3564
+   },
+   "b": {
+    "record": "d6729b4c",
+    "keys": 107,
+    "labels": "Television|8|3|1 x105, wall|8|0.00|5.40|5.40|5.40 x2",
+    "first_tick": 303,
+    "last_tick": 3565
+   },
+   "tiles": [
+    "07454_nosf_1_left.png",
+    "07454_nosf_1_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": "ArmChair|4|4|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 78,
+   "shown_ticks": [
+    1931,
+    1931
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.255,
+   "a": {
+    "record": "0dd36e12",
+    "keys": 189,
+    "labels": "ArmChair|4|4|0 x186, wall|4|10.81|5.40|10.81|7. x2",
+    "first_tick": 40,
+    "last_tick": 3405
+   },
+   "b": {
+    "record": "a555b1ec",
+    "keys": 83,
+    "labels": "ArmChair|4|4|0 x83",
+    "first_tick": 1143,
+    "last_tick": 3405
+   },
+   "tiles": [
+    "07454_nosf_2_left.png",
+    "07454_nosf_2_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": "FloorLamp|10|4|1",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    927,
+    2836
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 1.859,
+   "a": {
+    "record": "055bcf36",
+    "keys": 12,
+    "labels": "FloorLamp|10|4|1 x12",
+    "first_tick": 921,
+    "last_tick": 2833
+   },
+   "b": {
+    "record": "53802bb6",
+    "keys": 14,
+    "labels": "FloorLamp|10|4|1 x12, ArmChair|10|4|0 x2",
+    "first_tick": 929,
+    "last_tick": 2838
+   },
+   "tiles": [
+    "07454_noap_0_left.png",
+    "07454_noap_0_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": "Toaster|surface|2|3",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    1358,
+    1845
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.214,
+   "a": {
+    "record": "141dbab6",
+    "keys": 18,
+    "labels": "Toaster|surface|2|3 x12, Pot|surface|2|7 x5",
+    "first_tick": 1354,
+    "last_tick": 1817
+   },
+   "b": {
+    "record": "004b0a8d",
+    "keys": 3,
+    "labels": "Toaster|surface|2|3 x2, Bottle|surface|2|2 x1",
+    "first_tick": 1384,
+    "last_tick": 1845
+   },
+   "tiles": [
+    "07454_noap_1_left.png",
+    "07454_noap_1_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": "Painting|10|6",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    901,
+    3206
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.03,
+   "a": {
+    "record": "a0b95be5",
+    "keys": 109,
+    "labels": "Painting|10|6 x106, DeskLamp|surface|10|83 x1",
+    "first_tick": 426,
+    "last_tick": 2855
+   },
+   "b": {
+    "record": "525f9719",
+    "keys": 1,
+    "labels": "Painting|10|6 x1",
+    "first_tick": 3206,
+    "last_tick": 3206
+   },
+   "tiles": [
+    "07454_noap_2_left.png",
+    "07454_noap_2_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": "Bed|4|0|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 1,
+    "best_probability": 0.054761,
+    "f_mean_cosine": 0.847234,
+    "centroid_distance_m": 0.609386
+   },
+   "shared_frames": 66,
+   "shown_ticks": [
+    3080,
+    3080
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.187,
+   "a": {
+    "record": "c2c5bfa3",
+    "keys": 136,
+    "labels": "Bed|4|0|0 x124, room|4 x12",
+    "first_tick": 29,
+    "last_tick": 3645
+   },
+   "b": {
+    "record": "d36892b6",
+    "keys": 99,
+    "labels": "Bed|4|0|0 x78, room|4 x20",
+    "first_tick": 29,
+    "last_tick": 3645
+   },
+   "tiles": [
+    "07454_offr_0_left.png",
+    "07454_offr_0_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": "Desk|4|3|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 43,
+    "best_probability": 0.088272,
+    "f_mean_cosine": 0.694258,
+    "centroid_distance_m": 1.835307
+   },
+   "shared_frames": 49,
+   "shown_ticks": [
+    3650,
+    3650
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.647,
+   "a": {
+    "record": "a0f9b5ac",
+    "keys": 401,
+    "labels": "Desk|4|3|0 x115, Desk|4|3|0___0 x34",
+    "first_tick": 27,
+    "last_tick": 3651
+   },
+   "b": {
+    "record": "6e5890e4",
+    "keys": 74,
+    "labels": "Desk|4|3|0 x51, wall|4|10.81|1.80|18.01|1. x9",
+    "first_tick": 83,
+    "last_tick": 3652
+   },
+   "tiles": [
+    "07454_offr_1_left.png",
+    "07454_offr_1_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": "ArmChair|3|4|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 1,
+    "best_probability": 0.244142,
+    "f_mean_cosine": 0.971804,
+    "centroid_distance_m": 0.431044
+   },
+   "shared_frames": 28,
+   "shown_ticks": [
+    1422,
+    1422
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.253,
+   "a": {
+    "record": "e0f3ea85",
+    "keys": 95,
+    "labels": "ArmChair|3|4|0 x85, Sofa|3|3 x10",
+    "first_tick": 1193,
+    "last_tick": 3365
+   },
+   "b": {
+    "record": "a06bd8a4",
+    "keys": 48,
+    "labels": "ArmChair|3|4|0 x48",
+    "first_tick": 1325,
+    "last_tick": 3053
+   },
+   "tiles": [
+    "07454_offr_2_left.png",
+    "07454_offr_2_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": null,
+   "tick": 2570,
+   "probability": 0.70743,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": false,
+   "two_objects": true,
+   "refused": null,
+   "shared_frames": 15,
+   "shown_ticks": [
+    832,
+    832
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 1.233,
+   "a": {
+    "record": "8b06fbec",
+    "keys": 173,
+    "labels": "ClothesDryer|9|4 x146, Toilet|9|0 x13",
+    "first_tick": 1,
+    "last_tick": 2570
+   },
+   "b": {
+    "record": "6f75fca6",
+    "keys": 23,
+    "labels": "Toilet|9|0 x15, Toilet|11|0 x8",
+    "first_tick": 579,
+    "last_tick": 2061
+   },
+   "tiles": [
+    "07454_wrong_0_left.png",
+    "07454_wrong_0_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": null,
+   "tick": 2250,
+   "probability": 0.875042,
+   "symptoms": [
+    "never_together"
+   ],
+   "second_pass": true,
+   "two_objects": true,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    1644,
+    1789
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 7.244,
+   "a": {
+    "record": "094f527b",
+    "keys": 10,
+    "labels": "DogBed|8|4 x10",
+    "first_tick": 1610,
+    "last_tick": 1645
+   },
+   "b": {
+    "record": "ec6d0dc4",
+    "keys": 14,
+    "labels": "DogBed|3|2 x8, DogBed|8|4 x6",
+    "first_tick": 1785,
+    "last_tick": 2086
+   },
+   "tiles": [
+    "07454_wrong_1_left.png",
+    "07454_wrong_1_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": null,
+   "tick": 890,
+   "probability": 0.668584,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": true,
+   "two_objects": true,
+   "refused": null,
+   "shared_frames": 5,
+   "shown_ticks": [
+    505,
+    505
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.207,
+   "a": {
+    "record": "6c3e59e7",
+    "keys": 23,
+    "labels": "Desk|10|3 x16, Desk|10|3___3 x7",
+    "first_tick": 434,
+    "last_tick": 887
+   },
+   "b": {
+    "record": "c3811970",
+    "keys": 5,
+    "labels": "Desk|10|3___3 x4, Desk|10|3 x1",
+    "first_tick": 505,
+    "last_tick": 513
+   },
+   "tiles": [
+    "07454_wrong_2_left.png",
+    "07454_wrong_2_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": null,
+   "tick": 2540,
+   "probability": 0.51391,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": false,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 2,
+   "shown_ticks": [
+    2021,
+    2021
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 1.787,
+   "a": {
+    "record": "9deedbf9",
+    "keys": 154,
+    "labels": "DogBed|8|4 x152, Book|surface|8|72 x1",
+    "first_tick": 295,
+    "last_tick": 2082
+   },
+   "b": {
+    "record": "094f527b",
+    "keys": 24,
+    "labels": "DogBed|8|4 x16, DogBed|3|2 x8",
+    "first_tick": 1610,
+    "last_tick": 2086
+   },
+   "tiles": [
+    "07454_right_0_left.png",
+    "07454_right_0_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": null,
+   "tick": 3100,
+   "probability": 0.820625,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": true,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 1,
+   "shown_ticks": [
+    2553,
+    2553
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.057,
+   "a": {
+    "record": "e446a721",
+    "keys": 208,
+    "labels": "DogBed|8|4 x206, Book|surface|8|72 x1",
+    "first_tick": 295,
+    "last_tick": 2897
+   },
+   "b": {
+    "record": "86b74c4e",
+    "keys": 18,
+    "labels": "DogBed|8|4 x18",
+    "first_tick": 2553,
+    "last_tick": 2899
+   },
+   "tiles": [
+    "07454_right_1_left.png",
+    "07454_right_1_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-07454",
+   "instance": null,
+   "tick": 1920,
+   "probability": 0.747515,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": false,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 10,
+   "shown_ticks": [
+    1151,
+    1151
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.229,
+   "a": {
+    "record": "745052cb",
+    "keys": 110,
+    "labels": "FloorLamp|4|4|1 x104, wall|4|10.81|7.21|18.01|7. x5",
+    "first_tick": 39,
+    "last_tick": 1737
+   },
+   "b": {
+    "record": "22e9c7ce",
+    "keys": 12,
+    "labels": "FloorLamp|4|4|1 x12",
+    "first_tick": 65,
+    "last_tick": 1738
+   },
+   "tiles": [
+    "07454_right_2_left.png",
+    "07454_right_2_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": "Bed|6|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 72,
+   "shown_ticks": [
+    580,
+    580
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.279,
+   "a": {
+    "record": "71161e9d",
+    "keys": 332,
+    "labels": "Bed|6|0 x291, wall|6|11.53|1.65|11.53|4. x27",
+    "first_tick": 65,
+    "last_tick": 864
+   },
+   "b": {
+    "record": "3e725153",
+    "keys": 143,
+    "labels": "Bed|6|0 x97, wall|6|11.53|1.65|11.53|4. x30",
+    "first_tick": 129,
+    "last_tick": 861
+   },
+   "tiles": [
+    "05521_nosf_0_left.png",
+    "05521_nosf_0_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": "Bed|6|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 84,
+   "shown_ticks": [
+    150,
+    150
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.684,
+   "a": {
+    "record": "71161e9d",
+    "keys": 332,
+    "labels": "Bed|6|0 x291, wall|6|11.53|1.65|11.53|4. x27",
+    "first_tick": 65,
+    "last_tick": 864
+   },
+   "b": {
+    "record": "9243112e",
+    "keys": 101,
+    "labels": "Bed|6|0 x101",
+    "first_tick": 124,
+    "last_tick": 864
+   },
+   "tiles": [
+    "05521_nosf_1_left.png",
+    "05521_nosf_1_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_shared_frame",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": "Bed|6|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 32,
+   "shown_ticks": [
+    860,
+    860
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 1.53,
+   "a": {
+    "record": "71161e9d",
+    "keys": 332,
+    "labels": "Bed|6|0 x291, wall|6|11.53|1.65|11.53|4. x27",
+    "first_tick": 65,
+    "last_tick": 864
+   },
+   "b": {
+    "record": "39076552",
+    "keys": 36,
+    "labels": "Bed|6|0 x20, wall|6|11.53|1.65|11.53|4. x11",
+    "first_tick": 374,
+    "last_tick": 864
+   },
+   "tiles": [
+    "05521_nosf_2_left.png",
+    "05521_nosf_2_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": "AlarmClock|surface|6|25",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    132,
+    525
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 5.855,
+   "a": {
+    "record": "e005a237",
+    "keys": 7,
+    "labels": "AlarmClock|surface|6|25 x7",
+    "first_tick": 122,
+    "last_tick": 133
+   },
+   "b": {
+    "record": "651a6d1a",
+    "keys": 6,
+    "labels": "AlarmClock|surface|6|25 x6",
+    "first_tick": 521,
+    "last_tick": 528
+   },
+   "tiles": [
+    "05521_noap_0_left.png",
+    "05521_noap_0_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": "ShelvingUnit|8|3",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    423,
+    416
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.407,
+   "a": {
+    "record": "149e887b",
+    "keys": 33,
+    "labels": "ShelvingUnit|8|3 x6",
+    "first_tick": 196,
+    "last_tick": 699
+   },
+   "b": {
+    "record": "c27cdbf2",
+    "keys": 1,
+    "labels": "ShelvingUnit|8|3 x1",
+    "first_tick": 416,
+    "last_tick": 416
+   },
+   "tiles": [
+    "05521_noap_1_left.png",
+    "05521_noap_1_right.png"
+   ]
+  },
+  {
+   "kind": "never_offered_apart",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": "Bed|6|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    864,
+    863
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 1.764,
+   "a": {
+    "record": "71161e9d",
+    "keys": 332,
+    "labels": "Bed|6|0 x291, wall|6|11.53|1.65|11.53|4. x27",
+    "first_tick": 65,
+    "last_tick": 864
+   },
+   "b": {
+    "record": "fb5c7bc5",
+    "keys": 1,
+    "labels": "Bed|6|0 x1",
+    "first_tick": 863,
+    "last_tick": 863
+   },
+   "tiles": [
+    "05521_noap_2_left.png",
+    "05521_noap_2_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": "Bed|6|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 9,
+    "best_probability": 0.076798,
+    "f_mean_cosine": 0.758894,
+    "centroid_distance_m": 2.432842
+   },
+   "shared_frames": 22,
+   "shown_ticks": [
+    854,
+    854
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.784,
+   "a": {
+    "record": "71161e9d",
+    "keys": 332,
+    "labels": "Bed|6|0 x291, wall|6|11.53|1.65|11.53|4. x27",
+    "first_tick": 65,
+    "last_tick": 864
+   },
+   "b": {
+    "record": "1b34dd5a",
+    "keys": 24,
+    "labels": "Bed|6|0 x23, wall|6|11.53|1.65|11.53|4. x1",
+    "first_tick": 652,
+    "last_tick": 861
+   },
+   "tiles": [
+    "05521_offr_0_left.png",
+    "05521_offr_0_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": "Bed|6|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 9,
+    "best_probability": 0.002356,
+    "f_mean_cosine": 0.757003,
+    "centroid_distance_m": 2.418346
+   },
+   "shared_frames": 6,
+   "shown_ticks": [
+    808,
+    808
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 1.828,
+   "a": {
+    "record": "71161e9d",
+    "keys": 332,
+    "labels": "Bed|6|0 x291, wall|6|11.53|1.65|11.53|4. x27",
+    "first_tick": 65,
+    "last_tick": 864
+   },
+   "b": {
+    "record": "b76dbe5f",
+    "keys": 11,
+    "labels": "Bed|6|0 x7, wall|6|11.53|1.65|11.53|4. x4",
+    "first_tick": 652,
+    "last_tick": 863
+   },
+   "tiles": [
+    "05521_offr_1_left.png",
+    "05521_offr_1_right.png"
+   ]
+  },
+  {
+   "kind": "offered_refused",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": "Bed|6|0",
+   "tick": null,
+   "probability": null,
+   "symptoms": null,
+   "second_pass": null,
+   "two_objects": null,
+   "refused": {
+    "passes": 1,
+    "best_probability": 0.005448,
+    "f_mean_cosine": 0.823771,
+    "centroid_distance_m": 2.921683
+   },
+   "shared_frames": 6,
+   "shown_ticks": [
+    864,
+    864
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.707,
+   "a": {
+    "record": "71161e9d",
+    "keys": 332,
+    "labels": "Bed|6|0 x291, wall|6|11.53|1.65|11.53|4. x27",
+    "first_tick": 65,
+    "last_tick": 864
+   },
+   "b": {
+    "record": "d6eeef05",
+    "keys": 7,
+    "labels": "Bed|6|0 x4, wall|6|11.53|1.65|11.53|4. x2",
+    "first_tick": 808,
+    "last_tick": 864
+   },
+   "tiles": [
+    "05521_offr_2_left.png",
+    "05521_offr_2_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": null,
+   "tick": 810,
+   "probability": 0.585261,
+   "symptoms": [
+    "never_together"
+   ],
+   "second_pass": false,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    148,
+    808
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 1.702,
+   "a": {
+    "record": "9c2ea0f2",
+    "keys": 129,
+    "labels": "Bed|6|0 x49, wall|6|11.53|1.65|11.53|4. x38",
+    "first_tick": 144,
+    "last_tick": 806
+   },
+   "b": {
+    "record": "1174bfd6",
+    "keys": 1,
+    "labels": "wall|6|11.53|1.65|11.53|4. x1",
+    "first_tick": 808,
+    "last_tick": 808
+   },
+   "tiles": [
+    "05521_wrong_0_left.png",
+    "05521_wrong_0_right.png"
+   ]
+  },
+  {
+   "kind": "wrong_merge",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": null,
+   "tick": 260,
+   "probability": 0.547439,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": true,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 1,
+   "shown_ticks": [
+    240,
+    233
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.716,
+   "a": {
+    "record": "eb11bb55",
+    "keys": 24,
+    "labels": "ShelvingUnit|8|3___2 x4, ShelvingUnit|8|3___1 x3",
+    "first_tick": 208,
+    "last_tick": 244
+   },
+   "b": {
+    "record": "7636d808",
+    "keys": 1,
+    "labels": "ShelvingUnit|8|3___7 x1",
+    "first_tick": 233,
+    "last_tick": 233
+   },
+   "tiles": [
+    "05521_wrong_1_left.png",
+    "05521_wrong_1_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": null,
+   "tick": 380,
+   "probability": 0.577108,
+   "symptoms": [
+    "never_together"
+   ],
+   "second_pass": true,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 0,
+   "shown_ticks": [
+    339,
+    374
+   ],
+   "same_frame_shown": false,
+   "centroid_distance_m": 0.667,
+   "a": {
+    "record": "99f42817",
+    "keys": 6,
+    "labels": "wall|6|11.53|1.65|11.53|4. x4, Bed|6|0 x2",
+    "first_tick": 147,
+    "last_tick": 339
+   },
+   "b": {
+    "record": "4194ff46",
+    "keys": 3,
+    "labels": "wall|6|11.53|1.65|11.53|4. x2, Bed|6|0 x1",
+    "first_tick": 372,
+    "last_tick": 375
+   },
+   "tiles": [
+    "05521_right_0_left.png",
+    "05521_right_0_right.png"
+   ]
+  },
+  {
+   "kind": "right_merge",
+   "house": "procthor10k-0.1.2-train-05521",
+   "instance": null,
+   "tick": 460,
+   "probability": 0.525208,
+   "symptoms": [
+    "reborn"
+   ],
+   "second_pass": false,
+   "two_objects": false,
+   "refused": null,
+   "shared_frames": 1,
+   "shown_ticks": [
+    374,
+    374
+   ],
+   "same_frame_shown": true,
+   "centroid_distance_m": 0.78,
+   "a": {
+    "record": "99f42817",
+    "keys": 11,
+    "labels": "wall|6|11.53|1.65|11.53|4. x8, Bed|6|0 x3",
+    "first_tick": 147,
+    "last_tick": 460
+   },
+   "b": {
+    "record": "000e32ef",
+    "keys": 1,
+    "labels": "Bed|6|0 x1",
+    "first_tick": 374,
+    "last_tick": 374
+   },
+   "tiles": [
+    "05521_right_1_left.png",
+    "05521_right_1_right.png"
+   ]
+  }
+ ]
+}
