@@ -6720,3 +6720,45 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     intervention. Each change they point to (one row per record set, columns that do not depend on the
     acting policy or a column for the regime, a threshold per regime, MERGE candidates) lies outside the cap
     of item S8 and needs a new decision.
+- **MERGE gallery on SAM 2.1 (2026-12-14, asked for by the user; read-only).** The user asked for pictures of
+  rooms that show where MERGE goes wrong. `ops/p2/p2_03c_s3_merge_gallery.py` (sha256
+  `e1ec71e7a169bd6eb3099b1f871709cb642cb380dd5034187318d3f6c82df8f1`) replays the stored histories of the 47 t1
+  selection jobs into the identity ledger and sorts the MERGE outcomes; counts and examples in
+  `results/p2_03c_s3_merge_gallery_sam2_0c6977a.json` (sha256
+  `5e8fc445f2fa1b1c82c43a8778894da597cc2ec00ba382c86ab077df78ca623a`, the same on the host and here), sheets by
+  `ops/p2/p2_03c_s3_merge_gallery_figures.py` under `docs/reviews/figures/p2_s3_merge_gallery_sam2/` (captions
+  in Chinese under `..._zh/`). Head seed 7; training-split houses; nothing trained. A needed MERGE is a record
+  beyond the first whose strict majority is an in-scope instance at the end of the episode
+  (`p2_02_oracle.merge_groups`), which is narrower than the extra lineages of the attribution reading.
+  1. *Counts.* 1,290 needed MERGEs remain at the end of the 47 episodes. For 966 (75 %) no MERGE row ever
+     paired the record with a record of its instance and the two records have fragments in one frame; for 128
+     (10 %) no row and no common frame; for 196 (15 %) a row existed and the head did not act. The share of the
+     first kind is above half in every house (median 0.78). Summed over the passes the registered miss
+     conditions read 84,895 `shared_frame`, 40,458 `cosine_below_min` and 347 `centroid_beyond_max`.
+  2. *What the first kind looks like.* In the twelve pairs drawn (the largest of four houses) the two records
+     are parts of one piece of furniture that SAM 2.1 masks apart in the same frame: a sofa's cushion and its
+     back, the rails and the mattress of a bunk bed, two halves of a painting, the side and the screen of a
+     television. The generator pairs two records only if they never share a frame (symptom `never_together`)
+     or one was born after the other went dormant (`reborn`), so these pairs get no row by construction, and
+     the teacher cannot label what is not offered: the ceiling T-CR does not merge them either.
+  3. *Refused rows.* The refused pairs drawn are the same kind of part pairs, offered through `reborn`: cosine
+     0.67 to 0.84, centroids 1.1 m to 2.4 m apart, scores 0.002 to 0.16. No column of the row says that two
+     records touch or overlap in a frame, so a rail and a mattress read like a bed and a nightstand.
+  4. *Executed MERGEs.* Of the 436 executed, 172 have a positive label, 235 have a side without an in-scope
+     strict majority (pieces of wall, or records without a majority) and 29 join two in-scope objects. The
+     joins drawn are two objects of one type (two house plants 6.7 m apart in different rooms, two chairs at
+     one table, two toilets) or neighbours (a television and its stand).
+  5. *The second kind* mixes moved objects whose two records fail the cosine floor (an alarm clock 5.9 m and a
+     bowl 4.6 m from their first place) with parts that are never in one frame (the shade and the foot of a
+     floor lamp).
+  - Reading, as a hypothesis: on SAM 2.1 most of what the metric counts as a missing MERGE is part masks of
+    one object seen together, which is over-segmentation by the front end and not re-identification over
+    time. The registered MERGE family excludes it by design and no registered column describes it; the public
+    evidence that would is the relation of the masks in a common frame (`frame_relations` already computes
+    nested, overlapping and touching pairs for the SPLIT rows), and the same evidence also holds for a chair
+    at its table. Limits: the examples are the largest pairs of four houses, chosen by size and not at
+    random; "parts of one object" was read from the pictures and not counted; one head seed; end-of-episode
+    state.
+  - Nothing here changes the supplement. A MERGE family for records seen in one frame, a grouping of part
+    masks at the front end, and a change of what counts as a needed MERGE are three different mechanisms;
+    each lies outside the cap of item S8 and needs a new decision and the user's code review before it runs.
