@@ -51,6 +51,7 @@ import numpy as np
 from identity_revision import p2_04_edges as edges
 from identity_revision import p2_04a_arms as arms
 from identity_revision import p2_04a_candidates as cand
+from identity_revision import p2_04a_metrics as metrics
 from identity_revision import p2_04a_store as stores
 from identity_revision import p2_04a_teacher as teacher
 from vsmt import lean_runner as lr
@@ -149,6 +150,7 @@ class EdgeLayer:
         self.consistency = {kind: teacher.LabelConsistency(cand.TYPES_OF[kind]) for kind in self.edge_types}
         self.held = Held()
         self.changes = TruthChanges()
+        self.pairs = {kind: metrics.PairCounts() for kind in self.edge_types if kind in metrics.STRATIFIED_TYPES}
         self.closures: list[dict[str, Any]] = []
         self.counts: Counter = Counter()
         self.violations: list[str] = []
@@ -225,6 +227,8 @@ class EdgeLayer:
             self.counts[f"open_edges_not_present{suffix}"] += len(open_kind) - len(predicted)
             self.counts[f"open_edge_frames{suffix}"] += len(open_kind)
             edges.add_counts(self.edge_counts[kind], edges.score_frame(predicted, majority, truth_of[kind]))
+            if kind in self.pairs:
+                self.pairs[kind].frame(predicted, majority, truth_of[kind])
             if kind == "on":
                 self.held.frame(frame_index, [(majority[c], majority[p]) for c, p in predicted
                                               if majority.get(c) is not None and majority.get(p) is not None])
@@ -312,6 +316,7 @@ class EdgeLayer:
             "recall_miss": {kind: dict(sorted(self.miss[kind].items())) for kind in self.edge_types} if self.label_rows else None,
             "candidate_recall": {kind: self.recall[kind].summary() for kind in self.edge_types} if self.label_rows else None,
             "label_consistency": {kind: self.consistency[kind].summary() for kind in self.edge_types} if self.label_rows else None,
+            "pair_counts": {kind: counts.rows() for kind, counts in self.pairs.items()},
             "held": self.held.rows(), "truth_changes": self.changes.rows,
             "closures": [{**row, "in_history": row["edge_id"] in stored} for row in self.closures],
             "counts": dict(sorted(self.counts.items())), "violations": self.violations,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P2-04 Stage A, the ``on`` edge: one replay job (front end, episode, seed) with one edge layer per arm, in its own
+"""P2-04 Stage A, the ``on`` and ``part_of`` edges: one replay job (front end, episode, seed) with one edge layer per arm, in its own
 process, on the frozen ``dea8c20`` code.
 
 Planned: reviewed by the user before any run (D-059).  Started by ``p2_04a.py`` as
@@ -28,7 +28,11 @@ Order of work:
 5. Outputs, under the job directory:
    - ``audit/<episode>/VSMT-lean/node_audit.json`` (the frozen audit of this run);
    - ``p2_04a.json``: the job row ``p2_04a_report.arm_rows`` reads (one block per arm, the base observer's ``O-E`` and
-     ``derived`` counts, the node columns of the base memory, the mechanism checks);
+     ``derived`` counts, the node columns of the base memory, the mechanism checks).  An arm's block is of the ``on``
+     edge; when the spec's types hold ``part_of`` rows, the block carries a ``part_of`` block of the same form with the
+     per-pair counts (``pairs``), and the row carries the base observer's ``part_of`` counts (``base_edges_by_type``)
+     and the house's assets (``assets``: every non-empty ``asset_id`` of the geometry table, and the instance -> asset
+     map, private) for the seen and unseen asset strata;
    - ``arms/<arm>/candidates.json.gz`` (the sealed ticks; with ``keep_rows`` false the rows are dropped and their
      count and digest stay), ``labels.json.gz`` (when the layer labels), ``decisions.json.gz``, ``edges.json.gz`` (the
      store, the held intervals, the closures, the truth changes, the export at the end);
@@ -215,6 +219,10 @@ def arm_record(outputs: Mapping[str, Any], *, keep_rows: bool) -> dict[str, Any]
     arm = outputs["arm"]
     counts = dict(outputs["counts"])
     executes = arms.ARMS[arm]["link"] != "none"
+    by_type = {kind: {**metrics.episode_row(outputs, kind),
+                      "amortization": report.amortization(outputs, kind) if outputs["label_rows"] else None,
+                      "pairs": outputs["pair_counts"][kind]}
+               for kind in outputs["edge_types"] if kind != "on"}
     block = {**metrics.episode_row(outputs),
              "amortization": report.amortization(outputs) if outputs["label_rows"] else None,
              "counts": counts, "sealed_ticks": len(outputs["candidates"]),
@@ -222,7 +230,7 @@ def arm_record(outputs: Mapping[str, Any], *, keep_rows: bool) -> dict[str, Any]
              "last_seal": outputs["candidates"][-1]["seal"] if outputs["candidates"] else None,
              "store_digest": outputs["store_digest"], "first_violations": list(outputs["violations"]),
              "persistence_counts": outputs["persistence_counts"], "persistence_parameters": outputs["persistence_parameters"],
-             "empty_store_when_nothing_executes": None if executes else not outputs["store"]["edges"]}
+             "empty_store_when_nothing_executes": None if executes else not outputs["store"]["edges"], **by_type}
     sealed = outputs["candidates"] if keep_rows else [
         {**{name: entry[name] for name in ("tick", "previous", "seal", "rows_sha256")}, "rows": len(entry["candidates"])}
         for entry in outputs["candidates"]]
@@ -295,6 +303,12 @@ def run_job(spec: Mapping[str, Any]) -> dict[str, Any]:
         "evidence_counts": dict(observer.layers[0].evidence.counts),
         "arms": blocks, "mechanism": checks, "first_paper": p2_02_job.first_paper(dict(payload)),
     }
+    others = sorted({kind for layer in observer.layers for kind in layer.edge_types if kind != "on"})
+    if others:
+        assets = {str(entry["object_id"]): str(entry["asset_id"]) for entry in p2_04_job.geometry_rows(spec)
+                  if entry.get("asset_id")}
+        row.update({"base_edges_by_type": {kind: summary["edges"][kind] for kind in others},
+                    "assets": {"house": sorted(set(assets.values())), "instances": dict(sorted(assets.items()))}})
     common.write_json(out / ROW_FILE, row)
     written.append(ROW_FILE)
     return {"frames": row["frames"], "arms": list(blocks), "run_seconds": round(float(run["run_seconds"]), 1),

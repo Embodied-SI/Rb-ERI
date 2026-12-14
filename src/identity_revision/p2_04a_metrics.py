@@ -26,6 +26,13 @@ Counts (``change_counts``), each with its denominator:
 
 Only ``on`` edges enter these counts (``closures`` of another edge type are skipped).
 
+Pair counts (``PairCounts``), for the edge types reported by asset stratum (``STRATIFIED_TYPES``; P2-04-P Section 4
+item 3, every R3 result): the edge metric's frame counts split by truth instance pair, so that a report can sum them
+over the pairs of one stratum.  A prediction is attributed to the strict-majority instances of its two records, an
+end without one to ``UNKNOWN``; out-of-scope and correct-unobservable predictions are left out, as in
+``p2_04_edges.score_frame``.  Summed over the pairs, ``tp``, ``duplicates``, ``false`` and ``truth_observable`` equal
+that function's counts.
+
 Implementer's readings, proposed.  k = 10 frames, one repair period, the earliest frame at which any arm can have
 acted; the stale residual and the history accuracy are judged over the changes whose old edge the memory held (an
 edge that was never opened cannot be stale and has no history); a change is counted once per child and new parent.
@@ -40,11 +47,15 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
+from identity_revision import p2_02_errors as errors
 from identity_revision import p2_04_edges as edges
 
 SCHEMA_VERSION = "p2-04a-metrics-v1"
 STALE_AT_FRAMES = (10,)
 NEW_EDGE_AT_FRAMES = 10
+STRATIFIED_TYPES = ("part_of",)
+PAIR_FIELDS = ("tp", "duplicates", "false", "truth_observable")
+UNKNOWN = "?"
 COUNT_FIELDS = ("changes", "changes_old_held", *(f"stale_judged_at_{k}" for k in STALE_AT_FRAMES),
                 *(f"stale_at_{k}" for k in STALE_AT_FRAMES), "new_judged_at_10", "new_at_10", "new_at_end",
                 "unlinks_judged", "unlinks_false", "history_correct")
@@ -126,6 +137,40 @@ def rates(counts: Mapping[str, Any]) -> dict[str, float | None]:
     return out
 
 
+class PairCounts:
+    """The edge metric's counts of one edge type, per truth instance pair, summed over frames (module docstring)."""
+
+    def __init__(self) -> None:
+        self.counts: dict[tuple[str, str], dict[str, int]] = {}
+
+    def _add(self, pair: tuple[str, str], name: str) -> None:
+        self.counts.setdefault(pair, dict.fromkeys(PAIR_FIELDS, 0))[name] += 1
+
+    def frame(self, predicted: Sequence[tuple[str, str]], majority: Mapping[str, str | None],
+              truth: Mapping[tuple[str, str], bool]) -> None:
+        for pair, observable in truth.items():
+            if observable:
+                self._add((str(pair[0]), str(pair[1])), "truth_observable")
+        hit: set[tuple[str, str]] = set()
+        for child, parent in predicted:
+            x, y = majority.get(child), majority.get(parent)
+            if (x is not None and not errors.in_scope_instance(x)) or (y is not None and not errors.in_scope_instance(y)):
+                continue
+            pair = (x if x is not None else UNKNOWN, y if y is not None else UNKNOWN)
+            if x is None or y is None or (x, y) not in truth:
+                self._add(pair, "false")
+            elif not truth[(x, y)]:
+                continue
+            elif (x, y) in hit:
+                self._add(pair, "duplicates")
+            else:
+                hit.add((x, y))
+                self._add(pair, "tp")
+
+    def rows(self) -> list[dict[str, Any]]:
+        return [{"child_instance": c, "parent_instance": p, **counts} for (c, p), counts in sorted(self.counts.items())]
+
+
 def episode_row(outputs: Mapping[str, Any], edge_type: str = "on") -> dict[str, Any]:
     """What a report keeps of one episode, arm and edge type: the edge counts with their P/R/F1 (the P2-04-0 metric),
     the change counts (``on`` only; None for another type), the store's size and the integrity counts (both of the
@@ -145,5 +190,6 @@ def episode_row(outputs: Mapping[str, Any], edge_type: str = "on") -> dict[str, 
             "label_consistency": of_type(outputs["label_consistency"])}
 
 
-__all__ = ["COUNT_FIELDS", "NEW_EDGE_AT_FRAMES", "P2EdgeMetricsError", "SCHEMA_VERSION", "STALE_AT_FRAMES", "add_counts",
+__all__ = ["COUNT_FIELDS", "NEW_EDGE_AT_FRAMES", "P2EdgeMetricsError", "PAIR_FIELDS", "PairCounts", "SCHEMA_VERSION",
+           "STALE_AT_FRAMES", "STRATIFIED_TYPES", "UNKNOWN", "add_counts",
            "change_counts", "episode_row", "rates"]

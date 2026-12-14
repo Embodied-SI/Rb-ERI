@@ -290,6 +290,27 @@ class Job(Tree):
         self.assertEqual(sorted(edges), sorted(p2_04a_job.EDGE_FIELDS))
         self.assertEqual(len(edges["store"]["edges"]), 1)
 
+    def test_a_job_with_part_of_rows_keeps_the_on_block_and_adds_the_part_of_block(self) -> None:
+        job = self.jobs("ceilings")[0]
+        self.assertEqual(self.run_job(job), 0)
+        alone = self.row(job)
+        geometry = [{"object_id": SHELF, "asset_id": "Shelf_3"}, {"object_id": MUG, "asset_id": "Mug_1"},
+                    {"object_id": "Drawer|1|0___0", "asset_id": ""}]
+        both = {**job, "types": ["on_link", "on_unlink", "part_of_link", "part_of_unlink"]}
+        with mock.patch.object(p2_04_job, "geometry_rows", return_value=geometry):
+            self.assertEqual(self.run_job(both), 0)
+        row = self.row(both)
+        for arm in ("rule", "T-E"):
+            block = dict(row["arms"][arm])
+            part = block.pop("part_of")
+            self.assertEqual(block["edge_counts"], alone["arms"][arm]["edge_counts"], arm)
+            self.assertEqual(block["change_counts"], alone["arms"][arm]["change_counts"], arm)
+            self.assertEqual((part["edge_counts"]["predicted"], part["change_counts"], part["pairs"]), (0, None, []))
+            self.assertEqual(sorted(part["amortization"]), ["closed_without_a_row", "part_of_link", "part_of_unlink"])
+        self.assertEqual(sorted(row["base_edges_by_type"]["part_of"]), ["O-E", "derived.box", "derived.box_cosine"])
+        self.assertEqual(row["assets"], {"house": ["Mug_1", "Shelf_3"], "instances": {MUG: "Mug_1", SHELF: "Shelf_3"}})
+        self.assertNotIn("assets", alone)
+
     def test_validation_job_drops_the_rows_and_keeps_their_seals(self) -> None:
         common.write_json(p2_04a.persistence_path(self.args.out, "sam2"), {"split": "train", "parameters": PERSISTENCE})
         job = self.jobs("validate", "sam2")[0]

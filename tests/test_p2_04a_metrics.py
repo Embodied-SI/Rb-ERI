@@ -96,5 +96,22 @@ class Changes(unittest.TestCase):
         self.assertEqual((out["unlinks_judged"], out["unlinks_false"]), (1, 1))
 
 
+class Pairs(unittest.TestCase):
+    def test_pair_counts_sum_to_the_frame_counts(self) -> None:
+        part, base, other = "Drawer|1|0___0", "Drawer|1|0", "Dresser|2|0"
+        truth = {(part, base): True, (f"{base}___1", base): False}
+        majority = {"r1": part, "r2": base, "r3": other, "r4": None, "r5": part}
+        frames = [[("r1", "r2")], [("r1", "r2"), ("r5", "r2"), ("r1", "r3"), ("r4", "r2")], []]
+        counts, total = metrics.PairCounts(), edges.empty_counts()
+        for predicted in frames:
+            counts.frame(predicted, majority, truth)
+            edges.add_counts(total, edges.score_frame(predicted, majority, truth))
+        rows = counts.rows()
+        for name in metrics.PAIR_FIELDS:
+            self.assertEqual(sum(row[name] for row in rows), total[name], name)
+        self.assertEqual([(row["child_instance"], row["parent_instance"], row["tp"], row["false"]) for row in rows],
+                         [("?", base, 0, 1), (part, base, 2, 0), (part, other, 0, 1)])
+
+
 if __name__ == "__main__":
     unittest.main()
