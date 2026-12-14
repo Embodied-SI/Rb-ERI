@@ -13,6 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
+from identity_revision import p2_04a_metrics as metrics  # noqa: E402
 from identity_revision import p2_04a_observer as layer_module  # noqa: E402
 from vsmt import lean_runner as lr  # noqa: E402
 
@@ -132,6 +133,16 @@ class Rule(unittest.TestCase):
                                                   "in_history")},
                          {"tick": 30, "reason": "relink", "by": "decision", "child_instance": MUG, "parent_instance": TABLE,
                           "true_at_closing": False, "in_history": True})
+
+    def test_change_metrics_of_the_episode(self) -> None:
+        counts = metrics.change_counts(self.out)
+        # the change is observable at frame 20 of 30: nothing is judged 10 frames later
+        self.assertEqual({k: counts[k] for k in ("changes", "changes_old_held", "stale_judged_at_10", "new_judged_at_10",
+                                                 "new_at_end", "unlinks_judged", "unlinks_false", "history_correct")},
+                         {"changes": 1, "changes_old_held": 1, "stale_judged_at_10": 0, "new_judged_at_10": 0,
+                          "new_at_end": 1, "unlinks_judged": 1, "unlinks_false": 0, "history_correct": 1})
+        row = metrics.episode_row(self.out)
+        self.assertAlmostEqual(row["edge_prf"]["precision"], 12 / 21)
 
     def test_rows_are_sealed_then_labelled(self) -> None:
         self.assertEqual([len(entry["candidates"]) for entry in self.out["candidates"]], [1, 0, 2])

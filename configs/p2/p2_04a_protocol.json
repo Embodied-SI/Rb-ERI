@@ -2,7 +2,7 @@
  "schema_version": "p2-04a-protocol-v1",
  "decision": "DECISIONS P2-04-P, Stage A (Section 5; protocol approved by the user on 2026-12-07) and 'Ruling on 2026-12-15: P2-04-1 go, four items'",
  "status": {
-  "implemented": "partial: the edge store, the pair evidence, the on candidates, their teacher, the arms, the heads, the edge layer of an episode; the job, entry and report are planned",
+  "implemented": "partial: the edge store, the pair evidence, the on candidates, their teacher, the arms, the heads, the edge layer of an episode and the edge change metrics, all for the on edge; the job, entry and report, and the part_of and surface types, are planned",
   "verified": "unit tests on stand-ins only",
   "run": false,
   "code_review": "pending (D-059)",
@@ -301,6 +301,25 @@
   "candidate_recall_min": 0.8,
   "label_consistency_min": 0.99
  },
+ "metrics": {
+  "schema_version": "p2-04a-metrics-v1",
+  "stale_at_frames": [
+   10
+  ],
+  "new_edge_at_frames": 10,
+  "counts": [
+   "changes",
+   "changes_old_held",
+   "stale_judged_at_10",
+   "stale_at_10",
+   "new_judged_at_10",
+   "new_at_10",
+   "new_at_end",
+   "unlinks_judged",
+   "unlinks_false",
+   "history_correct"
+  ]
+ },
  "constants_proposed": {
   "status": "proposed by the implementer; P2-04-P names the rules (Section 5 item 7) and not these values",
   "contact_max_gap_m": "0.25 m, NODE_BOX_PAD_M of ruling 77: a mask contact is kept when the two fragment boxes are within this distance in 3D",
@@ -308,6 +327,7 @@
   "away_pad_m": "0.25 m, the same constant: a sighting of the child is away when its box is farther than this from the parent's stored box",
   "parents_per_child": "3, stated by P2-04-P Section 5 item 7",
   "plane_min_points": "3, the fewest points that fix a plane",
+  "stale_at_frames": "10 frames, one repair period: the earliest frame at which any arm can have acted (P2-04-P Section 6 item 2 says k frames and names no k)",
   "persistence_close_below": "log-odds 0, the probability 0.5 of the heads' decision",
   "r0_rollout": "the rule arm (P2-03b harvested r0 with nothing executed; without open edges there is no UNLINK row, so r0 needs an arm that links)"
  }
