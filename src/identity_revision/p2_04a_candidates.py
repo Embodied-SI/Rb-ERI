@@ -12,7 +12,10 @@ Candidate types (``part_of`` and the surface types are added with R3-b, R3-a and
   - the pair has an ``on`` observation since the previous repair tick (``p2_04a_pairs``: a mask contact within
     ``contact_max_gap_m`` in 3D with the child's bottom not more than ``on_below_tolerance_m`` below the parent's);
   - the edge store would execute LINK(on, child, parent) now: both records present and not retracted, the child
-    without an open ``on`` edge, no cycle.  An open edge therefore removes its child's candidates (Section 7 item 9);
+    without an open ``on`` edge, no cycle.  An open edge therefore removes its child's candidates (Section 7 item 9),
+    with one exception: a child whose open edge has an ``on_unlink`` row at this tick gets rows to other parents,
+    marked ``"replaces": <edge_id>``.  Such a row can execute only in a program that closes that edge first
+    (RELINK = UNLINK + LINK, Section 5 item 4);
   - the parent is among the child's ``parents_per_child`` (3) such parents with the smallest absolute vertical gap
     seen in a contact row (ties to the smaller record ID).
 - ``on_unlink`` for an open ``on`` edge between two records when, since the previous repair tick,
@@ -29,6 +32,8 @@ Rows.  One per candidate, JSON-ready, features rounded to 6 decimals::
      "child": "entity:0a..", "parent": "entity:9c..", "reasons": [],
      "scores": {"rank": 1, "gap_abs_min_m": 0.02, "top_test": true, "parent_volume_m3": 0.31},
      "features": {"frames_on": 4.0, "gap_mean_m": 0.021, ...}}
+
+A link row of a child whose edge is questioned also has ``"replaces": "edge:3f.."``.
 
     {"candidate_id": "500|on_unlink|edge:3f..", "type": "on_unlink", "edge_type": "on", "edge_id": "edge:3f..",
      "child": "entity:0a..", "parent": "entity:9c..", "reasons": ["seen_away"],
@@ -76,7 +81,7 @@ _GEOMETRY = ("record_gap_m", "record_rise_m", "record_footprint", "record_box_in
 _EVIDENCE = tuple(name for name in pairs.STATISTICS if name not in ("first_tick", "last_tick"))
 ON_LINK_FEATURES = (*_EVIDENCE, "ticks_since_first_contact", "ticks_since_last_contact", "frames_covisible",
                     "contact_share", *_GEOMETRY, *_SIDES, "rank", "competitors", "parent_open_children",
-                    "child_closed_edges")
+                    "child_closed_edges", "replaces_open_edge")
 ON_UNLINK_FEATURES = ("flag_seen_away", "flag_parent_without_child", "frames_away", "away_gap_max_m",
                       "frames_parent_without_child", "frames_child_seen", "frames_parent_seen", "edge_age_ticks",
                       "confirmations", "ticks_since_confirmed", "has_contact_rows", *_EVIDENCE,
@@ -202,13 +207,16 @@ def _sides(child: Mapping[str, Any], parent: Mapping[str, Any], tick: int) -> di
 
 
 def _row(candidate_id: str, kind: str, child: str, parent: str, features: Mapping[str, float],
-         scores: Mapping[str, Any], *, edge_id: str | None = None, reasons: Sequence[str] = ()) -> dict[str, Any]:
+         scores: Mapping[str, Any], *, edge_id: str | None = None, reasons: Sequence[str] = (),
+         replaces: str | None = None) -> dict[str, Any]:
     _require(set(features) == set(FEATURES[kind]), f"features_differ:{kind}")
     row = {"candidate_id": candidate_id, "type": kind, "edge_type": EDGE_TYPE_OF[kind], "child": child, "parent": parent,
            "reasons": list(reasons), "scores": dict(scores),
            "features": {name: _round(features[name]) for name in FEATURES[kind]}}
     if edge_id is not None:
         row["edge_id"] = edge_id
+    if replaces is not None:
+        row["replaces"] = replaces
     return row
 
 
@@ -217,14 +225,24 @@ def _row(candidate_id: str, kind: str, child: str, parent: str, features: Mappin
 # --------------------------------------------------------------------------
 
 def _link_rows(tick: int, entities: Mapping[str, Mapping[str, Any]], store: stores.EdgeStore, table: pairs.PairTable,
-               rule: Mapping[str, Any]) -> list[dict[str, Any]]:
+               rule: Mapping[str, Any], questioned: Mapping[str, str]) -> list[dict[str, Any]]:
+    """``questioned``: child -> its open ``on`` edge that has an unlink row at this tick."""
+
     nodes = {rid: str(e["state"]) for rid, e in entities.items()}
+    trial = store
+    if questioned:  # what the store would accept once the questioned edges are closed
+        trial = store.copy()
+        closing = [{"atom": "UNLINK", "edge_id": edge_id, "reason": "relink"} for edge_id in sorted(questioned.values())]
+        _require(trial.execute(closing, tick=tick, transaction="trial", nodes=nodes)["committed"], "trial_unlink_refused")
+    old_parent = {child: store.parent_edge("on", child)["parent"] for child in questioned}
     by_child: dict[str, list[tuple[float, str, dict[str, float]]]] = {}
     for child, parent in table.pairs():
         if child not in entities or parent not in entities:
             continue
         sums = table.row(child, parent)
-        if sums["frames_on_since"] < 1 or store.link_refusal("on", child, parent, nodes) is not None:
+        if sums["frames_on_since"] < 1 or old_parent.get(child) == parent:
+            continue
+        if trial.link_refusal("on", child, parent, nodes) is not None:
             continue
         by_child.setdefault(child, []).append((sums["gap_abs_min_m"], parent, sums))
     open_children: dict[str, int] = {}
@@ -247,10 +265,12 @@ def _link_rows(tick: int, entities: Mapping[str, Mapping[str, Any]], store: stor
                 **geometry, **_sides(entities[child], entities[parent], tick), "rank": float(rank),
                 "competitors": float(len(ranked)), "parent_open_children": float(open_children.get(parent, 0)),
                 "child_closed_edges": float(closed_edges.get(child, 0)),
+                "replaces_open_edge": float(child in questioned),
             }
             scores = {"rank": rank, "gap_abs_min_m": _round(gap_abs), "top_test": bool(geometry["record_top_test"]),
                       "parent_volume_m3": _round(_volume(entities[parent]))}
-            rows.append(_row(f"{tick}|on_link|{child}|{parent}", "on_link", child, parent, features, scores))
+            rows.append(_row(f"{tick}|on_link|{child}|{parent}", "on_link", child, parent, features, scores,
+                             replaces=questioned.get(child)))
     return rows
 
 
@@ -306,7 +326,8 @@ def generate(memory: Mapping[str, Any], store: stores.EdgeStore, table: pairs.Pa
     if "on_unlink" in types:
         rows.extend(sorted(_unlink_rows(tick, entities, store, table, evidence, rule), key=lambda r: r["candidate_id"]))
     if "on_link" in types:
-        rows.extend(sorted(_link_rows(tick, entities, store, table, rule), key=lambda r: r["candidate_id"]))
+        questioned = {row["child"]: row["edge_id"] for row in rows}
+        rows.extend(sorted(_link_rows(tick, entities, store, table, rule, questioned), key=lambda r: r["candidate_id"]))
     _require(len({r["candidate_id"] for r in rows}) == len(rows), "candidate_id_duplicate")
     _require(len(rows) <= RUNAWAY_CANDIDATES, f"runaway_candidates:{tick}:{len(rows)}")
     return rows

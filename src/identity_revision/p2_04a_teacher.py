@@ -24,7 +24,7 @@ edge is positive, as the edge is true; the metric leaves it out of both denomina
 - ``held``: an open edge of the store joins a record of majority X to one of majority Y;
 - ``no_carrier``: X or Y has no record that is present and not retracted (the node memory cannot carry the edge);
 - otherwise ``needed``; ``offered`` when a positive ``on_link`` row names it; if not, ``blocked`` when every carrier
-  of X already has an open ``on`` edge (it gets no candidate by construction), else ``no_candidate``.
+  of X already has an open ``on`` edge (no candidate unless that edge has an unlink row), else ``no_candidate``.
 
 For UNLINK: ``unlink_needed`` are the open edges whose label would be positive; ``unlink_offered`` those with a row.
 

@@ -127,7 +127,8 @@
     "rank",
     "competitors",
     "parent_open_children",
-    "child_closed_edges"
+    "child_closed_edges",
+    "replaces_open_edge"
    ],
    "on_unlink": [
     "flag_seen_away",

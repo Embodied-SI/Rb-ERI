@@ -105,6 +105,7 @@ class Link(unittest.TestCase):
         features = up["features"]
         self.assertEqual((features["frames_on"], features["frames_on_since"], features["frames_covisible"]), (3.0, 3.0, 3.0))
         self.assertEqual((features["contact_share"], features["ticks_since_last_contact"], features["rank"]), (1.0, 0.0, 1.0))
+        self.assertEqual((features["replaces_open_edge"], "replaces" in up), (0.0, False))
         self.assertEqual((features["record_gap_m"], features["record_footprint"], features["child_age_ticks"]), (0.02, 1.0, 2.0))
         self.assertEqual(features["record_top_test"], 1.0)
 
@@ -169,6 +170,18 @@ class Unlink(unittest.TestCase):
         self.assertAlmostEqual(features["away_gap_max_m"], 2.2)
         self.assertEqual((features["edge_age_ticks"], features["frames_parent_seen"], features["has_contact_rows"]), (5.0, 0.0, 1.0))
         self.assertEqual(features["ticks_since_last_contact"], 5.0)
+
+    def test_a_questioned_edge_lets_its_child_be_offered_another_parent(self) -> None:
+        desk = ((11, 14, 9, 16), [2.80, 0.10, 2.80], [3.60, 0.49, 3.60], [0.0, 1.0])
+        self.scene.frame(15, {"mug": FAR_MUG, "desk": desk})
+        rows = self.scene.rows(self.store, since=10)
+        (edge,) = self.store.open_edges("on")
+        self.assertEqual([row["candidate_id"] for row in rows],
+                         [f"15|on_unlink|{edge['edge_id']}", "15|on_link|entity:mug|entity:desk"])
+        self.assertEqual((rows[1]["replaces"], rows[1]["features"]["replaces_open_edge"]), (edge["edge_id"], 1.0))
+        self.assertEqual(self.store.open_edges("on"), [edge])                      # the trial copy left the store alone
+        # without an unlink row the open edge keeps every candidate of its child away
+        self.assertEqual(self.scene.rows(self.store, since=10, types=("on_link",)), [])
 
     def test_parent_seen_without_the_child(self) -> None:
         self.scene.frame(15, {"table": PARTS["table"]}, noop=("mug",))
