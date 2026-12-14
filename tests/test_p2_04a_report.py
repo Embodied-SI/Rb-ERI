@@ -1,4 +1,5 @@
-"""P2-04-1 report core on hand-made job rows: checks 4 to 6 and rule R-E of the ``on`` edge.  No file is read."""
+"""P2-04-1 report core on hand-made job rows: checks 4 to 6 and rule R-E of the ``on`` edge, the asset strata, rule
+R-P and check 11 of the ``part_of`` edge.  No file is read."""
 from __future__ import annotations
 
 import sys
@@ -75,6 +76,118 @@ def validation_rows(*, learned: int = 14, learned_predicted: int = TRUTH, link_o
                 "learned": arm_block(learned + wobble, learned_predicted, stale=learned_stale),
                 "T-E": arm_block(17 + wobble, TRUTH)}, derived_tp=derived + wobble))
     return rows_of(jobs)
+
+
+def pair(child: str, parent: str, *, tp: int, truth: int = 10, false: int = 0) -> dict:
+    return {"child_instance": child, "parent_instance": parent, "tp": tp, "duplicates": 0, "false": false,
+            "truth_observable": truth}
+
+
+def part_block(pairs: list) -> dict:
+    tp, truth = sum(p["tp"] for p in pairs), sum(p["truth_observable"] for p in pairs)
+    predicted = sum(p["tp"] + p["duplicates"] + p["false"] for p in pairs)
+    block = {"transitions": 50, "kept": 50, "changed_with_truth": 0, "changed_alone": 0, "consistency": 1.0}
+    return {"edge_counts": {**edges.empty_counts(), "tp": tp, "predicted": predicted, "truth_observable": truth,
+                            "truth_all": truth, "tp_all": tp},
+            "change_counts": None, "candidate_recall": {"truth_observable": 10, "offered": 9, "recall": 0.9, "min": 0.8},
+            "label_consistency": {"min": 0.99, "part_of_link": dict(block), "part_of_unlink": dict(block)},
+            "recall_miss": {}, "amortization": None, "pairs": pairs}
+
+
+PART_HOUSES = [f"house-{n:02d}" for n in range(12)]
+
+
+def part_jobs(*, learned: int = 8, rule: int = 5, seen_learned: int = 9, unseen_pairs: int = 9) -> tuple[list, dict]:
+    """12 houses x 5 seeds; per house ``unseen_pairs`` dressers of new assets and one table of a seen asset."""
+
+    jobs, assets = [], {}
+    for n, house in enumerate(PART_HOUSES):
+        whole = {f"Dresser|{n}|{k}": f"Dresser_new_{n}_{k}" for k in range(unseen_pairs)}
+        assets[house] = {**whole, f"Table|{n}": "Table_seen"}
+        for s, seed in enumerate(SEEDS):
+            wobble = (n + s) % 2
+
+            def pairs(tp_unseen: int, tp_seen: int) -> list:
+                return [*(pair(f"{base}___0", base, tp=tp_unseen) for base in whole),
+                        pair(f"Table|{n}___0", f"Table|{n}", tp=tp_seen)]
+
+            arms_of = {"rule": rule + wobble, "learned": learned + wobble, "T-E": 10}
+            blocks = {arm: {**arm_block(10, TRUTH), "part_of": part_block(pairs(tp, seen_learned if arm == "learned" else 9))}
+                      for arm, tp in arms_of.items()}
+            row = job_row(house, seed, blocks)
+            row["base_edges_by_type"] = {"part_of": {"O-E": edge_counts(TRUTH, TRUTH), "derived.box": edge_counts(5, TRUTH)}}
+            jobs.append(row)
+    return jobs, assets
+
+
+def part_rows(**kwargs: int) -> tuple[list, dict]:
+    jobs, assets = part_jobs(**kwargs)
+    return [row for job in jobs for row in report.arm_rows(job, "part_of")], assets
+
+
+class PartOf(unittest.TestCase):
+    def test_part_of_rows_and_their_checks(self) -> None:
+        jobs, _ = part_jobs()
+        rows = [row for row in report.arm_rows(jobs[0], "part_of")]
+        learned = next(row for row in rows if row["arm"] == "learned")
+        self.assertEqual((learned["edge_type"], len(learned["pairs"]), learned["change_counts"]), ("part_of", 10, None))
+        self.assertTrue(all(learned["metrics"][name] is None for name in report.CHANGE_METRICS))
+        self.assertEqual(sorted(row["arm"] for row in rows), ["O-E", "T-E", "derived.box", "learned", "rule"])
+        on = next(row for row in report.arm_rows(jobs[0]) if row["arm"] == "learned")
+        self.assertNotIn("edge_type", on)                                   # the on rows keep their form
+        six = report.check_label_consistency(rows, "part_of")
+        self.assertEqual((sorted(six["arms"]["rule"]), six["passed"]), (["part_of_link", "part_of_unlink"], True))
+        with self.assertRaises(report.P2EdgeReportError):
+            report.arm_rows({**jobs[0], "arms": {"rule": arm_block(10, TRUTH)}}, "part_of")
+
+    def test_strata_follow_the_whole_and_unattributed_falses_count_twice(self) -> None:
+        assets = {"Dresser|1": "Dresser_new", "Table|2": "Table_seen", "Drawer|1|0___0": ""}
+        seen = {"Table_seen"}
+        self.assertEqual(report.pair_stratum(pair("Dresser|1___0", "Dresser|1", tp=1), assets, seen), "unseen")
+        self.assertEqual(report.pair_stratum(pair("Table|2___0", "Table|2", tp=1), assets, seen), "seen")
+        self.assertEqual(report.pair_stratum(pair("?", "Table|2", tp=0, false=1), assets, seen), "seen")
+        self.assertEqual(report.pair_stratum(pair("Drawer|1|0___0", "?", tp=0, false=1), assets, seen), "unattributed")
+        row = {"pairs": [pair("Dresser|1___0", "Dresser|1", tp=4, false=1), pair("Table|2___0", "Table|2", tp=6),
+                         pair("Drawer|1|0___0", "?", tp=0, truth=0, false=2)]}
+        counts = report.stratum_counts(row, assets, seen)
+        self.assertEqual({name: (c["tp"], c["false"], c["predicted"], c["truth_observable"]) for name, c in counts.items()},
+                         {"unseen": (4, 3, 7, 10), "seen": (6, 2, 8, 10), "unattributed": (0, 2, 2, 0)})
+
+    def test_seen_assets_are_those_of_the_training_and_selection_houses(self) -> None:
+        jobs = [{"episode_id": "h1", "assets": {"house": ["A", "B"]}}, {"episode_id": "h2", "assets": {"house": ["C"]}},
+                {"episode_id": "h3", "assets": {"house": ["D"]}}]
+        self.assertEqual(report.seen_assets(jobs, ["h1", "h2"]), ["A", "B", "C"])
+        with self.assertRaisesRegex(report.P2EdgeReportError, "houses_without_a_job_row"):
+            report.seen_assets(jobs, ["h1", "h9"])
+
+    def test_r_p_passes_on_a_large_enough_unseen_stratum(self) -> None:
+        rows, assets = part_rows()
+        out = report.evaluate_r_p(rows, assets_by_house=assets, seen={"Table_seen"}, method="learned", seeds=SEEDS,
+                                  bootstrap=BOOTSTRAP, expected_houses=12)
+        self.assertEqual((out["unseen_size"]["edges"], out["unseen_size"]["houses_with_edges"], out["unseen_size"]["gated"]),
+                         (108, 12, True))
+        self.assertTrue(out["criterion"]["gate"]["passed"])
+        self.assertEqual((out["passed"], out["evaluable"]), (True, True))
+        leak = out["check_11_leakage"]
+        self.assertAlmostEqual(leak["mean_house_f1"]["seen"], 18 / 19)     # tp 9 of 9 predicted, 10 true
+        self.assertFalse(leak["limited_to_seen_assets"])                  # the learned arm is better on unseen dressers
+
+    def test_r_p_below_the_size_condition_is_reported_not_gated(self) -> None:
+        rows, assets = part_rows(unseen_pairs=5)
+        out = report.evaluate_r_p(rows, assets_by_house=assets, seen={"Table_seen"}, method="learned", seeds=SEEDS,
+                                  bootstrap=BOOTSTRAP)
+        self.assertEqual((out["unseen_size"]["edges"], out["gated"], out["passed"]), (60, False, False))
+        self.assertTrue(out["criterion"]["gate"]["passed"])
+        self.assertIn("not gated", out["statement"])
+
+    def test_r_p_on_the_rule_needs_a_ruling_and_check_11_limits_the_claim(self) -> None:
+        rows, assets = part_rows()
+        out = report.evaluate_r_p(rows, assets_by_house=assets, seen={"Table_seen"}, method="rule", seeds=SEEDS,
+                                  bootstrap=BOOTSTRAP)
+        self.assertEqual((out["evaluable"], out["needs_ruling"], out["passed"], out["criterion"]), (False, True, False, None))
+        # rule: seen F1 18/19, unseen F1 10/15 or 12/16 -> gap above 0.10
+        self.assertTrue(out["check_11_leakage"]["limited_to_seen_assets"])
+        self.assertGreater(out["check_11_leakage"]["gap"], report.LEAKAGE_GAP_MAX)
 
 
 class Rows(unittest.TestCase):

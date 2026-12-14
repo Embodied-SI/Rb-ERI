@@ -1,5 +1,5 @@
-"""P2-04-1, Stage A, the ``on`` edge: mechanism checks 4 to 6 and rule R-E of P2-04-P Section 7 over job rows.  A pure
-core: nothing here reads a file.
+"""P2-04-1, Stage A, the ``on`` and ``part_of`` edges: mechanism checks 4 to 6 and 11 and rules R-E and R-P of P2-04-P
+Section 7 over job rows.  A pure core: nothing here reads a file.
 
 Planned: reviewed by the user before any run (D-059).  ``ops/p2/p2_04a_job.py`` writes one job row per (front end,
 episode, seed) with one block per arm; ``arm_rows`` turns it into one row per arm.  One episode is one house.
@@ -47,12 +47,38 @@ Implementer's readings, proposed, each stated in the report's notes:
 6. without trained heads there is no ``LinkOnly`` arm, so the stale-edge criterion of R-E is not evaluable on ``rule``
    and needs a ruling;
 7. the false-UNLINK rate is reported per arm and as differences; P2-04-P names no line for it.
+
+The ``part_of`` edge (R3-b).  ``arm_rows(job_row, "part_of")`` reads an arm's ``part_of`` block; its change metrics
+are None (P2-04-P Section 6 defines them for ``on``), and checks 4 to 6 read the same way per edge type
+(``checks(..., edge_type=...)``).  Asset strata (Section 4 item 3): ``stratum_rows`` sums a row's per-pair counts
+over the pairs of one stratum: ``seen`` when the child's or the parent's ``asset_id`` occurs in a training or
+selection house, ``unseen`` otherwise.
+
+Rule R-P (instance, 5 seeds): ``part_of`` edge F1 on the unseen-asset stratum, ``learned`` minus ``rule``,
+``gate_metric`` passed (two-level lower bound above 0 and 82-1).  It is gated only when the unseen stratum holds at
+least ``UNSEEN_MIN_EDGES`` distinct truth edges in at least ``UNSEEN_MIN_HOUSES`` validation houses (Section 7 item 8);
+otherwise it is reported by stratum.  Check 11: seen minus unseen edge F1 of the method; above ``LEAKAGE_GAP_MAX`` the
+R3 statement is limited to seen assets.
+
+Implementer's readings of R3-b, proposed, each stated in ``NOTES_PART_OF``:
+
+8. an empty ``asset_id`` is no asset: a part (``Type|a|b___k``) has none in the geometry table, so a ``part_of``
+   edge's stratum follows its whole's asset;
+9. a pair with no asset at either end (no strict-majority instance, or no asset) is unattributed: its false and
+   duplicate predictions count in both strata (the conservative side for precision), its true positives and truth
+   edges in neither; their counts are reported;
+10. the size condition counts distinct truth edges (instance pairs observable in at least one frame) of the unseen
+   stratum, read from the truth side of the rows of one arm (the truth is the same for every arm);
+11. check 11 compares the mean per-house F1 of the two strata over every (house, seed) where each is defined; the F1
+   of the summed counts is beside it;
+12. without trained ``part_of`` heads there is no ``learned`` decision of ``part_of`` that differs from ``rule``, so
+   R-P is not evaluable and needs a ruling (as reading 6 for R-E).
 """
 
 from __future__ import annotations
 
 from collections import Counter
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Collection, Iterable, Mapping, Sequence
 
 from identity_revision import p2_04_edges as edges
 from identity_revision import p2_04a_arms as arms
@@ -78,6 +104,11 @@ STALE_METRIC = f"stale_residual_at_{metrics.STALE_AT_FRAMES[0]}"
 R_E_F1_MIN = 0.05
 COUNTERFACTUAL_ARM = "LinkOnly"
 #: (arm, control) pairs reported for every metric both arms carry; ``derived`` stands for the strongest variant
+#: R-P and check 11 (P2-04-P Section 7 items 8 and 11, frozen by the approval of 2026-12-07)
+UNSEEN_MIN_EDGES = 100
+UNSEEN_MIN_HOUSES = 10
+LEAKAGE_GAP_MAX = 0.10
+STRATA = ("seen", "unseen")
 REPORTED = (("learned", "derived"), ("learned", "rule"), ("learned", "LinkOnly"), ("learned", "persist"),
             ("learned", "NoVersion"), ("learned", "T-E"), ("rule", "derived"), ("persist", "rule"), ("persist", "derived"),
             ("T-E", "rule"), ("T-E", "derived"), ("O-E", "T-E"))
@@ -95,6 +126,17 @@ NOTES = {
     "false_unlink": "reported per arm and as differences; P2-04-P names no line for it",
     "stale_up_to_9_frames": "decisions fall on repair ticks, so every arm, T-E included, can hold a stale edge for up "
                             "to 9 frames after a move",
+}
+
+
+NOTES_PART_OF = {
+    "empty_asset": "an empty asset_id is no asset: a part has none, so a part_of edge's stratum follows its whole",
+    "unattributed": "a pair with no asset at either end: false and duplicate predictions count in both strata, true "
+                    "positives and truth edges in neither; the counts are reported",
+    "size": "distinct truth edges of the unseen stratum, observable in at least one frame, read from one arm's rows",
+    "check_11": "mean per-house F1 of the two strata over every (house, seed) where each is defined; pooled beside it",
+    "rule_as_method": "without trained part_of heads R-P is not evaluable and needs a ruling",
+    "change_metrics": "the change metrics of P2-04-P Section 6 are of the on edge; part_of rows carry None",
 }
 
 
@@ -168,25 +210,33 @@ def amortization(outputs: Mapping[str, Any], edge_type: str = "on") -> dict[str,
     return result
 
 
-def arm_rows(job_row: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """One row per arm of one job row (module docstring)."""
+def arm_rows(job_row: Mapping[str, Any], edge_type: str = "on") -> list[dict[str, Any]]:
+    """One row per arm of one job row and one edge type (module docstring)."""
 
+    _require(edge_type in cand.TYPES_OF, f"edge_type_unknown:{edge_type}")
     base = {"front_end": str(job_row["front_end"]), "split": str(job_row["split"]),
             "episode_id": str(job_row["episode_id"]), "seed": int(job_row["seed"])}
     out = []
-    for arm, entry in sorted(job_row["arms"].items()):
+    for arm, whole in sorted(job_row["arms"].items()):
         _require(arm in arms.ARMS, f"arm_unknown:{arm}")
+        _require(edge_type == "on" or edge_type in whole, f"edge_type_not_in_the_job:{edge_type}")
+        entry = whole if edge_type == "on" else whole[edge_type]
         prf = edges.prf(entry["edge_counts"])
-        values = {"edge_f1": prf["f1"], "edge_precision": prf["precision"], "edge_recall": prf["recall"],
-                  **metrics.rates(entry["change_counts"])}
+        changes = metrics.rates(entry["change_counts"]) if edge_type == "on" else dict.fromkeys(CHANGE_METRICS)
+        values = {"edge_f1": prf["f1"], "edge_precision": prf["precision"], "edge_recall": prf["recall"], **changes}
         _require(set(values) == set(METRICS), "row_metrics_differ_from_the_registered_list")
-        out.append({**base, "arm": arm, "stored": True,
-                    "metrics": {name: (values[name] if applies(name, arm) else None) for name in METRICS},
-                    "edge_counts": dict(entry["edge_counts"]), "change_counts": dict(entry["change_counts"]),
-                    "candidate_recall": entry["candidate_recall"], "label_consistency": entry["label_consistency"],
-                    "recall_miss": entry["recall_miss"], "amortization": entry["amortization"],
-                    "violations": int(entry["violations"]), "store_size": entry["store_size"]})
-    for arm, counts in sorted(job_row["base_edges"].items()):
+        row = {**base, "arm": arm, "stored": True,
+               "metrics": {name: (values[name] if applies(name, arm) else None) for name in METRICS},
+               "edge_counts": dict(entry["edge_counts"]),
+               "change_counts": dict(entry["change_counts"]) if entry["change_counts"] is not None else None,
+               "candidate_recall": entry["candidate_recall"], "label_consistency": entry["label_consistency"],
+               "recall_miss": entry["recall_miss"], "amortization": entry["amortization"],
+               "violations": int(whole["violations"]), "store_size": whole["store_size"]}
+        if edge_type != "on":
+            row.update({"edge_type": edge_type, "pairs": list(entry["pairs"])})
+        out.append(row)
+    base_edges = job_row["base_edges"] if edge_type == "on" else job_row["base_edges_by_type"][edge_type]
+    for arm, counts in sorted(base_edges.items()):
         _require(arm == ORACLE_ARM or arm.startswith(DERIVED_PREFIX), f"base_arm_unknown:{arm}")
         prf = edges.prf(counts)
         out.append({**base, "arm": arm, "stored": False,
@@ -334,14 +384,14 @@ def check_ceiling(rows: Sequence[Mapping[str, Any]], *, seed: int, bootstrap: Ma
             "passed": mean is not None and mean >= CEILING_F1_MIN}
 
 
-def check_label_consistency(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Check 6 (module docstring)."""
+def check_label_consistency(rows: Sequence[Mapping[str, Any]], edge_type: str = EDGE_TYPE) -> dict[str, Any]:
+    """Check 6 (module docstring), over the row types of ``edge_type``."""
 
     out: dict[str, Any] = {"min": teacher.CONSISTENCY_MIN, "arms": {}}
     passed = True
     for arm in CHECK_ARMS:
         block: dict[str, Any] = {}
-        for kind in cand.TYPES_OF[EDGE_TYPE]:
+        for kind in cand.TYPES_OF[edge_type]:
             total: Counter = Counter()
             for row in _stored(rows, arm):
                 total.update({name: int(value) for name, value in row["label_consistency"][kind].items()
@@ -364,14 +414,15 @@ def base_context(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                   "pooled": pooled(rows, arm)["edge"]} for arm in names}
 
 
-def checks(rows: Sequence[Mapping[str, Any]], *, seed: int, bootstrap: Mapping[str, Any]) -> dict[str, Any]:
-    """Checks 4 to 6 over the ceiling rows of one front end (``rule`` and ``T-E`` on P2-dev)."""
+def checks(rows: Sequence[Mapping[str, Any]], *, seed: int, bootstrap: Mapping[str, Any],
+           edge_type: str = EDGE_TYPE) -> dict[str, Any]:
+    """Checks 4 to 6 over the ceiling rows of one front end and one edge type (``rule`` and ``T-E`` on P2-dev)."""
 
     front = _one_front_end(rows)
     four, five, six = check_candidate_recall(rows), check_ceiling(rows, seed=seed, bootstrap=bootstrap), \
-        check_label_consistency(rows)
+        check_label_consistency(rows, edge_type)
     violations = sum(int(row["violations"]) for row in rows if row["stored"])
-    return {"schema_version": SCHEMA_VERSION, "edge_type": EDGE_TYPE, "front_end": front, "seed": int(seed),
+    return {"schema_version": SCHEMA_VERSION, "edge_type": edge_type, "front_end": front, "seed": int(seed),
             "houses": len({str(row["episode_id"]) for row in rows}),
             "check_4_candidate_recall": four, "check_5_ceiling": five, "check_6_label_consistency": six,
             "base_arms": base_context(rows), "invariant_violations": violations,
@@ -467,6 +518,166 @@ def column(rows: Sequence[Mapping[str, Any]], *, seed: int, bootstrap: Mapping[s
             "pooled": {arm: pooled(rows, arm) for arm in present}, "notes": NOTES}
 
 
+# --------------------------------------------------------------------------
+# asset strata, rule R-P and check 11 (R3-b, the part_of edge)
+# --------------------------------------------------------------------------
+
+def seen_assets(job_rows: Iterable[Mapping[str, Any]], houses: Iterable[str]) -> list[str]:
+    """Every asset of the job rows of ``houses`` (the training and selection houses): the seen assets."""
+
+    wanted = {str(house) for house in houses}
+    found: set[str] = set()
+    covered: set[str] = set()
+    for row in job_rows:
+        if str(row["episode_id"]) in wanted:
+            _require("assets" in row, f"job_row_without_assets:{row['episode_id']}")
+            found.update(str(asset) for asset in row["assets"]["house"] if asset)
+            covered.add(str(row["episode_id"]))
+    _require(covered == wanted, f"houses_without_a_job_row:{sorted(wanted - covered)}")
+    return sorted(found)
+
+
+def pair_stratum(pair: Mapping[str, Any], assets: Mapping[str, str], seen: Collection[str]) -> str:
+    """``seen``, ``unseen`` or ``unattributed`` for one pair row (module docstring, readings 8 and 9)."""
+
+    known = [assets.get(str(pair[end])) for end in ("child_instance", "parent_instance") if pair[end] != metrics.UNKNOWN]
+    known = [asset for asset in known if asset]
+    if not known:
+        return "unattributed"
+    return "seen" if any(asset in seen for asset in known) else "unseen"
+
+
+def stratum_counts(row: Mapping[str, Any], assets: Mapping[str, str], seen: Collection[str]) -> dict[str, dict[str, int]]:
+    """The edge counts of one arm row per stratum, with the unattributed pairs (reading 9)."""
+
+    out = {name: dict.fromkeys(metrics.PAIR_FIELDS, 0) for name in (*STRATA, "unattributed")}
+    for pair in row["pairs"]:
+        into = out[pair_stratum(pair, assets, seen)]
+        for name in metrics.PAIR_FIELDS:
+            into[name] += int(pair[name])
+    for name in STRATA:
+        for field in ("duplicates", "false"):
+            out[name][field] += out["unattributed"][field]
+    for counts in out.values():
+        counts["predicted"] = counts["tp"] + counts["duplicates"] + counts["false"]
+    return out
+
+
+def _stratum_prf(counts: Mapping[str, int]) -> dict[str, float | None]:
+    tp, predicted, truth = int(counts["tp"]), int(counts["predicted"]), int(counts["truth_observable"])
+    return {"precision": tp / predicted if predicted else None, "recall": tp / truth if truth else None,
+            "f1": 2.0 * tp / (predicted + truth) if predicted + truth else None}
+
+
+def _pooled_stratum(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+    total = dict.fromkeys((*metrics.PAIR_FIELDS, "predicted"), 0)
+    runs = 0
+    for row in rows:
+        runs += 1
+        for field in total:
+            total[field] += int(row["edge_counts"][field])
+    return {"runs": runs, "edge_counts": total, "edge": _stratum_prf(total)}
+
+
+def stratum_rows(rows: Sequence[Mapping[str, Any]], assets_by_house: Mapping[str, Mapping[str, str]],
+                 seen: Collection[str], stratum: str) -> list[dict[str, Any]]:
+    """The stored arms' ``part_of`` rows restricted to one stratum, in the row form the comparisons read."""
+
+    _require(stratum in STRATA, f"stratum_unknown:{stratum}")
+    out = []
+    for row in rows:
+        if not row["stored"]:
+            continue
+        _require("pairs" in row, f"row_without_pair_counts:{row['arm']}:{row['episode_id']}")
+        counts = stratum_counts(row, assets_by_house[str(row["episode_id"])], seen)[stratum]
+        prf = _stratum_prf(counts)
+        out.append({**{name: row[name] for name in ("front_end", "split", "episode_id", "seed", "arm", "stored")},
+                    "stratum": stratum, "edge_counts": counts,
+                    "metrics": {"edge_f1": prf["f1"], "edge_precision": prf["precision"], "edge_recall": prf["recall"],
+                                **dict.fromkeys(CHANGE_METRICS)}})
+    return out
+
+
+def unseen_size(rows: Sequence[Mapping[str, Any]], assets_by_house: Mapping[str, Mapping[str, str]],
+                seen: Collection[str], *, arm: str = RULE_ARM) -> dict[str, Any]:
+    """Reading 10: distinct truth edges of the unseen stratum per house, read from the rows of ``arm`` (one seed)."""
+
+    mine = [row for row in rows if row["arm"] == arm]
+    _require(len(mine) > 0, f"no_rows_of_arm:{arm}")
+    first_seed = min(int(row["seed"]) for row in mine)
+    per_house: dict[str, int] = {}
+    for row in mine:
+        if int(row["seed"]) != first_seed:
+            continue
+        assets = assets_by_house[str(row["episode_id"])]
+        per_house[str(row["episode_id"])] = sum(1 for pair in row["pairs"] if int(pair["truth_observable"]) > 0
+                                                and pair_stratum(pair, assets, seen) == "unseen")
+    edges_total = sum(per_house.values())
+    houses = sum(1 for n in per_house.values() if n > 0)
+    return {"read_on": arm, "seed": first_seed, "edges": edges_total, "houses_with_edges": houses,
+            "edges_min": UNSEEN_MIN_EDGES, "houses_min": UNSEEN_MIN_HOUSES,
+            "gated": edges_total >= UNSEEN_MIN_EDGES and houses >= UNSEEN_MIN_HOUSES, "per_house": dict(sorted(per_house.items()))}
+
+
+def check_leakage(rows: Sequence[Mapping[str, Any]], assets_by_house: Mapping[str, Mapping[str, str]],
+                  seen: Collection[str], *, method: str) -> dict[str, Any]:
+    """Check 11 (reading 11): seen minus unseen edge F1 of ``method``."""
+
+    strata = {name: [row for row in stratum_rows(rows, assets_by_house, seen, name) if row["arm"] == method]
+              for name in STRATA}
+    keyed = {name: {(row["episode_id"], row["seed"]): row["metrics"]["edge_f1"] for row in found}
+             for name, found in strata.items()}
+    both = sorted(key for key in keyed["seen"] if keyed["seen"][key] is not None and keyed["unseen"].get(key) is not None)
+    means = {name: _mean(keyed[name][key] for key in both) for name in STRATA}
+    pooled_f1 = {name: _pooled_stratum(found) for name, found in strata.items()}
+    gap = means["seen"] - means["unseen"] if None not in means.values() else None
+    return {"method": method, "runs_in_both": len(both), "mean_house_f1": means, "gap": gap,
+            "gap_max": LEAKAGE_GAP_MAX, "pooled": pooled_f1,
+            "limited_to_seen_assets": gap is not None and gap > LEAKAGE_GAP_MAX,
+            "statement": "check 11 limits the R3 statement to seen assets when the gap is above the line; it fails no run"}
+
+
+def evaluate_r_p(rows: Sequence[Mapping[str, Any]], *, assets_by_house: Mapping[str, Mapping[str, str]],
+                 seen: Collection[str], method: str, seeds: Sequence[int], bootstrap: Mapping[str, Any],
+                 expected_houses: int | None = None) -> dict[str, Any]:
+    """Rule R-P on the ``part_of`` validation rows of one front end (module docstring).  ``method``: ``learned`` when
+    check 5 left room on ``part_of``, ``rule`` otherwise (then R-P is not evaluable, reading 12)."""
+
+    _require(method in ("learned", RULE_ARM), f"method_unknown:{method}")
+    _require(len(seeds) >= 2, "r_p_needs_the_seeds_of_the_two_level_bootstrap")
+    _require(all(row.get("edge_type") == "part_of" for row in rows if row["stored"]), "r_p_reads_part_of_rows")
+    front = _one_front_end(rows)
+    houses = sorted({str(row["episode_id"]) for row in rows})
+    _require(expected_houses is None or len(houses) == int(expected_houses), f"houses_{len(houses)}_not_{expected_houses}")
+    _require(set(houses) <= set(assets_by_house), "houses_without_assets")
+    seen = set(seen)
+    size = unseen_size(rows, assets_by_house, seen)
+    by_stratum = {name: stratum_rows(rows, assets_by_house, seen, name) for name in STRATA}
+    present = sorted({str(row["arm"]) for row in by_stratum["unseen"]})
+    out: dict[str, Any] = {"schema_version": SCHEMA_VERSION, "rule": "R-P", "edge_type": "part_of", "front_end": front,
+                           "method": method, "houses": len(houses), "seeds": [int(s) for s in seeds],
+                           "bootstrap": dict(bootstrap), "seen_assets": len(seen), "unseen_size": size,
+                           "notes": NOTES_PART_OF}
+    if method == RULE_ARM or "learned" not in present:
+        out.update({"criterion": None, "passed": False, "evaluable": False, "needs_ruling": True,
+                    "reason": NOTES_PART_OF["rule_as_method"] if method == RULE_ARM else "no learned rows"})
+    else:
+        gate = seeded_comparison(by_stratum["unseen"], metric="edge_f1", arm="learned", control=RULE_ARM, seeds=seeds,
+                                 bootstrap=bootstrap, present=present)
+        out.update({"criterion": {"name": "R-P part_of edge F1, unseen assets", "arm": "learned", "control": RULE_ARM,
+                                  "gate": gate},
+                    "evaluable": True, "gated": size["gated"], "needs_ruling": False,
+                    "passed": bool(size["gated"] and gate.get("passed")),
+                    "seen": seeded_comparison(by_stratum["seen"], metric="edge_f1", arm="learned", control=RULE_ARM,
+                                              seeds=seeds, bootstrap=bootstrap, present=present)})
+        if not size["gated"]:
+            out["statement"] = "the unseen stratum is below the size condition: R-P is reported by stratum, not gated"
+    out["check_11_leakage"] = check_leakage(rows, assets_by_house, seen, method=method)
+    out["pooled"] = {name: {arm: _pooled_stratum([r for r in found if r["arm"] == arm])
+                            for arm in sorted({str(r["arm"]) for r in found})} for name, found in by_stratum.items()}
+    return out
+
+
 def sum_blocks(blocks: Iterable[Mapping[str, Any] | None]) -> dict[str, Any]:
     """Nested sums of integer counts (``recall_miss``, ``amortization``); None blocks are skipped."""
 
@@ -485,7 +696,9 @@ def sum_blocks(blocks: Iterable[Mapping[str, Any] | None]) -> dict[str, Any]:
     return total
 
 
-__all__ = ["CEILING_F1_MIN", "CHECK_ARMS", "METRICS", "NOTES", "P2EdgeReportError", "REPORTED", "ROOM_MIN", "R_E_F1_MIN",
-           "SCHEMA_VERSION", "amortization", "applies", "arm_rows", "base_context", "check_candidate_recall",
-           "check_ceiling", "check_label_consistency", "checks", "column", "evaluate_r_e", "house_comparison", "per_house",
-           "pooled", "reported", "seeded_comparison", "strongest_derived", "sum_blocks"]
+__all__ = ["CEILING_F1_MIN", "CHECK_ARMS", "LEAKAGE_GAP_MAX", "METRICS", "NOTES", "NOTES_PART_OF", "P2EdgeReportError",
+           "REPORTED", "ROOM_MIN", "R_E_F1_MIN", "SCHEMA_VERSION", "STRATA", "UNSEEN_MIN_EDGES", "UNSEEN_MIN_HOUSES",
+           "amortization", "applies", "arm_rows", "base_context", "check_candidate_recall", "check_ceiling",
+           "check_label_consistency", "check_leakage", "checks", "column", "evaluate_r_e", "evaluate_r_p",
+           "house_comparison", "pair_stratum", "per_house", "pooled", "reported", "seeded_comparison", "seen_assets",
+           "stratum_counts", "stratum_rows", "strongest_derived", "sum_blocks", "unseen_size"]
