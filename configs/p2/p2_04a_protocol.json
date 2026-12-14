@@ -2,7 +2,7 @@
  "schema_version": "p2-04a-protocol-v1",
  "decision": "DECISIONS P2-04-P, Stage A (Section 5; protocol approved by the user on 2026-12-07) and 'Ruling on 2026-12-15: P2-04-1 go, four items'",
  "status": {
-  "implemented": "partial: the edge store, the pair evidence, the on candidates and their teacher; the arms, heads, observer, job and report are planned",
+  "implemented": "partial: the edge store, the pair evidence, the on candidates, their teacher and the arms; the heads, observer, job and report are planned",
   "verified": "unit tests on stand-ins only",
   "run": false,
   "code_review": "pending (D-059)",
@@ -193,6 +193,74 @@
    ]
   }
  },
+ "arms": {
+  "schema_version": "p2-04a-arms-v1",
+  "stored": {
+   "observe": {
+    "link": "none",
+    "unlink": "none",
+    "keep_history": true
+   },
+   "rule": {
+    "link": "rule",
+    "unlink": "rule",
+    "keep_history": true
+   },
+   "LinkOnly": {
+    "link": "learned",
+    "unlink": "none",
+    "keep_history": true
+   },
+   "persist": {
+    "link": "rule",
+    "unlink": "persistence",
+    "keep_history": true
+   },
+   "learned": {
+    "link": "learned",
+    "unlink": "learned",
+    "keep_history": true
+   },
+   "NoVersion": {
+    "link": "learned",
+    "unlink": "learned",
+    "keep_history": false
+   },
+   "T-E": {
+    "link": "teacher",
+    "unlink": "teacher",
+    "keep_history": true
+   }
+  },
+  "evaluated_only": [
+   "none",
+   "derived",
+   "O-E"
+  ],
+  "accept_probability": 0.5,
+  "on_subtype": "support",
+  "persistence": {
+   "parameters": [
+    "initial_log_odds",
+    "decay_per_frame",
+    "confirmation_gain",
+    "contradiction_weight"
+   ],
+   "counts": [
+    "opened",
+    "opened_true",
+    "true_frames",
+    "true_to_false",
+    "false_frames",
+    "confirm_true",
+    "confirm_false",
+    "contradict_true",
+    "contradict_false"
+   ],
+   "close_below": 0.0,
+   "fit": "training houses only, from the rule arm's rollout (p2_04a_arms.fit_persistence)"
+  }
+ },
  "checks": {
   "source": "P2-04-P Section 7 items 4 and 6, frozen by the approval of 2026-12-07",
   "candidate_recall_min": 0.8,
@@ -204,6 +272,8 @@
   "on_below_tolerance_m": "0.25 m, the same constant: an on observation needs the child's bottom not lower than the parent's bottom by more than this",
   "away_pad_m": "0.25 m, the same constant: a sighting of the child is away when its box is farther than this from the parent's stored box",
   "parents_per_child": "3, stated by P2-04-P Section 5 item 7",
-  "plane_min_points": "3, the fewest points that fix a plane"
+  "plane_min_points": "3, the fewest points that fix a plane",
+  "persistence_close_below": "log-odds 0, the probability 0.5 of the heads' decision",
+  "r0_rollout": "the rule arm (P2-03b harvested r0 with nothing executed; without open edges there is no UNLINK row, so r0 needs an arm that links)"
  }
 }
