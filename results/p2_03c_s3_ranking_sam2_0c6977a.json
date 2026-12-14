@@ -1,0 +1,352 @@
+{
+ "reading": "P2-S3 CR, offline ranking of the CR heads on the rows of the selection houses (read-only)",
+ "decision": "docs/DECISIONS.md, Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads",
+ "code": {
+  "commit": "0c6977af4fdd9c0287c09d8d9b98ba95241de549",
+  "dirty": false
+ },
+ "script_sha256": "8c22a3c6883076eb7089c64fac520b7d227d0f7cd7626ba512b98b3e6f5493cf",
+ "config_sha256": "79634b9c51e569ff5531d13e68487da85401238629a9ff31693c46bcdfc9fbb9",
+ "written_utc": "2026-12-14T05:54:04Z",
+ "front_end": "sam2",
+ "houses": 47,
+ "configuration": "U",
+ "head_seed": 7,
+ "payloads": {
+  "t0": "f6a733bb9c347a522f92194f820c3eab1243e5b25878edf97c5c7b9d13563598",
+  "t1": "380f5ac7084c710be085822477e74bf7e97eac22c1d636f9418af20e14b61451"
+ },
+ "states": {
+  "r0": "rows of the T-CR jobs (the teacher acts)",
+  "sel": "rows of the selection run of the t0 heads",
+  "sel_t1": "rows of the selection run of the t1 heads"
+ },
+ "streams": {
+  "r0": {
+   "jobs": 47,
+   "sha256": "172d51372e998bec425871a2090e99d3a49c325f9e7e239bafabe803146980df"
+  },
+  "sel": {
+   "jobs": 47,
+   "sha256": "4c49a6095cee20b89d0f61e9e0ea908e94d291958206421321113ad37d433c21"
+  },
+  "sel_t1": {
+   "jobs": 47,
+   "sha256": "f5a315cb0e04f8c22896777d58317468fbad609c8a4b8f0a2f3d4b374b967c45"
+  }
+ },
+ "rule": {
+  "head": [
+   "t1",
+   "split"
+  ],
+  "quantity": "recall_at_precision_0.8",
+  "sel": 0.0297,
+  "sel_t1": 0.0001,
+  "columns_below": 0.1,
+  "states_at_least": 0.3,
+  "result": "columns"
+ },
+ "table": {
+  "t0": {
+   "split": {
+    "r0": {
+     "rows": 1898299,
+     "positives": 6280,
+     "at_0.5": {
+      "accepted": 1733,
+      "accepted_positive": 1167
+     },
+     "auc": 0.9824,
+     "average_precision": 0.3754,
+     "recall_at_precision_0.9": 0.0191,
+     "recall_at_precision_0.8": 0.0895,
+     "precision_at_recall_0.1": 0.787,
+     "precision_at_recall_0.25": 0.5785,
+     "precision_at_recall_0.5": 0.3358,
+     "passes_with_positive": 2550,
+     "top_row_positive": 0.5788,
+     "top_row_positive_by_chance": 0.0125,
+     "house_auc": {
+      "houses": 47,
+      "q25": 0.9659,
+      "median": 0.9782,
+      "q75": 0.9832
+     }
+    },
+    "sel": {
+     "rows": 1877175,
+     "positives": 248766,
+     "at_0.5": {
+      "accepted": 319,
+      "accepted_positive": 246
+     },
+     "auc": 0.5447,
+     "average_precision": 0.1608,
+     "recall_at_precision_0.9": 0.0005,
+     "recall_at_precision_0.8": 0.0009,
+     "precision_at_recall_0.1": 0.1987,
+     "precision_at_recall_0.25": 0.1437,
+     "precision_at_recall_0.5": 0.1486,
+     "passes_with_positive": 4803,
+     "top_row_positive": 0.365,
+     "top_row_positive_by_chance": 0.1227,
+     "house_auc": {
+      "houses": 47,
+      "q25": 0.5026,
+      "median": 0.5254,
+      "q75": 0.5619
+     }
+    },
+    "sel_t1": {
+     "rows": 1900874,
+     "positives": 195309,
+     "at_0.5": {
+      "accepted": 997,
+      "accepted_positive": 506
+     },
+     "auc": 0.581,
+     "average_precision": 0.1434,
+     "recall_at_precision_0.9": 0.0002,
+     "recall_at_precision_0.8": 0.0003,
+     "precision_at_recall_0.1": 0.2069,
+     "precision_at_recall_0.25": 0.1286,
+     "precision_at_recall_0.5": 0.125,
+     "passes_with_positive": 4806,
+     "top_row_positive": 0.3648,
+     "top_row_positive_by_chance": 0.102,
+     "house_auc": {
+      "houses": 47,
+      "q25": 0.5182,
+      "median": 0.5475,
+      "q75": 0.6162
+     }
+    }
+   },
+   "merge": {
+    "r0": {
+     "rows": 939433,
+     "positives": 2933,
+     "at_0.5": {
+      "accepted": 984,
+      "accepted_positive": 701
+     },
+     "auc": 0.9917,
+     "average_precision": 0.4709,
+     "recall_at_precision_0.9": 0.074,
+     "recall_at_precision_0.8": 0.1193,
+     "precision_at_recall_0.1": 0.8448,
+     "precision_at_recall_0.25": 0.6853,
+     "precision_at_recall_0.5": 0.4508,
+     "passes_with_positive": 1728,
+     "top_row_positive": 0.728,
+     "top_row_positive_by_chance": 0.3062,
+     "house_auc": {
+      "houses": 46,
+      "q25": 0.9182,
+      "median": 0.9609,
+      "q75": 0.9824
+     }
+    },
+    "sel": {
+     "rows": 800943,
+     "positives": 5130,
+     "at_0.5": {
+      "accepted": 127,
+      "accepted_positive": 36
+     },
+     "auc": 0.7292,
+     "average_precision": 0.0392,
+     "recall_at_precision_0.9": 0.0002,
+     "recall_at_precision_0.8": 0.0008,
+     "precision_at_recall_0.1": 0.0749,
+     "precision_at_recall_0.25": 0.0271,
+     "precision_at_recall_0.5": 0.0156,
+     "passes_with_positive": 1592,
+     "top_row_positive": 0.4931,
+     "top_row_positive_by_chance": 0.2701,
+     "house_auc": {
+      "houses": 36,
+      "q25": 0.6298,
+      "median": 0.7793,
+      "q75": 0.9044
+     }
+    },
+    "sel_t1": {
+     "rows": 871030,
+     "positives": 10183,
+     "at_0.5": {
+      "accepted": 716,
+      "accepted_positive": 224
+     },
+     "auc": 0.8299,
+     "average_precision": 0.0867,
+     "recall_at_precision_0.9": 0.0005,
+     "recall_at_precision_0.8": 0.0006,
+     "precision_at_recall_0.1": 0.1906,
+     "precision_at_recall_0.25": 0.1039,
+     "precision_at_recall_0.5": 0.0685,
+     "passes_with_positive": 2740,
+     "top_row_positive": 0.4518,
+     "top_row_positive_by_chance": 0.2194,
+     "house_auc": {
+      "houses": 45,
+      "q25": 0.6999,
+      "median": 0.7967,
+      "q75": 0.8627
+     }
+    }
+   }
+  },
+  "t1": {
+   "split": {
+    "r0": {
+     "rows": 1898299,
+     "positives": 6280,
+     "at_0.5": {
+      "accepted": 8469,
+      "accepted_positive": 956
+     },
+     "auc": 0.864,
+     "average_precision": 0.0742,
+     "recall_at_precision_0.9": 0.008,
+     "recall_at_precision_0.8": 0.0153,
+     "precision_at_recall_0.1": 0.1501,
+     "precision_at_recall_0.25": 0.0769,
+     "precision_at_recall_0.5": 0.0325,
+     "passes_with_positive": 2550,
+     "top_row_positive": 0.2722,
+     "top_row_positive_by_chance": 0.0125,
+     "house_auc": {
+      "houses": 47,
+      "q25": 0.8455,
+      "median": 0.8693,
+      "q75": 0.8953
+     }
+    },
+    "sel": {
+     "rows": 1877175,
+     "positives": 248766,
+     "at_0.5": {
+      "accepted": 45944,
+      "accepted_positive": 29940
+     },
+     "auc": 0.8119,
+     "average_precision": 0.4458,
+     "recall_at_precision_0.9": 0.0205,
+     "recall_at_precision_0.8": 0.0297,
+     "precision_at_recall_0.1": 0.6636,
+     "precision_at_recall_0.25": 0.5923,
+     "precision_at_recall_0.5": 0.4372,
+     "passes_with_positive": 4803,
+     "top_row_positive": 0.7139,
+     "top_row_positive_by_chance": 0.1227,
+     "house_auc": {
+      "houses": 47,
+      "q25": 0.7749,
+      "median": 0.8169,
+      "q75": 0.8546
+     }
+    },
+    "sel_t1": {
+     "rows": 1900874,
+     "positives": 195309,
+     "at_0.5": {
+      "accepted": 1682,
+      "accepted_positive": 834
+     },
+     "auc": 0.742,
+     "average_precision": 0.2749,
+     "recall_at_precision_0.9": 0.0,
+     "recall_at_precision_0.8": 0.0001,
+     "precision_at_recall_0.1": 0.4532,
+     "precision_at_recall_0.25": 0.3584,
+     "precision_at_recall_0.5": 0.2584,
+     "passes_with_positive": 4806,
+     "top_row_positive": 0.5017,
+     "top_row_positive_by_chance": 0.102,
+     "house_auc": {
+      "houses": 47,
+      "q25": 0.7366,
+      "median": 0.7644,
+      "q75": 0.8037
+     }
+    }
+   },
+   "merge": {
+    "r0": {
+     "rows": 939433,
+     "positives": 2933,
+     "at_0.5": {
+      "accepted": 2042,
+      "accepted_positive": 885
+     },
+     "auc": 0.9669,
+     "average_precision": 0.2864,
+     "recall_at_precision_0.9": 0.0068,
+     "recall_at_precision_0.8": 0.0099,
+     "precision_at_recall_0.1": 0.6296,
+     "precision_at_recall_0.25": 0.4776,
+     "precision_at_recall_0.5": 0.2399,
+     "passes_with_positive": 1728,
+     "top_row_positive": 0.6412,
+     "top_row_positive_by_chance": 0.3062,
+     "house_auc": {
+      "houses": 46,
+      "q25": 0.8848,
+      "median": 0.9352,
+      "q75": 0.9559
+     }
+    },
+    "sel": {
+     "rows": 800943,
+     "positives": 5130,
+     "at_0.5": {
+      "accepted": 513,
+      "accepted_positive": 79
+     },
+     "auc": 0.8467,
+     "average_precision": 0.036,
+     "recall_at_precision_0.9": 0.0002,
+     "recall_at_precision_0.8": 0.0002,
+     "precision_at_recall_0.1": 0.0557,
+     "precision_at_recall_0.25": 0.0416,
+     "precision_at_recall_0.5": 0.033,
+     "passes_with_positive": 1592,
+     "top_row_positive": 0.4899,
+     "top_row_positive_by_chance": 0.2701,
+     "house_auc": {
+      "houses": 36,
+      "q25": 0.768,
+      "median": 0.8619,
+      "q75": 0.9245
+     }
+    },
+    "sel_t1": {
+     "rows": 871030,
+     "positives": 10183,
+     "at_0.5": {
+      "accepted": 894,
+      "accepted_positive": 211
+     },
+     "auc": 0.8541,
+     "average_precision": 0.0684,
+     "recall_at_precision_0.9": 0.0004,
+     "recall_at_precision_0.8": 0.0004,
+     "precision_at_recall_0.1": 0.1351,
+     "precision_at_recall_0.25": 0.0792,
+     "precision_at_recall_0.5": 0.0511,
+     "passes_with_positive": 2740,
+     "top_row_positive": 0.4818,
+     "top_row_positive_by_chance": 0.2194,
+     "house_auc": {
+      "houses": 45,
+      "q25": 0.7,
+      "median": 0.8178,
+      "q75": 0.8992
+     }
+    }
+   }
+  }
+ }
+}
