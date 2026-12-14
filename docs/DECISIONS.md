@@ -6923,3 +6923,40 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     review, for instance only, with CR(t1) − CR(t0) reported beside it. It is not written yet; nothing of
     delivery 4 runs before that review. The reading is one head seed and 47 houses, and the gap to the
     ceiling stays +0.031 IDF1 (T-CR above CR(t1) in 43 houses).
+- **Result of the one-house exploration (2026-12-14).** Three jobs on westc at `0c6977a`, 485 to 624 s each,
+  all succeeded; job script sha256 `a94226ba1e7313409571c6818c47c2862859049220e91fdbb3c31c8a5658add0`;
+  comparison `results/p2_03c_s3_together_trial_sam2_0c6977a.json` (sha256
+  `50cbabc2826c1608207463f06461db505efda6f24d6aa0a4b4e48c812ab8166b`, the same on the host and here), written
+  by `ops/p2/p2_03c_s3_together_trial_compare.py`. A first start failed in 2 s on the guard of the frozen
+  audit (the copied spec still named the stored job's audit directory); nothing was overwritten, the stored
+  job's files keep their dates of 2026-12-11, and the failed directories are kept on the host.
+  - *Integrity.* The rule `registered` ends in the stored T-CR job's memory: final memory digest, decisions of
+    every tick, IDF1, node F1 and row counts are equal.
+  - *Table, house train-00086, SAM 2.1, teacher decision.*
+
+    | | frozen | T-CR | `together_near` | `together` |
+    |---|---|---|---|---|
+    | IDF1 | 0.862 | 0.876 | 0.952 | 0.957 |
+    | B-cubed precision / recall | 0.859 / 0.837 | 0.965 / 0.796 | 0.952 / 0.922 | 0.953 / 0.931 |
+    | Node F1 (primary column) | 0.487 | 0.491 | 0.529 | 0.554 |
+    | Node precision / recall | 0.381 / 0.675 | 0.375 / 0.713 | 0.429 / 0.691 | 0.463 / 0.690 |
+    | Records per instance | 2.43 | 2.37 | 2.02 | 1.91 |
+    | Extra lineages | 66 | 63 | 47 | 42 |
+    | MERGE rows / positive / executed | | 133,766 / 9 / 17 | 243,565 / 118 / 106 | 404,058 / 163 / 130 |
+    | Needed MERGE record-ticks, of them not offered | | 1,933 / 1,923 | 578 / 475 | 439 / 318 |
+    | Births for an instance that has a record (F2) | 78 | 88 | 133 | 148 |
+
+  - *Against the two accounts.* Mostly the first: with same-frame pairs offered the teacher's ceiling on this
+    house rises by +0.076 to +0.081 IDF1 and +0.038 to +0.063 node F1 over T-CR, and the gain is in recall of
+    the partition (B-cubed recall +0.13) at a precision 0.012 lower. Of the 1,923 needed record-ticks that
+    T-CR never offers, 1,375 failed on the shared frame. The second account is visible beside it: F2 births
+    rise by 45 to 60, and one record takes 19 (`together_near`) or 27 (`together`) of the executed MERGEs, at
+    almost every repair tick from tick 100 to tick 750; the other survivors take 1 to 6. For that object the
+    MERGE is undone and repeated, as the ruling of 2026-12-07 expected. Which object it is was not read.
+  - *What it does not show.* One house and one seed; the teacher decides, so it is a ceiling. A head has to
+    find 163 positive rows among 404,058 (118 among 243,565), and the same-frame separability reading above
+    puts the public columns at a reach of 0.37 at a precision of 0.5. The gain is larger than the fold
+    oracle's mean bound on P2-dev (+0.035 IDF1 over the frozen memory, open loop); whether this house is
+    unusual or the closed loop adds to the fold is not known from one house. IDF1 scores the partition at the
+    end of the run, so a MERGE repeated until the last repair tick is credited for the whole history; node F1
+    is the per-frame column and rises less. No registered line, claim or number of record moves.
