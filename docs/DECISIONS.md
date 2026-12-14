@@ -6747,7 +6747,8 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   4. *Executed MERGEs.* Of the 436 executed, 172 have a positive label, 235 have a side without an in-scope
      strict majority (pieces of wall, or records without a majority) and 29 join two in-scope objects. The
      joins drawn are two objects of one type (two house plants 6.7 m apart in different rooms, two chairs at
-     one table, two toilets) or neighbours (a television and its stand).
+     one table), neighbours (a television and its stand), or a record that already holds two objects joined
+     with the record of one of them (a clothes dryer's record with 13 fragments of a toilet, and that toilet).
   5. *The second kind* mixes moved objects whose two records fail the cosine floor (an alarm clock 5.9 m and a
      bowl 4.6 m from their first place) with parts that are never in one frame (the shade and the foot of a
      floor lamp).
