@@ -62,6 +62,21 @@ class EdgeTypes(unittest.TestCase):
                          [("on", "support", "mug", "table"), ("part_of", "part", "mug", "shelf")])
         self.assertEqual(chosen["skipped"], {"60|part_of_link|mug|desk": "child_linked_in_this_program"})
 
+    def test_a_learned_arm_leaves_an_untrained_type_to_the_rule(self) -> None:
+        rows = [link(60, "mug", "table", top=False, volume=1.0), part_link(60, "mug", "shelf", box=True, volume=2.0),
+                part_link(60, "pen", "desk", box=False, volume=3.0)]
+        asked: list[str] = []
+
+        def scorer(chosen: list[dict]) -> dict[str, float]:
+            asked.extend(row["candidate_id"] for row in chosen)
+            return {row["candidate_id"]: 0.9 for row in chosen}
+
+        decision = arms.decide("learned", rows, scorer=scorer, rule_types=("part_of_link", "part_of_unlink"))
+        self.assertEqual(asked, [rows[0]["candidate_id"]])
+        self.assertEqual(decision["link"], {rows[0]["candidate_id"]: (-0.9,), rows[1]["candidate_id"]: (2.0,)})
+        with self.assertRaisesRegex(arms.P2EdgeArmsError, "rule_types_unknown"):
+            arms.decide("learned", rows, scorer=scorer, rule_types=("surface_link",))
+
     def test_the_rule_reads_the_test_of_its_type(self) -> None:
         self.assertEqual(arms.LINK_OF["part_of_link"]["rule_test"], "box_test")
         row = part_link(60, "pen", "desk", box=False, volume=3.0)

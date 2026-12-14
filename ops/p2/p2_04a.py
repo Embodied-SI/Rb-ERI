@@ -482,11 +482,11 @@ def _train_task(task: dict[str, Any]) -> dict[str, Any]:
 
     torch.set_num_threads(1)
     started = time.time()
-    payload = heads.train_heads(task["train"], task["select"], seed=task["seed"])
+    payload = heads.train_heads(task["train"], task["select"], seed=task["seed"], heads=task["heads"])
     path = Path(task["path"])
     common.write_json(path, payload)
     return {"seed": task["seed"], "path": str(path), "sha256": common.file_sha256(path),
-            "best_epochs": {head: payload["heads"][head]["best_epoch"] for head in heads.HEADS},
+            "best_epochs": {head: payload["heads"][head]["best_epoch"] for head in task["heads"]},
             "wall_seconds": round(time.time() - started, 1)}
 
 
@@ -501,8 +501,9 @@ def cmd_train(args: argparse.Namespace) -> int:
     checks = require_step(args.out, f"checks_{front}")
     houses = harvest_houses(ctx, front)
     out = Path(args.out)
+    trained = heads.heads_of(RUN_EDGE_TYPES)
     receipt: dict[str, Any] = {"step": f"P2-04-3 {name} {front}", "code": ctx["state"], "conditions": conditions,
-                               "houses": houses, "train_heads": bool(checks["train_heads"])}
+                               "houses": houses, "train_heads": bool(checks["train_heads"]), "heads": list(trained)}
     r0 = harvest_groups(ctx, front, "r0", base=conditions["base"])
     if args.round == "t0":
         fit = persistence_fit(ctx, front, houses, base=conditions["base"])
@@ -516,30 +517,31 @@ def cmd_train(args: argparse.Namespace) -> int:
             say(f"{name} {front}: persistence fitted; no head is trained (check 5)")
             return 0
         train, select = heads.split_groups(r0, train_houses=houses["training"], select_houses=houses["selection"])
-        receipt["coverage"] = heads.coverage(train)
-        receipt["imitation"] = heads.imitation(train, select, seed=DEV_SEED)
+        receipt["coverage"] = heads.coverage(train, trained)
+        receipt["imitation"] = heads.imitation(train, select, seed=DEV_SEED, heads=trained)
         failed = [check for check in ("coverage", "imitation") if receipt[check]["status"] == "ruling"]
         if failed and not args.accept_checks:
             common.write_json(step_path(out, f"checks_train_{front}"), receipt)
             say(f"{', '.join(failed)} failed: a ruling is needed (rerun with --accept-checks once ruled)")
             return 3
-        tasks = [{"seed": DEV_SEED, "train": train, "select": select, "path": str(heads_path(out, front, "t0", DEV_SEED))}]
+        tasks = [{"seed": DEV_SEED, "train": train, "select": select, "heads": trained,
+                  "path": str(heads_path(out, front, "t0", DEV_SEED))}]
     else:
         if not checks["train_heads"]:
             raise common.EntryRefusal(f"check 5 left no room on {front}: no t1 training")
         require_step(out, f"run_harvest_r1_{front}")
         r1 = harvest_groups(ctx, front, "r1", base=conditions["base"])
         train, select = heads.split_groups(r0 + r1, train_houses=houses["training"], select_houses=houses["selection"])
-        tasks = [{"seed": seed, "train": train, "select": select, "path": str(heads_path(out, front, "t1", seed))}
-                 for seed in SEEDS[front]]
+        tasks = [{"seed": seed, "train": train, "select": select, "heads": trained,
+                  "path": str(heads_path(out, front, "t1", seed))} for seed in SEEDS[front]]
         payload = common.load_json(heads_path(out, front, "t0", DEV_SEED))
         _, select0 = heads.split_groups(r0, train_houses=houses["training"], select_houses=houses["selection"])
         _, select1 = heads.split_groups(r1, train_houses=houses["training"], select_houses=houses["selection"])
         receipt["open_closed_loop_gap"] = {head: {"r0": heads.held_out_loss(payload["heads"][head], select0),
                                                   "r1": heads.held_out_loss(payload["heads"][head], select1)}
-                                           for head in heads.HEADS}
+                                           for head in trained}
     # as P2-03b (review of 2026-12-07, item 16): a head without selection rows stops for a ruling, with no bypass
-    receipt["selection_rows"] = {head: int(heads.table(select, head)["y"].shape[0]) for head in heads.HEADS}
+    receipt["selection_rows"] = {head: int(heads.table(select, head)["y"].shape[0]) for head in trained}
     empty = sorted(head for head, rows in receipt["selection_rows"].items() if rows == 0)
     if empty:
         common.write_json(step_path(out, f"checks_{name}_{front}"), receipt)

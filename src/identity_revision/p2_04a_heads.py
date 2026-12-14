@@ -1,9 +1,11 @@
 """P2-04-1, Stage A (P2-04-P Section 5 item 7, "Heads"; Section 7 items 7, 8, 9 and 11): the LINK and UNLINK heads of
-the ``on`` edge, their training tables, the scorer and the mechanism checks.
+the ``on`` and ``part_of`` edges, their training tables, the scorer and the mechanism checks.
 
-Planned: reviewed by the user before any run (D-059).  One head per row type: ``on_link`` and ``on_unlink`` (the
-``part_of`` head comes with R3-b).  A head is trained only where check 5 leaves room (T-E minus ``rule``); that
-reading belongs to the report, not to this module.
+Planned: reviewed by the user before any run (D-059).  One head per row type: ``on_link``, ``on_unlink``,
+``part_of_link`` and ``part_of_unlink``.  The heads of an edge type are trained only where check 5 leaves room on
+that type (T-E minus ``rule``); that reading belongs to the report, not to this module.  A payload holds the heads
+that were trained; the ``Scorer`` names the other row types (``rule_types``) and a learned arm leaves them to the
+rule (``p2_04a_arms.decide``).
 
 Recipe: the frozen one of ruling 99-1 as P2-03b adapted it (``p2_03b_heads``; its constants, initialisation, schedule
 and loop are used unchanged):
@@ -28,11 +30,11 @@ Mechanism checks:
 
 - leakage (item 11, ``check_schema``): every feature of every row is one finite number and the fields are the
   registered ones, so no descriptor vector, type or asset can reach a head;
-- coverage (item 8): in r0 at least 200 positive rows per head, 100 for ``on_unlink``, from at least 15 training
+- coverage (item 8): in r0 at least 200 positive rows per head, 100 for an unlink head, from at least 15 training
   houses;
 - imitation sufficiency (item 7): a head of the same recipe fitted to the ``rule`` arm's acceptance reaches
   class-balanced agreement >= 0.99 on the training houses (0.95 to 0.99 partial; below, a ruling).  The rule accepts
-  every unlink row, so the ``on_unlink`` target has one class and its status is ``not_applicable``;
+  every unlink row, so an unlink head's target has one class and its status is ``not_applicable``;
 - open- and closed-loop gap (item 9, ``held_out_loss``): a trained head's loss on the selection houses' r0 and r1
   rows; the report takes the difference.
 """
@@ -50,11 +52,11 @@ from identity_revision import p2_04a_candidates as cand
 from vsmt import lean_model
 
 SCHEMA_VERSION = "p2-04a-heads-v1"
-HEADS = ("on_link", "on_unlink")
+HEADS = ("on_link", "on_unlink", "part_of_link", "part_of_unlink")
 TARGETS = ("label", "rule")
 SEEDS = recipe_of.SEEDS
 EPOCHS = recipe_of.EPOCHS
-COVERAGE_POSITIVES = {"on_link": 200, "on_unlink": 100}
+COVERAGE_POSITIVES = {"on_link": 200, "on_unlink": 100, "part_of_link": 200, "part_of_unlink": 100}
 COVERAGE_TRAINING_HOUSES = 15
 IMITATION_PASS = recipe_of.IMITATION_PASS
 IMITATION_PARTIAL = recipe_of.IMITATION_PARTIAL
@@ -82,6 +84,13 @@ def recipe() -> dict[str, Any]:
             "seeds": list(SEEDS), "accept_probability": arms.ACCEPT_PROBABILITY,
             "coverage": {"positives": dict(COVERAGE_POSITIVES), "training_houses": COVERAGE_TRAINING_HOUSES},
             "imitation": {"pass": IMITATION_PASS, "partial": IMITATION_PARTIAL}}
+
+
+def heads_of(edge_types: Sequence[str]) -> tuple[str, ...]:
+    """The heads of ``edge_types``, in ``HEADS`` order."""
+
+    _require(set(edge_types) <= set(cand.TYPES_OF), "edge_type_unknown")
+    return tuple(head for head in HEADS if cand.EDGE_TYPE_OF[head] in edge_types)
 
 
 def validate_protocol(protocol: Mapping[str, Any]) -> None:
@@ -256,14 +265,16 @@ def _logits(payload: Mapping[str, Any], x: np.ndarray) -> Any:
 
 
 class Scorer:
-    """``scorer(rows) -> {candidate_id: sigmoid}`` for the learned arms.  A row type without a trained head is
-    refused: an arm that decides it by probability cannot run."""
+    """``scorer(rows) -> {candidate_id: sigmoid}`` for the learned arms.  ``rule_types``: the row types without a
+    trained head, which a learned arm leaves to the rule; a row of such a type passed here is refused."""
 
     def __init__(self, payload: Mapping[str, Any]) -> None:
         _require(payload.get("schema_version") == SCHEMA_VERSION, "payload_schema_differs")
         self.heads = dict(payload["heads"])
+        _require(len(self.heads) > 0, "payload_without_heads")
         for head, entry in self.heads.items():
             _require(tuple(entry["fields"]) == columns(head), f"payload_fields_differ:{head}")
+        self.rule_types = tuple(head for head in HEADS if head not in self.heads)
 
     def __call__(self, rows: Sequence[Mapping[str, Any]]) -> dict[str, float]:
         import torch
@@ -283,11 +294,12 @@ class Scorer:
 # mechanism checks
 # --------------------------------------------------------------------------
 
-def coverage(train_groups: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Item 8: r0 positives per head on the training houses and the houses they come from."""
+def coverage(train_groups: Sequence[Mapping[str, Any]], heads: Sequence[str] = HEADS) -> dict[str, Any]:
+    """Item 8: r0 positives per head of ``heads`` on the training houses and the houses they come from."""
 
+    _require(set(heads) <= set(HEADS) and len(heads) > 0, "heads_unknown")
     report: dict[str, Any] = {"heads": {}, "training_houses": len({group["house"] for group in train_groups})}
-    for head in HEADS:
+    for head in heads:
         rows = positives = 0
         houses: set[str] = set()
         for group in train_groups:
@@ -306,13 +318,15 @@ def coverage(train_groups: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
 
 def imitation(train_groups: Sequence[Mapping[str, Any]], select_groups: Sequence[Mapping[str, Any]], *, seed: int = 7,
-              epochs: int = EPOCHS) -> dict[str, Any]:
-    """Item 7: fit each head to the rule arm's acceptance; class-balanced agreement on the training houses."""
+              epochs: int = EPOCHS, heads: Sequence[str] = HEADS) -> dict[str, Any]:
+    """Item 7: fit each head of ``heads`` to the rule arm's acceptance; class-balanced agreement on the training
+    houses."""
 
     import torch
 
+    _require(set(heads) <= set(HEADS) and len(heads) > 0, "heads_unknown")
     report: dict[str, Any] = {"seed": int(seed), "target": "rule acceptance", "heads": {}}
-    for head in HEADS:
+    for head in heads:
         rows = table(train_groups, head, target="rule")
         accepted = int(rows["y"].sum())
         entry: dict[str, Any] = {"rows": int(rows["y"].shape[0]), "rule_accepted": accepted}
@@ -349,6 +363,7 @@ def held_out_loss(payload: Mapping[str, Any], groups: Sequence[Mapping[str, Any]
 
 
 __all__ = ["COVERAGE_POSITIVES", "COVERAGE_TRAINING_HOUSES", "EPOCHS", "HEADS", "P2EdgeHeadsError", "SCHEMA_VERSION",
+           "heads_of",
            "SEEDS", "Scorer", "check_schema", "columns", "coverage", "encode", "encoding_statistics",
            "groups_from_outputs", "held_out_loss", "imitation", "recipe", "rule_target", "seed_name", "split_groups",
            "table", "train_head", "train_heads", "validate_protocol"]

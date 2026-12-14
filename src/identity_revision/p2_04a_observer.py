@@ -273,7 +273,8 @@ class EdgeLayer:
                                          previous_tick=self.previous_tick, parameters=self.persistence)
             self.filter_state, close = step["state"], step["close"]
         needs = arms.needs(self.arm)
-        decision = arms.decide(self.arm, rows, scorer=self.scorer, labels=labels if needs["labels"] else None, close=close)
+        decision = arms.decide(self.arm, rows, scorer=self.scorer, labels=labels if needs["labels"] else None, close=close,
+                               rule_types=getattr(self.scorer, "rule_types", ()))  # heads.Scorer names its untrained types
         chosen = arms.select(rows, decision, self.store, nodes, tick=tick)
         before = {edge["edge_id"]: edge for edge in self.store.open_edges()}
         receipt = self.store.execute(chosen["program"], tick=tick, nodes=nodes,

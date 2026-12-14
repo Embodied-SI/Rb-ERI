@@ -392,7 +392,9 @@
   "schema_version": "p2-04a-heads-v1",
   "heads": [
    "on_link",
-   "on_unlink"
+   "on_unlink",
+   "part_of_link",
+   "part_of_unlink"
   ],
   "recipe_of": "p2-03b-heads-v1",
   "hidden": 128,
@@ -414,7 +416,9 @@
   "coverage": {
    "positives": {
     "on_link": 200,
-    "on_unlink": 100
+    "on_unlink": 100,
+    "part_of_link": 200,
+    "part_of_unlink": 100
    },
    "training_houses": 15
   },

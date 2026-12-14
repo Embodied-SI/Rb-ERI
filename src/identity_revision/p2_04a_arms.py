@@ -27,6 +27,9 @@ Acceptance and order.
 - LINK ``learned``: probability >= 0.5; the highest probability first.
 - LINK ``teacher``: positive labels; the smallest ``scores.rank`` first.
 - UNLINK ``rule``: every unlink row.  ``learned``: probability >= 0.5.  ``teacher``: positive labels.
+- Row types without a trained head (``rule_types``; check 5 leaves an edge type to the rule when T-E has no room over
+  ``rule`` on it): a ``learned`` decision takes the ``rule`` decision for those rows, LINK and UNLINK alike, and the
+  scorer is not asked about them.
 - UNLINK ``persistence``: ``persistence_step`` below; it closes any open ``on`` edge whose log-odds fall below 0,
   with or without an unlink row (the adapter's own mechanism, not a decision on candidates).  It follows ``on`` edges
   only, so the ``persist`` arm closes no ``part_of`` edge (a static relation; implementer's reading).
@@ -230,8 +233,10 @@ def _accept(mode: str, rows: Sequence[Mapping[str, Any]], *, probabilities: Mapp
 
 
 def decide(arm: str, rows: Sequence[Mapping[str, Any]], *, scorer: Scorer | None = None,
-           labels: Mapping[str, Mapping[str, Any]] | None = None, close: Sequence[str] | None = None) -> dict[str, Any]:
-    """The arm's accepted rows.  ``close``: the edge IDs ``persistence_step`` closes (the ``persist`` arm only).
+           labels: Mapping[str, Mapping[str, Any]] | None = None, close: Sequence[str] | None = None,
+           rule_types: Sequence[str] = ()) -> dict[str, Any]:
+    """The arm's accepted rows.  ``close``: the edge IDs ``persistence_step`` closes (the ``persist`` arm only);
+    ``rule_types``: row types a ``learned`` decision leaves to the rule (module docstring).
 
     Returns ``{"link": {candidate_id: key}, "unlink": {edge_id: reason or None}, "probabilities": {...}}``; a reason
     of None means the row's own first reason.
@@ -241,17 +246,26 @@ def decide(arm: str, rows: Sequence[Mapping[str, Any]], *, scorer: Scorer | None
     _require(not required["scorer"] or scorer is not None, "learned_arm_needs_a_scorer")
     _require(not required["labels"] or labels is not None, "teacher_arm_needs_labels")
     _require(required["persistence"] == (close is not None), "persistence_closings_only_for_persist")
+    _require(set(rule_types) <= set(cand.TYPES), "rule_types_unknown")
     spec = ARMS[arm]
-    links = [row for row in rows if row["type"] in cand.LINK_TYPES]
-    unlinks = [row for row in rows if row["type"] in cand.UNLINK_TYPES]
-    probabilities = {str(k): float(v) for k, v in scorer(rows).items()} if required["scorer"] and rows else {}
-    accepted = _accept(spec["link"], links, probabilities=probabilities, labels=labels, link=True)
+    scored = [row for row in rows if row["type"] not in rule_types]
+    probabilities = {str(k): float(v) for k, v in scorer(scored).items()} if required["scorer"] and scored else {}
+
+    def accept(mode: str, chosen: Sequence[Mapping[str, Any]], link: bool) -> dict[str, tuple]:
+        if mode != "learned":
+            return _accept(mode, chosen, probabilities=probabilities, labels=labels, link=link)
+        return {**_accept("learned", [row for row in chosen if row["type"] not in rule_types], probabilities=probabilities,
+                          labels=labels, link=link),
+                **_accept("rule", [row for row in chosen if row["type"] in rule_types], probabilities=None, labels=None,
+                          link=link)}
+
+    accepted = accept(spec["link"], [row for row in rows if row["type"] in cand.LINK_TYPES], True)
     if spec["unlink"] == "persistence":
         closing: dict[str, str | None] = {edge_id: "persistence" for edge_id in close or ()}
     else:
+        unlinks = [row for row in rows if row["type"] in cand.UNLINK_TYPES]
         by_id = {row["candidate_id"]: row["edge_id"] for row in unlinks}
-        closing = {by_id[cid]: None for cid in _accept(spec["unlink"], unlinks, probabilities=probabilities, labels=labels,
-                                                       link=False)}
+        closing = {by_id[cid]: None for cid in accept(spec["unlink"], unlinks, False)}
     return {"link": accepted, "unlink": closing, "probabilities": probabilities}
 
 

@@ -28,20 +28,23 @@ def row(kind: str, tick: int, n: int, rng: np.random.Generator, positive: bool) 
     features["frames_on"] = float(8 if positive else 1) + float(rng.integers(0, 2))   # the separating count
     features["record_top_test"] = float(positive)
     out = {"candidate_id": f"{tick}|{kind}|{n}", "type": kind, "child": f"c{n}", "parent": f"p{n}", "reasons": [],
-           "scores": {"top_test": positive, "rank": 1, "parent_volume_m3": 1.0}, "features": features}
-    if kind == "on_unlink":
+           "scores": {"top_test": positive, "box_test": positive, "rank": 1, "parent_volume_m3": 1.0}, "features": features}
+    if kind in cand.UNLINK_TYPES:
         out["edge_id"] = f"edge:{tick}:{n}"
     return out
 
 
-def groups(houses: list[str], *, ticks: int = 4, per_tick: int = 6, seed: int = 0) -> list[dict]:
+ON = ("on_link", "on_unlink")
+
+
+def groups(houses: list[str], *, ticks: int = 4, per_tick: int = 6, seed: int = 0, kinds: tuple[str, ...] = ON) -> list[dict]:
     rng = np.random.default_rng(seed)
     out = []
     for house in houses:
         for tick in range(10, 10 * (ticks + 1), 10):
             rows, labels = [], {}
             for n in range(per_tick):
-                for kind in heads.HEADS:
+                for kind in kinds:
                     positive = bool((n + tick // 10) % 2)
                     rows.append(row(kind, tick, n, rng, positive))
                     labels[rows[-1]["candidate_id"]] = {"positive": positive}
@@ -88,11 +91,21 @@ class Tables(unittest.TestCase):
         self.assertEqual(heads.seed_name("on_link"), "p2_04a:on_link")
 
     def test_coverage_counts_positives_and_houses(self) -> None:
-        report = heads.coverage(groups([f"h{n}" for n in range(15)], ticks=5, per_tick=6))
+        report = heads.coverage(groups([f"h{n}" for n in range(15)], ticks=5, per_tick=6), ON)
         self.assertEqual(report["heads"]["on_link"], {"rows": 450, "positives": 225, "positives_min": 200,
                                                       "houses_with_positives": 15, "status": "pass"})
         self.assertEqual((report["heads"]["on_unlink"]["positives_min"], report["status"]), (100, "pass"))
-        self.assertEqual(heads.coverage(groups(["h1", "h2"]))["status"], "ruling")
+        self.assertEqual(heads.coverage(groups(["h1", "h2"]), ON)["status"], "ruling")
+        part = heads.coverage(groups([f"h{n}" for n in range(15)], ticks=5, kinds=heads.HEADS), heads.heads_of(["part_of"]))
+        self.assertEqual({head: entry["positives_min"] for head, entry in part["heads"].items()},
+                         {"part_of_link": 200, "part_of_unlink": 100})
+
+    def test_heads_of_an_edge_type(self) -> None:
+        self.assertEqual(heads.heads_of(["on"]), ON)
+        self.assertEqual(heads.heads_of(["part_of", "on"]), heads.HEADS)
+        self.assertEqual(heads.table(groups(["h1"], kinds=heads.HEADS), "part_of_link", target="rule")["y"].shape, (24,))
+        with self.assertRaises(heads.P2EdgeHeadsError):
+            heads.heads_of(["surface"])
 
 
 @unittest.skipUnless(TORCH, "torch is not installed")
@@ -100,7 +113,7 @@ class Training(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.train, cls.select = groups([f"h{n}" for n in range(12)]), groups(["s1"], seed=5)
-        cls.payload = heads.train_heads(cls.train, cls.select, seed=7, epochs=8)
+        cls.payload = heads.train_heads(cls.train, cls.select, seed=7, epochs=8, heads=ON)
 
     def test_payload_and_determinism(self) -> None:
         entry = self.payload["heads"]["on_link"]
@@ -122,6 +135,7 @@ class Training(unittest.TestCase):
         self.assertGreaterEqual(right / len(labels), 0.95)
         with self.assertRaisesRegex(heads.P2EdgeHeadsError, "no_trained_head"):
             heads.Scorer({**self.payload, "heads": {"on_link": self.payload["heads"]["on_link"]}})(rows)
+        self.assertEqual(scorer.rule_types, ("part_of_link", "part_of_unlink"))   # left to the rule by a learned arm
 
     def test_refusals(self) -> None:
         with self.assertRaisesRegex(heads.P2EdgeHeadsError, "no_selection_rows"):
@@ -131,7 +145,7 @@ class Training(unittest.TestCase):
             heads.train_head(one_class, self.select, head="on_link", seed=7, epochs=1)
 
     def test_imitation_and_held_out_loss(self) -> None:
-        report = heads.imitation(self.train, self.select, epochs=8)
+        report = heads.imitation(self.train, self.select, epochs=8, heads=ON)
         self.assertEqual(report["heads"]["on_unlink"]["status"], "not_applicable")
         self.assertEqual((report["heads"]["on_link"]["agreement"], report["heads"]["on_link"]["status"], report["status"]),
                          (1.0, "pass", "pass"))
