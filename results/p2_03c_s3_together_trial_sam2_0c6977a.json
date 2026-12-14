@@ -1,0 +1,484 @@
+{
+ "episode_id": "procthor10k-0.1.2-train-00086",
+ "front_end": "sam2",
+ "integrity_registered_equals_stored_T_CR": {
+  "decisions_sha256": true,
+  "extra_lineages": true,
+  "final_memory_digest": true,
+  "idf1": true,
+  "node_f1": true,
+  "passed": true,
+  "rows_merge": true
+ },
+ "jobs": {
+  "T_CR_stored": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_03c_s3_r0/sam2/train/procthor10k-0.1.2-train-00086/s7/T_CR-b",
+  "frozen": "/root/autodl-tmp/p2_runs/p2-03b/jobs/p2_02i/sam2/p2_dev/procthor10k-0.1.2-train-00086/s7/observe",
+  "registered": "/root/autodl-tmp/p2-03c-2/s3/together_trial/registered",
+  "together": "/root/autodl-tmp/p2-03c-2/s3/together_trial/together",
+  "together_near": "/root/autodl-tmp/p2-03c-2/s3/together_trial/together_near"
+ },
+ "schema_version": "p2-03c-s3-together-trial-v1",
+ "script_sha256": "a94226ba1e7313409571c6818c47c2862859049220e91fdbb3c31c8a5658add0",
+ "seed": 7,
+ "table": {
+  "T_CR_stored": {
+   "b3_precision": 0.9646600781618065,
+   "b3_recall": 0.7960269689206719,
+   "births_by_subtype": {
+    "F1": 2,
+    "F2": 88,
+    "F3": 45
+   },
+   "candidates": 163438,
+   "conflated_records": 19,
+   "decisions_sha256": "bb79e440c4babbaaaa27aadefcde899adc1b7d4065a7c78e7d883cc319c342b1",
+   "error": null,
+   "executed": {
+    "merge": 17,
+    "split": 32
+   },
+   "executed_merges_first_pass_listed": 9,
+   "extra_lineages": 63,
+   "extra_lineages_by_subtype": {
+    "F1": 2,
+    "F2": 25,
+    "F3": 3,
+    "revived": 0,
+    "via_conflation": 33
+   },
+   "false_retract_rate": {
+    "ambiguous_retracts": 3,
+    "false_retract_rate": 0.7142857142857143,
+    "false_retracts": 20,
+    "judged_retracts": 28
+   },
+   "final_entities_by_state": {
+    "active": 136,
+    "dormant": 194,
+    "retracted": 1
+   },
+   "final_memory_digest": "c6ca6146cd3d1d2e90ebfaa2955ad8b2c482d06d76dcc70ec4eb8951208147ed",
+   "fragmented_instances": 30,
+   "identity_continuity": {
+    "events": 3,
+    "identity_continuity": 0.0,
+    "kept": 0,
+    "no_prior_carrier": 0
+   },
+   "idf1": 0.8759305210918115,
+   "idtp": 1765,
+   "instances": 46,
+   "journal_symptoms": {
+    "merge:never_together": 5,
+    "merge:reborn": 12,
+    "split:s2": 11,
+    "split:s3": 11,
+    "split:s4": 10
+   },
+   "merge_misses": {
+    "centroid_beyond_max": 7,
+    "cosine_below_min": 541,
+    "shared_frame": 1375,
+    "symptom_present": 0
+   },
+   "merge_needed_record_ticks": 1933,
+   "merge_recall_miss_record_ticks": 1923,
+   "merge_ticks": 8,
+   "merges_per_survivor_histogram": {
+    "1": 9
+   },
+   "merges_per_survivor_max": 1,
+   "minority_evidence": 44,
+   "node_f1": 0.49149621905382596,
+   "node_f1_iou": 0.26756778473158405,
+   "node_precision": 0.37511583537748705,
+   "node_predicted": 73380,
+   "node_recall": 0.712573455176163,
+   "p2_job_sha256": "03bd92ac129eb1990ad7ad3518aace54e91c0e52da0374e43aa08c8d56b463aa",
+   "peak_rss_mib": 851.3,
+   "positive_merge": 9,
+   "records_per_instance_max": 6,
+   "records_per_instance_mean": 2.369565217391304,
+   "repair_ticks": 110,
+   "rows_merge": 133766,
+   "run_seconds": 1090.0,
+   "second_pass_merges": 8,
+   "splits": 32,
+   "status": "succeeded",
+   "survivors": 9,
+   "trial": null,
+   "veto": {
+    "vetoed_candidates": 349,
+    "vetoed_passing": 175
+   }
+  },
+  "frozen": {
+   "b3_precision": 0.8590312573431288,
+   "b3_recall": 0.8372384502013519,
+   "births_by_subtype": {
+    "F1": 3,
+    "F2": 78,
+    "F3": 57
+   },
+   "candidates": 0,
+   "conflated_records": 23,
+   "decisions_sha256": "f587bd5b61140a1c9d137edada3981862611b968fd97219e960fd064e4d0f5be",
+   "error": null,
+   "executed": {},
+   "executed_merges_first_pass_listed": 0,
+   "extra_lineages": 66,
+   "extra_lineages_by_subtype": {
+    "F1": 3,
+    "F2": 22,
+    "F3": 12,
+    "revived": 0,
+    "via_conflation": 29
+   },
+   "false_retract_rate": {
+    "ambiguous_retracts": 4,
+    "false_retract_rate": 0.5238095238095238,
+    "false_retracts": 11,
+    "judged_retracts": 21
+   },
+   "final_entities_by_state": {
+    "active": 135,
+    "dormant": 171,
+    "retracted": 2
+   },
+   "final_memory_digest": "c5d6d7274f49c9294dd5ff839b5c9195fa7df769a50795c1ff6049e2f4cd24bc",
+   "fragmented_instances": 34,
+   "identity_continuity": {
+    "events": 3,
+    "identity_continuity": 0.0,
+    "kept": 0,
+    "no_prior_carrier": 1
+   },
+   "idf1": 0.8620347394540943,
+   "idtp": 1737,
+   "instances": 46,
+   "journal_symptoms": {},
+   "merge_misses": null,
+   "merge_needed_record_ticks": null,
+   "merge_recall_miss_record_ticks": null,
+   "merge_ticks": 0,
+   "merges_per_survivor_histogram": {},
+   "merges_per_survivor_max": 0,
+   "minority_evidence": 175,
+   "node_f1": 0.48704963372701443,
+   "node_f1_iou": 0.2590820750485872,
+   "node_precision": 0.38106586738796694,
+   "node_predicted": 68395,
+   "node_recall": 0.6747003546558286,
+   "p2_job_sha256": "c135fce76bfad5139cca3729803816b4c9ec3ec0a5efa174b91287f2eac5f240",
+   "peak_rss_mib": 669.9,
+   "positive_merge": null,
+   "records_per_instance_max": 7,
+   "records_per_instance_mean": 2.4347826086956523,
+   "repair_ticks": 89,
+   "rows_merge": null,
+   "run_seconds": 756.0,
+   "second_pass_merges": null,
+   "splits": null,
+   "status": "succeeded",
+   "survivors": 0,
+   "trial": null,
+   "veto": null
+  },
+  "registered": {
+   "b3_precision": 0.9646600781618065,
+   "b3_recall": 0.7960269689206719,
+   "births_by_subtype": {
+    "F1": 2,
+    "F2": 88,
+    "F3": 45
+   },
+   "candidates": 163438,
+   "conflated_records": 19,
+   "decisions_sha256": "bb79e440c4babbaaaa27aadefcde899adc1b7d4065a7c78e7d883cc319c342b1",
+   "error": null,
+   "executed": {
+    "merge": 17,
+    "split": 32
+   },
+   "executed_merges_first_pass_listed": 9,
+   "extra_lineages": 63,
+   "extra_lineages_by_subtype": {
+    "F1": 2,
+    "F2": 25,
+    "F3": 3,
+    "revived": 0,
+    "via_conflation": 33
+   },
+   "false_retract_rate": {
+    "ambiguous_retracts": 3,
+    "false_retract_rate": 0.7142857142857143,
+    "false_retracts": 20,
+    "judged_retracts": 28
+   },
+   "final_entities_by_state": {
+    "active": 136,
+    "dormant": 194,
+    "retracted": 1
+   },
+   "final_memory_digest": "c6ca6146cd3d1d2e90ebfaa2955ad8b2c482d06d76dcc70ec4eb8951208147ed",
+   "fragmented_instances": 30,
+   "identity_continuity": {
+    "events": 3,
+    "identity_continuity": 0.0,
+    "kept": 0,
+    "no_prior_carrier": 0
+   },
+   "idf1": 0.8759305210918115,
+   "idtp": 1765,
+   "instances": 46,
+   "journal_symptoms": {
+    "merge:never_together": 5,
+    "merge:reborn": 12,
+    "split:s2": 11,
+    "split:s3": 11,
+    "split:s4": 10
+   },
+   "merge_misses": {
+    "centroid_beyond_max": 7,
+    "cosine_below_min": 541,
+    "shared_frame": 1375,
+    "symptom_present": 0
+   },
+   "merge_needed_record_ticks": 1933,
+   "merge_recall_miss_record_ticks": 1923,
+   "merge_ticks": 8,
+   "merges_per_survivor_histogram": {
+    "1": 9
+   },
+   "merges_per_survivor_max": 1,
+   "minority_evidence": 44,
+   "node_f1": 0.49149621905382596,
+   "node_f1_iou": 0.26756778473158405,
+   "node_precision": 0.37511583537748705,
+   "node_predicted": 73380,
+   "node_recall": 0.712573455176163,
+   "p2_job_sha256": "f4fbd5837b19d4b30b68da5c1c5686ef7c53c4fd6b870f354d515b5c3615b5f2",
+   "peak_rss_mib": 2110.2,
+   "positive_merge": 9,
+   "records_per_instance_max": 6,
+   "records_per_instance_mean": 2.369565217391304,
+   "repair_ticks": 110,
+   "rows_merge": 133766,
+   "run_seconds": 484.9,
+   "second_pass_merges": 8,
+   "splits": 32,
+   "status": "succeeded",
+   "survivors": 9,
+   "trial": {
+    "calls_with_symptom": 0,
+    "rule": "registered"
+   },
+   "veto": {
+    "vetoed_candidates": 349,
+    "vetoed_passing": 175
+   }
+  },
+  "together": {
+   "b3_precision": 0.9525756093091526,
+   "b3_recall": 0.9310145834270718,
+   "births_by_subtype": {
+    "F1": 1,
+    "F2": 148,
+    "F3": 49
+   },
+   "candidates": 437631,
+   "conflated_records": 18,
+   "decisions_sha256": "df22573f3680af8d6800aedd8892ef01fe16b9c2b1ae9c316e71d0dab1cc372c",
+   "error": null,
+   "executed": {
+    "merge": 130,
+    "split": 38
+   },
+   "executed_merges_first_pass_listed": 103,
+   "extra_lineages": 42,
+   "extra_lineages_by_subtype": {
+    "F1": 0,
+    "F2": 13,
+    "F3": 4,
+    "revived": 0,
+    "via_conflation": 25
+   },
+   "false_retract_rate": {
+    "ambiguous_retracts": 2,
+    "false_retract_rate": 0.6956521739130435,
+    "false_retracts": 16,
+    "judged_retracts": 23
+   },
+   "final_entities_by_state": {
+    "active": 125,
+    "dormant": 164,
+    "retracted": 2
+   },
+   "final_memory_digest": "fbaa7909b1f85bab05ce47e0de868d4b172277067678e60e5af8eef04724ad86",
+   "fragmented_instances": 26,
+   "identity_continuity": {
+    "events": 3,
+    "identity_continuity": 0.0,
+    "kept": 0,
+    "no_prior_carrier": 0
+   },
+   "idf1": 0.9568238213399504,
+   "idtp": 1928,
+   "instances": 46,
+   "journal_symptoms": {
+    "merge:never_together": 4,
+    "merge:reborn": 6,
+    "merge:together": 123,
+    "split:s2": 13,
+    "split:s3": 16,
+    "split:s4": 10
+   },
+   "merge_misses": {
+    "centroid_beyond_max": 8,
+    "cosine_below_min": 310,
+    "shared_frame": 0,
+    "symptom_present": 0
+   },
+   "merge_needed_record_ticks": 439,
+   "merge_recall_miss_record_ticks": 318,
+   "merge_ticks": 59,
+   "merges_per_survivor_histogram": {
+    "1": 28,
+    "2": 6,
+    "3": 4,
+    "4": 2,
+    "5": 2,
+    "6": 1,
+    "27": 1
+   },
+   "merges_per_survivor_max": 27,
+   "minority_evidence": 58,
+   "node_f1": 0.5543866943866944,
+   "node_f1_iou": 0.28952182952182953,
+   "node_precision": 0.46318458946344515,
+   "node_predicted": 57571,
+   "node_recall": 0.6903103885681742,
+   "p2_job_sha256": "73cbedf920921c567bf8d452e5a2acf07310e2062bfaa35760b522991318981a",
+   "peak_rss_mib": 3481.2,
+   "positive_merge": 163,
+   "records_per_instance_max": 5,
+   "records_per_instance_mean": 1.9130434782608696,
+   "repair_ticks": 120,
+   "rows_merge": 404058,
+   "run_seconds": 624.4,
+   "second_pass_merges": 27,
+   "splits": 38,
+   "status": "succeeded",
+   "survivors": 44,
+   "trial": {
+    "calls_with_symptom": 394863,
+    "rule": "together"
+   },
+   "veto": {
+    "vetoed_candidates": 128,
+    "vetoed_passing": 98
+   }
+  },
+  "together_near": {
+   "b3_precision": 0.952261887652904,
+   "b3_recall": 0.9216788167240815,
+   "births_by_subtype": {
+    "F1": 1,
+    "F2": 133,
+    "F3": 49
+   },
+   "candidates": 276743,
+   "conflated_records": 19,
+   "decisions_sha256": "77c2b3befc08947006be69c31b8e590766f5bd735d7d091a832ae013bea08026",
+   "error": null,
+   "executed": {
+    "merge": 106,
+    "split": 36
+   },
+   "executed_merges_first_pass_listed": 84,
+   "extra_lineages": 47,
+   "extra_lineages_by_subtype": {
+    "F1": 1,
+    "F2": 13,
+    "F3": 5,
+    "revived": 0,
+    "via_conflation": 28
+   },
+   "false_retract_rate": {
+    "ambiguous_retracts": 2,
+    "false_retract_rate": 0.7058823529411765,
+    "false_retracts": 12,
+    "judged_retracts": 17
+   },
+   "final_entities_by_state": {
+    "active": 129,
+    "dormant": 178,
+    "retracted": 1
+   },
+   "final_memory_digest": "e6f41eb77ed9b26108c222ffc710270c8e80a4516e136d9b91544365056302c8",
+   "fragmented_instances": 26,
+   "identity_continuity": {
+    "events": 3,
+    "identity_continuity": 0.0,
+    "kept": 0,
+    "no_prior_carrier": 0
+   },
+   "idf1": 0.9518610421836228,
+   "idtp": 1918,
+   "instances": 46,
+   "journal_symptoms": {
+    "merge:never_together": 2,
+    "merge:reborn": 3,
+    "merge:together": 102,
+    "split:s2": 15,
+    "split:s3": 12,
+    "split:s4": 9
+   },
+   "merge_misses": {
+    "centroid_beyond_max": 8,
+    "cosine_below_min": 331,
+    "shared_frame": 136,
+    "symptom_present": 0
+   },
+   "merge_needed_record_ticks": 578,
+   "merge_recall_miss_record_ticks": 475,
+   "merge_ticks": 55,
+   "merges_per_survivor_histogram": {
+    "1": 23,
+    "2": 6,
+    "3": 2,
+    "4": 2,
+    "5": 2,
+    "6": 1,
+    "19": 1
+   },
+   "merges_per_survivor_max": 19,
+   "minority_evidence": 56,
+   "node_f1": 0.5294076813994307,
+   "node_f1_iou": 0.27548318640235614,
+   "node_precision": 0.4290651321288497,
+   "node_predicted": 62212,
+   "node_recall": 0.691009345310518,
+   "p2_job_sha256": "dd3e0d4b0e0361743a59d21d5876ea59c0ec606ac56121c34b5f0b250b590b56",
+   "peak_rss_mib": 2780.0,
+   "positive_merge": 118,
+   "records_per_instance_max": 5,
+   "records_per_instance_mean": 2.0217391304347827,
+   "repair_ticks": 118,
+   "rows_merge": 243565,
+   "run_seconds": 578.9,
+   "second_pass_merges": 22,
+   "splits": 36,
+   "status": "succeeded",
+   "survivors": 37,
+   "trial": {
+    "calls_with_symptom": 158861,
+    "rule": "together_near"
+   },
+   "veto": {
+    "vetoed_candidates": 187,
+    "vetoed_passing": 103
+   }
+  }
+ }
+}
