@@ -7165,3 +7165,19 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Not checked.** No job of this delivery has run on any house. The reference check against P2-02 jobs has
   not been exercised on validation. `causes` on real histories of learned jobs is untested beyond P2-dev2
   ceilings. One `evaluate` with 10,000 draws took 35 s on synthetic rows locally.
+
+### Review on 2026-12-15: delivery 4 of the P2-S3 supplement (approved by the user; nothing run)
+
+- **The user (2026-12-15):** 「交付 4（8e61f77、1a042b2、d075ef6、4f5f027）代码评审通过，读法 1–9 按实现」.
+- **What it settles.** The validation entry `ops/p2/p2_03c_s3_validate.py`, the rules module
+  `src/identity_revision/p2_03c_validation.py`, the block `validation` of `configs/p2/p2_03c_heads.json` and the
+  round `val` of the learned and harvest job scripts are reviewed as committed. The nine implementer's readings
+  of the delivery record stand as implemented, in particular: the frozen arm runs as 215 new `observe` jobs
+  checked against the P2-02 frozen jobs (reading 4); one exclusion list per metric over every run of the five
+  arms (reading 3); the guards need a two-level lower bound above -0.02 and report 82-1 (reading 2).
+- **What it does not settle.** No run is released. The instance validation run (inventory, the four job sets,
+  report, causes) needs a separate release by the user; it is read once (item S8). SAM 2.1 runs no validation
+  arm (S-sel-t1 not met); what is reported for SAM 2.1 stays with the user.
+- **Changed with this record.** Only the `status` text of `configs/p2/p2_03c_heads.json`; its config digest
+  changes, no registered value does. The run worktree on westc (`/root/Rb-ERI-p203c-a`, `0c6977a`) does not
+  hold delivery 4 and is moved to the reviewed commit at release time.
