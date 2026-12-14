@@ -6525,3 +6525,69 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     undone-split states on unseen houses, against the reading that only the states were missing; it is a loss
     on rows and not a closed-loop reading, and the two shares are not the same baseline. Expected from it:
     S-sel-t1 on SAM 2.1 is not met. S-sel-t1 is the registered test.
+- **S-sel-t1 on SAM 2.1: not met (2026-12-14).** `select-t1` ended at 10:11 CST: 47/47 jobs succeeded on 15
+  workers in 2.2 h, none failed or blocked. `s-sel-t1 --export` ended with exit 3 (check not met). Export
+  `results/p2_03c_s3_s_sel_t1_sam2_0c6977a.json`, sha256
+  `414478752bca4089a37b527836976a20e7701d42353cff15a40d50b0f3247025`, the same on the host, in the step file
+  `steps/p2_03c_s3_s_sel_t1_sam2.json` and in this branch. Head seed 7, memory seed 7, configuration U, 47
+  selection houses. No validation or test file was read.
+  - Means over the 47 houses:
+
+    | arm | IDF1 | node F1 | B³ precision | B³ recall |
+    |---|---:|---:|---:|---:|
+    | frozen | 0.7506 | 0.5318 | 0.7601 | 0.7840 |
+    | T-CR | 0.8242 | 0.5851 | 0.9457 | 0.7468 |
+    | CR, t0 heads | 0.7588 | 0.5344 | 0.7783 | 0.7775 |
+    | CR, t1 heads | 0.7684 | 0.5345 | 0.8290 | 0.7416 |
+
+    CR(t1) − frozen is +0.0178 against +0.0368 needed: 24 % of T-CR − frozen, where half was required and the
+    t0 heads reached 11 %. CR(t1) − CR(t0) is +0.0096.
+  - Paired over the houses, from `per_house` of the export (bootstrap over houses, 10,000 resamples, seed 7;
+    a description, not a registered test): CR(t1) − frozen 95 % interval [+0.0049, +0.0317], 27 houses up, 16
+    down, 4 equal; CR(t1) − CR(t0) [−0.0025, +0.0220], 23 up, 21 down, 3 equal; the margin of the check,
+    CR(t1) − frozen − half of (T-CR − frozen), −0.0190 with [−0.0289, −0.0087]. On the 28 houses where T-CR
+    gains more than 0.05 over frozen (mean +0.1047) the t1 heads gain +0.0341 and the t0 heads +0.0131.
+  - Agreement counts of the acting run with the teacher's labels. A positive row repeats on every tick on
+    which the edit stays undone, so the share of positive rows accepted understates the share of needed edits
+    made:
+
+    | list | heads | rows | positive rows | accepted | accepted and positive | share positive of accepted |
+    |---|---|---:|---:|---:|---:|---:|
+    | F: split | t0 | 1,076,795 | 146,993 | 113 | 86 | 76 % |
+    | F: split | t1 | 1,069,626 | 95,805 | 533 | 299 | 56 % |
+    | G: split | t0 | 296,282 | 45,657 | 52 | 40 | 77 % |
+    | G: split | t1 | 309,677 | 44,994 | 499 | 246 | 49 % |
+    | registered: split | t0 | 504,098 | 56,116 | 154 | 120 | 78 % |
+    | registered: split | t1 | 521,571 | 54,510 | 650 | 289 | 44 % |
+    | registered: merge | t0 | 800,453 | 5,037 | 70 | 13 | 19 % |
+    | registered: merge | t1 | 866,154 | 9,697 | 346 | 41 | 12 % |
+    | second pass: merge | t0 | 490 | 93 | 57 | 23 | 40 % |
+    | second pass: merge | t1 | 4,876 | 486 | 548 | 170 | 31 % |
+
+    Over the three split lists the t1 heads accept 1,682 rows of 1,900,874, of which 834 are positive (50 %);
+    the t0 heads accepted 319, of which 246 (77 %).
+  - Outcome under item 4 of the ruling: the learned arm on SAM 2.1 is a negative result on the selection
+    houses, no validation arm of SAM 2.1 runs, and the user rules on what is reported. The pre-run hypothesis
+    written from the losses (S-sel-t1 not met) agrees with the outcome.
+  - Against the outcome readings registered before the run. The wording "clearly above the t0 reading" was
+    given no number. The mean gain over frozen is 2.2 times that of t0, the paired interval of
+    CR(t1) − CR(t0) includes zero and the houses split 23 to 21, so this record places the outcome in the
+    reading "near the t0 reading"; the placement is the user's to rule. A second round stays excluded by item
+    3 either way.
+  - Readings, as hypotheses. (i) The r1 rows changed what the heads do: about six times as many accepted
+    rows (2,576 against 446), B³ precision up by 0.069, which is 37 % of the gain of T-CR (0.186), and B³
+    recall down by 0.042, more than under T-CR (0.037). The t1 heads pay the recall cost of splitting in full and collect about a
+    third of its precision gain. (ii) Half of the split rows they accept are not teacher edits, against a
+    quarter at t0, and they still accept 0.4 % of the positive split rows. Acting more at lower precision is
+    what the competing explanation registered with the round predicts (the SAM 2.1 columns do not separate
+    the positive rows), and it agrees with the selection losses that are lowest after the first epoch. (iii)
+    Not excluded: a shift of the states. The states the t1 heads reach once they split are in no training
+    row, and 16 houses fall below frozen under the t1 heads against 10 under the t0 heads. The offline
+    reading of the t1 split head on the fixed selection rows (precision and recall by threshold, per round)
+    separates (ii) from (iii): a head that ranks the fixed rows well and fails in closed loop points to the
+    states, a head that ranks them poorly points to the columns. It has not been run and needs the user's
+    release, since its script is new. (iv) Node F1 does not move (0.5345 against 0.5318 frozen and 0.5851
+    under T-CR).
+  - Not done: the t1 steps on instance (not released), the offline reading, any validation read, delivery 4.
+    The outputs of the chain stay on westc under `heads/sam2/t1/`, `jobs/p2_03c_s3_sel_t1/sam2/` and
+    `steps/`.
