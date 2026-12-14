@@ -1,0 +1,22 @@
+{
+  "schema_version": "p2-04a-run-record-v1",
+  "status": "approved",
+  "record": "P2-04-2 of the on edge: ceilings and checks 4 to 6 on P2-dev, seed 7, both front ends, frozen base",
+  "decision": "DECISIONS, 'Ruling on 2026-12-15: P2-04-1 batch 2 reviewed, P2-04-2 of the on edge approved'",
+  "user": "评审通过，读法按上述，并批准 P2-04-2",
+  "steps": {
+    "ceilings": [
+      "instance",
+      "sam2"
+    ],
+    "checks": [
+      "instance",
+      "sam2"
+    ]
+  },
+  "base": {
+    "instance": "frozen",
+    "sam2": "frozen"
+  },
+  "not_covered": "harvest, train, validate, report (P2-04-3 to P2-04-5); the item 3 (a) compose-against-together job"
+}

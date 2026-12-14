@@ -146,6 +146,13 @@ class Tree(unittest.TestCase):
         protocol["stage"]["run_record"] = str(path)
         return protocol
 
+    def without_record(self) -> dict:
+        """The protocol with its run record pointing at a file that does not exist (no go)."""
+
+        protocol = copy.deepcopy(p2_04a.load_protocol())
+        protocol["stage"]["run_record"] = str(self.root / "no_run_record.json")
+        return protocol
+
     def allow(self) -> None:
         """Every step allowed, as after a go."""
 
@@ -164,7 +171,13 @@ class Specs(Tree):
         self.assertEqual(protocol["stage"], p2_04a.stage_constants())
         self.assertEqual(protocol["stage"]["wired_bases"], ["frozen"])
         self.assertTrue(protocol["status"]["constants_approved"])
-        self.assertFalse((common.ROOT / protocol["stage"]["run_record"]).exists())  # no go has been given
+        record = common.load_json(common.ROOT / protocol["stage"]["run_record"])  # the go of 2026-12-15
+        self.assertEqual((record["status"], record["steps"], record["base"]),
+                         ("approved", {"ceilings": ["instance", "sam2"], "checks": ["instance", "sam2"]},
+                          {"instance": "frozen", "sam2": "frozen"}))
+        for step in ("harvest_r0", "train_t0", "validate", "report"):
+            with self.assertRaisesRegex(common.EntryRefusal, f"does not allow step {step}"):
+                p2_04a.run_conditions(protocol, step, "instance")
         broken = copy.deepcopy(protocol)
         broken["stage"]["steps"]["validate"]["arms"] = ["rule"]
         with mock.patch.object(p2_04a.common, "load_json", return_value=broken), \
@@ -211,8 +224,8 @@ class Specs(Tree):
         self.assertEqual([j["episode_id"] for j in self.jobs("harvest_r0")], [EPISODES[0]])
 
     def test_run_conditions(self) -> None:
-        with self.assertRaisesRegex(common.EntryRefusal, "p2_04a_run.json is missing"):
-            p2_04a.run_conditions(p2_04a.load_protocol(), "ceilings", "instance")
+        with self.assertRaisesRegex(common.EntryRefusal, "no_run_record.json is missing"):
+            p2_04a.run_conditions(self.without_record(), "ceilings", "instance")
         conditions = p2_04a.run_conditions(self.record(), "ceilings", "instance")
         self.assertEqual((conditions["base"], conditions["decision"]), ("frozen", "stand-in"))
         with self.assertRaisesRegex(common.EntryRefusal, "does not allow step validate on sam2"):
@@ -227,7 +240,8 @@ class Specs(Tree):
             p2_04a.run_conditions(unapproved, "ceilings", "instance")
 
     def test_every_step_is_refused_without_the_run_record(self) -> None:
-        with mock.patch.object(p2_04a.replay, "run_pool") as pool:
+        with mock.patch.object(p2_04a.replay, "run_pool") as pool, \
+                mock.patch.object(p2_04a, "load_protocol", return_value=self.without_record()):
             for argv in (("ceilings", "--front-end", "instance"), ("checks", "--front-end", "instance"),
                          ("harvest", "--front-end", "sam2", "--round", "r0"), ("train", "--front-end", "instance", "--round", "t0"),
                          ("validate", "--front-end", "instance"), ("report",),

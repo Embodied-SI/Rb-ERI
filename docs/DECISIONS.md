@@ -5764,3 +5764,30 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - Known limits stay as stated in the review note: a move to an adjacent receptacle within 0.25 m fires no UNLINK
     trigger; every arm, T-E included, is stale for up to 9 frames after a move because decisions fall on repair
     ticks.
+
+### Ruling on 2026-12-15: P2-04-1 batch 2 reviewed, P2-04-2 of the `on` edge approved (approved by the user)
+
+- **What was presented.** Batch 2 of the P2-04-1 code on branch `claude/p2-04-exec-a48e27` (`c5efb5d` several edge
+  layers share one replay, `482a7a5` report core, `40d8171` replay job, `365ba10` stage entry; 613 P2 tests on
+  stand-ins, nothing run) with 16 implementer's readings in `p2-04-1-batch-2-review-note.md` of the shared notes
+  folder, among them: the `derived` control of R-E is the variant with the higher mean F1; change metrics enter R-E
+  as per-house rates, a house without a judged change excluded for every arm; check 6 must hold on both rollouts
+  and a row type without a judged transition does not pass; the head decision is per front end (check 5); without
+  heads the stale-edge item of R-E is marked `needs_ruling`; the final node memory is compared with the P2-04-0
+  frozen job on P2-dev and the P2-02 frozen job on validation (required), with the P2-03b r0 `observe` job on
+  training houses where it exists; validation keeps seals and counts, not rows; a degenerate persistence fit stops
+  for a ruling; container retrieval stays planned. Options: (A) review passes, readings as stated, P2-04-2 runs on
+  westc (both front ends, frozen base), batch 3 is written meanwhile (recommended); (B) review passes, nothing runs;
+  (C) changes first.
+- **User's words.** 「评审通过，读法按上述，并批准 P2-04-2」 (option A).
+- **Effects.**
+  - Batch 2 is reviewed (D-059); the 16 readings stand as written.
+  - The run record `configs/p2/p2_04a_run.json` allows `ceilings` and `checks` on instance and SAM 2.1 with the
+    frozen base memory: P2-dev, seed 7, arms `rule` and `T-E` in one replay per episode, the final node memory
+    checked against the P2-04-0 jobs of `p2_runs/p2-04-on`. Host westc, from a pushed commit of the branch in its own
+    worktree; the frozen `dea8c20` worktree P2-02 used. The first job per front end is the largest episode alone,
+    to size the pool.
+  - Not covered: harvest, training, validation and the report (P2-04-3 to P2-04-5) keep their own go; the item
+    3 (a) comparison of P2-04-2 (closed-loop compose against `together`) waits for the constrained-repair observer
+    of the D-B1 branch. A failed check 4 to 6 stops for a ruling.
+  - The branch is not merged into `main` by this ruling.
