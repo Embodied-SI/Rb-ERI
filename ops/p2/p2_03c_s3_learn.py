@@ -204,8 +204,10 @@ def peak_gib(jobs: list[dict[str, Any]]) -> float | None:
     return max(peaks) / 1024.0 if peaks else None
 
 
-def run_learned(ctx: dict[str, Any], config: dict[str, Any], jobs: list, *, step: str, measured: list) -> dict[str, Any]:
-    """The pool on learned jobs, capped by the footprint measured on the done r0 and learned jobs."""
+def run_learned(ctx: dict[str, Any], config: dict[str, Any], jobs: list, *, step: str, measured: list,
+                script: Path = LEARNED_JOB_SCRIPT) -> dict[str, Any]:
+    """The pool on learned jobs, capped by the footprint measured on the done r0 and learned jobs.  ``script``: the
+    job script the pool starts (the validation entry passes the harvest job for T-CR)."""
 
     args, sizing = ctx["args"], config["harvest"]["workers"]
     peak = peak_gib([*measured, *jobs])
@@ -216,9 +218,9 @@ def run_learned(ctx: dict[str, Any], config: dict[str, Any], jobs: list, *, step
                                 per_worker_gib=per_worker)
     if cap is not None:
         args.workers = min(args.workers, cap) if args.workers else cap
-    say(f"{step}: {len(jobs)} learned jobs; at most {args.workers} workers (per worker {per_worker:.2f} GiB from the largest "
+    say(f"{step}: {len(jobs)} jobs of {script.name}; at most {args.workers} workers (per worker {per_worker:.2f} GiB from the largest "
         f"measured peak {peak:.2f} GiB)")
-    stage.JOB_SCRIPT = LEARNED_JOB_SCRIPT  # the pool of p2_03b.run_jobs starts this script
+    stage.JOB_SCRIPT = script  # the pool of p2_03b.run_jobs starts this script
     return stage.run_jobs(ctx, jobs, step=step)
 
 
