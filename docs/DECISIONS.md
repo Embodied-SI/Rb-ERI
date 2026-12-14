@@ -6902,3 +6902,24 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Limits.** One house, one seed, the teacher's decision (a ceiling, not a head); the code has not had the
   review of D-059 and ran at the user's request to try it, so nothing here supports a claim. A house-level
   difference of this size is not tested for significance.
+- **S-sel-t1 on instance: met (2026-12-14).** Chain `t1i_chain.sh` at `0c6977a` on westc: `train --round t1`
+  exit 0 (10 trainings, 2,014 s), `select-t1` 47 of 47 jobs succeeded, `s-sel-t1 --export` exit 0 at 15:50
+  CST. Export `results/p2_03c_s3_s_sel_t1_instance_0c6977a.json` (sha256
+  `0aa908cfe9abcc3608a32e3663e8ac11f0eef8642a5b49ac3074ac1f97a9a168`, the same on the host and here).
+  - *Check.* Mean IDF1 on the 47 selection houses, head seed 7, configuration U: frozen 0.8929, T-CR 0.9770,
+    CR(t0) 0.9430, CR(t1) 0.9463. CR(t1) − frozen = +0.0534 against the needed +0.0420 (half of +0.0841):
+    passed. CR(t1) is above the frozen memory in 42 houses, equal in 3 and below in 2 (lowest −0.016). Node F1
+    (primary column): frozen 0.859, CR(t1) 0.882, T-CR 0.915.
+  - *CR(t1) − CR(t0)* = +0.0033: above in 26 houses, equal in 5, below in 16 (from −0.054 to +0.040). On one
+    head seed this is not a difference between the two rounds.
+  - *The two registered readings: mixed.* Kept epochs 0 or 1 on all ten trainings and a lower positive share
+    of the accepted split rows (1,166 of 1,505, 77 %, against 1,294 of 1,528, 85 %, at t0) are the
+    predictions of *Recipe*. CR(t1) at or above CR(t0) is the prediction of *Columns*. The first-pass MERGE
+    head accepts more at lower precision as well (98 rows, 38 positive, against 16 and 13 at t0). As
+    registered, a mixed outcome is reported as mixed: the r1 rows lower the precision of the acceptances on
+    instance too, and on instance this does not cost IDF1, while on SAM 2.1 the same recipe left the check
+    unmet (+0.0178 against +0.0368).
+  - *Consequence registered before the run.* The validation entry of delivery 4 is written for the user's
+    review, for instance only, with CR(t1) − CR(t0) reported beside it. It is not written yet; nothing of
+    delivery 4 runs before that review. The reading is one head seed and 47 houses, and the gap to the
+    ceiling stays +0.031 IDF1 (T-CR above CR(t1) in 43 houses).
