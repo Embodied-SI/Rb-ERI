@@ -2,10 +2,10 @@
  "schema_version": "p2-04a-protocol-v1",
  "decision": "DECISIONS P2-04-P, Stage A (Section 5; protocol approved by the user on 2026-12-07) and 'Ruling on 2026-12-15: P2-04-1 go, four items'",
  "status": {
-  "implemented": "the on edge: the edge store, the pair evidence, the candidates, their teacher, the arms, the heads, the edge layer of an episode, the edge change metrics, the report core, the job and the stage entry; the part_of and surface types (R3-b, R3-a, R1), container retrieval and the item 3 (a) compose job are planned",
+  "implemented": "the on edge: the edge store, the pair evidence, the candidates, their teacher, the arms, the heads, the edge layer of an episode, the edge change metrics, the report core, the job and the stage entry; the part_of edge (R3-b) through the same modules, off until constants_r3b are approved and a run record lists it; R3-a, R1, container retrieval and the item 3 (a) compose job are planned",
   "verified": "unit tests on stand-ins only",
   "run": false,
-  "code_review": "batch 1 (533d05b to 28ee6d5) reviewed by the user on 2026-12-15 (DECISIONS 'Ruling on 2026-12-15: P2-04-1 batch 1 reviewed, five implementation items'); batch 2 (c5efb5d to 365ba10: the shared replay, the report core, the job and the stage entry) reviewed on 2026-12-15 (DECISIONS 'Ruling on 2026-12-15: P2-04-1 batch 2 reviewed, P2-04-2 of the on edge approved'); later batches pending (D-059)",
+  "code_review": "batch 1 (533d05b to 28ee6d5) reviewed by the user on 2026-12-15 (DECISIONS 'Ruling on 2026-12-15: P2-04-1 batch 1 reviewed, five implementation items'); batch 2 (c5efb5d to 365ba10: the shared replay, the report core, the job and the stage entry) reviewed on 2026-12-15 (DECISIONS 'Ruling on 2026-12-15: P2-04-1 batch 2 reviewed, P2-04-2 of the on edge approved'); batch 3 (cf39871 to ed2a03a: R3-b, the part_of edge) review pending (D-059)",
   "constants_approved": true,
   "approval_rule": "no entry point runs Stage A without the review of its code and its own go; the go creates the run record named in the stage block"
  },
