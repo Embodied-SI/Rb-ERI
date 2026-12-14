@@ -7029,3 +7029,46 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
       relation R3 of P2-04-P, whose `part_of` edge keeps both records.
     - Not ruled: a closed-loop `part_of` ceiling for P2-04 (needs a new decision and a code review); what
       is reported for SAM 2.1; delivery 4 for the instance front end.
+  - *Result (2026-12-15 00:11 CST): both rules read `worth a proposal` on 58 of 58 houses; by the ruling
+    above no MERGE family follows.* Export
+    `results/p2_03c_s3_together_trial_58_sam2_0c6977a.json` (sha256 `6c13eb53…`, the same on the host).
+    The second start ended with 21 of 21 jobs succeeded (3 workers, 18,221 s of wall time, largest peak
+    23.6 GiB on train-00968 `together`); all 116 jobs have a receipt, no job is left out of the comparison,
+    and `RUNAWAY_CANDIDATES` stopped none. The 18 killed jobs that had written `p2_job.json` end in the
+    same final memory and IDF1 in the second run (18 of 18). On train-00086 both rules end in the memory of
+    the one-house trial. Run worktree clean at `0c6977a`; script digests as registered.
+
+    | mean over 58 houses | frozen | T-CR | `together_near` | `together` |
+    |---|---|---|---|---|
+    | IDF1 | 0.741 | 0.824 | 0.936 | 0.941 |
+    | node F1 (primary) | 0.515 | 0.575 | 0.634 | 0.638 |
+    | node F1 (IoU 0.3) | 0.249 | 0.274 | 0.290 | 0.292 |
+    | B-cubed precision | 0.760 | 0.954 | 0.946 | 0.945 |
+    | B-cubed recall | 0.776 | 0.745 | 0.907 | 0.912 |
+    | records per instance | 2.57 | 2.55 | 2.08 | 2.07 |
+    | extra lineages per house | 103.5 | 101.2 | 73.8 | 72.2 |
+
+    - *Against T-CR (paired over houses, 95 % interval from 10,000 resamples, seed 7).* `together_near`:
+      IDF1 +0.112 [+0.095, +0.130], above in 57 houses and below in 1 (train-03642, 100 frames, -0.142);
+      node F1 +0.059 [+0.052, +0.066], above in 57, below in 1. `together`: IDF1 +0.117 [+0.105, +0.130],
+      above in 58; node F1 +0.063 [+0.056, +0.071], above in 56, below in 2 (train-00968, train-03642).
+      B-cubed precision falls by 0.008 and 0.010 (below in 50 and 55 houses); B-cubed recall rises by 0.162
+      and 0.167. Rule against rule: IDF1 +0.005 [-0.007, +0.018], node F1 +0.004 [+0.000, +0.008].
+      For scale, T-CR minus frozen on the same houses is IDF1 +0.083 and node F1 +0.060.
+    - *MERGE counts (sums over 58 houses; T-CR / `together_near` / `together`).* Rows 3,235,066 /
+      5,754,466 / 10,375,498; positive rows 1,831 / 14,028 / 17,994 (0.24 % and 0.17 % of the rows under the
+      two rules); executed 3,048 / 13,791 / 15,327, of them on a survivor that takes at least 10: 0 / 1,684
+      (12 %) / 2,395 (16 %). F2 births 6,502 / 11,763 / 12,682 (frozen 7,824). Needed MERGE record-ticks
+      247,177 / 87,600 / 74,884, of them never offered 245,325 / 77,075 / 62,987. Executed SPLITs 5,878 /
+      7,829 / 7,951.
+    - *Reading.* The rule fixed before the run is met by both rules with a wide margin, so the ceiling of
+      a teacher that may merge co-visible records of one instance is about twice the registered T-CR gain
+      over the frozen memory on SAM 2.1. The centroid bound of 1.0 m changes little. The MERGE does not
+      hold: F2 births nearly double against T-CR and one executed MERGE in eight to one in six repeats on
+      the same survivor, as on the one house.
+    - *What it does not show.* A teacher ceiling, one seed, one trajectory per house, on houses the heads
+      train on; the scripts are not reviewed under D-059. It says nothing about a head: the same-frame
+      separability reading of `d77c8e9` stays `not separable` and the build line of family CF stays not
+      met. IDF1 scores the partition at the end of the run and credits a repeated MERGE for the whole
+      history; node F1 is the per-frame column. The comparison is against stored jobs of commit `06799c8`.
+      No registered line, claim or number of record moves. Passed to P2-04 as motivation only.
