@@ -6869,3 +6869,36 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     and its two halves chose nothing; the share of positive pairs with a centroid jump above 1 m (0.74) does
     not count moved objects, since partial views of large furniture move a fragment's centroid as well, so
     the motion question of the proposal stays open; closed-loop behaviour is not read.
+
+### Exploration on 2026-12-14: the MERGE symptom on same-frame pairs, one house (asked for by the user; not a registered reading)
+
+- **Request.** The user, 2026-12-14, after the record of 2026-12-07 on co-visible duplicate records was put
+  beside the gallery: 「那既然SAM和INSTANCE前端不一样，然后那个只是为了INSTANCE定的话，你要不先试一个中型的EPISODE改一下这个规则看看
+  会不会有改善呢？」. The MERGE symptom `never_together` was fixed for the instance front end, where the labels
+  of one frame are disjoint per object; SAM 2.1 masks one object as several pieces of one frame.
+- **Decision it informs.** Whether a same-frame MERGE row is worth a proposal inside P2-03c before the
+  composite SPLIT and MERGE decision is designed, or whether the class stays with P2-04 (ruling of 2026-12-07,
+  option (a)). The exploration decides nothing by itself: one house moves no registered line, no claim and no
+  number of record, and the cap of the P2-03c ruling on further ceiling designs stays as it is.
+- **House.** `procthor10k-0.1.2-train-00086`, SAM 2.1, seed 7: 896 frames against a median of 910 over the 249
+  houses of round r0; a P2-dev house and a training house of the heads, in neither P2-dev2 nor the selection
+  houses. Stored jobs of the house serve as the comparison: the frozen `observe` job of P2-02i and the T-CR job
+  of round r0 (IDF1 0.876, 46 instances, 2.37 records per instance).
+- **Jobs.** `ops/p2/p2_03c_s3_together_trial_job.py`: the T-CR ceiling job with `p2_02_oracle.merge_symptoms`
+  replaced at run time; no registered file changes. Three rules, all with the cosine floor of 0.6:
+  `registered` (the rule as it is; the job must end in the stored T-CR job's memory, the integrity check),
+  `together_near` (also a pair with a common frame and centroids within 1.0 m) and `together` (also a pair
+  with a common frame, at any distance, as `reborn`). The teacher labels and accepts as in T-CR; MERGE stays one
+  to one per tick.
+- **Read.** IDF1, B-cubed, node F1 (primary column), records per instance, needed MERGE record-ticks and the
+  number of `together` rows offered, positive and executed, each against the stored frozen and T-CR jobs; and
+  per instance how often a `together` MERGE is executed again after an earlier one.
+- **Two accounts, stated before the run.** (1) The rule is the limit: IDF1 and records per instance move
+  towards the fold oracle's bound (+0.035 IDF1 over the frozen memory on P2-dev, LOG-333) and an instance is
+  merged once or a few times. (2) The MERGE is undone in the next frames (the reason given on 2026-12-07: the
+  front end keeps giving two masks, a record binds one fragment per frame and the other piece is born again):
+  the same instance is merged again at most repair ticks, records per instance stays near T-CR's between
+  repair ticks, and node F1 does not rise. A mixture is possible; the counts above tell the two apart.
+- **Limits.** One house, one seed, the teacher's decision (a ceiling, not a head); the code has not had the
+  review of D-059 and ran at the user's request to try it, so nothing here supports a claim. A house-level
+  difference of this size is not tested for significance.
