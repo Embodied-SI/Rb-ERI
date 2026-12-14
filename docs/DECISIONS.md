@@ -6763,3 +6763,41 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - Nothing here changes the supplement. A MERGE family for records seen in one frame, a grouping of part
     masks at the front end, and a change of what counts as a needed MERGE are three different mechanisms;
     each lies outside the cap of item S8 and needs a new decision and the user's code review before it runs.
+- **Same-frame class: two earlier readings, and the proposal revised (2026-12-14; proposed, not approved).**
+  The parent session pointed to two readings that already measured the class the gallery shows; both were
+  checked against their exports here. They change what is proposed to the user.
+  1. *CF in M1 (this chain, `results/p2_03c_m1_sam2_13458b1.json`, 58 P2-dev houses).* The CF family pairs
+     records whose masks are nested, overlapping or touching in a common frame of the last period: 424,680
+     rows, 22,779 positive, precision 0.054 against the registered line 0.5; `b_pair` 0.624 against the line
+     0.88; CF was not built. By the scope of the two records 37 % of the rows are `oo` (neither holds an
+     in-scope fragment), 37 % `ox` and 20 % `xx`; among the `xx` rows 27 % are one instance (54 % for `nested`
+     alone, 66 % with the cosine floor). With `apart` added, that is every pair seen together in the period,
+     `b_pair` is 0.811 at a precision of 0.020. The mask relation at a tick was therefore tried and fails on
+     both lines: most rows are structure, and where both records are objects, contact is as often a neighbour
+     as a part.
+  2. *Fold oracle of P2-04 (LOG-333 and LOG-336 on main, `results/p2_04_inventory_cd4c21e.json`).* On the
+     frozen SAM 2.1 memory of P2-dev, the oracle MERGE of same-instance pieces gains +0.035 IDF1 (one-sided
+     95 % lower bound +0.020) and +0.045 node F1 over frozen; keeping the pieces as parts is below folding
+     them (compose − fold −0.032 IDF1); 2,345 instances have piece records in 58 houses. The CF line of the
+     ruling was built from this number (`0.57 × b × 0.035 ≥ 0.0175`).
+  - *What this corrects in the gallery reading.* The 75 % is a share of records. IDF1 weighs fragments, and
+    the whole class is worth at most +0.035 IDF1 with an oracle on frozen memory, against a T-CR minus frozen
+    gap of +0.074 on the selection houses and a needed margin of +0.037. The sets differ (P2-dev frozen memory
+    there, selection houses under the t1 heads here), so the numbers bound and do not add.
+  - *What a separability reading would have to add over CF,* if the user still wants one: one row per record
+    pair instead of one per tick; the shares of the pair's common frames that are nested, overlapping,
+    touching and apart, and their number; the gap and the containment of the two records' 3D boxes; the
+    descriptor cosine and the size ratio; whether the two records moved together across a reload. The last
+    column is empty for most of the class if large furniture is never moved by the interventions, which is to
+    be counted before it is relied on. Negatives of every scope stay in, as deployment sees them. Rule fixed
+    before the run and taken from the ruling: the family is built only if a pair-level rule reaches `b_pair`
+    ≥ 0.88 at a precision ≥ 0.5 on P2-dev. M1 already reads 0.811 for every pair seen together in a period,
+    so the reach line is not met by the candidate rule whatever the columns are; the reading can change the
+    outcome only if pairs are taken over the whole history or the user lowers the line, and the second is a
+    new ruling.
+  - *Recommendation, replacing the one given with the gallery:* do not run a same-frame separability reading
+    inside P2-03c. The class is measured, its bound is small next to the SPLIT side of the gap, and it is the
+    object of P2-04, whose fold and `part_of` oracles already frame it. Whether it stays there or returns to
+    P2-03c is the user's ruling. Not verified here: the parent session's one-episode figures (86 % `oo` rows,
+    12 of 16 `xx` rows one instance) were not found in this branch's records; the M1 shares above are used
+    instead.
