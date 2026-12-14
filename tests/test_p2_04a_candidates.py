@@ -228,6 +228,15 @@ class Contract(unittest.TestCase):
         memory = {"entities": [{"entity_id": "a", "evidence": [item]}, {"entity_id": "b", "evidence": [item]}]}
         with self.assertRaisesRegex(cand.P2EdgeCandidatesError, "evidence_key_shared"):
             cand.memory_owner(memory)
+        self.assertEqual(cand.memory_owner(memory, closed={"a"}), {"d1|fragment:x": "b"})   # a split-closed record
+
+    def test_a_split_closed_record_is_no_end_of_a_candidate(self) -> None:
+        scene = Scene()
+        scene.frame(10)
+        memory = scene.memory()
+        table = scene.evidence.table(cand.memory_owner(memory), since=0)
+        rows = cand.generate(memory, EdgeStore(), table, scene.evidence, rule=RULE, closed={"entity:table"})
+        self.assertEqual(rows, [])
 
 
 if __name__ == "__main__":

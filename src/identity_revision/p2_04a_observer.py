@@ -1,0 +1,313 @@
+"""P2-04-1, Stage A: the edge layer of one replayed episode (P2-04-P Section 5 items 1, 5 and 7; Section 6 items 1, 2
+and 4; Section 7 items 4, 6 and 10).
+
+Planned: reviewed by the user before any run (D-059).  ``EdgeLayer`` runs beside a base observer (any
+``p2_02_observer.Observer``: the frozen replay, a P2-03b arm, the constrained-repair arm) and is called after the
+base observer finished the frame.  It reads the node memory and never writes it; the job checks the final node
+digest against the base job's (item 10).
+
+One frame, in this order:
+
+1. public evidence: the frame's masks, executor fields and surface points go to ``PairEvidence``; the node log
+   record gives the missed-opportunity atoms;
+2. propagation: the tick's folds and SPLITs (the log record's deduplication, then the base observer's edits) and the
+   node states go to ``EdgeStore.propagate``;
+3. at a repair tick (every ``period`` frames): confirmations of open edges, ``p2_04a_candidates.generate`` and the
+   seal.  Nothing private has been read in steps 1 to 3;
+4. the truth clock advances on the private record (``p2_04_edges.TruthClock``);
+5. at a repair tick, after the seal: labels and ``recall_miss`` (when the layer labels), the arm's decision, the
+   selected program and its execution on the edge store;
+6. evaluation: the open ``on`` edges are scored against the frame's truth with the P2-04-0 edge metric
+   (``p2_04_edges.score_frame``, majorities from the base observer's ledger), and the layer follows which truth
+   edges are held and how each closed edge stood at its closing, for the edge change metrics.
+
+Arms: ``p2_04a_arms.ARMS``.  ``count_persistence`` collects the counts of the persistence fit (a labelled rollout
+of the ``rule`` arm on the training houses).
+
+Outputs (``outputs()``, JSON-ready)::
+
+    {"arm": "rule", "frames": 1500, "candidates": [{"tick", "previous", "seal", "rows_sha256", "candidates": [...]}],
+     "labels": [{"tick", "seal", "labels": {...}}], "decisions": [{"tick", "program", "linked", "unlinked", ...}],
+     "edge_counts": {...}, "recall_miss": {...}, "candidate_recall": {...}, "label_consistency": {...},
+     "held": [...], "closures": [...], "truth_changes": [...], "store": {...}, "store_digest": "...", ...}
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from typing import Any, Mapping, Sequence
+
+import numpy as np
+
+from identity_revision import p2_04_edges as edges
+from identity_revision import p2_04a_arms as arms
+from identity_revision import p2_04a_candidates as cand
+from identity_revision import p2_04a_store as stores
+from identity_revision import p2_04a_teacher as teacher
+from vsmt import lean_runner as lr
+from vsmt import lean_teacher as lt
+
+SCHEMA_VERSION = "p2-04a-observer-v1"
+STAGES = ("propagate", "decide")
+VIOLATIONS_KEPT = 5
+
+
+class P2EdgeLayerError(ValueError):
+    """Raised with a short machine-readable code."""
+
+
+def _require(condition: bool, code: str) -> None:
+    if not condition:
+        raise P2EdgeLayerError(code)
+
+
+class Held:
+    """The frames in which an open edge carried each truth edge, as intervals ``[first, last]`` per instance pair."""
+
+    def __init__(self) -> None:
+        self.intervals: dict[tuple[str, str], list[list[int]]] = {}
+
+    def frame(self, frame_index: int, pairs: Sequence[tuple[str, str]]) -> None:
+        for pair in set(pairs):
+            spans = self.intervals.setdefault(pair, [])
+            if spans and spans[-1][1] == frame_index - 1:
+                spans[-1][1] = frame_index
+            else:
+                spans.append([frame_index, frame_index])
+
+    def rows(self) -> list[dict[str, Any]]:
+        return [{"child_instance": x, "parent_instance": y, "frames": spans} for (x, y), spans in sorted(self.intervals.items())]
+
+
+class TruthChanges:
+    """The frames at which each child instance's observable truth parent changed (edge change metrics)."""
+
+    def __init__(self) -> None:
+        self.parent: dict[str, str] = {}
+        self.rows: list[dict[str, Any]] = []
+
+    def frame(self, frame_index: int, truth: Mapping[tuple[str, str], bool]) -> None:
+        """A child with an observable truth edge to a new parent, after an earlier observable one, is a change; the
+        frame is the first at which the new edge is observable."""
+
+        for (child, parent), observable in sorted(truth.items()):
+            if not observable:
+                continue
+            before = self.parent.get(child)
+            if before is not None and before != parent:
+                self.rows.append({"child_instance": child, "old_parent_instance": before, "new_parent_instance": parent,
+                                  "frame": int(frame_index)})
+            self.parent[child] = parent
+
+
+class EdgeLayer:
+    """See the module docstring.  ``rule``: the protocol's ``derived`` block; ``on_rows``: the episode's ``on`` truth
+    rows (``p2_04_truth.on_truth``); ``masks_slot``: the slot ``p2_03b_arms.masks_teacher_class`` fills per frame."""
+
+    def __init__(self, *, arm: str, period: int, rule: Mapping[str, Any], on_rows: Sequence[Mapping[str, Any]],
+                 min_pixels: int, masks_slot: dict[str, Any], scorer: arms.Scorer | None = None,
+                 persistence: Mapping[str, float] | None = None, label_rows: bool = True,
+                 count_persistence: bool = False, types: Sequence[str] = cand.TYPES) -> None:
+        required = arms.needs(arm)
+        _require(int(period) >= 1, "period_invalid")
+        _require(not required["scorer"] or scorer is not None, "learned_arm_needs_a_scorer")
+        _require(not required["labels"] or label_rows, "teacher_arm_needs_labels")
+        _require(required["persistence"] == (persistence is not None), "persistence_parameters_only_for_persist")
+        _require(not count_persistence or label_rows, "persistence_counts_need_labels")
+        edges.check_derived_rule(rule)
+        self.arm, self.period, self.rule = arm, int(period), rule
+        self.types = tuple(types)
+        self.masks_slot, self.scorer, self.label_rows = masks_slot, scorer, bool(label_rows)
+        self.persistence = dict(persistence) if persistence is not None else None
+        self.filter_state: dict[str, float] = {}
+        self.counter = arms.PersistenceCounter() if count_persistence else None
+        self.store = stores.EdgeStore(keep_history=arms.ARMS[arm]["keep_history"])
+        self.evidence = cand.evidence_for(int(rule["vertical_axis"]))
+        self.clock = edges.TruthClock(on_rows, min_pixels=min_pixels)
+        self.split_closed: set[str] = set()
+        self.previous_tick = 0
+        self.previous_seal: str | None = None
+        self.sealed: list[dict[str, Any]] = []
+        self.labels_by_tick: list[dict[str, Any]] = []
+        self.decisions: list[dict[str, Any]] = []
+        self.edge_counts = edges.empty_counts()
+        self.miss: Counter = Counter()
+        self.recall = teacher.CandidateRecall()
+        self.consistency = teacher.LabelConsistency()
+        self.held = Held()
+        self.changes = TruthChanges()
+        self.closures: list[dict[str, Any]] = []
+        self.counts: Counter = Counter()
+        self.violations: list[str] = []
+        self.frames = 0
+
+    # -- one frame ----------------------------------------------------------------------------------------------
+
+    def frame(self, step: Mapping[str, Any], *, cache_frame: Mapping[str, Any], private_record: Mapping[str, Any],
+              base: Any) -> None:
+        receipt, state = step["receipt"], step["state"]
+        memory = state["memory"]
+        tick = int(receipt["tick"])
+        digest = str(receipt["frame_digest"])
+        log_record = memory["transaction_log"][-1]
+        _require(int(memory["tick"]) == tick and int(log_record["tick"]) == tick, "edge_layer_out_of_step")
+        _require(base.ledger is not None, "base_observer_has_no_ledger")
+        slot = self.masks_slot
+        _require(slot.get("frame_digest") == digest, "masks_not_of_this_frame")
+
+        # 1. public evidence
+        fragments = {str(f["fragment_id"]): f for f in step["view"]["fragments"]}
+        self.evidence.add_frame(tick=tick, frame_digest=digest, fragment_ids=slot["fragment_ids"], fragments=fragments,
+                                masks=np.asarray(slot["masks"]["masks"]),
+                                surface_points=cache_frame[lr.PUBLIC_DEPTH_VIEW_KEY]["fragment_surface_points"])
+        self.evidence.add_log_record(log_record)
+
+        # 2. propagation of the node memory's tick
+        edits = list(base.edits_by_tick.get(tick, ()))
+        self.split_closed.update(str(edit["closed"]) for edit in edits if edit["kind"] == "split")
+        nodes = stores.node_states(memory)
+        node_transaction = str(log_record["transaction_id"])
+        open_before = {edge["edge_id"]: edge for edge in self.store.open_edges()}
+        moved = self.store.propagate(stores.node_events(log_record, edits), tick=tick, nodes=nodes,
+                                     transaction=stores.transaction_id(node_transaction, arm=self.arm, stage="propagate"))
+        for reason, edge_ids in moved["closed"].items():
+            self.counts[f"closed:{reason}"] += len(edge_ids)
+            for edge_id in edge_ids:
+                self._closure(open_before[edge_id], tick, reason, "propagation", base, truth=None)
+
+        # 3. the repair tick's public work: confirmations, candidates, seal
+        repair = tick % self.period == 0
+        if repair:
+            table = self.evidence.table(cand.memory_owner(memory, closed=self.split_closed), since=self.previous_tick)
+            confirmed: Counter = Counter()
+            for at, observed in cand.confirmations(self.store, table).items():
+                self.store.confirm(at, observed)
+                confirmed.update(self.store.parent_edge("on", child)["edge_id"] for _, child, _ in observed)
+            rows = cand.generate(memory, self.store, table, self.evidence, rule=self.rule, types=self.types,
+                                 closed=self.split_closed)
+            seal = cand.seal_rows(self.previous_seal, tick, rows)
+            self.sealed.append({"tick": tick, "previous": self.previous_seal, "seal": seal["seal"],
+                                "rows_sha256": seal["rows_sha256"], "candidates": rows})
+            self.previous_seal = seal["seal"]
+
+        # 4. the private side of the frame
+        frame_index = tick - 1
+        truth = self.clock.advance(frame_index, private_record["object_visibility"])["on"]
+        majority = {record: base.ledger.majority_of(record) for record in nodes}
+
+        # 5. labels, decision, execution
+        if repair:
+            self._decide(tick, rows, seal["seal"], confirmed, nodes, majority, truth, node_transaction, base)
+            self.previous_tick = tick
+
+        # 6. evaluation
+        present = {str(e["entity_id"]) for e in memory["entities"] if e["state"] in lt.MEMORY_PRESENT_STATES}
+        open_on = [e for e in self.store.open_edges("on") if not (stores.is_composite(e["child"]) or stores.is_composite(e["parent"]))]
+        predicted = [(e["child"], e["parent"]) for e in open_on if e["child"] in present and e["parent"] in present]
+        self.counts["open_edges_not_present"] += len(open_on) - len(predicted)
+        edges.add_counts(self.edge_counts, edges.score_frame(predicted, majority, truth))
+        self.held.frame(frame_index, [(majority[c], majority[p]) for c, p in predicted
+                                      if majority.get(c) is not None and majority.get(p) is not None])
+        self.changes.frame(frame_index, truth)
+        found = self.store.violations(nodes)
+        self.counts["violations"] += len(found)
+        self.violations.extend(f"{tick}:{v}" for v in found[:max(0, VIOLATIONS_KEPT - len(self.violations))])
+        self.counts["open_edge_frames"] += len(open_on)
+        self.frames += 1
+
+    def _closure(self, edge: Mapping[str, Any], tick: int, reason: str, by: str, base: Any,
+                 truth: Mapping[tuple[str, str], bool] | None) -> None:
+        """One closed edge, with the instances its ends carried at the closing.  ``truth`` (decisions only): whether
+        the edge was still true, for the false-UNLINK rate."""
+
+        x = base.ledger.majority_of(self.store.resolve(edge["child"]))
+        y = base.ledger.majority_of(self.store.resolve(edge["parent"]))
+        true = None if truth is None or x is None or y is None else (x, y) in truth
+        self.closures.append({"edge_id": edge["edge_id"], "type": edge["type"], "tick": int(tick), "reason": reason, "by": by,
+                              "opened_at": int(edge["opened_at"]), "child_instance": x, "parent_instance": y,
+                              "true_at_closing": true})
+
+    def _decide(self, tick: int, rows: list[dict[str, Any]], seal: str, confirmed: Mapping[str, int],
+                nodes: Mapping[str, str], majority: Mapping[str, str | None], truth: Mapping[tuple[str, str], bool],
+                node_transaction: str, base: Any) -> None:
+        open_on = [e for e in self.store.open_edges("on") if not (stores.is_composite(e["child"]) or stores.is_composite(e["parent"]))]
+        labels = None
+        if self.label_rows:
+            labels = teacher.label_rows(rows, majority, truth)
+            self.labels_by_tick.append({"tick": tick, "seal": seal, "labels": labels})
+            self.miss.update(teacher.recall_miss(rows, labels, self.store, majority, truth, nodes))
+            self.recall.add(rows, labels, truth)
+            self.consistency.add(rows, labels, truth)
+        if self.counter is not None:
+            self.counter.tick(open_on, rows, confirmed, tick=tick, previous_tick=self.previous_tick, true_now={
+                e["edge_id"]: teacher.edge_status(e["child"], e["parent"], majority, truth)["true"] for e in open_on})
+        close = None
+        if self.persistence is not None:
+            step = arms.persistence_step(self.filter_state, open_on, rows, confirmed, tick=tick,
+                                         previous_tick=self.previous_tick, parameters=self.persistence)
+            self.filter_state, close = step["state"], step["close"]
+        needs = arms.needs(self.arm)
+        decision = arms.decide(self.arm, rows, scorer=self.scorer, labels=labels if needs["labels"] else None, close=close)
+        chosen = arms.select(rows, decision, self.store, nodes, tick=tick)
+        before = {edge["edge_id"]: edge for edge in open_on}
+        receipt = self.store.execute(chosen["program"], tick=tick, nodes=nodes,
+                                     transaction=stores.transaction_id(node_transaction, arm=self.arm, stage="decide"))
+        _require(receipt["committed"], f"edge_program_refused:{tick}:{receipt['code']}")
+        reasons = {atom["edge_id"]: atom["reason"] for atom in chosen["program"] if atom["atom"] == "UNLINK"}
+        for edge_id in receipt["closed"]:
+            self._closure(before[edge_id], tick, reasons[edge_id], "decision", base, truth=truth)
+        if self.counter is not None:
+            for edge_id in receipt["opened"]:
+                edge = self.store.edges[edge_id]
+                self.counter.opened(edge_id, teacher.edge_status(edge["child"], edge["parent"], majority, truth)["true"])
+        self.counts["rows"] += len(rows)
+        self.counts["links"] += len(receipt["opened"])
+        self.counts["unlinks"] += len(receipt["closed"])
+        self.counts["links_skipped"] += len(chosen["skipped"])
+        self.decisions.append({"tick": tick, "seal": seal, "transaction_id": receipt["transaction_id"],
+                               "program": chosen["program"], "linked": chosen["linked"], "unlinked": chosen["unlinked"],
+                               "skipped": chosen["skipped"], "opened": receipt["opened"], "closed": receipt["closed"],
+                               "probabilities": {cid: round(p, 6) for cid, p in sorted(decision["probabilities"].items())}})
+
+    # -- after the run --------------------------------------------------------------------------------------------
+
+    def outputs(self) -> dict[str, Any]:
+        """The episode's edge-layer record, JSON-ready (module docstring)."""
+
+        cand.verify_chain(self.sealed)
+        stored = {edge["edge_id"] for edge in self.store.closed_edges()}
+        return {
+            "schema_version": SCHEMA_VERSION, "arm": self.arm, "period": self.period, "types": list(self.types),
+            "frames": self.frames, "label_rows": self.label_rows,
+            "candidates": self.sealed, "labels": self.labels_by_tick, "decisions": self.decisions,
+            "edge_counts": {"on": dict(self.edge_counts)},
+            "recall_miss": dict(sorted(self.miss.items())) if self.label_rows else None,
+            "candidate_recall": self.recall.summary() if self.label_rows else None,
+            "label_consistency": self.consistency.summary() if self.label_rows else None,
+            "held": self.held.rows(), "truth_changes": self.changes.rows,
+            "closures": [{**row, "in_history": row["edge_id"] in stored} for row in self.closures],
+            "counts": dict(sorted(self.counts.items())), "violations": self.violations,
+            "evidence_counts": dict(sorted(self.evidence.counts.items())),
+            "persistence_counts": dict(self.counter.counts) if self.counter is not None else None,
+            "persistence_parameters": self.persistence, "truth": self.clock.summary(),
+            "store": self.store.to_json(), "store_digest": self.store.digest(), "store_size": self.store.size(),
+            "export_at_end": self.store.export(self.store.tick),
+        }
+
+
+class LayeredObserver:
+    """What the observed teacher calls per frame: the base observer, then the edge layer.  Every other attribute is
+    the base observer's, so a job reads its reports as before."""
+
+    def __init__(self, base: Any, layer: EdgeLayer) -> None:
+        self.base, self.layer = base, layer
+
+    def observe(self, step: Mapping[str, Any], record: Mapping[str, Any], **kwargs: Any) -> None:
+        self.base.observe(step, record, **kwargs)
+        self.layer.frame(step, cache_frame=kwargs["cache_frame"], private_record=kwargs["private_record"], base=self.base)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.base, name)
+
+
+__all__ = ["EdgeLayer", "Held", "LayeredObserver", "P2EdgeLayerError", "SCHEMA_VERSION", "TruthChanges"]

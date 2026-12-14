@@ -50,7 +50,7 @@ enters a row (Section 4 item 3).
 
 from __future__ import annotations
 
-from typing import Any, Mapping, Sequence
+from typing import Any, Collection, Mapping, Sequence
 
 import numpy as np
 
@@ -140,12 +140,15 @@ def evidence_for(vertical_axis: int) -> pairs.PairEvidence:
                               on_below_tolerance_m=ON_BELOW_TOLERANCE_M)
 
 
-def memory_owner(memory: Mapping[str, Any]) -> dict[str, str]:
-    """Evidence key -> the record that holds it.  A key held by two entities is refused: a base memory that keeps a
-    split-closed record beside its successors must pass its own ownership view instead."""
+def memory_owner(memory: Mapping[str, Any], *, closed: Collection[str] = ()) -> dict[str, str]:
+    """Evidence key -> the record that holds it.  ``closed``: records closed by a SPLIT of the base memory, which a
+    base may keep, retracted, beside the successors that now hold their evidence (P2-03b); they own nothing here.
+    A key held by two other entities is refused."""
 
     owner: dict[str, str] = {}
     for entity in memory["entities"]:
+        if str(entity["entity_id"]) in closed:
+            continue
         for item in entity["evidence"]:
             key = cands.evidence_key(item)
             _require(key not in owner, f"evidence_key_shared:{key}")
@@ -312,16 +315,17 @@ def _unlink_rows(tick: int, entities: Mapping[str, Mapping[str, Any]], store: st
 
 
 def generate(memory: Mapping[str, Any], store: stores.EdgeStore, table: pairs.PairTable, evidence: pairs.PairEvidence, *,
-             rule: Mapping[str, Any], types: Sequence[str] = TYPES) -> list[dict[str, Any]]:
+             rule: Mapping[str, Any], types: Sequence[str] = TYPES, closed: Collection[str] = ()) -> list[dict[str, Any]]:
     """Every candidate of the tick (``memory["tick"]``), unlink rows first, then link rows, each by candidate ID.
 
     ``store``: the edge store after this tick's propagation; ``table``: ``evidence.table(owner, since=previous
-    repair tick)`` under the ownership of ``memory``; ``rule``: the protocol's ``derived`` block.
+    repair tick)`` under the ownership of ``memory``; ``rule``: the protocol's ``derived`` block; ``closed``: the
+    records closed by a SPLIT of the base memory, which are never an end of a candidate.
     """
 
     _require(set(types) <= set(TYPES), "candidate_type_unknown")
     tick = int(memory["tick"])
-    entities = {str(e["entity_id"]): e for e in memory["entities"]}
+    entities = {str(e["entity_id"]): e for e in memory["entities"] if str(e["entity_id"]) not in closed}
     rows: list[dict[str, Any]] = []
     if "on_unlink" in types:
         rows.extend(sorted(_unlink_rows(tick, entities, store, table, evidence, rule), key=lambda r: r["candidate_id"]))

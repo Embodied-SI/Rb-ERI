@@ -2,7 +2,7 @@
  "schema_version": "p2-04a-protocol-v1",
  "decision": "DECISIONS P2-04-P, Stage A (Section 5; protocol approved by the user on 2026-12-07) and 'Ruling on 2026-12-15: P2-04-1 go, four items'",
  "status": {
-  "implemented": "partial: the edge store, the pair evidence, the on candidates, their teacher, the arms and the heads; the observer, job and report are planned",
+  "implemented": "partial: the edge store, the pair evidence, the on candidates, their teacher, the arms, the heads, the edge layer of an episode; the job, entry and report are planned",
   "verified": "unit tests on stand-ins only",
   "run": false,
   "code_review": "pending (D-059)",
