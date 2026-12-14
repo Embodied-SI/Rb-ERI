@@ -6960,3 +6960,36 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     unusual or the closed loop adds to the fold is not known from one house. IDF1 scores the partition at the
     end of the run, so a MERGE repeated until the last repair tick is credited for the whole history; node F1
     is the per-frame column and rises less. No registered line, claim or number of record moves.
+- **Extension to the 58 P2-dev houses, released by the user (2026-12-14); rule fixed before the run.** On the
+  question whether to extend the exploration, with the options and the request for a review of the two
+  scripts stated, the user answered 「扩到 58 栋」. This names the houses a further ceiling reading on the frozen
+  memory needs under the cap of the P2-03c ruling: the 58 usable P2-dev episodes of SAM 2.1 (the directories
+  of `jobs/revision/sam2/p2_dev`), seed 7. The reply does not state a code review; the scripts stay
+  unreviewed under D-059 and the result supports no claim.
+  - *Jobs.* `ops/p2/p2_03c_s3_together_trial.py run` (new: driver and report): per house the rules
+    `together_near` and `together`, 116 jobs of `p2_03c_s3_together_trial_job.py`, each the spec of the
+    house's stored T-CR job of round r0 with the output paths moved. `registered` is not repeated: on
+    train-00086 it reproduced the stored job. Comparison per house: the stored frozen `observe` job of P2-02i
+    and the stored T-CR job of round r0. No validation or test path; nothing of P2-03b, P2-03c or the frozen
+    worktree changes.
+  - *Resources.* westc, 32 cores, no other job running, cgroup limit 60 GiB. 24 workers: the 24 largest
+    stored T-CR jobs peaked at 26.5 GiB together (largest 2.0 GiB), and the trial job on train-00086 stayed
+    below the stored job's peak; 8 cores stay free. Started largest house first. The stored T-CR jobs took
+    118,648 CPU-seconds with the feature writer, and the trial jobs took about 0.55 of the stored time on
+    train-00086: about 2 hours of wall time, bounded below by the largest house. No wall-clock limit. A job
+    with a receipt is not started again; a failed job is kept and listed. One expected failure: the guard
+    `RUNAWAY_CANDIDATES` (50,000 rows at one tick) may stop `together` on houses with many records
+    (train-00968 already has 9,200 rows per tick under the registered rule).
+  - *Read.* On the houses where both rules succeeded: mean IDF1, node F1, B-cubed and records per instance of
+    frozen, T-CR and the two rules; the paired differences with the houses above, equal and below and a
+    percentile interval from 10,000 resamples of houses (seed 7); MERGE rows, positive rows and executed
+    MERGEs; F2 births; the share of executed MERGEs on a survivor that takes at least 10.
+  - *Reading rule, set by judgement before the run.* For each rule: `worth a proposal` if its mean IDF1 is at
+    least +0.0175 above T-CR (half of the fold oracle's bound of LOG-333, the amount the CF line of the
+    P2-03c ruling asked of a fold family), the interval's lower end is above 0, and the lower end of the
+    node F1 interval is above 0. Otherwise `not shown`. `worth a proposal` means only that a same-frame MERGE
+    family for SAM 2.1 is drafted for the user's ruling, with its row rule, its learnability reading and the
+    repeated MERGE named as open; the choice of 2026-12-07 between (a) and (b) stays the user's.
+  - *Limits.* A teacher ceiling on one seed and one trajectory per house; P2-dev houses are training houses
+    of the heads, so the ceiling says nothing about a head. The comparison is against stored jobs of another
+    commit (`06799c8` against `0c6977a`), equal on the one house where it was tested.
