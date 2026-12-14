@@ -95,6 +95,10 @@ class HarvestJob(unittest.TestCase):
         self.assertEqual(result["harvest"], {"round": "r0", "passes": 1, "rows": 1, "replay": None})
         self.assertEqual(result["constrained"]["arm"], "T_CR")              # the T-CR job's own block is kept
 
+    def test_a_validation_job_is_a_harvest_job_without_a_reference(self) -> None:
+        result = self.run_job(self.spec(harvest={"round": "val", "reference_job": None}))   # item S6: T-CR on validation
+        self.assertEqual(result["harvest"], {"round": "val", "passes": 1, "rows": 1, "replay": None})
+
     def test_a_reference_house_must_be_the_stored_job(self) -> None:
         self.write_stored()
         replay = self.run_job(self.spec(reference=True))["harvest"]["replay"]

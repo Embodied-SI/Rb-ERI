@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """P2-S3 for constrained repair: one harvest job of round r0, the T-CR job with the feature writer.
 
-Started by ``p2_03c_s3.py harvest`` as ``python -X utf8 ops/p2/p2_03c_harvest_job.py --spec <job dir>/job_spec.json``.
+Started by ``p2_03c_s3.py harvest`` (round ``r0``) and by ``p2_03c_s3_validate.py t-cr`` (round ``val``: the public
+ceiling T-CR of item S6, no reference job) as
+``python -X utf8 ops/p2/p2_03c_harvest_job.py --spec <job dir>/job_spec.json``.
 Planned: reviewed by the user before any run (D-059).  Ruling of 2026-12-10, items S2 and S9.
 
 The spec is the spec of a T-CR ceiling job (``p2_03c_arm_job.py``) with one more key::
 
-  "harvest": {"round": "r0", "reference_job": "<out>/jobs/p2_03c_2/<front>/p2_dev2/<episode>/s7/T_CR-b" | null}
+  "harvest": {"round": "r0" | "val", "reference_job": "<out>/jobs/p2_03c_2/<front>/p2_dev2/<episode>/s7/T_CR-b" | null}
 
 The job is that ceiling job with one run-time replacement made in this process: the observer it builds is
 ``p2_03c_harvest.HarvestObserver``, which seals the columns of head set CR on every row and streams the sealed
@@ -43,7 +45,7 @@ import p2_02_job as base  # noqa: E402  (frozen_paths)
 import p2_03c_arm_job as ceiling_job  # noqa: E402  (run_job: the T-CR job this one wraps)
 
 READER = "p2_03c_harvest_job"
-ROUNDS = ("r0",)
+ROUNDS = ("r0", "val")
 CEILING_RUN_JOB = ceiling_job.run_job
 STORED_FILES = ("p2_job.json", "decisions.json.gz")
 

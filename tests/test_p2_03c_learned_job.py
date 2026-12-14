@@ -126,6 +126,12 @@ class LearnedJob(unittest.TestCase):
         self.assertEqual(result["harvest"]["round"], "sel_t1")           # ruling of 2026-12-13, check S-sel-t1
         self.assertEqual(common.load_json(self.out / "p2_job.json")["learned"]["round"], "sel_t1")
 
+    def test_a_validation_job_is_a_learned_job(self) -> None:
+        block = {"round": "val", "configuration": "W", "refuse": "FG"}  # items S6: CR and CR with F and G refused
+        result = self.run_job(self.spec(learned_block=block))
+        self.assertEqual((result["harvest"]["round"], self.made[0].refuse), ("val", "FG"))
+        self.assertEqual(common.load_json(self.out / "p2_job.json")["learned"]["round"], "val")
+
     def test_a_job_that_refuses_every_row_must_end_in_the_frozen_memory(self) -> None:
         self.write_frozen()
         block = {"refuse": "all", "frozen_job": str(self.frozen)}

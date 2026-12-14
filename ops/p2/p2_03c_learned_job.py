@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """P2-S3 for constrained repair: one job of the learned arm CR (head set CR decides on the rows of T-CR).
 
-Started by ``p2_03c_s3_learn.py select``, ``harvest-r1`` and ``select-t1`` as
+Started by ``p2_03c_s3_learn.py select``, ``harvest-r1`` and ``select-t1`` and by ``p2_03c_s3_validate.py cr`` as
 ``python -X utf8 ops/p2/p2_03c_learned_job.py --spec <job dir>/job_spec.json``.
 Planned: reviewed by the user before any run (D-059).  Ruling of 2026-12-10, items S3 to S5; round ``sel_t1`` (the
-t1 heads on the selection houses) is the ruling of 2026-12-13, check S-sel-t1.
+t1 heads on the selection houses) is the ruling of 2026-12-13, check S-sel-t1; round ``val`` is the validation arm
+CR of item S6 (the t1 heads of head seed s, memory seed s).
 
 The spec is the spec of a T-CR ceiling job (``p2_03c_arm_job.py``) whose arm is named ``CR`` and which has one
 more key::
 
   "arm": "CR",
   "revision": {"variant": "archived", "constrained": {"arm": "CR", "families": ["F", "G"]}},
-  "learned": {"round": "sel" | "r1" | "sel_t1", "configuration": "W" | "U", "head_seed": 7,
+  "learned": {"round": "sel" | "r1" | "sel_t1" | "val", "configuration": "W" | "U", "head_seed": 7,
               "payload": "<out>/heads/<front>/<t0|t1>/CR-W/s7.json", "payload_sha256": "<sha256>",
               "refuse": "none" | "FG" | "all", "frozen_job": "<the house's observe job>" | null}
 
@@ -52,7 +53,7 @@ import p2_02_job as base  # noqa: E402  (frozen_paths)
 import p2_03c_arm_job as ceiling_job  # noqa: E402  (run_job: the T-CR job this one wraps)
 
 READER = "p2_03c_learned_job"
-ROUNDS = ("sel", "r1", "sel_t1")
+ROUNDS = ("sel", "r1", "sel_t1", "val")
 KEYS = {"round", "configuration", "head_seed", "payload", "payload_sha256", "refuse", "frozen_job"}
 CEILING_RUN_JOB = ceiling_job.run_job
 JOB_FILE = "p2_job.json"
