@@ -320,7 +320,8 @@ class Entry(unittest.TestCase):
         job = sets["CR"][0]
         self.assertEqual(body["inputs"]["CR"][f"{job['episode_id']}/s7"]["receipt_sha256"],
                          common.file_sha256(Path(job["out"]) / "receipt.json"))
-        self.assertEqual(self.main("report", "--export"), 2)                  # no export from a dirty check
+        with mock.patch.object(common, "code_state", return_value={"commit": "c0ffee1", "dirty": True}):
+            self.assertEqual(self.main("report", "--export"), 2)              # no export from a dirty checkout
 
     def test_r_a_not_passed_is_the_negative_result_of_the_learned_arm(self) -> None:
         self.write_all(CR=0.43)                                               # +0.03 of the +0.04 needed
