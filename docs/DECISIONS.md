@@ -7195,3 +7195,88 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   `causes --export`, each with `--p2-02-out` and the frozen worktree `/root/p2-frozen-dea8c20`; it stops at the
   first set that does not complete; exit 3 of `report` (R-A not passed) is a reading. The frozen set runs 215 jobs
   on 20 workers. Expected about 300 CPU-hours, about 15 hours of wall time.
+
+### Ruling on 2026-12-15: ruling A of 2026-12-14 is changed, an offline learnability trial of same-frame MERGE on SAM 2.1 is drafted (approved by the user; proposal below not approved, nothing run)
+
+- **The user (2026-12-15):** 「改裁决 A：在 SAM 2.1 的 58 栋训练房屋上做同帧 MERGE 离线可学性试验，先写方案给我审，instance
+  验证照跑。当然前提要尊重现在的主机任务」. Earlier the same day, with P2-04 not yet run: 「我还是想试一下那个同帧MERGE的」.
+- **What changes.** Ruling A ("no same-frame MERGE family is drafted", 2026-12-14) is changed for one step: an
+  offline learnability trial is drafted for review. No same-frame MERGE family is registered by this; option (a)
+  of 2026-12-07 and the hand-off of the 58-house ceiling to P2-04 stand until the trial is read.
+- **What does not change.** The instance validation run of delivery 4 continues as released; nothing of this
+  trial reads validation or test data, and nothing of it enters the learned arm CR on instance. The westc jobs
+  of the validation chain and of P2-04-2 keep their resources: the trial starts only after its code review, a
+  separate release, and a free slot agreed with the coordinating session.
+
+#### Proposal: SF-L, offline learnability of same-frame MERGE on SAM 2.1 (proposed 2026-12-15, not approved)
+
+- **Question.** Can a head trained on public columns take the same-frame MERGE rows that the teacher of the
+  `together` ceiling accepted, on houses it was not trained on, at an operating point that is worth a closed-loop
+  pilot? Main-question decision it changes: whether a same-frame MERGE family for SAM 2.1 is proposed at all
+  (pass) or the class stays with P2-04 as a ceiling (fail).
+- **What is new against the separability reading of `d77c8e9`.** That reading took every pair of records that
+  own fragments of one frame on the `T_B1` trajectory (1,106,272 pairs, 1.4 % piece pairs) and asked for the
+  build line of family CF (reach 0.88 at precision 0.5); it read reach 0.374 at precision 0.5 and AUC 0.954.
+  SF-L differs in three ways. (1) *Rows:* the MERGE rows the `together` rule offered in closed loop
+  (cosine floor 0.6, 10,375,498 rows, 17,994 teacher-positive over 58 houses): the population a deployed head
+  would score. (2) *Label:* the teacher's label of the row (both records' strict majority is one in-scope
+  instance), as T-CR labels its rows. (3) *Line:* a line tied to the measured ceiling instead of the CF build
+  line (Q1). A head that passes is also the head a closed-loop pilot would use.
+- **Data (training houses only).** The 58 usable SAM 2.1 P2-dev houses, seed 7; the stored `together` jobs of the
+  58-house trial (`/root/autodl-tmp/p2-03c-2/s3/together_trial_58/jobs/<episode>/together/`: `candidates.json.gz`
+  with the row features per tick, `labels.json.gz`, `history.json.gz`, 13.5 GiB compressed), the SAM 2.1 caches
+  and side files of P2-dev as `d77c8e9` read them. No validation or test path; the guard `refuse_paths` applies.
+- **Columns.** (a) The MERGE row features the job stored (24 fields of the B1 rows: ages, evidence counts, states
+  of the two records, `centroid_distance_m`, `f_mean_cosine`, `cp_r0`, rank fields; 22 after the two symptom
+  flags are dropped, since every row carries `together`). (b) The pair columns of `d77c8e9`, computed at the row's tick from the
+  replayed history: number of common frames and its share of the smaller record's frames; shares of common
+  frames that are nested, overlapping, touching, apart; median centroid distance, median 3D box gap, median
+  pixel ratio and offset spread over the common frames; mean crop cosine `C·P` and the cosine of the two
+  records' mean `C·P`; fragment counts. A row whose pair columns cannot be computed is kept with a flag.
+- **Heads.** The training recipe of the MERGE head of head set CR (`p2_03c_heads`: architecture, loss, epochs
+  and seed as registered) on columns (a)+(b); beside it, not read by the line, the two-layer probe of `d77c8e9` and the
+  head on columns (a) alone (what the registered columns give without same-frame evidence).
+- **Split.** Houses at even positions of the P2-dev list train, odd ones are scored, then the reverse; held-out
+  scores are pooled. The threshold is chosen on the training half only: the lowest score at which the training
+  half's precision is at least 0.5, applied unchanged to the held-out half.
+- **Measures.** Precision: positive accepted rows over accepted rows, held-out. Reach: share of the distinct
+  teacher-positive record pairs accepted at least once on held-out houses (one acceptance merges the pair in
+  closed loop).
+- **Line (Q1), fixed before the run.** `learnable` if the pooled held-out precision is at least 0.5 and the
+  reach at least 0.30 at the threshold of the training half. 0.30 is the reach at which, if the gain scaled
+  with reach, the teacher's +0.117 IDF1 over T-CR would give +0.035, the fold oracle's bound (LOG-333); the
+  scaling is an assumption that only a closed loop tests. Otherwise `not learnable`.
+- **Consequence, fixed before the run.** `learnable`: a closed-loop pilot is drafted for the user's ruling
+  (the head acting on held-out houses against T-CR and `together`, with the repeated MERGE as its main open
+  question); nothing runs on it without review and release. `not learnable`: no same-frame MERGE family is
+  proposed in paper two's P2-03c; the class stays with P2-04, and the 58-house ceiling and this reading are
+  reported as a negative result.
+- **Reported, read by no line.** AUC and average precision of each head; the curve of precision against reach;
+  the operating point at precision 0.5 on the held-out half itself (named as chosen on held-out data); accepted
+  negatives by scope (`oo`, `ox`, `xx`) and precision among `xx` rows; precision on rows also offered under
+  `together_near`; per-house reach and precision; positive pairs whose survivor took at least 10 MERGEs in the
+  ceiling run (the repeated MERGE); the AUC of each column alone.
+- **What it cannot show.** Closed-loop behaviour: the rows come from the teacher's trajectory, which a head
+  would not reproduce, and a merge that the front end undoes at the next frame is not seen offline. One seed and
+  one trajectory per house. The value of a reach in IDF1 is assumed, not measured. P2-dev houses are training
+  houses of the CR heads, which matters only if this head is later put beside them.
+- **Code (to write after this proposal is approved, single responsibility, reviewed before any run).**
+  `src/identity_revision/p2_03c_sf_learn.py` (row table, pair columns from the ledger, split, threshold, line)
+  and `ops/p2/p2_03c_sf_learn.py` (`inventory`, `table`, `read --export`), reusing `p2_03c_s3_same_frame.py`
+  for the pair columns and `p2_03c_heads` for the head. The candidate files hold up to 1.5 GiB compressed per
+  house, so they are read one tick at a time and never loaded whole; the peak per worker is measured on the
+  largest house before the pool is sized.
+- **Host.** westc, after the code review and a release, at a time agreed with the coordinating session. Now the
+  container holds the validation chain (20 workers) and P2-04-2 (up to 8). Estimate: the `d77c8e9` replay took
+  616 s on 10 workers for 58 houses; the row tables add the reading of 13.5 GiB of compressed candidates, a
+  few CPU-hours in all; tables of about 1.5 GB on disk; a head training of minutes per half. No wall-clock
+  limit; memory guard as for the other entries.
+- **Questions for the user.**
+  - Q1, the line. Proposed: precision ≥ 0.5 and reach ≥ 0.30 at the training-half threshold. Alternatives:
+    the CF build line (reach ≥ 0.88 at precision ≥ 0.5), which `d77c8e9` already missed by far on a similar
+    question; no line (the curve is reported and the next step is the user's judgement).
+  - Q2, the rows. Proposed: the `together` rows (superset). Alternative: `together_near` rows (1.0 m bound),
+    fewer rows, slightly lower ceiling (IDF1 0.936 against 0.941).
+  - Q3, offline first or a closed-loop pilot at once. Proposed: offline first (cheap, no new closed-loop job,
+    host is busy). Alternative: skip SF-L and draft the closed-loop pilot directly; it answers the repeated
+    MERGE too, but needs the `together` job memory (up to 23.6 GiB per job) on a busy host.
