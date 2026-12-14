@@ -5643,3 +5643,41 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   underestimate are recorded in the run's LOG entry.
 - **Effects.** No code, registered value or reading changes. Part B starts later, after part A, the P2-04-0 rerun
   and the P2-03c M1 run have exited; M1 runs on at most 12 workers beside part A.
+
+### Ruling on 2026-12-15: P2-04-1 go, four items (approved by the user)
+
+- **Why now.** The user had deferred P2-04-1 until P2-03c-2 was read. Since then (records on branch
+  `claude/p2-d-b1-revision-options-1e9164`, tip `e9c084b`, not merged into `main`): C-CR passed on both front ends;
+  the CR heads replace B1 as the learned arm of paper two (P2-S3 supplement, ruling of 2026-12-10); the same-frame
+  separability reading on SAM 2.1 is `not separable`; the user ruled on 2026-12-14 that P2-03c drafts no same-frame
+  MERGE family and that the 58-house `together` result goes to P2-04 as motivation (「按 A，不起草同帧 MERGE 族，58
+  栋结果转给 P2-04」). P2-04 moved to its own execution session on 2026-12-14.
+- **Items presented, with the options.**
+  1. Start of the P2-04-1 code. (a) now: Stage A of P2-04-P, order `on`, R3-b, R3-a, independent of the base memory,
+     written and not run, delivered in review batches; (b) after the instance validation of the CR heads; (c) `on`
+     only.
+  2. Base memory from P2-04-2 on. (a) per front end, the memory paper two ends with: instance takes CR if its
+     validation rule passes and the frozen memory otherwise; SAM 2.1 stays on the frozen memory until the ruling on
+     what paper two reports for SAM 2.1; a change of base repeats checks 2 to 5 on the new base (P2-04-P Section 9
+     item 2); (b) the frozen memory throughout; (c) the teacher-decided T-CR memory.
+  3. A closed-loop `part_of` bound against the `together` MERGE. (a) inside P2-04-2, reported only: check 3 read
+     again on the SAM 2.1 T-CR base, compose against the `together` MERGE, the MERGE side reusing the 58-house
+     jobs, the compose job reviewed with the P2-04-1 code; an input to a later Stage B proposal, not a gate; (b) not
+     run; (c) run now as a separate step.
+  4. How the user's words 「我MERGE换了一个提升了很多，我觉得精度的那个标准不用考虑目前」 apply to P2-04. (i) P2-04
+     sets no public-precision line for building R3-a; P2-04-P has none (its lines are checks 4 and 5 on the teacher
+     ceiling and the node F1 guard of R-C), so the protocol is unchanged and the words are context; (ii) adopt the
+     same-frame MERGE in the node memory, which the ruling of 2026-12-14 excludes; (iii) also relax checks 4 and 5.
+- **Ruling.** The user, relayed verbatim by the coordinating session: 「P2-04-1 按推荐，帮我转给那个对话」, in answer
+  to the approval sentence 1(a), 2(a), 3(a), 4(i). All four items take the recommended option.
+- **Effects.**
+  - P2-04-1 is written on branch `claude/p2-04-exec-a48e27` in single-responsibility commits for the user's review
+    (D-059). Nothing runs under this ruling; every run keeps its own go.
+  - No threshold, check or rule of P2-04-P changes. The precision line of the co-visible fold family (0.5 at reach
+    0.88) belongs to P2-03c and is not a P2-04 line.
+  - The 58-house `together` result is entered in the P2-04 records when it is exported. It is motivation and is not
+    read as a check.
+- **Not ruled here.** The R-C line (object-view IDF1 point at least half of the compose bound) was derived on the
+  frozen base, where the compose bound is +0.003 IDF1 (LOG-333); it is derived again on the base of item 2 before
+  P2-04-4 is frozen. The CR heads are trained on houses that include P2-dev and the training houses, so a CR base on
+  those houses is in-sample; item 2 (a) states this beside every reading taken there.
