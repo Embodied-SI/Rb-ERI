@@ -1,0 +1,864 @@
+{
+ "reading": "P2-S3 CR, same-frame separability of record pairs on P2-dev (read-only)",
+ "code": {
+  "commit": "0c6977af4fdd9c0287c09d8d9b98ba95241de549",
+  "dirty": false
+ },
+ "script_sha256": "c339394cce3bdca64c5342b52417acb7c84449d1e9bbb2fe385d8eba9506e259",
+ "written_utc": "2026-12-14T07:29:22Z",
+ "front_end": "sam2",
+ "arm": "T_B1-b-archived",
+ "seed": 7,
+ "trial": false,
+ "columns": [
+  "common_frames",
+  "common_share",
+  "share_nested",
+  "share_overlapping",
+  "share_touching",
+  "share_apart",
+  "centroid_distance_m",
+  "box_gap_m",
+  "pixel_ratio",
+  "offset_spread_m",
+  "frame_cosine",
+  "mean_cosine",
+  "fragments_smaller",
+  "fragments_larger"
+ ],
+ "logged": [
+  "common_frames",
+  "centroid_distance_m",
+  "box_gap_m",
+  "offset_spread_m",
+  "fragments_smaller",
+  "fragments_larger"
+ ],
+ "lines": {
+  "reach": 0.88,
+  "precision": 0.5
+ },
+ "check": {
+  "piece_pairs": 16251,
+  "m1_pairs": 16251,
+  "houses": 58,
+  "houses_equal": 58,
+  "passed": true
+ },
+ "denominator": 16251,
+ "houses": [
+  {
+   "episode_id": "procthor10k-0.1.2-train-00086",
+   "position": 0,
+   "frames": 896,
+   "repair_ticks": 89,
+   "pairs": 17586,
+   "piece_pairs": 135,
+   "m1_pairs": 135,
+   "seconds": 64.9
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00107",
+   "position": 1,
+   "frames": 557,
+   "repair_ticks": 55,
+   "pairs": 7331,
+   "piece_pairs": 241,
+   "m1_pairs": 241,
+   "seconds": 40.5
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00118",
+   "position": 2,
+   "frames": 985,
+   "repair_ticks": 98,
+   "pairs": 23887,
+   "piece_pairs": 174,
+   "m1_pairs": 174,
+   "seconds": 78.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00343",
+   "position": 3,
+   "frames": 1546,
+   "repair_ticks": 154,
+   "pairs": 13181,
+   "piece_pairs": 311,
+   "m1_pairs": 311,
+   "seconds": 110.5
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00536",
+   "position": 4,
+   "frames": 1008,
+   "repair_ticks": 100,
+   "pairs": 13414,
+   "piece_pairs": 275,
+   "m1_pairs": 275,
+   "seconds": 73.3
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00586",
+   "position": 5,
+   "frames": 586,
+   "repair_ticks": 58,
+   "pairs": 6598,
+   "piece_pairs": 102,
+   "m1_pairs": 102,
+   "seconds": 39.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00624",
+   "position": 6,
+   "frames": 1582,
+   "repair_ticks": 158,
+   "pairs": 22382,
+   "piece_pairs": 370,
+   "m1_pairs": 370,
+   "seconds": 124.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00749",
+   "position": 7,
+   "frames": 1631,
+   "repair_ticks": 163,
+   "pairs": 27035,
+   "piece_pairs": 375,
+   "m1_pairs": 375,
+   "seconds": 133.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00968",
+   "position": 8,
+   "frames": 1518,
+   "repair_ticks": 151,
+   "pairs": 79810,
+   "piece_pairs": 328,
+   "m1_pairs": 328,
+   "seconds": 144.0
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00987",
+   "position": 9,
+   "frames": 802,
+   "repair_ticks": 80,
+   "pairs": 9523,
+   "piece_pairs": 88,
+   "m1_pairs": 88,
+   "seconds": 55.0
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-01025",
+   "position": 10,
+   "frames": 420,
+   "repair_ticks": 42,
+   "pairs": 4576,
+   "piece_pairs": 45,
+   "m1_pairs": 45,
+   "seconds": 27.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-01698",
+   "position": 11,
+   "frames": 1263,
+   "repair_ticks": 126,
+   "pairs": 15370,
+   "piece_pairs": 314,
+   "m1_pairs": 314,
+   "seconds": 92.3
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-01871",
+   "position": 12,
+   "frames": 1049,
+   "repair_ticks": 104,
+   "pairs": 9899,
+   "piece_pairs": 550,
+   "m1_pairs": 550,
+   "seconds": 69.6
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02038",
+   "position": 13,
+   "frames": 802,
+   "repair_ticks": 80,
+   "pairs": 9619,
+   "piece_pairs": 193,
+   "m1_pairs": 193,
+   "seconds": 58.2
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02151",
+   "position": 14,
+   "frames": 1207,
+   "repair_ticks": 120,
+   "pairs": 13775,
+   "piece_pairs": 196,
+   "m1_pairs": 196,
+   "seconds": 86.8
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02450",
+   "position": 15,
+   "frames": 1103,
+   "repair_ticks": 110,
+   "pairs": 11860,
+   "piece_pairs": 278,
+   "m1_pairs": 278,
+   "seconds": 76.0
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02500",
+   "position": 16,
+   "frames": 1163,
+   "repair_ticks": 116,
+   "pairs": 14508,
+   "piece_pairs": 208,
+   "m1_pairs": 208,
+   "seconds": 85.7
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02593",
+   "position": 17,
+   "frames": 493,
+   "repair_ticks": 49,
+   "pairs": 4523,
+   "piece_pairs": 71,
+   "m1_pairs": 71,
+   "seconds": 31.7
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02859",
+   "position": 18,
+   "frames": 1827,
+   "repair_ticks": 182,
+   "pairs": 27719,
+   "piece_pairs": 518,
+   "m1_pairs": 518,
+   "seconds": 147.0
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "position": 19,
+   "frames": 1824,
+   "repair_ticks": 182,
+   "pairs": 29857,
+   "piece_pairs": 472,
+   "m1_pairs": 472,
+   "seconds": 153.2
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03642",
+   "position": 20,
+   "frames": 100,
+   "repair_ticks": 10,
+   "pairs": 2561,
+   "piece_pairs": 11,
+   "m1_pairs": 11,
+   "seconds": 6.2
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03700",
+   "position": 21,
+   "frames": 954,
+   "repair_ticks": 95,
+   "pairs": 11530,
+   "piece_pairs": 187,
+   "m1_pairs": 187,
+   "seconds": 68.9
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04274",
+   "position": 22,
+   "frames": 900,
+   "repair_ticks": 90,
+   "pairs": 10157,
+   "piece_pairs": 265,
+   "m1_pairs": 265,
+   "seconds": 63.1
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04466",
+   "position": 23,
+   "frames": 232,
+   "repair_ticks": 23,
+   "pairs": 1530,
+   "piece_pairs": 91,
+   "m1_pairs": 91,
+   "seconds": 14.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04521",
+   "position": 24,
+   "frames": 2468,
+   "repair_ticks": 246,
+   "pairs": 32904,
+   "piece_pairs": 553,
+   "m1_pairs": 553,
+   "seconds": 199.0
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04755",
+   "position": 25,
+   "frames": 1977,
+   "repair_ticks": 197,
+   "pairs": 30143,
+   "piece_pairs": 276,
+   "m1_pairs": 276,
+   "seconds": 152.3
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04982",
+   "position": 26,
+   "frames": 1937,
+   "repair_ticks": 193,
+   "pairs": 49446,
+   "piece_pairs": 398,
+   "m1_pairs": 398,
+   "seconds": 169.1
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05044",
+   "position": 27,
+   "frames": 1447,
+   "repair_ticks": 144,
+   "pairs": 17128,
+   "piece_pairs": 315,
+   "m1_pairs": 315,
+   "seconds": 112.1
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05051",
+   "position": 28,
+   "frames": 737,
+   "repair_ticks": 73,
+   "pairs": 10787,
+   "piece_pairs": 177,
+   "m1_pairs": 177,
+   "seconds": 52.9
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05093",
+   "position": 29,
+   "frames": 2452,
+   "repair_ticks": 245,
+   "pairs": 63146,
+   "piece_pairs": 715,
+   "m1_pairs": 715,
+   "seconds": 229.6
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05231",
+   "position": 30,
+   "frames": 1882,
+   "repair_ticks": 188,
+   "pairs": 19751,
+   "piece_pairs": 245,
+   "m1_pairs": 245,
+   "seconds": 140.5
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05519",
+   "position": 31,
+   "frames": 320,
+   "repair_ticks": 32,
+   "pairs": 8198,
+   "piece_pairs": 92,
+   "m1_pairs": 92,
+   "seconds": 23.7
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05947",
+   "position": 32,
+   "frames": 1032,
+   "repair_ticks": 103,
+   "pairs": 11712,
+   "piece_pairs": 217,
+   "m1_pairs": 217,
+   "seconds": 72.2
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06308",
+   "position": 33,
+   "frames": 953,
+   "repair_ticks": 95,
+   "pairs": 52944,
+   "piece_pairs": 281,
+   "m1_pairs": 281,
+   "seconds": 91.3
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06346",
+   "position": 34,
+   "frames": 1140,
+   "repair_ticks": 114,
+   "pairs": 24247,
+   "piece_pairs": 337,
+   "m1_pairs": 337,
+   "seconds": 87.9
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06415",
+   "position": 35,
+   "frames": 284,
+   "repair_ticks": 28,
+   "pairs": 2088,
+   "piece_pairs": 62,
+   "m1_pairs": 62,
+   "seconds": 17.1
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06630",
+   "position": 36,
+   "frames": 808,
+   "repair_ticks": 80,
+   "pairs": 9134,
+   "piece_pairs": 178,
+   "m1_pairs": 178,
+   "seconds": 55.8
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06672",
+   "position": 37,
+   "frames": 1365,
+   "repair_ticks": 136,
+   "pairs": 21074,
+   "piece_pairs": 257,
+   "m1_pairs": 257,
+   "seconds": 107.2
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06756",
+   "position": 38,
+   "frames": 221,
+   "repair_ticks": 22,
+   "pairs": 1014,
+   "piece_pairs": 33,
+   "m1_pairs": 33,
+   "seconds": 13.1
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06797",
+   "position": 39,
+   "frames": 1348,
+   "repair_ticks": 134,
+   "pairs": 41062,
+   "piece_pairs": 346,
+   "m1_pairs": 346,
+   "seconds": 112.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06806",
+   "position": 40,
+   "frames": 2589,
+   "repair_ticks": 258,
+   "pairs": 39645,
+   "piece_pairs": 699,
+   "m1_pairs": 699,
+   "seconds": 200.8
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07200",
+   "position": 41,
+   "frames": 504,
+   "repair_ticks": 50,
+   "pairs": 3028,
+   "piece_pairs": 68,
+   "m1_pairs": 68,
+   "seconds": 29.8
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07228",
+   "position": 42,
+   "frames": 245,
+   "repair_ticks": 24,
+   "pairs": 5446,
+   "piece_pairs": 646,
+   "m1_pairs": 646,
+   "seconds": 18.9
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07236",
+   "position": 43,
+   "frames": 2214,
+   "repair_ticks": 221,
+   "pairs": 41081,
+   "piece_pairs": 364,
+   "m1_pairs": 364,
+   "seconds": 177.0
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07306",
+   "position": 44,
+   "frames": 2887,
+   "repair_ticks": 288,
+   "pairs": 50823,
+   "piece_pairs": 706,
+   "m1_pairs": 706,
+   "seconds": 227.2
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07383",
+   "position": 45,
+   "frames": 101,
+   "repair_ticks": 10,
+   "pairs": 4727,
+   "piece_pairs": 301,
+   "m1_pairs": 301,
+   "seconds": 7.7
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07592",
+   "position": 46,
+   "frames": 1463,
+   "repair_ticks": 146,
+   "pairs": 17697,
+   "piece_pairs": 343,
+   "m1_pairs": 343,
+   "seconds": 104.5
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07605",
+   "position": 47,
+   "frames": 2701,
+   "repair_ticks": 270,
+   "pairs": 43020,
+   "piece_pairs": 512,
+   "m1_pairs": 512,
+   "seconds": 205.0
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-08733",
+   "position": 48,
+   "frames": 277,
+   "repair_ticks": 27,
+   "pairs": 1579,
+   "piece_pairs": 78,
+   "m1_pairs": 78,
+   "seconds": 16.6
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09095",
+   "position": 49,
+   "frames": 321,
+   "repair_ticks": 32,
+   "pairs": 5131,
+   "piece_pairs": 100,
+   "m1_pairs": 100,
+   "seconds": 21.8
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09185",
+   "position": 50,
+   "frames": 118,
+   "repair_ticks": 11,
+   "pairs": 352,
+   "piece_pairs": 12,
+   "m1_pairs": 12,
+   "seconds": 6.7
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09193",
+   "position": 51,
+   "frames": 701,
+   "repair_ticks": 70,
+   "pairs": 10477,
+   "piece_pairs": 584,
+   "m1_pairs": 584,
+   "seconds": 51.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09199",
+   "position": 52,
+   "frames": 214,
+   "repair_ticks": 21,
+   "pairs": 1635,
+   "piece_pairs": 33,
+   "m1_pairs": 33,
+   "seconds": 13.0
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09408",
+   "position": 53,
+   "frames": 1818,
+   "repair_ticks": 181,
+   "pairs": 34656,
+   "piece_pairs": 479,
+   "m1_pairs": 479,
+   "seconds": 134.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09621",
+   "position": 54,
+   "frames": 279,
+   "repair_ticks": 27,
+   "pairs": 6652,
+   "piece_pairs": 53,
+   "m1_pairs": 53,
+   "seconds": 20.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09716",
+   "position": 55,
+   "frames": 299,
+   "repair_ticks": 29,
+   "pairs": 2369,
+   "piece_pairs": 40,
+   "m1_pairs": 40,
+   "seconds": 18.9
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09801",
+   "position": 56,
+   "frames": 3299,
+   "repair_ticks": 329,
+   "pairs": 45947,
+   "piece_pairs": 794,
+   "m1_pairs": 794,
+   "seconds": 208.4
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09879",
+   "position": 57,
+   "frames": 785,
+   "repair_ticks": 78,
+   "pairs": 8998,
+   "piece_pairs": 159,
+   "m1_pairs": 159,
+   "seconds": 52.0
+  }
+ ],
+ "evaluations": {
+  "first": {
+   "rows": 1106272,
+   "positive": 14301,
+   "scope": {
+    "oo": 335931,
+    "mo": 41704,
+    "mm": 2952,
+    "ox": 407681,
+    "mx": 58623,
+    "xx": 259381
+   },
+   "positive_with_jump_above_1m": 0.6059716103768967,
+   "cf_rule": {
+    "accepted": 222171,
+    "positive": 10780,
+    "precision": 0.048521184132942645,
+    "reach": 0.6633437942280475,
+    "scope": {
+     "oo": 56730,
+     "mo": 9512,
+     "mm": 1395,
+     "ox": 73150,
+     "mx": 18173,
+     "xx": 63211
+    }
+   },
+   "cf_rule_with_cosine": {
+    "accepted": 43683,
+    "positive": 7310,
+    "precision": 0.16734198658517044,
+    "reach": 0.44981847270937175,
+    "scope": {
+     "oo": 21751,
+     "mo": 971,
+     "mm": 498,
+     "ox": 6017,
+     "mx": 2566,
+     "xx": 11880
+    }
+   },
+   "every_pair": {
+    "accepted": 1106272,
+    "positive": 14301,
+    "precision": 0.012927200543808394,
+    "reach": 0.8800073841609747,
+    "scope": {
+     "oo": 335931,
+     "mo": 41704,
+     "mm": 2952,
+     "ox": 407681,
+     "mx": 58623,
+     "xx": 259381
+    }
+   },
+   "columns": {
+    "common_frames": 0.5198744049951237,
+    "common_share": 0.7232767208850105,
+    "share_nested": 0.7188548202423883,
+    "share_overlapping": 0.5648641834684289,
+    "share_touching": 0.6132898967403331,
+    "share_apart": 0.1974477346291734,
+    "centroid_distance_m": 0.12407862587060235,
+    "box_gap_m": 0.15453211204705178,
+    "pixel_ratio": 0.5546432622315598,
+    "offset_spread_m": 0.49306307789493653,
+    "frame_cosine": 0.8460058204482683,
+    "mean_cosine": 0.8319566300943403,
+    "fragments_smaller": 0.3457308508812273,
+    "fragments_larger": 0.4061144088596146
+   },
+   "mlp": {
+    "auc": 0.9568065683456703,
+    "average_precision": 0.3774800253400723,
+    "reach_reachable": true,
+    "at_reach": {
+     "threshold": -18.733211517333984,
+     "accepted": 992520,
+     "precision": 0.014408777656873413,
+     "reach": 0.8800073841609747,
+     "precision_among_xx": 0.058489362224239894,
+     "accepted_negative_by_scope": {
+      "oo": 303901,
+      "mo": 34235,
+      "mm": 2847,
+      "ox": 351828,
+      "mx": 55203,
+      "xx": 230205
+     }
+    },
+    "reach_at_precision": 0.31579595101839886,
+    "met": false
+   },
+   "logistic": {
+    "auc": 0.909181890735654,
+    "average_precision": 0.17254253480977236,
+    "reach_reachable": true,
+    "at_reach": {
+     "threshold": -3.2855384349823,
+     "accepted": 1091583,
+     "precision": 0.013101156760411256,
+     "reach": 0.8800073841609747,
+     "precision_among_xx": 0.055339501514958034,
+     "accepted_negative_by_scope": {
+      "oo": 331609,
+      "mo": 40378,
+      "mm": 2950,
+      "ox": 399762,
+      "mx": 58461,
+      "xx": 244122
+     }
+    },
+    "reach_at_precision": 0.0,
+    "met": false
+   }
+  },
+  "last": {
+   "rows": 1106272,
+   "positive": 15241,
+   "scope": {
+    "oo": 290930,
+    "mo": 62189,
+    "mm": 4534,
+    "ox": 392625,
+    "mx": 85265,
+    "xx": 270729
+   },
+   "positive_with_jump_above_1m": 0.7385998294075192,
+   "cf_rule": {
+    "accepted": 309405,
+    "positive": 12522,
+    "precision": 0.04047122703253018,
+    "reach": 0.7705371977109101,
+    "scope": {
+     "oo": 74019,
+     "mo": 18774,
+     "mm": 2309,
+     "ox": 100774,
+     "mx": 31015,
+     "xx": 82514
+    }
+   },
+   "cf_rule_with_cosine": {
+    "accepted": 68568,
+    "positive": 8613,
+    "precision": 0.12561253062653133,
+    "reach": 0.5299981539597564,
+    "scope": {
+     "oo": 34258,
+     "mo": 2653,
+     "mm": 759,
+     "ox": 12008,
+     "mx": 3890,
+     "xx": 15000
+    }
+   },
+   "every_pair": {
+    "accepted": 1106272,
+    "positive": 15241,
+    "precision": 0.013776901159931734,
+    "reach": 0.9378499784628638,
+    "scope": {
+     "oo": 290930,
+     "mo": 62189,
+     "mm": 4534,
+     "ox": 392625,
+     "mx": 85265,
+     "xx": 270729
+    }
+   },
+   "columns": {
+    "common_frames": 0.5337087864735514,
+    "common_share": 0.7493246275705551,
+    "share_nested": 0.7558302695997892,
+    "share_overlapping": 0.5942001167900336,
+    "share_touching": 0.6479856504739967,
+    "share_apart": 0.17684819556661574,
+    "centroid_distance_m": 0.13879815521827735,
+    "box_gap_m": 0.15820913355200125,
+    "pixel_ratio": 0.5490427779144427,
+    "offset_spread_m": 0.46459776255569785,
+    "frame_cosine": 0.8362158177873336,
+    "mean_cosine": 0.8283381899844929,
+    "fragments_smaller": 0.35813189783287525,
+    "fragments_larger": 0.38629503774686225
+   },
+   "mlp": {
+    "auc": 0.9541712940855066,
+    "average_precision": 0.39841415321935414,
+    "reach_reachable": true,
+    "at_reach": {
+     "threshold": -5.005323886871338,
+     "accepted": 222370,
+     "precision": 0.06431173269775599,
+     "reach": 0.8800073841609747,
+     "precision_among_xx": 0.28131638995987096,
+     "accepted_negative_by_scope": {
+      "oo": 109596,
+      "mo": 5595,
+      "mm": 1378,
+      "ox": 39951,
+      "mx": 15014,
+      "xx": 36535
+     }
+    },
+    "reach_at_precision": 0.37431542674296964,
+    "met": false
+   },
+   "logistic": {
+    "auc": 0.9094451186413601,
+    "average_precision": 0.17957998338223838,
+    "reach_reachable": true,
+    "at_reach": {
+     "threshold": -2.637409210205078,
+     "accepted": 385422,
+     "precision": 0.03710737840600692,
+     "reach": 0.880068918835764,
+     "precision_among_xx": 0.1862651889090033,
+     "accepted_negative_by_scope": {
+      "oo": 178602,
+      "mo": 13377,
+      "mm": 1748,
+      "ox": 91910,
+      "mx": 23002,
+      "xx": 62481
+     }
+    },
+    "reach_at_precision": 0.00012306934957848748,
+    "met": false
+   }
+  }
+ },
+ "outcome": "not separable"
+}
