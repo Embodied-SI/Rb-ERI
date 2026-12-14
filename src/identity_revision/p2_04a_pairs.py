@@ -275,6 +275,7 @@ class PairTable:
         self._groups: dict[tuple[int, int], int] = {}
         self._sums: dict[str, np.ndarray] = {}
         self._on_ticks: dict[tuple[int, int], list[int]] = {}
+        self._contact_ticks: dict[tuple[int, int], list[int]] = {}
         rows = np.asarray(evidence._rows, dtype=np.float64).reshape(-1, 9)
         if rows.shape[0] == 0:
             return
@@ -325,6 +326,10 @@ class PairTable:
             ticks = self._on_ticks.setdefault((int(pair[n]) // size, int(pair[n]) % size), [])
             if not ticks or ticks[-1] != int(tick[n]):
                 ticks.append(int(tick[n]))
+        for n in np.flatnonzero(tick > self.since):
+            ticks = self._contact_ticks.setdefault((int(pair[n]) // size, int(pair[n]) % size), [])
+            if not ticks or ticks[-1] != int(tick[n]):
+                ticks.append(int(tick[n]))
         for name, quantity, reducer in _REDUCED:
             column = values[quantity][order]
             if reducer == "mean":
@@ -361,6 +366,12 @@ class PairTable:
 
         c, p = self._code.get(str(child)), self._code.get(str(parent))
         return list(self._on_ticks.get((c, p), ())) if c is not None and p is not None else []
+
+    def contact_ticks_since(self, child: str, parent: str) -> list[int]:
+        """The ticks after ``since`` with a contact row of (child, parent), any relation, in order (``part_of``)."""
+
+        c, p = self._code.get(str(child)), self._code.get(str(parent))
+        return list(self._contact_ticks.get((c, p), ())) if c is not None and p is not None else []
 
     def sightings(self, record: str, *, since: int | None = None) -> np.ndarray:
         """Indices of the fragments ``record`` owns, seen after ``since`` (default: the table's)."""

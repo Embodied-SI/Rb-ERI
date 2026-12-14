@@ -341,7 +341,7 @@ def check_label_consistency(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]
     passed = True
     for arm in CHECK_ARMS:
         block: dict[str, Any] = {}
-        for kind in cand.TYPES:
+        for kind in cand.TYPES_OF[EDGE_TYPE]:
             total: Counter = Counter()
             for row in _stored(rows, arm):
                 total.update({name: int(value) for name, value in row["label_consistency"][kind].items()

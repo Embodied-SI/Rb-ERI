@@ -79,6 +79,9 @@ JOB_SCRIPT = HERE.parent / "p2_04a_job.py"
 SCHEMA_VERSION = "p2-04a-stage-v1"
 RUN_RECORD_SCHEMA = "p2-04a-run-record-v1"
 FRONT_ENDS = ("instance", "sam2")
+#: The edge types the jobs generate.  ``part_of`` (R3-b) joins when its proposed constants are approved and its code
+#: is reviewed; until then a job carries the ``on`` rows only.
+RUN_EDGE_TYPES = ("on",)
 DEV_SEED = 7
 SEEDS = {"instance": (7, 19, 31, 43, 59), "sam2": (7,)}
 #: The variant the P2-02 pool orders jobs by (it knows P2-02's variants only).
@@ -105,7 +108,7 @@ def stage_constants() -> dict[str, Any]:
 
     return {"schema_version": SCHEMA_VERSION, "edge_type": report.EDGE_TYPE, "run_record": "configs/p2/p2_04a_run.json",
             "dev_seed": DEV_SEED, "seeds": {front: list(seeds) for front, seeds in SEEDS.items()},
-            "run_steps": list(RUN_STEPS),
+            "run_steps": list(RUN_STEPS), "edge_types": list(RUN_EDGE_TYPES),
             "steps": {name: {"split": spec["split"], "arms": list(spec["arms"]),
                              "count_persistence": list(spec["count_persistence"]), "keep_rows": spec["keep_rows"]}
                       for name, spec in STEPS.items()},
@@ -223,7 +226,7 @@ def job_spec(ctx: dict[str, Any], *, step: str, front: str, episode: str, frames
         "front_end": front, "split": split, "episode_id": episode, "seed": int(seed), "frames": int(frames),
         "variant": POOL_VARIANT, "base": base, "arms": list(arm_names or plan["arms"]),
         "label_rows": True, "count_persistence": list(plan["count_persistence"]), "keep_rows": bool(plan["keep_rows"]),
-        "types": list(cand.TYPES),
+        "types": [kind for edge_type in RUN_EDGE_TYPES for kind in cand.TYPES_OF[edge_type]],
         "heads_payload": None if heads_payload is None else str(heads_payload), "heads_payload_sha256": digest(heads_payload),
         "persistence_file": None if persistence_file is None else str(persistence_file),
         "persistence_sha256": digest(persistence_file),

@@ -48,6 +48,26 @@ def run(arm: str, rows: list[dict], store: EdgeStore, **kwargs) -> dict:
     return chosen
 
 
+def part_link(tick: int, child: str, parent: str, *, box: bool, volume: float) -> dict:
+    return {"candidate_id": f"{tick}|part_of_link|{child}|{parent}", "type": "part_of_link", "child": child,
+            "parent": parent, "reasons": [], "scores": {"rank": 1, "box_test": box, "parent_volume_m3": volume}}
+
+
+class EdgeTypes(unittest.TestCase):
+    def test_a_child_takes_one_edge_of_each_type(self) -> None:
+        rows = [link(60, "mug", "table", top=True, volume=1.0), part_link(60, "mug", "shelf", box=True, volume=2.0),
+                part_link(60, "mug", "desk", box=True, volume=3.0), part_link(60, "pen", "desk", box=False, volume=3.0)]
+        chosen = run("rule", rows, EdgeStore())
+        self.assertEqual([(a["type"], a["subtype"], a["child"], a["parent"]) for a in chosen["program"]],
+                         [("on", "support", "mug", "table"), ("part_of", "part", "mug", "shelf")])
+        self.assertEqual(chosen["skipped"], {"60|part_of_link|mug|desk": "child_linked_in_this_program"})
+
+    def test_the_rule_reads_the_test_of_its_type(self) -> None:
+        self.assertEqual(arms.LINK_OF["part_of_link"]["rule_test"], "box_test")
+        row = part_link(60, "pen", "desk", box=False, volume=3.0)
+        self.assertEqual(arms.decide("rule", [{**row, "scores": {**row["scores"], "top_test": True}}])["link"], {})
+
+
 class Decisions(unittest.TestCase):
     def setUp(self) -> None:
         self.store = store_with(("mug", "table"))

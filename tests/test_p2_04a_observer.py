@@ -13,6 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
+from identity_revision import p2_04a_candidates as cand  # noqa: E402
 from identity_revision import p2_04a_metrics as metrics  # noqa: E402
 from identity_revision import p2_04a_observer as layer_module  # noqa: E402
 from vsmt import lean_runner as lr  # noqa: E402
@@ -98,6 +99,7 @@ class Episode:
 
 def episode(arm: str, **kwargs: object) -> Episode:
     slot: dict = {}
+    kwargs.setdefault("types", cand.TYPES_OF["on"])
     layer = layer_module.EdgeLayer(arm=arm, period=10, rule=RULE, on_rows=TRUTH, min_pixels=1, masks_slot=slot, **kwargs)
     return Episode(layer, slot)
 
@@ -231,6 +233,18 @@ class Propagation(unittest.TestCase):
                             cache_frame={}, private_record={}, base=run.base)
 
 
+class EdgeTypesApart(unittest.TestCase):
+    def test_part_of_rows_leave_the_on_edge_alone(self) -> None:
+        both = episode("rule", types=cand.TYPES).move().layer.outputs()
+        alone = episode("rule").move().layer.outputs()
+        self.assertEqual(both["edge_types"], ["on", "part_of"])
+        self.assertEqual(both["edge_counts"]["on"], alone["edge_counts"]["on"])
+        self.assertEqual(both["recall_miss"]["on"], alone["recall_miss"]["on"])
+        self.assertEqual(set(both["candidate_recall"]), {"on", "part_of"})
+        self.assertEqual(metrics.episode_row(both)["change_counts"], metrics.episode_row(alone)["change_counts"])
+        self.assertIsNone(metrics.episode_row(both, "part_of")["change_counts"])
+
+
 class SeveralArmsInOneReplay(unittest.TestCase):
     """One layer per arm beside one base observer; the first layer feeds the evidence the others read."""
 
@@ -238,9 +252,11 @@ class SeveralArmsInOneReplay(unittest.TestCase):
 
     def shared(self) -> Episode:
         slot: dict = {}
-        first = layer_module.EdgeLayer(arm=self.ARMS[0], period=10, rule=RULE, on_rows=TRUTH, min_pixels=1, masks_slot=slot)
+        on = cand.TYPES_OF["on"]
+        first = layer_module.EdgeLayer(arm=self.ARMS[0], period=10, rule=RULE, on_rows=TRUTH, min_pixels=1, masks_slot=slot,
+                                       types=on)
         rest = [layer_module.EdgeLayer(arm=arm, period=10, rule=RULE, on_rows=TRUTH, min_pixels=1, masks_slot=slot,
-                                       evidence=first.evidence) for arm in self.ARMS[1:]]
+                                       evidence=first.evidence, types=on) for arm in self.ARMS[1:]]
         return Episode([first, *rest], slot).move()
 
     def test_each_layer_equals_its_own_replay(self) -> None:

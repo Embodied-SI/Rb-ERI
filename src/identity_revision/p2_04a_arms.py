@@ -21,13 +21,15 @@ T-E        teacher    teacher      kept     public ceiling: the teacher's labels
 
 Acceptance and order.
 
-- LINK ``rule``: rows whose ``scores.top_test`` holds (the approved ``derived`` variant ``on.top``); one parent per
-  child, the smallest parent box volume first, ties to the smaller candidate ID (ruling R1).
+- LINK ``rule``: rows whose ``scores.top_test`` holds (the approved ``derived`` variant ``on.top``), for
+  ``part_of_link`` rows ``scores.box_test`` (``part_of.box``); one parent per child and type, the smallest parent box
+  volume first, ties to the smaller candidate ID (ruling R1).
 - LINK ``learned``: probability >= 0.5; the highest probability first.
 - LINK ``teacher``: positive labels; the smallest ``scores.rank`` first.
 - UNLINK ``rule``: every unlink row.  ``learned``: probability >= 0.5.  ``teacher``: positive labels.
-- UNLINK ``persistence``: ``persistence_step`` below; it closes any open edge whose log-odds fall below 0, with or
-  without an unlink row (the adapter's own mechanism, not a decision on candidates).
+- UNLINK ``persistence``: ``persistence_step`` below; it closes any open ``on`` edge whose log-odds fall below 0,
+  with or without an unlink row (the adapter's own mechanism, not a decision on candidates).  It follows ``on`` edges
+  only, so the ``persist`` arm closes no ``part_of`` edge (a static relation; implementer's reading).
 
 Selection (``select``).  All accepted UNLINKs come first.  Accepted LINK rows are then taken in order, each on a
 working copy of the store: a row that ``replaces`` an edge is skipped unless that edge is closed in this program; a
@@ -86,7 +88,8 @@ PERSISTENCE_COUNTS = ("opened", "opened_true", "true_frames", "true_to_false", "
                       "confirm_false", "contradict_true", "contradict_false")
 ON_SUBTYPE = "support"
 #: Link row type -> the edge it opens (type, subtype) and the ``scores`` key of the ``rule`` arm's test.
-LINK_OF = {"on_link": {"type": "on", "subtype": ON_SUBTYPE, "rule_test": "top_test"}}
+LINK_OF = {"on_link": {"type": "on", "subtype": ON_SUBTYPE, "rule_test": "top_test"},
+           "part_of_link": {"type": "part_of", "subtype": "part", "rule_test": "box_test"}}
 
 Scorer = Callable[[Sequence[Mapping[str, Any]]], Mapping[str, float]]
 

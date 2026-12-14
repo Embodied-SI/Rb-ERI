@@ -1,4 +1,5 @@
-"""P2-04-1 ``on`` candidates: LINK and UNLINK rows, their features and the seal, on hand-made frames.  No file is read."""
+"""P2-04-1 ``on`` and ``part_of`` candidates: LINK and UNLINK rows, their features and the seal, on hand-made frames.
+No file is read."""
 from __future__ import annotations
 
 import json
@@ -70,7 +71,7 @@ class Scene:
                              "centroid_m": [(a + b) / 2.0 for a, b in zip(lower, upper)], "descriptor_mean": descriptor})
         return {"tick": self.tick, "entities": entities}
 
-    def rows(self, store: EdgeStore | None = None, *, since: int = 0, types: tuple[str, ...] = cand.TYPES) -> list[dict]:
+    def rows(self, store: EdgeStore | None = None, *, since: int = 0, types: tuple[str, ...] = cand.TYPES_OF["on"]) -> list[dict]:
         memory = self.memory()
         table = self.evidence.table(cand.memory_owner(memory), since=since)
         return cand.generate(memory, store or EdgeStore(), table, self.evidence, rule=RULE, types=types)
@@ -206,6 +207,95 @@ class Unlink(unittest.TestCase):
         self.assertEqual(self.store.open_edges("on")[0]["observed"], [12])
 
 
+#: A dresser and one of its drawers: the drawer's mask nests in the dresser's, its box lies inside the dresser's.
+WHOLE = {
+    "dresser": ((2, 12, 2, 12), [0.00, 0.00, 0.00], [1.00, 1.00, 0.50], [0.0, 1.0]),
+    "drawer": ((5, 8, 4, 10), [0.10, 0.30, 0.02], [0.90, 0.60, 0.50], [1.0, 0.0]),
+}
+FAR_DRAWER = ((12, 15, 12, 15), [3.00, 0.30, 3.00], [3.80, 0.60, 3.48], [1.0, 0.0])
+PART_NODES = {"entity:dresser": "active", "entity:drawer": "active"}
+PART = cand.TYPES_OF["part_of"]
+
+
+def part_linked(tick: int) -> EdgeStore:
+    store = EdgeStore()
+    receipt = store.execute([{"atom": "LINK", "type": "part_of", "subtype": "part", "child": "entity:drawer",
+                              "parent": "entity:dresser"}], tick=tick, transaction=f"transaction:{tick}", nodes=PART_NODES)
+    assert receipt["committed"], receipt
+    return store
+
+
+class PartOf(unittest.TestCase):
+    def setUp(self) -> None:
+        self.scene = Scene()
+        for tick in (9, 10):
+            self.scene.frame(tick, WHOLE)
+
+    def test_a_part_inside_its_whole(self) -> None:
+        (row,) = self.scene.rows(types=PART)
+        self.assertEqual((row["candidate_id"], row["type"], row["edge_type"], row["reasons"]),
+                         ("10|part_of_link|entity:drawer|entity:dresser", "part_of_link", "part_of", []))
+        self.assertEqual(tuple(row["features"]), cand.PART_OF_LINK_FEATURES)
+        self.assertEqual(row["scores"], {"rank": 1, "box_test": True, "parent_volume_m3": 0.5, "box_inside_padded": 1.0})
+        features = row["features"]
+        self.assertEqual((features["frames_contact"], features["contact_share"], features["record_box_test"]), (2.0, 1.0, 1.0))
+        self.assertAlmostEqual(features["record_volume_ratio"], 0.8 * 0.3 * 0.48 / 0.5)
+        self.assertEqual((features["replaces_open_edge"], features["parent_open_children"]), (0.0, 0.0))
+
+    def test_two_contact_frames_one_of_them_since_the_last_tick(self) -> None:
+        scene = Scene()
+        scene.frame(10, WHOLE)
+        self.assertEqual(scene.rows(types=PART), [])                       # one frame of contact
+        self.scene.frame(15, {"dresser": WHOLE["dresser"]})
+        self.assertEqual(self.scene.rows(since=10, types=PART), [])        # no contact since tick 10
+        self.assertEqual(len(self.scene.rows(since=9, types=PART)), 1)
+
+    def test_the_larger_box_is_the_parent_and_the_flush_pad_bounds_the_child(self) -> None:
+        scene = Scene()
+        loose = {"dresser": WHOLE["dresser"],
+                 "drawer": (WHOLE["drawer"][0], [0.10, 0.30, 0.30], [0.90, 0.60, 1.10], [1.0, 0.0])}
+        for tick in (9, 10):
+            scene.frame(tick, loose)
+        # 0.6 m of the 0.8 m depth lies outside the dresser: 0.35 m beyond the 0.25 m pad, so 0.35 / 0.8 is outside
+        self.assertEqual(scene.rows(types=PART), [])
+        geometry = cand.part_geometry({"aabb_min_m": loose["drawer"][1], "aabb_max_m": loose["drawer"][2]},
+                                      {"aabb_min_m": WHOLE["dresser"][1], "aabb_max_m": WHOLE["dresser"][2]}, RULE)
+        self.assertAlmostEqual(geometry["record_box_inside_padded"], 0.45 / 0.8)
+
+    def test_the_box_test_is_the_approved_derived_variant(self) -> None:
+        memory = self.scene.memory()
+        derived = set(edges.derived_edges(memory["entities"], RULE)["part_of"]["box"])
+        passing = {(row["child"], row["parent"]) for row in self.scene.rows(types=PART) if row["scores"]["box_test"]}
+        self.assertEqual((derived, passing), ({("entity:drawer", "entity:dresser")},) * 2)
+
+    def test_an_open_part_edge_is_questioned_only_when_the_part_is_seen_away(self) -> None:
+        store = part_linked(10)
+        self.assertEqual(self.scene.rows(store, types=PART), [])          # the child has its whole
+        self.scene.frame(15, {"dresser": WHOLE["dresser"]}, noop=("drawer",))
+        self.assertEqual(self.scene.rows(store, since=10, types=PART), [])  # a hidden part is no evidence
+        self.scene.frame(16, {"drawer": FAR_DRAWER})
+        (row,) = self.scene.rows(store, since=15, types=PART)
+        (edge,) = store.open_edges("part_of")
+        self.assertEqual((row["candidate_id"], row["reasons"], tuple(row["features"])),
+                         (f"16|part_of_unlink|{edge['edge_id']}", ["seen_away"], cand.PART_OF_UNLINK_FEATURES))
+        self.assertEqual(row["features"]["frames_away"], 1.0)
+
+    def test_confirmations_of_a_part_edge_are_its_contact_rows(self) -> None:
+        store = part_linked(10)
+        self.scene.frame(12, WHOLE)
+        memory = self.scene.memory()
+        table = self.scene.evidence.table(cand.memory_owner(memory), since=10)
+        self.assertEqual(cand.confirmations(store, table), {12: [("part_of", "entity:drawer", "entity:dresser")]})
+
+    def test_all_types_put_each_block_after_the_other(self) -> None:
+        store = linked("entity:mug", "entity:table", 10, NODES)
+        scene = Scene()
+        for tick in (9, 10):
+            scene.frame(tick, {**PARTS, **WHOLE})
+        kinds = [row["type"] for row in scene.rows(store)]
+        self.assertEqual(kinds, sorted(kinds, key=cand.TYPES.index))
+
+
 class Contract(unittest.TestCase):
     def test_protocol_block_and_seal(self) -> None:
         protocol = json.loads((PROJECT_ROOT / "configs" / "p2" / "p2_04a_protocol.json").read_text(encoding="utf-8"))
@@ -220,7 +310,8 @@ class Contract(unittest.TestCase):
         second = cand.seal_rows(first["seal"], 20, [])
         cand.verify_chain([{**first, "candidates": rows}, {**second, "candidates": []}])
         self.assertEqual(json.loads(json.dumps(rows)), rows)
-        for name in (*cand.ON_LINK_FEATURES, *cand.ON_UNLINK_FEATURES):
+        for name in (*cand.ON_LINK_FEATURES, *cand.ON_UNLINK_FEATURES, *cand.PART_OF_LINK_FEATURES,
+                     *cand.PART_OF_UNLINK_FEATURES):
             self.assertIn(cand.encoding_of(name), ("identity", "standardize", "log1p_standardize"))
 
     def test_a_shared_evidence_key_is_refused(self) -> None:
