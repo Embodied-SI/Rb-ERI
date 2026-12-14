@@ -6801,3 +6801,40 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     P2-03c is the user's ruling. Not verified here: the parent session's one-episode figures (86 % `oo` rows,
     12 of 16 `xx` rows one instance) were not found in this branch's records; the M1 shares above are used
     instead.
+- **Same-frame separability reading on SAM 2.1: released, rule fixed before the run (2026-12-14).** The user
+  released it ("放行同帧读数") after the record above. Read-only; the 58 P2-dev houses and the stored
+  `T_B1` jobs under `archived` that M1 replayed (`jobs/revision/sam2/p2_dev/<episode>/s7/T_B1-b-archived`);
+  no closed loop, no validation or test read. Script `ops/p2/p2_03c_s3_same_frame.py`.
+  - *Unit.* One row per pair of live records that own fragments of one frame, taken over the whole history
+    and not over the last period as CF was. The histories are replayed into the identity ledger; at each
+    repair tick the pairs and the piece pairs (`p2_03c_reading.piece_pairs`) are read before the tick's edits.
+    A pair is evaluated twice: at the first repair tick at which it exists (`first`) and at the last
+    (`last`). A row is positive if the pair is a piece pair at that tick; every other row is negative,
+    whatever the scope of its records, as the CF precision of M1 counts them.
+  - *Columns, all public, from the fragments the two records own at the tick:* the number of common frames
+    and its share of the smaller record's frames; the shares of the common frames whose strongest mask
+    relation is nested, overlapping, touching, apart (`p2_03b_candidates.frame_relations`); over the common
+    frames the median distance of the two centroids, the median gap of the two 3D boxes, the median ratio of
+    the pixel counts, the spread of the offset between the two centroids (zero for a rigid pair), and the
+    mean cosine of the two crop descriptors `C·P` of the side file; the cosine of the two records' mean
+    `C·P`; the number of fragments of each record.
+  - *Probe.* A two-layer perceptron (32 units, fixed seed and epochs) on the standardised columns, fitted on
+    the houses at even positions of the P2-dev list and scored on the odd ones, then the reverse; the scores
+    of the held-out houses are pooled. A logistic regression on the same columns, the AUC of each column
+    alone and the CF rule of M1 on the same rows are reported beside it; the rule reads the perceptron.
+  - *Lines, those of the ruling.* Reach is the share of the distinct pairs that are a piece pair at some
+    repair tick (M1 counts 16,251) that are accepted while positive; precision is positive accepted rows over
+    accepted rows. The family meets the lines if some threshold gives reach ≥ 0.88 at precision ≥ 0.5.
+  - *Outcome, fixed now.* `not separable`: the lines are not met at `last`, the evaluation with the most
+    evidence. The CF family stays not built and P2-03c reads no further same-frame evidence. `separable at
+    the bound`: met at `last` and not at `first`. A family would have to wait for evidence; nothing is built
+    without a new decision. `separable`: met at both. A same-frame MERGE family can be proposed in a
+    supplement.
+  - *Check before the rule is read.* The distinct piece pairs must equal M1's count per house (16,251 in
+    all); otherwise the ledger replayed here is not the one M1 read and the outcome is not called.
+  - *Reported and read by no line:* precision among the rows whose two records both have an in-scope strict
+    majority; the accepted negative rows by scope; the share of positive pairs with a record whose centroid
+    track has a jump above 1 m.
+  - What it cannot show: the gain in IDF1 (bounded at +0.035 by the fold oracle); the behaviour in closed
+    loop, where a pair is folded at its first accepted row; one trajectory, one seed; the probe is not a
+    registered head.
