@@ -24,6 +24,8 @@ Counts (``change_counts``), each with its denominator:
 - history accuracy: over the changes whose old edge was held at f - 1, the store's history has a closed edge that
   names the child with its old parent.  The NoVersion ablation keeps no history and scores 0 here.
 
+Only ``on`` edges enter these counts (``closures`` of another edge type are skipped).
+
 Implementer's readings, proposed.  k = 10 frames, one repair period, the earliest frame at which any arm can have
 acted; the stale residual and the history accuracy are judged over the changes whose old edge the memory held (an
 edge that was never opened cannot be stale and has no history); a change is counted once per child and new parent.
@@ -66,8 +68,9 @@ def change_counts(outputs: Mapping[str, Any]) -> dict[str, Any]:
 
     frames = int(outputs["frames"])
     last = frames - 1
+    closures = [row for row in outputs["closures"] if row["type"] == "on"]
     intervals = {(row["child_instance"], row["parent_instance"]): row["frames"] for row in outputs["held"]}
-    history = {(row["child_instance"], row["parent_instance"]) for row in outputs["closures"] if row["in_history"]}
+    history = {(row["child_instance"], row["parent_instance"]) for row in closures if row["in_history"]}
     counts = {name: 0 for name in COUNT_FIELDS}
     for change in outputs["truth_changes"]:
         child, at = change["child_instance"], int(change["frame"])
@@ -86,7 +89,7 @@ def change_counts(outputs: Mapping[str, Any]) -> dict[str, Any]:
         counts["new_at_end"] += int(_held_at(intervals, new, last))
         counts["history_correct"] += int(old_held and old in history)
     by_reason: dict[str, dict[str, int]] = {}
-    for row in outputs["closures"]:
+    for row in closures:
         if row["by"] != "decision" or row["true_at_closing"] is None:
             continue
         entry = by_reason.setdefault(row["reason"], {"judged": 0, "false": 0})
@@ -123,16 +126,23 @@ def rates(counts: Mapping[str, Any]) -> dict[str, float | None]:
     return out
 
 
-def episode_row(outputs: Mapping[str, Any]) -> dict[str, Any]:
-    """What a report keeps of one episode and arm: the edge counts with their P/R/F1 (the P2-04-0 metric), the change
-    counts, the store's size and the integrity counts."""
+def episode_row(outputs: Mapping[str, Any], edge_type: str = "on") -> dict[str, Any]:
+    """What a report keeps of one episode, arm and edge type: the edge counts with their P/R/F1 (the P2-04-0 metric),
+    the change counts (``on`` only; None for another type), the store's size and the integrity counts (both of the
+    whole store)."""
 
-    counts = outputs["edge_counts"]["on"]
+    _require(edge_type in outputs["edge_types"], f"edge_type_not_in_the_layer:{edge_type}")
+    counts = outputs["edge_counts"][edge_type]
+
+    def of_type(block: Mapping[str, Any] | None) -> Any:
+        return None if block is None else block[edge_type]
+
     return {"arm": outputs["arm"], "frames": int(outputs["frames"]),
-            "edge_counts": dict(counts), "edge_prf": edges.prf(counts), "change_counts": change_counts(outputs),
+            "edge_counts": dict(counts), "edge_prf": edges.prf(counts),
+            "change_counts": change_counts(outputs) if edge_type == "on" else None,
             "store_size": outputs["store_size"], "violations": int(outputs["counts"].get("violations", 0)),
-            "recall_miss": outputs["recall_miss"], "candidate_recall": outputs["candidate_recall"],
-            "label_consistency": outputs["label_consistency"]}
+            "recall_miss": of_type(outputs["recall_miss"]), "candidate_recall": of_type(outputs["candidate_recall"]),
+            "label_consistency": of_type(outputs["label_consistency"])}
 
 
 __all__ = ["COUNT_FIELDS", "NEW_EDGE_AT_FRAMES", "P2EdgeMetricsError", "SCHEMA_VERSION", "STALE_AT_FRAMES", "add_counts",

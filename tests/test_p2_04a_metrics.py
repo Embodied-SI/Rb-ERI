@@ -21,7 +21,7 @@ def held(child: str, parent: str, *spans: tuple[int, int]) -> dict:
 
 def closure(child: str, parent: str, *, by: str = "decision", reason: str = "relink", true: bool | None = False,
             in_history: bool = True) -> dict:
-    return {"edge_id": f"edge:{child}:{parent}", "by": by, "reason": reason, "child_instance": child,
+    return {"edge_id": f"edge:{child}:{parent}", "type": "on", "by": by, "reason": reason, "child_instance": child,
             "parent_instance": parent, "true_at_closing": true, "in_history": in_history}
 
 
@@ -30,7 +30,7 @@ def change(child: str, old: str, new: str, frame: int) -> dict:
 
 
 def record(**fields: object) -> dict:
-    base = {"arm": "rule", "frames": 60, "held": [], "closures": [], "truth_changes": []}
+    base = {"arm": "rule", "frames": 60, "held": [], "closures": [], "truth_changes": [], "edge_types": ["on"]}
     return {**base, **fields}
 
 
@@ -87,6 +87,13 @@ class Changes(unittest.TestCase):
         self.assertEqual((row["arm"], row["violations"], row["edge_prf"]), ("rule", 0, edges.prf(counts)))
         self.assertAlmostEqual(row["edge_prf"]["precision"], 12 / 21)
         self.assertAlmostEqual(row["edge_prf"]["recall"], 12 / 30)
+        with self.assertRaises(metrics.P2EdgeMetricsError):
+            metrics.episode_row(record(edge_counts={"on": counts}), "part_of")
+
+    def test_closures_of_another_edge_type_are_not_counted(self) -> None:
+        other = {**closure(MUG, TABLE, true=True), "type": "part_of"}
+        out = metrics.change_counts(record(closures=[other, closure(MUG, DESK, true=True)]))
+        self.assertEqual((out["unlinks_judged"], out["unlinks_false"]), (1, 1))
 
 
 if __name__ == "__main__":

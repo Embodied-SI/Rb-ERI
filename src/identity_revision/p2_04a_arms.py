@@ -31,9 +31,10 @@ Acceptance and order.
 
 Selection (``select``).  All accepted UNLINKs come first.  Accepted LINK rows are then taken in order, each on a
 working copy of the store: a row that ``replaces`` an edge is skipped unless that edge is closed in this program; a
-row is skipped when its child was linked earlier in the program or the store would refuse it (a cycle).  A closing
-whose child is linked again in the same program gets the reason ``relink``; otherwise the first reason of its row
-(``persistence`` in the ``persist`` arm).
+row is skipped when its child was linked earlier in the program by an edge of the same type or the store would
+refuse it (a cycle).  A closing whose child is linked again in the same program by an edge of the same type gets the
+reason ``relink``; otherwise the first reason of its row (``persistence`` in the ``persist`` arm).  Edge types do not
+interact: the store refuses per type, and a child may take one edge of each type in one program.
 
 Persistence filter (``persist``).  Each open ``on`` edge carries log-odds L, starting at ``initial_log_odds``.  At a
 repair tick, with d frames since the previous tick (or since the opening), n ticks with an ``on`` observation of
@@ -84,6 +85,8 @@ PERSISTENCE_PARAMETERS = ("initial_log_odds", "decay_per_frame", "confirmation_g
 PERSISTENCE_COUNTS = ("opened", "opened_true", "true_frames", "true_to_false", "false_frames", "confirm_true",
                       "confirm_false", "contradict_true", "contradict_false")
 ON_SUBTYPE = "support"
+#: Link row type -> the edge it opens (type, subtype) and the ``scores`` key of the ``rule`` arm's test.
+LINK_OF = {"on_link": {"type": "on", "subtype": ON_SUBTYPE, "rule_test": "top_test"}}
 
 Scorer = Callable[[Sequence[Mapping[str, Any]]], Mapping[str, float]]
 
@@ -208,7 +211,7 @@ def _accept(mode: str, rows: Sequence[Mapping[str, Any]], *, probabilities: Mapp
     for row in rows:
         cid = row["candidate_id"]
         if mode == "rule":
-            if not link or row["scores"]["top_test"]:
+            if not link or row["scores"][LINK_OF[row["type"]]["rule_test"]]:
                 out[cid] = (float(row["scores"]["parent_volume_m3"]),) if link else (0.0,)
         elif mode == "learned":
             _require(probabilities is not None and cid in probabilities, f"probability_missing:{cid}")
@@ -257,7 +260,7 @@ def select(rows: Sequence[Mapping[str, Any]], decision: Mapping[str, Any], store
     The program commits on ``store`` as it stands; ``store`` is not changed here.
     """
 
-    open_now = {edge["edge_id"]: edge for edge in store.open_edges("on")}
+    open_now = {edge["edge_id"]: edge for edge in store.open_edges()}
     closing = {edge_id: reason for edge_id, reason in decision["unlink"].items()}
     _require(set(closing) <= set(open_now), "unlink_of_an_edge_not_open")
     first_reason = {row["edge_id"]: row["reasons"][0] for row in rows if row["type"] in cand.UNLINK_TYPES}
@@ -269,26 +272,28 @@ def select(rows: Sequence[Mapping[str, Any]], decision: Mapping[str, Any], store
     links: list[dict[str, Any]] = []
     linked: list[str] = []
     skipped: dict[str, str] = {}
-    taken: set[str] = set()
+    taken: set[tuple[str, str]] = set()   # (edge type, child)
     for cid in sorted(decision["link"], key=lambda c: (decision["link"][c], c)):
         row = by_id[cid]
-        atom = {"atom": "LINK", "type": "on", "subtype": ON_SUBTYPE, "child": row["child"], "parent": row["parent"]}
+        kind = LINK_OF[row["type"]]["type"]
+        atom = {"atom": "LINK", "type": kind, "subtype": LINK_OF[row["type"]]["subtype"], "child": row["child"],
+                "parent": row["parent"]}
         if row.get("replaces") is not None and row["replaces"] not in closing:
             skipped[cid] = "replaced_edge_open"
-        elif row["child"] in taken:
+        elif (kind, row["child"]) in taken:
             skipped[cid] = "child_linked_in_this_program"
         else:
-            refusal = trial.link_refusal("on", row["child"], row["parent"], nodes)
+            refusal = trial.link_refusal(kind, row["child"], row["parent"], nodes)
             if refusal is not None:
                 skipped[cid] = f"refused:{refusal}"
                 continue
             _require(trial.execute([atom], tick=tick, transaction="trial", nodes=nodes)["committed"], "trial_link_refused")
-            taken.add(row["child"])
+            taken.add((kind, row["child"]))
             links.append(atom)
             linked.append(cid)
     program = []
     for edge_id in sorted(closing):
-        relinked = open_now[edge_id]["child"] in taken
+        relinked = (open_now[edge_id]["type"], open_now[edge_id]["child"]) in taken
         reason = "relink" if relinked else (closing[edge_id] or first_reason.get(edge_id))
         _require(reason is not None, f"unlink_without_a_reason:{edge_id}")
         program.append({"atom": "UNLINK", "edge_id": edge_id, "reason": reason})
@@ -296,6 +301,6 @@ def select(rows: Sequence[Mapping[str, Any]], decision: Mapping[str, Any], store
     return {"program": program, "linked": linked, "unlinked": sorted(closing), "skipped": skipped}
 
 
-__all__ = ["ACCEPT_PROBABILITY", "ARMS", "EVALUATED_ONLY", "ON_SUBTYPE", "P2EdgeArmsError", "PERSISTENCE_CLOSE_BELOW",
+__all__ = ["ACCEPT_PROBABILITY", "ARMS", "EVALUATED_ONLY", "LINK_OF", "ON_SUBTYPE", "P2EdgeArmsError", "PERSISTENCE_CLOSE_BELOW",
            "PERSISTENCE_COUNTS", "PERSISTENCE_PARAMETERS", "PersistenceCounter", "SCHEMA_VERSION", "add_persistence_counts",
            "contradictions", "decide", "fit_persistence", "needs", "persistence_step", "select"]

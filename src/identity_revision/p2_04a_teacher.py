@@ -27,6 +27,7 @@ edge is positive, as the edge is true; the metric leaves it out of both denomina
   of X already has an open ``on`` edge (no candidate unless that edge has an unlink row), else ``no_candidate``.
 
 For UNLINK: ``unlink_needed`` are the open edges whose label would be positive; ``unlink_offered`` those with a row.
+Each edge type is counted apart (``edge_type``): its rows, its open edges and its truth only.
 
 ``CandidateRecall`` (check 4): the distinct truth edges that were observable at some tick, and those a positive
 ``on_link`` row named at some tick.  ``LabelConsistency`` (check 6): over consecutive ticks at which the same
@@ -94,17 +95,23 @@ def label_rows(rows: Sequence[Mapping[str, Any]], majority: Mapping[str, str | N
 
 
 def recall_miss(rows: Sequence[Mapping[str, Any]], labels: Mapping[str, Mapping[str, Any]], store: stores.EdgeStore,
-                majority: Mapping[str, str | None], truth: Mapping[Edge, bool], nodes: Mapping[str, str]) -> dict[str, int]:
-    """The tick's truth edges and stale edges that no candidate offers (see the module docstring).
+                majority: Mapping[str, str | None], truth: Mapping[Edge, bool], nodes: Mapping[str, str], *,
+                edge_type: str = "on") -> dict[str, int]:
+    """The tick's truth edges and stale edges of ``edge_type`` that no candidate offers (see the module docstring).
 
-    ``nodes``: ``p2_04a_store.node_states`` of the node memory the rows were generated from.
+    ``nodes``: ``p2_04a_store.node_states`` of the node memory the rows were generated from; ``truth``: the truth
+    edges of ``edge_type``.  Rows of another edge type are ignored.
     """
+
+    _require(edge_type in cand.TYPES_OF, f"edge_type_unknown:{edge_type}")
+    rows = [row for row in rows if cand.EDGE_TYPE_OF[row["type"]] == edge_type]
 
     carriers: dict[str, list[str]] = {}
     for record in sorted(nodes):
         if nodes[record] != stores.RETRACTED and majority.get(record) is not None:
             carriers.setdefault(str(majority[record]), []).append(record)
-    open_edges = [e for e in store.open_edges("on") if not (stores.is_composite(e["child"]) or stores.is_composite(e["parent"]))]
+    open_edges = [e for e in store.open_edges(edge_type)
+                  if not (stores.is_composite(e["child"]) or stores.is_composite(e["parent"]))]
     held = {(majority.get(e["child"]), majority.get(e["parent"])) for e in open_edges}
     linked = {e["child"] for e in open_edges}
     offered = {(labels[r["candidate_id"]]["child_instance"], labels[r["candidate_id"]]["parent_instance"])
@@ -161,11 +168,13 @@ class CandidateRecall:
 
 
 class LabelConsistency:
-    """Check 6: does a candidate keep its label from one of its ticks to the next unless the truth changed?"""
+    """Check 6: does a candidate keep its label from one of its ticks to the next unless the truth changed?
+    ``types``: the row types counted (one edge type's, ``p2_04a_candidates.TYPES_OF``)."""
 
-    def __init__(self) -> None:
+    def __init__(self, types: Sequence[str] = cand.TYPES) -> None:
+        _require(set(types) <= set(cand.TYPES), "row_type_unknown")
         self.previous: dict[tuple[str, str], tuple[bool, str | None, str | None]] = {}  # label, child instance, its parent
-        self.counts = {kind: {"transitions": 0, "kept": 0, "changed_with_truth": 0, "changed_alone": 0} for kind in cand.TYPES}
+        self.counts = {kind: {"transitions": 0, "kept": 0, "changed_with_truth": 0, "changed_alone": 0} for kind in types}
 
     def add(self, rows: Sequence[Mapping[str, Any]], labels: Mapping[str, Mapping[str, Any]], truth: Mapping[Edge, bool]) -> None:
         parent_of = {child: parent for child, parent in truth}

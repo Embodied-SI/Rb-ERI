@@ -123,18 +123,20 @@ def applies(metric: str, arm: str) -> bool:
 # rows
 # --------------------------------------------------------------------------
 
-def amortization(outputs: Mapping[str, Any]) -> dict[str, dict[str, int]]:
-    """Per row type of one labelled layer record: rows, positives, accepted and accepted != positive.
+def amortization(outputs: Mapping[str, Any], edge_type: str = "on") -> dict[str, dict[str, int]]:
+    """Per row type of ``edge_type`` in one labelled layer record: rows, positives, accepted and accepted != positive.
 
     A link row is accepted when the arm's decision chose it, executed or skipped by the selection
     (``decisions[].linked`` and ``skipped``); an unlink row when its edge is in ``decisions[].unlinked``.  A closing
-    of the ``persist`` arm without a row is counted in ``closed_without_a_row``.
+    of the ``persist`` arm without a row is counted in ``closed_without_a_row`` of the ``on`` block (the persistence
+    filter closes ``on`` edges only; another type's block counts 0 there).
     """
 
     _require(bool(outputs["label_rows"]), "amortization_needs_labels")
+    _require(edge_type in cand.TYPES_OF, f"edge_type_unknown:{edge_type}")
     labels = {int(entry["tick"]): entry["labels"] for entry in outputs["labels"]}
     decisions = {int(entry["tick"]): entry for entry in outputs["decisions"]}
-    out = {kind: Counter() for kind in cand.TYPES}
+    out = {kind: Counter() for kind in cand.TYPES_OF[edge_type]}
     extra = 0
     for entry in outputs["candidates"]:
         tick = int(entry["tick"])
@@ -142,12 +144,13 @@ def amortization(outputs: Mapping[str, Any]) -> dict[str, dict[str, int]]:
         decision = decisions[tick]
         chosen = set(decision["linked"]) | set(decision["skipped"])
         closed = set(decision["unlinked"])
-        offered = set()
+        offered = {row["edge_id"] for row in entry["candidates"] if row["type"] in cand.UNLINK_TYPES}
         for row in entry["candidates"]:
+            if cand.EDGE_TYPE_OF[row["type"]] != edge_type:
+                continue
             positive = bool(labels[tick][row["candidate_id"]]["positive"])
             if row["type"] in cand.UNLINK_TYPES:
                 accepted = row["edge_id"] in closed
-                offered.add(row["edge_id"])
             else:
                 accepted = row["candidate_id"] in chosen
             counts = out[row["type"]]
@@ -157,7 +160,8 @@ def amortization(outputs: Mapping[str, Any]) -> dict[str, dict[str, int]]:
             counts["disagree"] += int(accepted != positive)
             counts["false_accept"] += int(accepted and not positive)
             counts["missed_positive"] += int(positive and not accepted)
-        extra += len(closed - offered)
+        if edge_type == "on":
+            extra += len(closed - offered)
     names = ("rows", "positives", "accepted", "disagree", "false_accept", "missed_positive")
     result = {kind: {name: int(counts[name]) for name in names} for kind, counts in out.items()}
     result["closed_without_a_row"] = {"edges": extra}

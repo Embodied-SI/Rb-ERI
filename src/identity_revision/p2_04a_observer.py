@@ -17,9 +17,13 @@ One frame, in this order:
 4. the truth clock advances on the private record (``p2_04_edges.TruthClock``);
 5. at a repair tick, after the seal: labels and ``recall_miss`` (when the layer labels), the arm's decision, the
    selected program and its execution on the edge store;
-6. evaluation: the open ``on`` edges are scored against the frame's truth with the P2-04-0 edge metric
-   (``p2_04_edges.score_frame``, majorities from the base observer's ledger), and the layer follows which truth
-   edges are held and how each closed edge stood at its closing, for the edge change metrics.
+6. evaluation: the open edges of each edge type are scored against the frame's truth of that type with the P2-04-0
+   edge metric (``p2_04_edges.score_frame``, majorities from the base observer's ledger); for ``on`` the layer also
+   follows which truth edges are held and how each closed edge stood at its closing, for the edge change metrics.
+
+Edge types.  ``types`` names the row types the layer generates; their edge types (``p2_04a_candidates.TYPES_OF``)
+share one store, and each is labelled, scored and counted apart: an edge of one type is never a candidate, a label
+or a count of another.  The persistence filter and its counts follow ``on`` edges only.
 
 Arms: ``p2_04a_arms.ARMS``.  ``count_persistence`` collects the counts of the persistence fit (a labelled rollout
 of the ``rule`` arm on the training houses).
@@ -122,6 +126,8 @@ class EdgeLayer:
         edges.check_derived_rule(rule)
         self.arm, self.period, self.rule = arm, int(period), rule
         self.types = tuple(types)
+        _require(len(self.types) > 0 and set(self.types) <= set(cand.TYPES), "row_types_unknown")
+        self.edge_types = tuple(kind for kind, names in cand.TYPES_OF.items() if set(names) & set(self.types))
         self.masks_slot, self.scorer, self.label_rows = masks_slot, scorer, bool(label_rows)
         self.persistence = dict(persistence) if persistence is not None else None
         self.filter_state: dict[str, float] = {}
@@ -137,10 +143,10 @@ class EdgeLayer:
         self.sealed: list[dict[str, Any]] = []
         self.labels_by_tick: list[dict[str, Any]] = []
         self.decisions: list[dict[str, Any]] = []
-        self.edge_counts = edges.empty_counts()
-        self.miss: Counter = Counter()
-        self.recall = teacher.CandidateRecall()
-        self.consistency = teacher.LabelConsistency()
+        self.edge_counts = {kind: edges.empty_counts() for kind in self.edge_types}
+        self.miss: dict[str, Counter] = {kind: Counter() for kind in self.edge_types}
+        self.recall = {kind: teacher.CandidateRecall() for kind in self.edge_types}
+        self.consistency = {kind: teacher.LabelConsistency(cand.TYPES_OF[kind]) for kind in self.edge_types}
         self.held = Held()
         self.changes = TruthChanges()
         self.closures: list[dict[str, Any]] = []
@@ -191,7 +197,7 @@ class EdgeLayer:
             confirmed: Counter = Counter()
             for at, observed in cand.confirmations(self.store, table).items():
                 self.store.confirm(at, observed)
-                confirmed.update(self.store.parent_edge("on", child)["edge_id"] for _, child, _ in observed)
+                confirmed.update(self.store.parent_edge(kind, child)["edge_id"] for kind, child, _ in observed)
             rows = cand.generate(memory, self.store, table, self.evidence, rule=self.rule, types=self.types,
                                  closed=self.split_closed)
             seal = cand.seal_rows(self.previous_seal, tick, rows)
@@ -201,27 +207,31 @@ class EdgeLayer:
 
         # 4. the private side of the frame
         frame_index = tick - 1
-        truth = self.clock.advance(frame_index, private_record["object_visibility"])["on"]
+        truth_of = self.clock.advance(frame_index, private_record["object_visibility"])
         majority = {record: base.ledger.majority_of(record) for record in nodes}
 
         # 5. labels, decision, execution
         if repair:
-            self._decide(tick, rows, seal["seal"], confirmed, nodes, majority, truth, node_transaction, base)
+            self._decide(tick, rows, seal["seal"], confirmed, nodes, majority, truth_of, node_transaction, base)
             self.previous_tick = tick
 
-        # 6. evaluation
+        # 6. evaluation, per edge type
         present = {str(e["entity_id"]) for e in memory["entities"] if e["state"] in lt.MEMORY_PRESENT_STATES}
-        open_on = [e for e in self.store.open_edges("on") if not (stores.is_composite(e["child"]) or stores.is_composite(e["parent"]))]
-        predicted = [(e["child"], e["parent"]) for e in open_on if e["child"] in present and e["parent"] in present]
-        self.counts["open_edges_not_present"] += len(open_on) - len(predicted)
-        edges.add_counts(self.edge_counts, edges.score_frame(predicted, majority, truth))
-        self.held.frame(frame_index, [(majority[c], majority[p]) for c, p in predicted
-                                      if majority.get(c) is not None and majority.get(p) is not None])
-        self.changes.frame(frame_index, truth)
+        for kind in self.edge_types:
+            open_kind = [e for e in self.store.open_edges(kind)
+                         if not (stores.is_composite(e["child"]) or stores.is_composite(e["parent"]))]
+            predicted = [(e["child"], e["parent"]) for e in open_kind if e["child"] in present and e["parent"] in present]
+            suffix = "" if kind == "on" else f":{kind}"
+            self.counts[f"open_edges_not_present{suffix}"] += len(open_kind) - len(predicted)
+            self.counts[f"open_edge_frames{suffix}"] += len(open_kind)
+            edges.add_counts(self.edge_counts[kind], edges.score_frame(predicted, majority, truth_of[kind]))
+            if kind == "on":
+                self.held.frame(frame_index, [(majority[c], majority[p]) for c, p in predicted
+                                              if majority.get(c) is not None and majority.get(p) is not None])
+                self.changes.frame(frame_index, truth_of[kind])
         found = self.store.violations(nodes)
         self.counts["violations"] += len(found)
         self.violations.extend(f"{tick}:{v}" for v in found[:max(0, VIOLATIONS_KEPT - len(self.violations))])
-        self.counts["open_edge_frames"] += len(open_on)
         self.frames += 1
 
     def _closure(self, edge: Mapping[str, Any], tick: int, reason: str, by: str, base: Any,
@@ -237,38 +247,46 @@ class EdgeLayer:
                               "true_at_closing": true})
 
     def _decide(self, tick: int, rows: list[dict[str, Any]], seal: str, confirmed: Mapping[str, int],
-                nodes: Mapping[str, str], majority: Mapping[str, str | None], truth: Mapping[tuple[str, str], bool],
-                node_transaction: str, base: Any) -> None:
+                nodes: Mapping[str, str], majority: Mapping[str, str | None],
+                truth_of: Mapping[str, Mapping[tuple[str, str], bool]], node_transaction: str, base: Any) -> None:
         open_on = [e for e in self.store.open_edges("on") if not (stores.is_composite(e["child"]) or stores.is_composite(e["parent"]))]
+        of_kind = {kind: [row for row in rows if cand.EDGE_TYPE_OF[row["type"]] == kind] for kind in self.edge_types}
         labels = None
         if self.label_rows:
-            labels = teacher.label_rows(rows, majority, truth)
+            found: dict[str, dict[str, Any]] = {}
+            for kind in self.edge_types:
+                found.update(teacher.label_rows(of_kind[kind], majority, truth_of[kind]))
+            labels = {row["candidate_id"]: found[row["candidate_id"]] for row in rows}  # in row order
             self.labels_by_tick.append({"tick": tick, "seal": seal, "labels": labels})
-            self.miss.update(teacher.recall_miss(rows, labels, self.store, majority, truth, nodes))
-            self.recall.add(rows, labels, truth)
-            self.consistency.add(rows, labels, truth)
+            for kind in self.edge_types:
+                self.miss[kind].update(teacher.recall_miss(of_kind[kind], labels, self.store, majority, truth_of[kind], nodes,
+                                                           edge_type=kind))
+                self.recall[kind].add(of_kind[kind], labels, truth_of[kind])
+                self.consistency[kind].add(of_kind[kind], labels, truth_of[kind])
+        truth = truth_of["on"]
         if self.counter is not None:
-            self.counter.tick(open_on, rows, confirmed, tick=tick, previous_tick=self.previous_tick, true_now={
+            self.counter.tick(open_on, of_kind.get("on", []), confirmed, tick=tick, previous_tick=self.previous_tick, true_now={
                 e["edge_id"]: teacher.edge_status(e["child"], e["parent"], majority, truth)["true"] for e in open_on})
         close = None
         if self.persistence is not None:
-            step = arms.persistence_step(self.filter_state, open_on, rows, confirmed, tick=tick,
+            step = arms.persistence_step(self.filter_state, open_on, of_kind.get("on", []), confirmed, tick=tick,
                                          previous_tick=self.previous_tick, parameters=self.persistence)
             self.filter_state, close = step["state"], step["close"]
         needs = arms.needs(self.arm)
         decision = arms.decide(self.arm, rows, scorer=self.scorer, labels=labels if needs["labels"] else None, close=close)
         chosen = arms.select(rows, decision, self.store, nodes, tick=tick)
-        before = {edge["edge_id"]: edge for edge in open_on}
+        before = {edge["edge_id"]: edge for edge in self.store.open_edges()}
         receipt = self.store.execute(chosen["program"], tick=tick, nodes=nodes,
                                      transaction=stores.transaction_id(node_transaction, arm=self.arm, stage="decide"))
         _require(receipt["committed"], f"edge_program_refused:{tick}:{receipt['code']}")
         reasons = {atom["edge_id"]: atom["reason"] for atom in chosen["program"] if atom["atom"] == "UNLINK"}
         for edge_id in receipt["closed"]:
-            self._closure(before[edge_id], tick, reasons[edge_id], "decision", base, truth=truth)
+            self._closure(before[edge_id], tick, reasons[edge_id], "decision", base, truth=truth_of[before[edge_id]["type"]])
         if self.counter is not None:
             for edge_id in receipt["opened"]:
                 edge = self.store.edges[edge_id]
-                self.counter.opened(edge_id, teacher.edge_status(edge["child"], edge["parent"], majority, truth)["true"])
+                if edge["type"] == "on":
+                    self.counter.opened(edge_id, teacher.edge_status(edge["child"], edge["parent"], majority, truth)["true"])
         self.counts["rows"] += len(rows)
         self.counts["links"] += len(receipt["opened"])
         self.counts["unlinks"] += len(receipt["closed"])
@@ -287,12 +305,12 @@ class EdgeLayer:
         stored = {edge["edge_id"] for edge in self.store.closed_edges()}
         return {
             "schema_version": SCHEMA_VERSION, "arm": self.arm, "period": self.period, "types": list(self.types),
-            "frames": self.frames, "label_rows": self.label_rows,
+            "edge_types": list(self.edge_types), "frames": self.frames, "label_rows": self.label_rows,
             "candidates": self.sealed, "labels": self.labels_by_tick, "decisions": self.decisions,
-            "edge_counts": {"on": dict(self.edge_counts)},
-            "recall_miss": dict(sorted(self.miss.items())) if self.label_rows else None,
-            "candidate_recall": self.recall.summary() if self.label_rows else None,
-            "label_consistency": self.consistency.summary() if self.label_rows else None,
+            "edge_counts": {kind: dict(self.edge_counts[kind]) for kind in self.edge_types},
+            "recall_miss": {kind: dict(sorted(self.miss[kind].items())) for kind in self.edge_types} if self.label_rows else None,
+            "candidate_recall": {kind: self.recall[kind].summary() for kind in self.edge_types} if self.label_rows else None,
+            "label_consistency": {kind: self.consistency[kind].summary() for kind in self.edge_types} if self.label_rows else None,
             "held": self.held.rows(), "truth_changes": self.changes.rows,
             "closures": [{**row, "in_history": row["edge_id"] in stored} for row in self.closures],
             "counts": dict(sorted(self.counts.items())), "violations": self.violations,

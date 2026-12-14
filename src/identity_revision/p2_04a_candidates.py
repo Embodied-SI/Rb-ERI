@@ -64,6 +64,8 @@ TYPES = ("on_link", "on_unlink")
 EDGE_TYPE_OF = {"on_link": "on", "on_unlink": "on"}
 LINK_TYPES = ("on_link",)
 UNLINK_TYPES = ("on_unlink",)
+#: Edge type -> its row types.  A layer evaluates, labels and counts each edge type apart.
+TYPES_OF = {"on": ("on_link", "on_unlink")}
 UNLINK_REASONS = ("seen_away", "parent_without_child")
 #: Proposed constants (the protocol names the rules, not these values); each reuses the 0.25 m of ruling 77.
 CONTACT_MAX_GAP_M = 0.25
@@ -354,7 +356,7 @@ verify_chain = cands.verify_chain
 __all__ = [
     "AWAY_PAD_M", "CONTACT_MAX_GAP_M", "EDGE_TYPE_OF", "ENCODING", "FEATURES", "LINK_TYPES", "ON_BELOW_TOLERANCE_M",
     "ON_LINK_FEATURES", "ON_UNLINK_FEATURES", "P2EdgeCandidatesError", "PARENTS_PER_CHILD", "RUNAWAY_CANDIDATES",
-    "SCHEMA_VERSION", "TYPES", "UNLINK_REASONS", "UNLINK_TYPES", "confirmations", "encoding_of", "evidence_for",
+    "SCHEMA_VERSION", "TYPES", "TYPES_OF", "UNLINK_REASONS", "UNLINK_TYPES", "confirmations", "encoding_of", "evidence_for",
     "generate", "memory_owner", "protocol_constants", "record_geometry", "record_summary", "seal_rows",
     "validate_protocol", "verify_chain",
 ]

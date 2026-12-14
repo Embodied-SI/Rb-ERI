@@ -150,8 +150,10 @@ class Rule(unittest.TestCase):
         labels = self.out["labels"][2]["labels"]
         self.assertEqual(sorted((cid.split("|")[1], label["positive"]) for cid, label in labels.items()),
                          [("on_link", True), ("on_unlink", True)])
-        self.assertEqual(self.out["candidate_recall"], {"truth_observable": 2, "offered": 2, "recall": 1.0, "min": 0.8})
-        miss = self.out["recall_miss"]
+        self.assertEqual(self.out["candidate_recall"], {"on": {"truth_observable": 2, "offered": 2, "recall": 1.0, "min": 0.8}})
+        self.assertEqual((self.out["edge_types"], sorted(self.out["label_consistency"]["on"])),
+                         (["on"], ["min", "on_link", "on_unlink"]))
+        miss = self.out["recall_miss"]["on"]
         self.assertEqual((miss["link_needed"], miss["link_offered"], miss["unlink_needed"], miss["unlink_offered"], miss["held"]),
                          (2, 2, 1, 1, 1))
         self.assertEqual(json.loads(json.dumps(self.out)), self.out)
@@ -167,7 +169,7 @@ class OtherArms(unittest.TestCase):
         out = episode("observe").move().layer.outputs()
         self.assertEqual((out["store"]["edges"], out["edge_counts"]["on"]["predicted"]), ([], 0))
         self.assertEqual([len(entry["candidates"]) for entry in out["candidates"]], [1, 1, 1])
-        self.assertEqual(out["recall_miss"]["link_offered"], 3)
+        self.assertEqual(out["recall_miss"]["on"]["link_offered"], 3)
 
     def test_teacher_arm_and_an_unlabelled_run(self) -> None:
         out = episode("T-E").move().layer.outputs()

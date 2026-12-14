@@ -111,9 +111,9 @@ def check_schema(rows: Sequence[Mapping[str, Any]]) -> int:
 # --------------------------------------------------------------------------
 
 def rule_target(row: Mapping[str, Any]) -> bool:
-    """The ``rule`` arm's acceptance of one row (``p2_04a_arms``): the top test for a link, every unlink row."""
+    """The ``rule`` arm's acceptance of one row (``p2_04a_arms``): the type's test for a link, every unlink row."""
 
-    return bool(row["scores"]["top_test"]) if row["type"] in cand.LINK_TYPES else True
+    return bool(row["scores"][arms.LINK_OF[row["type"]]["rule_test"]]) if row["type"] in cand.LINK_TYPES else True
 
 
 def table(groups: Sequence[Mapping[str, Any]], head: str, *, target: str = "label") -> dict[str, Any]:
