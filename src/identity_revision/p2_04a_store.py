@@ -49,8 +49,9 @@ Propagation (Section 5 item 5; ``propagate``, every tick, shared by every arm). 
 An open edge at a record that is no longer in the node memory, with no fold or split naming that record, is an
 error (``edge_endpoint_not_in_memory``): the node memory did something this module was not told.
 
-Invariants (Section 1 item 3; ``violations`` lists them, a run must have none): every open edge joins two open
-nodes; an ``on`` edge has no retracted end; a node has at most one open parent per type; ``part_of`` is a forest of
+Invariants (Section 1 item 3; ``violations`` lists them, a run must have none): every open edge joins two
+different open nodes (a closed edge keeps the ends it had when it closed, so one closed with ``endpoints_folded``
+names the surviving record twice); an ``on`` edge has no retracted end; a node has at most one open parent per type; ``part_of`` is a forest of
 depth at most 2; ``on`` has no cycle; every edge has its interval and transactions; an open composite has at least
 two open member edges.
 
@@ -456,11 +457,11 @@ class EdgeStore:
             eid = edge["edge_id"]
             if edge["type"] not in EDGE_TYPES or edge["subtype"] not in SUBTYPES.get(edge["type"], ()):
                 found.append(f"edge_type_invalid:{eid}")
-            if edge["child"] == edge["parent"]:
-                found.append(f"edge_to_itself:{eid}")
             if not edge["opening_transaction"] or int(edge["opened_at"]) < 0:
                 found.append(f"edge_opening_invalid:{eid}")
             if edge["closed_at"] is None:
+                if edge["child"] == edge["parent"]:  # a closed edge keeps its ends: endpoints_folded names one twice
+                    found.append(f"edge_to_itself:{eid}")
                 if edge["closing_transaction"] is not None or edge["closing_reason"] is not None:
                     found.append(f"open_edge_with_closing_fields:{eid}")
                 for end in (edge["child"], edge["parent"]):

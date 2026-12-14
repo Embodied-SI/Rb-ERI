@@ -186,6 +186,10 @@ class Propagation(unittest.TestCase):
         states = {k: v for k, v in nodes().items() if k != SHELF}
         out = spread(store, [{"kind": "fold", "folded": SHELF, "canonical": UNIT}], 10, states)
         self.assertEqual(out["closed"], {"endpoints_folded": [edge]})
+        self.assertEqual((store.edges[edge]["child"], store.edges[edge]["parent"]), (UNIT, UNIT))  # kept as history
+        self.assertEqual(store.violations(states), [])  # the P2-04-2 trials of 2f5196f flagged this row every frame
+        store.edges[edge].update({"closed_at": None, "closing_transaction": None, "closing_reason": None})
+        self.assertIn(f"edge_to_itself:{edge}", store.violations(states))  # an open one is still a violation
 
     def test_a_fold_that_would_close_a_cycle_keeps_the_earlier_edge(self) -> None:
         store = EdgeStore()
