@@ -5681,3 +5681,54 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   frozen base, where the compose bound is +0.003 IDF1 (LOG-333); it is derived again on the base of item 2 before
   P2-04-4 is frozen. The CR heads are trained on houses that include P2-dev and the training houses, so a CR base on
   those houses is in-sample; item 2 (a) states this beside every reading taken there.
+
+### Motivation record on 2026-12-15: the 58-house same-frame MERGE teacher trial (P2-04, no line, no claim)
+
+- **Status.** Entered as the P2-04-1 go ruling of 2026-12-15 provides ("The 58-house `together` result is entered in
+  the P2-04 records when it is exported"). It is motivation for the `part_of` work (R3-a). It is not a check, sets no
+  line and supports no claim. Its primary record is on branch `claude/p2-d-b1-revision-options-1e9164`
+  (`docs/DECISIONS.md`, "Exploration on 2026-12-14: the MERGE symptom on same-frame pairs", through `40880fd`).
+- **Source.** `results/p2_03c_s3_together_trial_58_sam2_0c6977a.json` on that branch at `47eb016` (sha256
+  `6c13eb53...d4bcb`, code `0c6977a`), read with `git show`; the numbers below were checked against the file on
+  2026-12-15. Hand-over note of the D-B1 session: `p2-04-handoff-same-frame-merge-ceiling.md` in the shared notes
+  folder. The scripts of the trial are not reviewed under D-059.
+- **What was run (by the D-B1 session).** The T-CR teacher of P2-03c, closed loop on the frozen memory, with one
+  change: the MERGE row generator also offers pairs of records that share a frame (descriptor cosine at least 0.6);
+  `together_near` keeps the centroid bound of 1.0 m, `together` drops it. A positive row is a pair whose two records
+  hold the same ground-truth instance. SAM 2.1, 58 P2-dev houses, seed 7, compared with the stored frozen and T-CR
+  jobs; 58 of 58 houses compared in every arm.
+- **Numbers (mean over 58 houses; intervals are the export's house bootstrap).**
+
+  | | frozen | T-CR | together_near | together |
+  |---|---|---|---|---|
+  | IDF1 | 0.741 | 0.824 | 0.936 | 0.941 |
+  | node F1 (primary column) | 0.515 | 0.575 | 0.634 | 0.638 |
+  | B-cubed precision | 0.760 | 0.954 | 0.946 | 0.945 |
+  | B-cubed recall | 0.776 | 0.745 | 0.907 | 0.912 |
+  | records per instance | 2.57 | 2.55 | 2.08 | 2.07 |
+
+  - `together` minus T-CR: IDF1 +0.117 [+0.105, +0.130], above in 58 of 58 houses; node F1 +0.063 [+0.056, +0.071],
+    above in 56 of 58.
+  - `together` minus frozen: IDF1 +0.200 [+0.182, +0.218]; node F1 +0.123 [+0.114, +0.133]. T-CR minus frozen:
+    IDF1 +0.083, node F1 +0.060. The open-loop fold bound of P2-04-0 on the frozen memory was +0.035 IDF1 and +0.045
+    node F1 (LOG-333, LOG-336).
+  - F2 births: 6,502 (T-CR), 12,682 (`together`). Of 15,327 executed MERGEs of `together`, 2,395 (16 %) fall on a
+    survivor that takes at least 10. Positive rows are 17,994 of 10,375,498 offered rows (0.17 %).
+- **Reading for P2-04, as hypotheses.**
+  - On SAM 2.1 the headroom of the object view sits in co-visible pieces of one instance (relation R3-a): a teacher
+    that may join them gains about twice what T-CR gains over frozen.
+  - The MERGE does not hold against the front end: the pieces are born again and merged again. Whether a persistent
+    `part_of` edge, which leaves both records in place, avoids this is not tested. Item 3 (a) of the ruling of
+    2026-12-15 puts that comparison (compose against the `together` MERGE on the T-CR base) into P2-04-2, reported
+    only.
+  - The public same-frame columns did not separate the positive pairs (`not separable`: precision 0.064 at reach
+    0.88, `results/p2_03c_s3_same_frame_sam2_0c6977a.json` on the same branch). The trial is a teacher ceiling and
+    says nothing about a learned `part_of` head; checks 4 and 5 of P2-04-P read that on the R3-a candidates.
+- **Limits.** Teacher decisions with private truth; one seed; one trajectory per house; the houses are those the
+  P2-03c heads train on. IDF1 scores the end partition and credits a repeated MERGE for the whole history; node F1
+  is the per-frame column. Why the gain exceeds the open-loop fold bound is not explained (closed loop against open
+  loop and the IDF1 accounting are hypotheses).
+- **Rulings that bound it.** 2026-12-14, on the D-B1 branch: 「按 A，不起草同帧 MERGE 族，58 栋结果转给 P2-04」: no
+  same-frame MERGE family in P2-03c. Item 4 (i) of 2026-12-15: P2-04 sets no public-precision line for R3-a. Not
+  ruled: any run of a closed-loop `part_of` bound; item 3 (a) places it in P2-04-2, which needs its own go and the
+  reviewed compose job.
