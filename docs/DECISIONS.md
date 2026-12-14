@@ -6676,3 +6676,47 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - For the decision: a second round under the registered columns and recipe would add rows of the kind
     `sel_t1`, on which precision is lower still, and (i) and (iii) would remain. The record gives no ground
     for it. What is reported for SAM 2.1 stays the user's ruling.
+- **Attribution reading on SAM 2.1 (2026-12-14).** Asked for by the user after the offline reading
+  («你能不能再详细地归因一下，给我PNG的图告诉我哪里失败了，我再修改一下思路»). Read-only, as the offline
+  reading: `ops/p2/p2_03c_s3_attribution.py` (commit `772765f`, sha256 `6e33c76c...1eab874a`) run at 14:04 CST
+  on westc with the entry code at `0c6977a`, 243 streams, exit 0; result
+  `results/p2_03c_s3_attribution_sam2_0c6977a.json` (sha256
+  `b897666e8e1fc1688b54bd5c0382837868c7ead5a5403cb9200edf344a5b06f6`, the same on the host and here); figures
+  by `ops/p2/p2_03c_s3_attribution_figures.py` under `docs/reviews/figures/p2_s3_attribution_sam2/` (titles in
+  Chinese under `..._zh/`). Next to the three row sets of the offline reading it reads the r0 and r1 rows of
+  every fourth training house (51 houses, `train_r0` and `train_r1`). Head seed 7; per row; no test of any
+  rule. What it shows, as hypotheses:
+  1. *Edits.* On the 47 houses the t1 heads execute 1,203 SPLIT and 436 MERGE, the teacher 4,231 and 2,264,
+     the t0 heads 258 and 58. Per 1,000 executed SPLIT the t1 heads gain +0.057 of B³ precision (teacher
+     +0.044) and lose 0.035 of B³ recall (teacher 0.009). The learned SPLITs buy precision at the teacher's
+     rate; what differs is the recall they cost, four times the teacher's, with a fifth of the teacher's
+     MERGEs and 12 % and 31 % of the accepted MERGE rows positive.
+  2. *The columns change meaning with who acted.* Of the 29 SPLIT columns 18 have their AUC taken alone on
+     opposite sides of 0.5 on `r0` and on `sel`. Under the teacher a positive row is fresh, because the
+     teacher acts at once: mean `ticks_since_last_seen` 5.6 against 130 for negative rows, `fold_age_ticks` 47
+     against 380, `age_ticks` 330 against 723. Where the edit stays undone the same columns read 109 against
+     116, 400 against 350 and 1,006 against 867. The three strongest columns on `r0` are these (AUC 0.14, 0.27,
+     0.26); they describe the teacher's policy and not the row. The t0 head, trained on r0 rows only, has an
+     AUC of 0.98 on `r0` and 0.54 on `sel`: a shortcut, and the reason the t0 heads hardly act.
+  3. *What is left on undone states.* On `sel` the strongest column alone is the part cosine (AUC 0.35, that
+     is 0.65 reversed; `f_r0` and `f_part_cosine` hold the same values on these rows) and no other column
+     passes 0.60. The t1 head reaches an AUC of 0.81 from them.
+  4. *One head, two priors.* The t1 SPLIT scores are calibrated on `sel` and `train_r1` (13 % positive rows)
+     and far too high on `r0` (0.33 % positive): rows scored 0.5 to 0.8 are 7 % to 11 % positive there, and
+     8,469 rows pass 0.5 of which 11 % are positive. No column tells the head which regime a row is in. As the
+     acting head repairs a house its states move towards those of `r0`, where it over-accepts.
+  5. *Seen and unseen houses.* At a precision of 0.8 the t1 SPLIT head recalls 19.7 % of the positive rows of
+     `train_r1` and 3.0 % of `sel`. A threshold of 0.8 gives a precision of 0.86 on `sel` (6,634 rows), 0.33
+     on `r0` and 0.55 on `sel_t1`.
+  6. *MERGE.* Average precision 0.04 on `sel` and 0.09 on `train_r1`, with 0.06 % to 0.6 % positive rows: not
+     learned on seen houses either. The job summaries of the T-CR runs count 1,354 offered among 165,757
+     needed MERGEs (`recall_miss`, summed over passes and houses), so the candidates bound MERGE before a head
+     does; this is the fragmentation named in the limits of the supplement.
+  7. *Record counts.* Conflated records at the end of the episodes: 1,463 frozen, 1,288 T-CR, 1,535 under the
+     t0 heads, 1,628 under the t1 heads; a count of records and not of frames (B³ precision rises under both
+     head sets).
+  - Limits: one head seed; per row; the AUC of a column alone ignores what columns say together; the
+    selection houses chose the kept epoch. Items 2 and 4 name mechanisms and were not tested by an
+    intervention. Each change they point to (one row per record set, columns that do not depend on the
+    acting policy or a column for the regime, a threshold per regime, MERGE candidates) lies outside the cap
+    of item S8 and needs a new decision.
