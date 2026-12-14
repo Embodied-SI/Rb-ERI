@@ -7280,3 +7280,64 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - Q3, offline first or a closed-loop pilot at once. Proposed: offline first (cheap, no new closed-loop job,
     host is busy). Alternative: skip SF-L and draft the closed-loop pilot directly; it answers the repeated
     MERGE too, but needs the `together` job memory (up to 23.6 GiB per job) on a busy host.
+
+### Approval on 2026-12-15: SF-L as proposed; delivery of its code (implemented, not reviewed, not run)
+
+- **The user (2026-12-15):** 「SF-L 按推荐批准（Q1 精度 0.5 且覆盖 0.30，Q2 together 行，Q3 先离线），写代码供评审」. The
+  proposal above is approved as written: line precision >= 0.5 and reach >= 0.30 at the training-half threshold,
+  the `together` rows, offline first. Nothing runs before the code review below and a separate release, at a time
+  agreed with the coordinating session (westc holds the instance validation chain and P2-04-2).
+- **Delivered.** `084e039` `src/identity_revision/p2_03c_sf_learn.py` (columns, heads, split, threshold, measures,
+  line, count check, a JSON-list reader that decodes one element at a time); `3a6f05a`
+  `ops/p2/p2_03c_sf_learn.py` (`inventory`, `table`, `read [--export]`) and `tests/test_p2_03c_sf_learn.py`
+  (22 tests: the rules; `table` on a hand-made job with two ticks, a second pass, an unlabelled row and a row
+  naming a record that is not live; `read` on hand-made tables; `inventory`).
+- **Input and output.** Input: the 58 stored `together` jobs under
+  `/root/autodl-tmp/p2-03c-2/s3/together_trial_58/jobs/<episode>/together/`, the SAM 2.1 caches and side files
+  their specs name (read as `d77c8e9` read them), the P2-dev list of `/root/autodl-tmp/p2_runs/p2-03b`. Every
+  path passes `refuse_paths`. Output under `--work`: `inventory.json`; `tables/<episode>.npz` (`x_row` 22 columns,
+  `x_pair` 16, `y`, `tick`, `pair`, `symptom`, `near`, `scope`, `many`) with the marker `tables/<episode>.json`
+  (counts, the trial's counts, peak RSS, seconds, digest); `heads/<head>_held<k>.json` (payload, threshold);
+  `reading.json`; with `--export`, `results/p2_03c_sf_learn_sam2_<commit7>.json`. Exit 3 of `read`: the reading is
+  written but the outcome is not called.
+- **Refusals.** Houses other than the 58 of the P2-dev list, a job that is not a succeeded `together` trial job of
+  SAM 2.1 seed 7, a receipt that changed since the inventory, a candidate or label tick with no log record, two
+  log records in one tick, a missing stored feature, a table whose digest differs from its marker, a second
+  `read` in the same work directory, `--export` on a dirty checkout or onto an existing file, less than 10 GiB
+  free.
+- **Implementer's readings (for the review).**
+  1. *Rows.* The first-pass MERGE rows with a label in `labels.json.gz`. The trial's totals (10,375,498 rows,
+     17,994 positives) are these rows: on train-03642 the first-pass MERGE rows equal `rows:registered:merge`
+     (13,353) and the 11 second-pass rows have no label. Each house's rows and positives must equal its
+     `p2_job.json` counts, and the sums the trial's totals, or the outcome is not called.
+  2. *Threshold houses.* The training half is cut by position: even positions fit the weights, odd positions
+     (the selection quarter) select the epoch, as the recipe does, and give the threshold. The proposal says
+     "chosen on the training half only"; the selection quarter is the part of it the weights did not fit.
+  3. *Pair columns without a common frame.* The ten frame columns are 0, the cosine of the records' means and
+     the two fragment counts are kept, `pair_no_common_frame` is 1. A row naming a record that is not live in the
+     replayed ledger has all pair columns 0 and `pair_unavailable` 1. Rows with the `together` symptom whose
+     records share no frame in the ledger are counted (`together_without_common_frame`), as a check of the replay
+     against the memory the job saw.
+  4. *Encoding.* The row columns keep the registered encoding of the recipe. The pair columns enter it already
+     transformed (`log1p` of the six columns `d77c8e9` logs) and standardised with the statistics of the
+     fitting quarter, under the prefix `pair:` (one row column has the same name), so the recipe encodes them as
+     identity.
+  5. *Recipe.* `p2_03c_heads.train_tables` with configuration U, seed 7, the seed name of the CR MERGE head,
+     20 epochs, one thread, one batch per house tick.
+  6. *Probe.* `fit_scores` of `d77c8e9` (32 hidden, 30 epochs) on the 16 pair columns, fitted on the fitting
+     quarter, threshold from the selection quarter like the two other heads.
+  7. *Reach.* A pair counts when it is accepted at a row where it is positive; an acceptance at a negative row
+     of the same pair is a false acceptance. Pairs are the sorted record IDs within one house.
+  8. *Reported fields.* Scope from the ledger records (`p2_03c_reading.record_scope`), unknown when a record is
+     not live. `near`: the row has a registered symptom or its `centroid_distance_m` is at most 1.0 m (derived on
+     this trajectory). `many`: a record of the row is the survivor of at least 10 executed first-pass MERGEs in the
+     job, as the trial counted them.
+  9. *Cache.* The pair columns of a pair are reused at a later tick while the key sets of both records are
+     unchanged (the columns are functions of the keys).
+- **Run plan (after review and release).** `inventory` (seconds); `table --workers 1 --only <largest house>`
+  (train-07306, 1.5 GiB compressed) to measure the peak; the pool size for the other 57 from that peak, agreed
+  with the coordinating session; `read --workers 2 --export` (6 units; each holds the fitting and selection
+  quarters, about 2.6 M rows each, estimated about 3 GiB, not measured).
+- **Checked.** The 22 tests pass locally (Windows, CPU); the doctest passes. **Not checked.** The table step on a
+  stored job (the replay, the stream reader on a 1.5 GiB file, the count check, memory and time); the training
+  on full-size tables.
