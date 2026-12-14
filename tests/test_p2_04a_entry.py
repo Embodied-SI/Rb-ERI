@@ -27,6 +27,7 @@ import p2_common as common  # noqa: E402
 import p2_02_replay as replay  # noqa: E402
 import p2_04_job  # noqa: E402
 import p2_04a  # noqa: E402
+from identity_revision import p2_04a_candidates as cand  # noqa: E402
 import p2_04a_job  # noqa: E402
 import test_p2_04_observer as stand_in  # noqa: E402
 
@@ -49,6 +50,12 @@ def mask(r0: int, r1: int, c0: int, c1: int) -> np.ndarray:
     out = np.zeros(SHAPE, dtype=bool)
     out[r0:r1, c0:c1] = True
     return out
+
+
+def checks_receipt(*, room: bool) -> dict:
+    """A passed checks receipt of the on edge, with or without room for heads (check 5)."""
+
+    return {"passed": True, "train_heads": room, "check_5_ceiling": {"train_heads": room}, "mechanism": {"passed": True}}
 
 
 class ReportingTeacher(stand_in.Teacher):
@@ -427,7 +434,7 @@ class Stage(Tree):
 
     def test_t0_without_room_fits_the_persistence_filter_only(self) -> None:
         common.write_json(p2_04a.step_path(self.args.out, "checks_instance"),
-                          {"passed": True, "train_heads": False, "mechanism": {"passed": True}})
+                          checks_receipt(room=False))
         jobs = self.run_step("harvest_r0")
         counts = self.row(jobs[0])["arms"]["rule"]["persistence_counts"]
         self.assertEqual((counts["opened"], counts["opened_true"], counts["true_frames"], counts["confirm_true"]), (1, 1, 2, 2))
@@ -455,7 +462,7 @@ class Stage(Tree):
 
     def test_t0_with_room_stops_for_rulings_on_the_stand_in_tree(self) -> None:
         common.write_json(p2_04a.step_path(self.args.out, "checks_instance"),
-                          {"passed": True, "train_heads": True, "mechanism": {"passed": True}})
+                          checks_receipt(room=True))
         self.run_step("harvest_r0")
         argv = ("train", "--front-end", "instance", "--round", "t0")
         self.assertEqual(self.command(*argv), 2)  # every opened edge is true: the filter's prior cannot be fitted
@@ -474,7 +481,7 @@ class Stage(Tree):
         self.assertEqual(self.command("harvest", "--front-end", "instance", "--round", "r1"), 2)  # no t0 receipt
 
     def test_five_seed_report_reads_rule_r_e_on_the_rule_arm(self) -> None:
-        for name, body in (("checks_instance", {"passed": True, "train_heads": False, "mechanism": {"passed": True}}),
+        for name, body in (("checks_instance", checks_receipt(room=False)),
                            ("train_t0_instance", {"trainings": []})):
             common.write_json(p2_04a.step_path(self.args.out, name), body)
         common.write_json(p2_04a.persistence_path(self.args.out, "instance"), {"split": "train", "parameters": PERSISTENCE})
@@ -489,7 +496,7 @@ class Stage(Tree):
         self.assertEqual(len(block["rows"]), 10 * 6)  # three stored arms and three evaluated on the base, per job
 
     def test_one_seed_report_and_recheck(self) -> None:
-        for name, body in (("checks_sam2", {"passed": True, "train_heads": False, "mechanism": {"passed": True}}),
+        for name, body in (("checks_sam2", checks_receipt(room=False)),
                            ("train_t0_sam2", {"trainings": []})):
             common.write_json(p2_04a.step_path(self.args.out, name), body)
         common.write_json(p2_04a.persistence_path(self.args.out, "sam2"), {"split": "train", "parameters": PERSISTENCE})
@@ -524,6 +531,63 @@ class Stage(Tree):
         body = common.load_json(target / "recheck.json")
         self.assertEqual((body["passed"], body["row_identical"], len(body["arm_files_differing"]) > 0), (False, False, True))
         self.assertEqual(replay.job_state(Path(jobs[0]["out"])), "done")  # the original job is untouched
+
+
+class PartOfStage(Tree):
+    """The part_of edge switched on (``RUN_EDGE_TYPES``), as after its approval and go."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.protocol = self.record(edge_types=["on", "part_of"])
+        self.protocol["stage"]["edge_types"] = ["on", "part_of"]
+        types = mock.patch.object(p2_04a, "RUN_EDGE_TYPES", ("on", "part_of"))
+        types.start()
+        self.addCleanup(types.stop)
+        self.protocol["constants_r3b"]["approved"] = True
+        loaded = mock.patch.object(p2_04a, "load_protocol", return_value=self.protocol)
+        loaded.start()
+        self.addCleanup(loaded.stop)
+        geometry = mock.patch.object(p2_04_job, "geometry_rows", return_value=[
+            {"object_id": SHELF, "asset_id": "Shelf_3"}, {"object_id": MUG, "asset_id": "Mug_1"}])
+        geometry.start()
+        self.addCleanup(geometry.stop)
+
+    def run_step(self, step: str, front: str = "instance") -> list[dict]:
+        jobs = self.jobs(step, front)
+        self.assertTrue(all(job["types"] == list(cand.TYPES) for job in jobs))
+        for job in jobs:
+            self.assertEqual(self.run_job(job), 0)
+        return jobs
+
+    def test_part_of_needs_its_approval_and_its_go(self) -> None:
+        self.assertEqual(p2_04a.run_conditions(self.protocol, "ceilings", "instance")["base"], "frozen")
+        unapproved = {**self.protocol, "constants_r3b": {**self.protocol["constants_r3b"], "approved": False}}
+        with self.assertRaisesRegex(common.EntryRefusal, "constants_r3b"):
+            p2_04a.run_conditions(unapproved, "ceilings", "instance")
+        self.record()                                                    # the run record without edge_types
+        with self.assertRaisesRegex(common.EntryRefusal, "edge_types"):
+            p2_04a.run_conditions(self.protocol, "ceilings", "instance")
+
+    def test_checks_and_report_per_edge_type(self) -> None:
+        self.run_step("ceilings")
+        self.assertEqual(self.command("checks", "--front-end", "instance"), 3)   # the stand-in tree fails check 5
+        body = common.load_json(p2_04a.step_path(self.args.out, "checks_instance"))
+        self.assertEqual(sorted(body["by_type"]), ["part_of"])
+        self.assertEqual(body["by_type"]["part_of"]["edge_type"], "part_of")
+        self.assertEqual(sorted(body["by_type"]["part_of"]["check_6_label_consistency"]["arms"]["rule"]),
+                         ["part_of_link", "part_of_unlink"])
+        self.assertEqual((body["room_types"], body["train_heads"]), ([], False))
+        common.write_json(p2_04a.step_path(self.args.out, "train_t0_instance"), {"trainings": []})
+        common.write_json(p2_04a.persistence_path(self.args.out, "instance"), {"split": "train", "parameters": PERSISTENCE})
+        self.run_step("harvest_r0")
+        self.run_step("validate")
+        export = self.root / "export.json"
+        self.assertEqual(self.command("report", "--front-end", "instance", "--export", str(export)), 0)
+        part = common.load_json(export)["fronts"]["instance"]["by_type"]["part_of"]
+        self.assertEqual((part["method"], part["seen_assets"]), ("rule", 2))
+        self.assertEqual((part["rule"]["evaluable"], part["rule"]["needs_ruling"], part["rule"]["unseen_size"]["gated"]),
+                         (False, True, False))
+        self.assertTrue(all(row.get("edge_type") == "part_of" for row in part["rows"] if row["stored"]))
 
 
 if __name__ == "__main__":

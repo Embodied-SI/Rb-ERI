@@ -285,7 +285,7 @@ def pooled(rows: Sequence[Mapping[str, Any]], arm: str) -> dict[str, Any]:
     for row in mine:
         edges.add_counts(total, row["edge_counts"])
     out: dict[str, Any] = {"runs": len(mine), "edge_counts": dict(total), "edge": edges.prf(total)}
-    if arm in arms.ARMS:
+    if arm in arms.ARMS and all(row["change_counts"] is not None for row in mine):   # part_of rows carry none
         changes: dict[str, Any] = {}
         for row in mine:
             metrics.add_counts(changes, row["change_counts"])

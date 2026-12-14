@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""P2-04 Stage A, the ``on`` edge (DECISIONS P2-04-P Sections 5 to 8; steps P2-04-2 to P2-04-5): the stage entry.
+"""P2-04 Stage A, the ``on`` and ``part_of`` edges (DECISIONS P2-04-P Sections 5 to 8; steps P2-04-2 to P2-04-5): the
+stage entry.
 
 Planned: reviewed by the user before any run (D-059).  One job is ``ops/p2/p2_04a_job.py`` (one replay of an episode
 with one edge layer per arm); the methods are ``src/identity_revision/p2_04a_*.py``.  Constants:
@@ -32,11 +33,19 @@ P2-04-4 (validation; instance 5 seeds, SAM 2.1 seed 7):
                             all in one replay per (episode, seed).  Needs --p2-02-out (base digests).
 P2-04-5:
   report    [--front-end F ...]   rule R-E on instance, the one-seed column on SAM 2.1, sums of recall_miss,
-                            amortization, violations and store sizes -> --export (results/p2_04a_on_<commit7>.json).
+                            amortization, violations and store sizes; with part_of, R-P and check 11 (``by_type``)
+                            -> --export (results/p2_04a_<edge types>_<commit7>.json).
 Integrity (Section 7 item 10):
   recheck   --step S --front-end F --episode-id E [--seed N]   replay one finished job into <out>/recheck and
                             compare the content of its arm files and its row (without the frozen audit's timings);
                             exit 3 on a difference.
+
+Edge types (``RUN_EDGE_TYPES``).  The jobs generate the rows of these edge types; ``on`` always.  ``part_of`` (R3-b)
+runs only when the protocol's ``constants_r3b`` are approved and the run record lists it under ``edge_types``.  Then
+checks 4 to 6 are computed per edge type (``by_type`` in the checks receipt; ``room_types`` names the edge types
+whose check 5 leaves room), the heads of those types are trained and the other types follow the rule in a learned
+arm, and the report adds rule R-P with the asset strata and check 11 on instance (seen assets: those of the r0
+harvest jobs of the training and selection houses) and the strata on SAM 2.1.
 
 Readers refuse any path containing ``/test/`` or ``s3-05-run`` and any path a test-root marker covers.  Workers, the
 resume and set-aside rules and the disk guard are P2-02's pool (``p2_02_replay.run_pool``): min(vCPU - 2,
@@ -147,6 +156,11 @@ def run_conditions(protocol: dict[str, Any], step: str, front: str) -> dict[str,
         raise common.EntryRefusal(f"{path.name} is not an approved {RUN_RECORD_SCHEMA} record")
     if front not in (record.get("steps") or {}).get(step, ()):
         raise common.EntryRefusal(f"{path.name} does not allow step {step} on {front}")
+    if "part_of" in RUN_EDGE_TYPES:
+        if (protocol.get("constants_r3b") or {}).get("approved") is not True:
+            raise common.EntryRefusal("the part_of constants (constants_r3b) are not approved")
+        if "part_of" not in (record.get("edge_types") or ()):
+            raise common.EntryRefusal(f"{path.name} does not allow the part_of edge (edge_types)")
     base = (record.get("base") or {}).get(front)
     if base not in p2_04a_job.WIRED_BASES:
         raise common.EntryRefusal(f"{path.name} names base memory {base} for {front}; wired: {list(p2_04a_job.WIRED_BASES)}")
@@ -362,10 +376,22 @@ def job_rows(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [common.load_json(Path(job["out"]) / p2_04a_job.ROW_FILE) for job in jobs]
 
 
-def arm_rows(job_row_list: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def arm_rows(job_row_list: list[dict[str, Any]], edge_type: str = "on") -> list[dict[str, Any]]:
     from identity_revision import p2_04a_report as report
 
-    return [row for job_row in job_row_list for row in report.arm_rows(job_row)]
+    return [row for job_row in job_row_list for row in report.arm_rows(job_row, edge_type)]
+
+
+def type_checks(checks: dict[str, Any], edge_type: str) -> dict[str, Any]:
+    """The checks 4 to 6 of one edge type in a checks receipt (``on`` at its top level)."""
+
+    return checks if edge_type == "on" else checks["by_type"][edge_type]
+
+
+def room_types(checks: dict[str, Any]) -> list[str]:
+    """The edge types of the run whose check 5 leaves room for heads."""
+
+    return [kind for kind in RUN_EDGE_TYPES if type_checks(checks, kind)["check_5_ceiling"]["train_heads"]]
 
 
 # --------------------------------------------------------------------------
@@ -397,6 +423,13 @@ def cmd_checks(args: argparse.Namespace) -> int:
     jobs = done_jobs(step_jobs(ctx, "ceilings", front, base=conditions["base"]))
     rows = job_rows(jobs)
     body = report.checks(arm_rows(rows), seed=DEV_SEED, bootstrap=ctx["p04"]["bootstrap"])
+    others = {kind: report.checks(arm_rows(rows, kind), seed=DEV_SEED, bootstrap=ctx["p04"]["bootstrap"], edge_type=kind)
+              for kind in RUN_EDGE_TYPES if kind != "on"}
+    if others:
+        body["by_type"] = others
+        body["passed"] = bool(body["passed"] and all(block["passed"] for block in others.values()))
+        body["room_types"] = room_types(body)
+        body["train_heads"] = bool(body["room_types"])
     body.update({"step": f"P2-04-2 checks {front}", "code": ctx["state"], "written_utc": common.utc_now(),
                  "conditions": conditions, "mechanism": mechanism_block(rows), "base": conditions["base"],
                  "job_commits": sorted({str(common.load_json(Path(job["out"]) / replay.RECEIPT)["code_commit"])
@@ -406,6 +439,11 @@ def cmd_checks(args: argparse.Namespace) -> int:
     say(f"checks {front}: 4 recall {four['arms'][report.CEILING_ARM]['recall']} ({'passed' if four['passed'] else 'failed'}); "
         f"5 T-E mean F1 {five['mean_house_f1']} ({'passed' if five['passed'] else 'failed'}), room "
         f"{five['room']['mean_advantage']} -> train heads {five['train_heads']}; 6 {'passed' if six['passed'] else 'failed'}")
+    for kind, block in body.get("by_type", {}).items():
+        four, five, six = block["check_4_candidate_recall"], block["check_5_ceiling"], block["check_6_label_consistency"]
+        say(f"  {kind}: 4 recall {four['arms'][report.CEILING_ARM]['recall']} ({'passed' if four['passed'] else 'failed'}); "
+            f"5 T-E mean F1 {five['mean_house_f1']} ({'passed' if five['passed'] else 'failed'}), room "
+            f"{five['room']['mean_advantage']} -> train heads {five['train_heads']}; 6 {'passed' if six['passed'] else 'failed'}")
     return 0 if body["passed"] and body["mechanism"]["passed"] else 3
 
 
@@ -501,7 +539,7 @@ def cmd_train(args: argparse.Namespace) -> int:
     checks = require_step(args.out, f"checks_{front}")
     houses = harvest_houses(ctx, front)
     out = Path(args.out)
-    trained = heads.heads_of(RUN_EDGE_TYPES)
+    trained = heads.heads_of(room_types(checks))
     receipt: dict[str, Any] = {"step": f"P2-04-3 {name} {front}", "code": ctx["state"], "conditions": conditions,
                                "houses": houses, "train_heads": bool(checks["train_heads"]), "heads": list(trained)}
     r0 = harvest_groups(ctx, front, "r0", base=conditions["base"])
@@ -580,7 +618,7 @@ def cmd_report(args: argparse.Namespace) -> int:
     from identity_revision import p2_04a_report as report
 
     ctx = context(args)
-    out: dict[str, Any] = {"schema_version": SCHEMA_VERSION, "step": "P2-04-5 report, the on edge",
+    out: dict[str, Any] = {"schema_version": SCHEMA_VERSION, "step": f"P2-04-5 report, edge types {', '.join(RUN_EDGE_TYPES)}",
                            "decision_record": ctx["protocol"]["decision"], "code": ctx["state"],
                            "written_utc": common.utc_now(), "protocol_sha256": common.file_sha256(PROTOCOL_PATH),
                            "fronts": {}}
@@ -611,12 +649,16 @@ def cmd_report(args: argparse.Namespace) -> int:
             "train_t0": require_step(args.out, f"train_t0_{front}"),
             "train_t1": require_step(args.out, f"train_t1_{front}") if train_heads else None,
             "rows": flat})
+        others = [kind for kind in RUN_EDGE_TYPES if kind != "on"]
+        if others:
+            block["by_type"] = by_type_report(ctx, front, rows, others, base=conditions["base"])
         out["fronts"][front] = block
-    out["status"] = {"implemented": "the on edge of Stage A", "planned": ["R3-b and R-P", "R3-a and R-C", "R1 and overlay",
-                                                                          "container retrieval (Section 6 item 4)"],
+    out["status"] = {"implemented": f"Stage A, edge types {', '.join(RUN_EDGE_TYPES)}",
+                     "planned": [*(["R3-b and R-P"] if "part_of" not in RUN_EDGE_TYPES else []), "R3-a and R-C",
+                                 "R1 and overlay", "container retrieval (Section 6 item 4)"],
                      "bounded_by": "simulator truth on ProcTHOR validation houses; edges are scored by strict-majority "
                                    "instances of the base memory's records; decisions fall on repair ticks"}
-    export = Path(args.export or common.ROOT / "results" / f"p2_04a_on_{str(ctx['commit'])[:7]}.json")
+    export = Path(args.export or common.ROOT / "results" / f"p2_04a_{'_'.join(RUN_EDGE_TYPES)}_{str(ctx['commit'])[:7]}.json")
     common.write_json(export, out)
     for front, block in out["fronts"].items():
         if "rule" in block:
@@ -625,8 +667,46 @@ def cmd_report(args: argparse.Namespace) -> int:
                 + ", ".join(f"{c['name']} {'passed' if c['passed'] else 'not passed'}" for c in rule["criteria"]))
         else:
             say(f"{front}: one-seed column, {block['houses']} houses")
+        for kind, part in block.get("by_type", {}).items():
+            if "rule" in part:
+                say(f"  {kind}: R-P passed {part['rule']['passed']} (evaluable {part['rule']['evaluable']}, unseen "
+                    f"stratum {part['rule']['unseen_size']['edges']} edges, gated {part['rule']['unseen_size']['gated']}); "
+                    f"check 11 limits to seen assets {part['rule']['check_11_leakage']['limited_to_seen_assets']}")
     say(f"wrote {export}")
     return 0
+
+
+def by_type_report(ctx: dict[str, Any], front: str, rows: list[dict[str, Any]], kinds: list[str], *,
+                   base: str) -> dict[str, Any]:
+    """The report of each edge type other than ``on``: rule R-P with the asset strata and check 11 (several seeds),
+    or the strata alone (one seed)."""
+
+    from identity_revision import p2_04a_report as report
+
+    checks = require_step(ctx["args"].out, f"checks_{front}")
+    houses = harvest_houses(ctx, front)
+    harvested = job_rows(done_jobs(step_jobs(ctx, "harvest_r0", front, base=base)))
+    seen = report.seen_assets(harvested, [*houses["training"], *houses["selection"]])
+    assets = {str(row["episode_id"]): row["assets"]["instances"] for row in rows}
+    out: dict[str, Any] = {}
+    for kind in kinds:
+        flat = arm_rows(rows, kind)
+        method = "learned" if kind in room_types(checks) else report.RULE_ARM
+        stored = [row for row in flat if row["stored"]]
+        block: dict[str, Any] = {"seen_assets": len(seen), "method": method,
+                                 "checks": type_checks(checks, kind),
+                                 "amortization": {arm: report.sum_blocks(row["amortization"] for row in stored if row["arm"] == arm)
+                                                  for arm in sorted({row["arm"] for row in stored})},
+                                 "rows": flat}
+        if len(SEEDS[front]) > 1:
+            block["rule"] = report.evaluate_r_p(flat, assets_by_house=assets, seen=seen, method=method, seeds=SEEDS[front],
+                                                bootstrap=ctx["p04"]["bootstrap"],
+                                                expected_houses=len({row["episode_id"] for row in rows}))
+        else:
+            block["strata"] = {"unseen_size": report.unseen_size(flat, assets, seen),
+                               "check_11_leakage": report.check_leakage(flat, assets, seen, method=method)}
+        out[kind] = block
+    return out
 
 
 # --------------------------------------------------------------------------
