@@ -6838,3 +6838,34 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - What it cannot show: the gain in IDF1 (bounded at +0.035 by the fold oracle); the behaviour in closed
     loop, where a pair is folded at its first accepted row; one trajectory, one seed; the probe is not a
     registered head.
+- **Same-frame separability reading on SAM 2.1: `not separable` (2026-12-14).** Run on westc at `0c6977a`
+  with `ops/p2/p2_03c_s3_same_frame.py` (sha256
+  `c339394cce3bdca64c5342b52417acb7c84449d1e9bbb2fe385d8eba9506e259`), 58 houses on 10 workers in 616 s, exit
+  0; export `results/p2_03c_s3_same_frame_sam2_0c6977a.json` (sha256
+  `c52995c7f1172507f1f7c95abdfeab9bd5989af905d33e270a488499aab5c5fc`, the same on the host and here).
+  - *Check.* 16,251 distinct piece pairs, equal to M1's count in 58 of 58 houses: passed, the rule is read.
+  - *Rows.* 1,106,272 record pairs own fragments of one frame at some repair tick; 15,241 are a piece pair at
+    their last tick (1.4 %) and 14,301 at their first. By scope at the last tick: 26 % `oo`, 35 % `ox`,
+    24 % `xx`, 14 % with a record without a majority.
+  - *Lines (perceptron, held-out houses).* At `last`, the best precision at a reach of 0.88 is 0.064 against
+    the line 0.5 (222,370 rows accepted), and the largest reach at a precision of 0.5 is 0.374 against 0.88.
+    At `first` the two read 0.014 and 0.316; a reach of 0.88 is every positive row there. The lines are not
+    met at `last`, so the outcome registered before the run is `not separable`: the CF family stays not
+    built and P2-03c reads no further same-frame evidence.
+  - *Beside the rule.* The perceptron ranks well (AUC 0.954 at `last`, 0.957 at `first`; average precision
+    0.40 and 0.38); the logistic regression reaches an AUC of 0.909 and no reach at a precision of 0.5. The
+    CF rule on the same rows, with the whole history instead of the last period: precision 0.041 at a reach
+    of 0.77, and 0.126 at 0.53 with the cosine floor. Strongest columns alone at `last`: centroid distance
+    (AUC 0.139, that is 0.861 reversed), box gap (0.158), the two cosines (0.836 and 0.828), share of frames
+    apart (0.177), share nested (0.756). The offset spread carries nothing (0.465).
+  - *Read by no line.* Among the rows whose two records both have an in-scope strict majority the precision
+    at the reach of 0.88 is 0.28; of the 208,069 negative rows accepted there, 109,596 are `oo`, 39,951 `ox`
+    and 36,535 `xx`. Structure is half of the negatives, and with structure set aside one accepted pair in
+    four is one object.
+  - Reading, as a hypothesis: the public same-frame evidence orders the pairs but does not reach the
+    registered lines, with or without the whole history; about a third of the piece pairs can be taken at
+    even odds. Under the arithmetic of the ruling (`0.57 × b × 0.035`) a reach of 0.374 is worth about
+    +0.007 IDF1. Limits: one trajectory (`T_B1`, `archived`), one seed; the probe is not a registered head
+    and its two halves chose nothing; the share of positive pairs with a centroid jump above 1 m (0.74) does
+    not count moved objects, since partial views of large furniture move a fragment's centroid as well, so
+    the motion question of the proposal stays open; closed-loop behaviour is not read.
