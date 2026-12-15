@@ -22,6 +22,9 @@ Order of work:
    same-frame mask pair that is not apart), ``fragments.json.gz`` (one row per mask), ``trace.json`` (counts and
    checks) and ``receipt.json``.  A failed check fails the job; its outputs are kept.
 
+GR (spec ``"observe_phase": "p2_gr"``, set by ``p2_gr.py trace``): the run read is a grouped run, whose spec carries
+that phase and whose audit arguments name the grouped cache; every step and check is the same.
+
 Base level (spec ``"level": "base"``; see ``p2_st_trace``): part instances are merged into their base, the labels are
 recomputed on the merged instances, and the ledger runs on them.  The label and analysis checks of the private level
 drop out; ``base_label_differs`` counts the masks whose base-level label is not the base of their private label, and
@@ -92,6 +95,8 @@ def trace_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
     from vsmt import lean_evaluation as ev
 
     started = time.time()
+    if spec.get("observe_phase"):  # GR: the run read is a grouped run of ``p2_gr.py run``, not the P2-02i observe job
+        f_job.DEV_OBSERVE = {**f_job.DEV_OBSERVE, "phase": str(spec["observe_phase"])}
     inputs = f_job.released_dev_inputs(common, spec)
     run = inputs["runs"]["frozen"]
     history = run["history"]
