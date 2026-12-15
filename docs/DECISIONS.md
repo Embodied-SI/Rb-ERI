@@ -5867,3 +5867,24 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
      truth edge-frames without a carrier and oracle edge decisions at 0.72; the candidate rule is not redesigned
      and no SAM 2.1 `on` head is trained. `on` claims rest on instance. R3-b on SAM 2.1 is not affected by this
      item and keeps its own checks.
+
+### Ruling on 2026-12-15: instance check 6 of the `on` edge passes, record drift not counted (approved by the user)
+
+- **What was presented.** Instance check 6 at `60e06fa`: `on_link` 0.9993 / 0.9996 (both rollouts), `on_unlink`
+  on the T-E rollout 0.9888 (172 label changes with the truth parent of the earlier child instance unchanged, of
+  15,380 transitions), against the frozen line 0.99. The split of the 228 label changes
+  (`results/p2_04a_on_unlink_split_60e06fa.json`, item 3 of the ruling above): 115 child-record drift, 58
+  parent-record drift, 55 truth edges that ended; every change goes from a true edge to a false one, so none is a
+  label flip for the record's current majority. Recommended: check 6 passes on instance, with the drift recorded.
+  Alternatives: no instance unlink head (UNLINK by the rule or `persist`), or count check 6 as failed.
+- **User's words.** 「按推荐判通过」.
+- **Effects.**
+  1. Instance check 6 of the `on` edge passes for P2-04-3: label consistency is read on the label given the base
+     memory's records, and a change caused by record drift of the base memory (the record's majority instance
+     changed or became none) is not counted as an inconsistency. The frozen line 0.99 and the computation in
+     `p2_04a_report.checks` are unchanged; the receipt keeps `passed: false`, and the entry consumes it with
+     `--accept-checks` under this ruling and item 2 of the ruling above.
+  2. The instance `on_unlink` labels are usable, and the instance `on` heads (link and unlink) may be trained,
+     since check 5 left room (+0.706, LB 0.688). Record drift stays a node-layer fact reported beside the edge
+     results; it is not attributed to the teacher.
+  3. Nothing runs: P2-04-3 (harvest and train) on instance needs its own go and a run record listing its steps.
