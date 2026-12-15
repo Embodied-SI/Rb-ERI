@@ -67,7 +67,7 @@ not re-run. One control replay through the GR entry point must reproduce a relea
 | cache | `ops/p2/p2_gr.py cache --arm O-G --arm R-G` | `p2_gr_cache_job.py` | grouped caches in the frozen format |
 | control | `ops/p2/p2_gr.py run --arm control --episode <trial>` | `p2_03b_job.py` | control replay (C2) |
 | run | `ops/p2/p2_gr.py run --arm O-G --arm R-G` | `p2_03b_job.py`, arm `observe` | closed-loop runs |
-| trace | `ops/p2/p2_gr.py trace --arm O-G --arm R-G` | `p2_st_job.py` | ST classes on the grouped runs |
+| trace | `ops/p2/p2_gr.py trace --arm O-G --arm R-G --level private\|base` | `p2_st_job.py` | ST classes on the grouped runs, both truth levels |
 | report | `ops/p2/p2_gr.py report --export ...` | | checks, reads, export |
 
 Method: `src/identity_revision/p2_gr_grouping.py` (plans, grouped frame), `p2_gr_report.py` (reads, checks,
@@ -140,7 +140,10 @@ Order: a trial first (cache jobs of the largest house `train-09801` for both arm
    bias O-G downward as a ceiling. The report separates fragments that stayed from fragments that were joined
    only through the traces' classes; it has no direct measure of the approximation error.
 4. O-G joins at the private truth level. A drawer is a separate object there, so O-G does not join a drawer's
-   mask into its dresser.
+   mask into its dresser. Under the user's ruling of 2026-12-16 on the truth level (both levels reported), the
+   trace step is read at both levels (`p2_gr.py trace --level private|base`); the closed-loop metrics of Section 6
+   are the frozen evaluator's, at the private level only. A base-level score of the closed loop is not part of
+   this stage (planned).
 5. GR does not act on objects without a mask (18.6 % of object-frames in ST at the base level).
 6. ST's code is exploratory and unreviewed; the trace step inherits that.
 

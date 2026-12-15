@@ -229,6 +229,10 @@ or more.
 
 ## 8. Decisions for the user
 
+Ruled on 2026-12-16: item 1 (c), both levels reported ("真值口径按 (c)，两口径并报"); item 2 GR ("登记 GR", registered
+in `docs/reviews/2026-12-16_p2_sam2_gr_registration.md`); item 3 A, the SF-L negative is accepted ("SF-L 接受阴性（A）").
+The text below is the question as it was put.
+
 1. **Level of the truth for SAM 2.1 (part instances).** Options: (a) keep the private level only; (b) score SAM
    2.1 at the base level, with drawers and doors merged into their furniture; (c) report both and decide the
    metric together with R3-b (`part_of`). Effect: at the private level 13.6 % of the object-frames are
