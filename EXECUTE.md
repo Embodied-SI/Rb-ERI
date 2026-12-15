@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-15: P2-04-2 `on` edge checks (LOG-338)** — instance passes checks 4 and 5 (candidate recall 0.895, teacher ceiling F1 0.886, room +0.706 over the rule) and check 6 by ruling (the 172 unlink changes are base-memory record drift); SAM 2.1 fails 4 and 5 (0.627, 0.547; 48.7 % of truth edge-frames without a carrier record) and its `on` track stops as a node-layer limit. A checker fault at `2f5196f` is kept (fix `187fe35`).
+
 **2026-12-09: D-224-REV done on validation (LOG-337)** — part A (946 of 946 replays, C1 identical, 442.7 CPU-h past the 400 figure by ruling): with simulator masks 35 of Rb-ERI's 48 kept re-observations reactivate a retracted entity, AssocOnly's 26 bind active ones; the largest loss for both learned arms is a recalled carrier labelled by the teacher yet not chosen (127 of 187 failed events for Rb-ERI); with SAM 2.1 about 45 % of events have no carrier before the move and no single stage explains the shortfall. Part B (86 of 86, C3 identical): a memory step costs a median 232 ms (instance) and 275 ms (SAM 2.1) per frame on one core, growing with stored entities.
 
 **2026-12-09: P2-04-0 rerun after the `on` fix (LOG-336)** — composition reproduces LOG-333 exactly (compose − fold −0.032 IDF1, −0.011 node F1; Stage B not proposed; H-C by node F1). `on` now has truth (2,641 scored edges, 1,343 observable; budget line 2,000 not met, reported) and passes the edge bound on both front ends: O-E − `derived.top` +0.547 on instance (lower bound +0.525), +0.536 on SAM 2.1 (+0.515). P2-04-1 waits for a ruling.
@@ -7401,3 +7403,60 @@ cost. No registered number, configuration or claim changes.
 
 **Status.** Run as registered (part A past its CPU-h figure by the user's ruling of 2026-12-09). Nothing under T1
 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-338: P2-04-2 `on` edge checks on P2-dev: instance passes after a ruling, SAM 2.1 stops at the node layer (2026-12-15)
+
+**Run.** Ruling of 2026-12-15 (DECISIONS, "P2-04-1 batch 2 reviewed, P2-04-2 of the `on` edge approved"), westc,
+branch `claude/p2-04-2-run` at `60e06fa` (the reviewed batches 1 and 2 plus the fix `187fe35`; batch 3 not
+included), frozen `dea8c20`, run record `configs/p2/p2_04a_run.json`. Arms `rule` and `T-E` (teacher edges, the
+ceiling) in one replay per episode, seed 7, frozen base memory. Instance 60 episodes 06:42 to 09:56 CST, SAM 2.1 58
+episodes 09:56 to 13:14 CST, 8 workers each (per-worker budget 2.5 GiB from a trial peak of 1.05 GiB, beside the
+D-B1 validation chain); instance 25.7 CPU-h. Mechanism: 60 of 60 and 58 of 58 jobs pass, 0 store invariant
+violations, every final node memory identical to its P2-04-0 frozen job. Exports (commit `4e77c19`):
+`results/p2_04a_on_checks_instance_60e06fa.json` (sha256
+`81fd287567a909986e8c391c6e9bc90b88be116e76ff4438bc563e0fa0b5d3c6`),
+`results/p2_04a_on_checks_sam2_60e06fa.json` (sha256
+`b991ef754f32d26dc56cdd68bb523df86e9c0061fe3810881e9d88381115be68`).
+
+**Failure kept.** The first trials at `2f5196f` failed their mechanism check at 04:28 CST: the store reported
+`edge_to_itself` on closed edges (instance `rule` 8,926; SAM 2.1 `rule` 57,460, `T-E` 2,030). Every one was an edge
+closed as `endpoints_folded`, whose history keeps two identical ends, counted once per frame from its closing frame
+to the last frame (the counts match exactly). The checker, not the store, was wrong; fixed in `187fe35` (open edges
+only, DECISIONS "Engineering fix on 2026-12-15"), reviewed by the user. The failed trial directories were set aside,
+not deleted.
+
+**Checks 4 to 6 (P2-04-P Section 7).**
+
+| Check | Line | instance | SAM 2.1 |
+|---|---|---|---|
+| 4 candidate recall (T-E rollout) | >= 0.80 | 0.895 (1,197 / 1,338) | 0.627 (806 / 1,285); 48 of 58 houses below |
+| 5 T-E mean house F1 | >= 0.70 | 0.886 (pooled P 0.97, R 0.80) | 0.547 (pooled P 0.88, R 0.33) |
+| 5 room, T-E − `rule` | +0.05, LB > 0 | +0.706, LB 0.688 | +0.435, LB 0.407 |
+| 6 `on_link`, `rule` / T-E | >= 0.99 | 0.9993 / 0.9996 | 0.9986 / 0.9989 |
+| 6 `on_unlink`, T-E | >= 0.99 | 0.9888 (172 / 15,380 changed alone) | 0.937 (282 / 4,474) |
+| O-E mean house F1 (oracle, reported) | - | 0.919 | 0.721 |
+
+`rule` closes on every unlink row, so its `on_unlink` rows never meet a next tick (no transition; ruled not
+evaluable). On SAM 2.1, 66,807 of 137,252 observable truth edge-frames (48.7 %) have an end without a carrier
+record, against 25,781 of 145,588 (17.7 %) on instance.
+
+**Unlink split (read-only, `ops/p2/p2_04a_unlink_split.py`, `results/p2_04a_on_unlink_split_60e06fa.json`, sha256
+`69a8821f760309cfea7a521619fb413271a076e2093f6ea4c634b3dca6d04646`).** Of the 228 instance `on_unlink` label changes
+(56 with the truth, 172 alone): 115 the child record's majority instance changed (79 to no majority), 58 the parent
+record's, 55 both instances stayed and the truth edge ended. Every change goes from a true edge to a false one. SAM
+2.1: 303 changes, 192 child drift, 93 parent drift, 18 same instances.
+
+**Reading (hypotheses; one seed on P2-dev; T-E and O-E use private labels).** On instance the candidate rule keeps
+nine in ten truth edges and the teacher ceiling leaves large room over the rule, so a learned `on` head has
+something to learn. The unlink labels are consistent given the base memory's records: the changes counted alone
+follow record drift of the base memory, not label flips. On SAM 2.1 the edge layer inherits the node layer: half of
+the truth edge-frames have no record to carry an end, and even the oracle reaches 0.72, so the shortfall of checks
+4 and 5 sits below the edge layer.
+
+**Outcome.** Rulings of 2026-12-15 (DECISIONS "the P2-04-2 checks of the `on` edge" and "instance check 6 of the
+`on` edge passes, record drift not counted"): instance passes checks 4 to 6 and its `on` heads may be trained
+(P2-04-3 needs its own go and a base ruling); the SAM 2.1 `on` track stops at P2-04-2 as a node-layer limit (SAM 2.1
+work moved to the session sam2-rescue on 2026-12-16).
+
+**Status.** Run as registered; branch `claude/p2-04-exec-a48e27`, not merged into `main`. Nothing under T1 `test/*`
+or T2 `s3-05-run/*` was read.
