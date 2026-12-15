@@ -74,6 +74,8 @@ NOTES = {
             "base: every other in-scope key",
     "level": "private: the evaluator's instances; base: part instances merged into their base and labels recomputed "
              "(the record classes are then the base level's own)",
+    "step": "mask_class_step: the mask class of an object in a frame and in the next frame, for objects that are "
+            "object-frames in both; pieces_step_by_count: of the pieces>pieces steps, whether the number of masks stayed",
     "join": "a rule joins a same-frame pair of masks by dropping the smaller one",
     "halves": "even: houses at list positions 0, 2, ... of the sorted episode IDs (rules are written from them); "
               "odd: the rest (rules are counted on them)",
@@ -291,7 +293,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         "object_frames_by_scope", "mask_class_by_scope", "piece_kind_by_scope", "pieces_whole_by_scope_kind",
         "absorber_by_scope", "mask_class_by_size", "record_after_by_scope", "mask_to_record", "piece_kind_to_record",
         "record_transition", "mask_class_to_transition", "fragment_outcomes_by_scope", "chain", "mask_class_by_part",
-        "record_after_by_part", "none_by_cover")}
+        "record_after_by_part", "none_by_cover", "mask_class_step", "pieces_step_by_count")}
     by_type: dict[str, dict[str, int]] = {}
     outcomes_by_class: dict[str, dict[str, int]] = {name: {} for name in st.MASK_CLASSES}
     absorbed_pairs: dict[str, int] = {}
@@ -314,6 +316,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         same_object[half] += int(summary["same_label_pairs"]["object"])
         house = {"episode_id": job["episode_id"], "half": half, "frames": summary["frames"], "object_frames": 0,
                  "mask": {name: 0 for name in st.MASK_CLASSES}, "record_after": {name: 0 for name in st.RECORD_CLASSES}}
+        last: dict[str, tuple[int, str, int]] = {}     # object key -> (tick, mask class, masks) of its latest frame
         for row in records(common.load_json_gz(path / p2_st_job.OBJECTS_FILE)):
             scope, mask_class, after = row["scope"], row["mask_class"], row["record_after"]
             bump(counts["object_frames_by_scope"], scope)
@@ -337,6 +340,12 @@ def cmd_report(args: argparse.Namespace) -> int:
             bump(counts["record_after_by_part"], f"{part}:{after}")
             if mask_class == "none":
                 bump(counts["none_by_cover"], f"{part}:{cover_bin(float(row['covered_by_any']))}")
+            before = last.get(row["key"])
+            if before is not None and before[0] == int(row["tick"]) - 1:
+                bump(counts["mask_class_step"], f"{before[1]}>{mask_class}")
+                if before[1] == mask_class == "pieces":
+                    bump(counts["pieces_step_by_count"], "same" if before[2] == int(row["n_masks"]) else "changed")
+            last[row["key"]] = (int(row["tick"]), mask_class, int(row["n_masks"]))
             bump(counts["mask_to_record"], f"{mask_class}:{after}")
             bump(counts["record_transition"], f"{row['record_before']}>{after}")
             bump(counts["mask_class_to_transition"], f"{mask_class}:{row['record_before']}>{after}")
