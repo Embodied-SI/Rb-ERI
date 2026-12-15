@@ -90,7 +90,7 @@ Section 2, PLAN Section 10.1, D-215 with ruling 43, the ruling of 2026-12-07 on 
 | Stage | Frozen choice | Holds on instance masks | On SAM 2.1 |
 |---|---|---|---|
 | Render | 224 x 224, field of view 90° | same | SAM 2.1 sees a 224 px frame; a 0.1 m object at 2 m is about 6 px wide |
-| Mask | SAM 2.1 Hiera Small AMG per frame: 32 x 32 points, `pred_iou_thresh` 0.8, `stability_score_thresh` 0.95, box NMS 0.7, three masks per point; no video propagation, no SAM 2.1 memory | one disjoint mask per object | nested and near-duplicate masks; the index of the three per-point masks and the scores are not kept by the pipeline (to confirm in the cache) |
+| Mask | SAM 2.1 Hiera Small AMG per frame: 32 x 32 points, `pred_iou_thresh` 0.8, `stability_score_thresh` 0.95, box NMS 0.7, three masks per point; no video propagation, no SAM 2.1 memory | one disjoint mask per object | nested and near-duplicate masks; the cache does not record which of the three per-point outputs a mask came from, and a whole whose box is close to a part's is suppressed (P2-04-P Section 3) |
 | Admission | at least 196 px, at most 64 per frame | 18.9 % of in-scope objects never admitted | same floor; small objects on a support may have no mask of their own |
 | Descriptor | DINOv2 patch mean over the mask on the 224 px frame | context-heavy below 196 px | same; a part mask describes the part |
 | Assignment | one-to-one Hungarian: one fragment per record and frame | one fragment per object, so nothing is lost | a second piece of an object cannot bind to the record its sibling took: it is born again or binds another record |
@@ -140,8 +140,10 @@ Subsumes recommendation R1 of the D-B1 session (the three-way split of `no_carri
    containment with a crop-cosine floor; the SF-L head's held-out score. Rules written from the cards are added
    before the odd houses are counted.
 3. *Assumptions.* The majority label of a mask stands for its object; the frozen `observe` jobs and caches of
-   P2-dev are on westc as P2-02i left them; whether masks under 196 px, AMG scores and per-point indices are in
-   the cache is to be checked first, and the classes that need them are dropped if they are not.
+   P2-dev are on westc as P2-02i left them. The cache holds nothing under 196 px and no per-point output index
+   (P2-04-P Section 3), so the class `below floor` is not separable from `none` on this cache and is reported with
+   it. Structural instances (floor, wall, door, window, ceiling) are traced as a separate stratum for R1
+   (Section 8).
 4. *Falsifier.* If the count table puts most failures in one stage, the options of the other stages are
    closed. If no rule in the ledger joins same-object pairs without joining a comparable number of
    different-object pairs on the odd houses, front-end grouping by a public rule is closed, as CF and the
@@ -170,6 +172,25 @@ whether paper two's SAM 2.1 contribution sits at the mask, the assignment or the
 Cost: about 14 CPU-h per arm (the frozen jobs of 47 selection houses took 11.4 job-hours). Needs a ruling, a
 registered line and reviewed code. Runs only after ST.
 
+### PO. A persistent `part_of` edge against the `together` MERGE (item 3 (a) of the ruling of 2026-12-15)
+
+Handed to this session by the coordinating session on 2026-12-16 (Section 8). Approved by the user on 2026-12-15
+as a reported reading inside P2-04-2; it has not run and needs its own go and a reviewed compose job.
+
+1. *Problem.* The same as GR: a MERGE of pieces is undone by the next frame.
+2. *Mechanism.* Leave the piece records in place and store one `part_of` edge between them; the object is read
+   through the object view. An edge is decided once and is not undone when the front end emits the pieces again.
+   Reading: check 3 of P2-04-P on the SAM 2.1 T-CR base, compose against the `together` MERGE, whose 58 jobs are
+   stored.
+3. *Assumptions.* Piece records are stable (the existing figures suggest so); the T-CR base, a teacher memory, is
+   an acceptable base for a bound.
+4. *Falsifier.* Compose below `together` on IDF1 and node F1 by more than the intervals, as compose was below fold
+   on the frozen base (−0.032 IDF1, LOG-333): then keeping pieces as parts is worth less than joining them, and
+   the grouping belongs before the association (GR) or at the mask (MK).
+
+Cost: not estimated here; the plan gave about 60 CPU-h for the P2-04-2 ceilings. GR and PO are the two ways to
+make a grouping persist, and ST's count of how stable the pieces are says which to run first.
+
 ### MK. Mask selection at the generator (GPU pilot)
 
 1. *Problem.* The pipeline keeps every AMG mask that passes NMS as if it were an instance mask and discards the
@@ -179,6 +200,13 @@ registered line and reviewed code. Runs only after ST.
    option (b) of ruling 102-7 (item 84-6), deferred in paper one because its second table asked whether the
    conclusion holds under SAM 2.1, not how to make SAM 2.1 best.
 3. *Assumptions.* The whole-object mask exists among the per-point outputs at 224 px; a GPU host is switched on.
+   P2-04-0 already counts the wholes in the existing cache (`whole_coverage` of
+   `results/p2_04_inventory_cd4c21e.json`, P2-dev): of 40,946 same-frame piece groups, 22,215 (54 %) also hold an
+   admitted mask covering at least 0.9 of the instance's visible pixels; of 2,345 instances with pieces, 2,066
+   (88 %) have such a mask in some group (read from the export's field names; the counting code was not
+   re-read). For about half of the groups a containment rule on the existing cache
+   could keep the whole without a GPU run (a GR arm); MK is for the other half. This step is P2-04-F1 of P2-04-P
+   (all three outputs kept with their index), which is registered as optional with its own ruling.
 4. *Falsifier.* No variant raises `own` without raising `absorbed` (whole-first selection swallows objects on
    their support).
 
@@ -230,10 +258,11 @@ Cost: new front-end code and a GPU run; not estimated. Ranked last.
 |---|---|---|---|
 | 1 | ST | under 10 CPU-h | the stage of failure; which later option exists; the trade-off of each grouping rule |
 | 2 | GR | about 28 CPU-h | whether grouping before association beats folding after, and what a public rule keeps of it |
-| 3 | MK | about 4 GPU-h per variant | whether the generator already holds the whole-object mask |
-| 4 | SF option B | about 20 CPU-h, memory-bound | only the threshold transfer of one head |
-| 5 | RS | 4 to 6 GPU-h, then a new base | whether 224 px is the limit |
-| 6 | VP | not estimated | consistency over time |
+| 3 | PO | not estimated (order of the P2-04-2 ceilings, about 60 CPU-h) | whether a stored edge holds where a MERGE is undone |
+| 4 | MK | about 4 GPU-h per variant | whether the generator holds the whole-object mask for the groups that lack one |
+| 5 | SF option B | about 20 CPU-h, memory-bound | only the threshold transfer of one head |
+| 6 | RS | 4 to 6 GPU-h, then a new base | whether 224 px is the limit |
+| 7 | VP | not estimated | consistency over time |
 
 ## 6. Decisions for the user
 
@@ -245,11 +274,14 @@ Cost: new front-end code and a GPU run; not estimated. Ranked last.
    Approval sentence: 「ST 按推荐：探索性只读脚本，按文档第 4 节的定义在 westc 上跑 58 栋，出计数表、正负案例图册和规则账本」
 2. **SF-L.** Recommended: option A. Approval sentence: 「SF-L 接受阴性（A），对列交给 ST 的规则账本」.
    Alternative: 「SF-L 走 B，在 P2-dev2 上重测，先冻结带余量的阈值规则」.
-3. **GR, MK, RS, VP.** No ruling now; each is proposed with its own line after ST is read.
+3. **GR, PO, MK, RS, VP.** No ruling now; each is proposed with its own line after ST is read. PO is already
+   approved as a reported reading (2026-12-15) and still needs its go.
 
 ## 7. Not verified
 
-- Whether the SAM 2.1 cache keeps masks under 196 px, AMG scores or the per-point index.
+- Whether the SAM 2.1 cache keeps the AMG scores (it keeps no mask under 196 px and no per-point index).
+- Whether the compose job of item 3 (a) and the R3-a code are written on branch `claude/p2-04-exec-a48e27`
+  (batches 1 to 3 cover `on` and R3-b).
 - Whether stored trajectories re-render identically at another size.
 - Whether the frozen `observe` jobs and P2-dev caches are still complete on westc.
 - The "blurred PNG" conversation the user refers to was not available to this session; the atlas follows the
@@ -257,3 +289,19 @@ Cost: new front-end code and a GPU run; not estimated. Ranked last.
 - The share of `no_carrier` born at the mask. LOG-337 gives a prior on validation events: of 111 moved-object
   events without a carrier, 25 never produced a fragment before the move and 86 had fragments but no record with
   the object as majority.
+
+## 8. Scope added by the coordinating session (2026-12-16)
+
+A message of the coordinating session, not typed by the user: it moves ownership and approves no run. The P2-04
+execution session keeps the instance work.
+
+| Item | What it is (P2-04-P) | Where it sits in this proposal |
+|---|---|---|
+| R3-a | grouping of SAM 2.1 same-frame pieces below the instance; scored only through the object view; defined for SAM 2.1 only | defect A; options GR and PO. The edge store, pair features, seal and teacher of `src/identity_revision/p2_04a_*.py` are front-end agnostic by the P2-04 session's account and can be reused (not checked here) |
+| Item 3 (a) | compose against the `together` MERGE on the SAM 2.1 T-CR base; reported only (ruling of 2026-12-15) | option PO; it is the R3-a bound |
+| R1 | surface grouping, reported only | a stratum of ST. Evidence on P2-dev (`structural_records` of `results/p2_04_inventory_cd4c21e.json`): SAM 2.1 holds 713 records for 242 floors (2.9 per room; 2.8 on validation, LOG-326), 3,564 for 774 walls, 998 for 214 doors, 842 for 181 windows; instance holds 304 for 250 floors |
+
+Also recorded: R3-b `part_of` on SAM 2.1 keeps its own checks under P2-04-P, and a SAM 2.1 R3-b line is agreed
+with this session and the coordinating session before it enters a go sheet. The SF-L work directories on westc
+(`/root/Rb-ERI-sfl`, `/root/autodl-tmp/p2-03c-2/s3/sf_learn`, 1.6 GB of tables) are kept. LOG-338 and LOG-339 are
+taken; a LOG number is asked of the coordinating session.
