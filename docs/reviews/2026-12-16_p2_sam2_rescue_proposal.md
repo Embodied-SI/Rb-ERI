@@ -114,6 +114,8 @@ falsify it. Compute figures are estimates from earlier receipts, not measurement
 
 Subsumes recommendation R1 of the D-B1 session (the three-way split of `no_carrier`).
 
+Run on 2026-12-16 after the user's release; the reading is `docs/reviews/2026-12-16_p2_sam2_st_reading.md`.
+
 1. *Problem.* It is not known at which stage an object stops being one record: mask, admission, assignment,
    record drift. Every repair so far was designed without that split, and only failures were inspected.
 2. *Mechanism.* For every in-scope object X visible with at least 196 px in the private instance map of a frame

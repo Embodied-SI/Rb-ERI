@@ -1,0 +1,3364 @@
+{
+ "schema_version": "p2-st-trace-v1",
+ "level": "base",
+ "notes": {
+  "status": "exploratory, read-only, not reviewed before it ran (user release of 2026-12-16); supports no claim",
+  "input": "the P2-03b p2-02i observe jobs (SAM 2.1, seed 7, frozen memory, no repair) of the 58 P2-dev houses",
+  "object_frame": "a private instance with at least 196 px in the private instance image of a frame",
+  "below_floor": "the cache keeps no mask under 196 px, so masks of an instance below the floor count as no mask",
+  "carrier": "a record whose strict-majority label is the instance; the record classes count carriers that are not retracted",
+  "part": "part: the private key carries ___k (a drawer or door of its base object, a separate private instance); base: every other in-scope key",
+  "level": "private: the evaluator's instances; base: part instances merged into their base and labels recomputed (the record classes are then the base level's own)",
+  "step": "mask_class_step: the mask class of an object in a frame and in the next frame, for objects that are object-frames in both; pieces_step_by_count: of the pieces>pieces steps, whether the number of masks stayed",
+  "join": "a rule joins a same-frame pair of masks by dropping the smaller one",
+  "halves": "even: houses at list positions 0, 2, ... of the sorted episode IDs (rules are written from them); odd: the rest (rules are counted on them)"
+ },
+ "code": {
+  "commit": "079462797cb930c8b8a3859f95c4f47d84940647",
+  "dirty": false
+ },
+ "episodes": 58,
+ "halves_counted": [
+  "even",
+  "odd"
+ ],
+ "checks": {
+  "frames": 65634,
+  "label_mismatch": 0,
+  "fragments_without_label": 0,
+  "mask_digest_mismatch": 0,
+  "base_label_differs": 11275,
+  "base_label_gained": 11273
+ },
+ "job_seconds": 13258.9,
+ "peak_rss_mib": 666.3,
+ "constants": {
+  "min_visible_px": 196,
+  "own_min_coverage": 0.5,
+  "absorbed_min_share": 0.5,
+  "whole_min_coverage": 0.9,
+  "near_duplicate_min_ratio": 0.5,
+  "nested_min_containment": 0.9
+ },
+ "counts": {
+  "object_frames_by_scope": {
+   "floor": 100277,
+   "object": 217432,
+   "structural": 296332
+  },
+  "mask_class_by_scope": {
+   "floor:absorbed": 2053,
+   "floor:none": 5673,
+   "floor:own": 65922,
+   "floor:partial": 1753,
+   "floor:pieces": 24876,
+   "object:absorbed": 1571,
+   "object:none": 40434,
+   "object:own": 123084,
+   "object:partial": 8776,
+   "object:pieces": 43567,
+   "structural:absorbed": 22898,
+   "structural:none": 64994,
+   "structural:own": 129036,
+   "structural:partial": 10975,
+   "structural:pieces": 68429
+  },
+  "piece_kind_by_scope": {
+   "floor:apart": 987,
+   "floor:near_duplicate": 15365,
+   "floor:overlapping": 1508,
+   "floor:part_in_whole": 6870,
+   "floor:touching": 146,
+   "object:apart": 3497,
+   "object:near_duplicate": 15938,
+   "object:overlapping": 3284,
+   "object:part_in_whole": 12725,
+   "object:touching": 8123,
+   "structural:apart": 10559,
+   "structural:near_duplicate": 36931,
+   "structural:overlapping": 3998,
+   "structural:part_in_whole": 12832,
+   "structural:touching": 4109
+  },
+  "pieces_whole_by_scope_kind": {
+   "floor:apart:False": 776,
+   "floor:apart:True": 211,
+   "floor:near_duplicate:False": 615,
+   "floor:near_duplicate:True": 14750,
+   "floor:overlapping:False": 197,
+   "floor:overlapping:True": 1311,
+   "floor:part_in_whole:False": 65,
+   "floor:part_in_whole:True": 6805,
+   "floor:touching:False": 89,
+   "floor:touching:True": 57,
+   "object:apart:False": 3416,
+   "object:apart:True": 81,
+   "object:near_duplicate:False": 4386,
+   "object:near_duplicate:True": 11552,
+   "object:overlapping:False": 2981,
+   "object:overlapping:True": 303,
+   "object:part_in_whole:False": 1128,
+   "object:part_in_whole:True": 11597,
+   "object:touching:False": 7716,
+   "object:touching:True": 407,
+   "structural:apart:False": 9646,
+   "structural:apart:True": 913,
+   "structural:near_duplicate:False": 6087,
+   "structural:near_duplicate:True": 30844,
+   "structural:overlapping:False": 2279,
+   "structural:overlapping:True": 1719,
+   "structural:part_in_whole:False": 1967,
+   "structural:part_in_whole:True": 10865,
+   "structural:touching:False": 3620,
+   "structural:touching:True": 489
+  },
+  "absorber_by_scope": {
+   "floor:floor": 1794,
+   "floor:object": 9,
+   "floor:structural": 103,
+   "floor:unlabelled": 147,
+   "object:floor": 124,
+   "object:object": 1030,
+   "object:structural": 179,
+   "object:unlabelled": 238,
+   "structural:floor": 100,
+   "structural:object": 27,
+   "structural:structural": 19335,
+   "structural:unlabelled": 3436
+  },
+  "mask_class_by_size": {
+   "1600-6399:absorbed": 147,
+   "1600-6399:none": 5825,
+   "1600-6399:own": 22313,
+   "1600-6399:partial": 3729,
+   "1600-6399:pieces": 19972,
+   "196-399:absorbed": 809,
+   "196-399:none": 18008,
+   "196-399:own": 36950,
+   "196-399:partial": 39,
+   "196-399:pieces": 1896,
+   "400-1599:absorbed": 605,
+   "400-1599:none": 15603,
+   "400-1599:own": 60381,
+   "400-1599:partial": 3666,
+   "400-1599:pieces": 13816,
+   "6400+:absorbed": 10,
+   "6400+:none": 998,
+   "6400+:own": 3440,
+   "6400+:partial": 1342,
+   "6400+:pieces": 7883
+  },
+  "record_after_by_scope": {
+   "floor:none_drift": 1126,
+   "floor:none_fold": 1905,
+   "floor:none_never_held": 486,
+   "floor:none_never_unseen": 173,
+   "floor:one": 18875,
+   "floor:several": 77712,
+   "object:none_drift": 8161,
+   "object:none_fold": 9580,
+   "object:none_never_held": 3939,
+   "object:none_never_unseen": 4097,
+   "object:none_retracted": 529,
+   "object:one": 92483,
+   "object:several": 98643,
+   "structural:none_drift": 35159,
+   "structural:none_fold": 20824,
+   "structural:none_never_held": 12940,
+   "structural:none_never_unseen": 4274,
+   "structural:none_retracted": 64,
+   "structural:one": 80661,
+   "structural:several": 142410
+  },
+  "mask_to_record": {
+   "absorbed:none_drift": 299,
+   "absorbed:none_fold": 115,
+   "absorbed:none_never_held": 111,
+   "absorbed:none_never_unseen": 202,
+   "absorbed:none_retracted": 9,
+   "absorbed:one": 491,
+   "absorbed:several": 344,
+   "none:none_drift": 3783,
+   "none:none_fold": 2508,
+   "none:none_never_held": 1469,
+   "none:none_never_unseen": 3895,
+   "none:none_retracted": 437,
+   "none:one": 14351,
+   "none:several": 13991,
+   "own:none_drift": 3288,
+   "own:none_fold": 5632,
+   "own:none_never_held": 2074,
+   "own:none_retracted": 72,
+   "own:one": 67302,
+   "own:several": 44716,
+   "partial:none_drift": 327,
+   "partial:none_fold": 307,
+   "partial:none_never_held": 142,
+   "partial:none_retracted": 6,
+   "partial:one": 2679,
+   "partial:several": 5315,
+   "pieces:none_drift": 464,
+   "pieces:none_fold": 1018,
+   "pieces:none_never_held": 143,
+   "pieces:none_retracted": 5,
+   "pieces:one": 7660,
+   "pieces:several": 34277
+  },
+  "piece_kind_to_record": {
+   "apart:none_drift": 36,
+   "apart:none_fold": 49,
+   "apart:none_never_held": 4,
+   "apart:one": 328,
+   "apart:several": 3080,
+   "near_duplicate:none_drift": 249,
+   "near_duplicate:none_fold": 571,
+   "near_duplicate:none_never_held": 78,
+   "near_duplicate:none_retracted": 3,
+   "near_duplicate:one": 3990,
+   "near_duplicate:several": 11047,
+   "overlapping:none_drift": 28,
+   "overlapping:none_fold": 38,
+   "overlapping:none_never_held": 14,
+   "overlapping:one": 387,
+   "overlapping:several": 2817,
+   "part_in_whole:none_drift": 78,
+   "part_in_whole:none_fold": 247,
+   "part_in_whole:none_never_held": 25,
+   "part_in_whole:one": 2036,
+   "part_in_whole:several": 10339,
+   "touching:none_drift": 73,
+   "touching:none_fold": 113,
+   "touching:none_never_held": 22,
+   "touching:none_retracted": 2,
+   "touching:one": 919,
+   "touching:several": 6994
+  },
+  "record_transition": {
+   "none_drift>none_drift": 7815,
+   "none_drift>none_fold": 7,
+   "none_drift>one": 906,
+   "none_drift>several": 47,
+   "none_fold>none_fold": 9162,
+   "none_fold>one": 964,
+   "none_fold>several": 87,
+   "none_never_held>none_fold": 5,
+   "none_never_held>none_never_held": 3422,
+   "none_never_held>one": 400,
+   "none_never_held>several": 26,
+   "none_never_unseen>none_fold": 2,
+   "none_never_unseen>none_never_held": 517,
+   "none_never_unseen>none_never_unseen": 4097,
+   "none_never_unseen>one": 2318,
+   "none_never_unseen>several": 237,
+   "none_retracted>none_retracted": 407,
+   "none_retracted>one": 252,
+   "none_retracted>several": 19,
+   "one>none_drift": 344,
+   "one>none_fold": 370,
+   "one>none_retracted": 120,
+   "one>one": 85677,
+   "one>several": 4845,
+   "several>none_drift": 2,
+   "several>none_fold": 34,
+   "several>none_retracted": 2,
+   "several>one": 1966,
+   "several>several": 93382
+  },
+  "mask_class_to_transition": {
+   "absorbed:none_drift>none_drift": 270,
+   "absorbed:none_fold>none_fold": 109,
+   "absorbed:none_never_held>none_never_held": 111,
+   "absorbed:none_never_unseen>none_never_unseen": 202,
+   "absorbed:none_retracted>none_retracted": 9,
+   "absorbed:none_retracted>one": 1,
+   "absorbed:one>none_drift": 29,
+   "absorbed:one>none_fold": 6,
+   "absorbed:one>one": 481,
+   "absorbed:several>one": 9,
+   "absorbed:several>several": 344,
+   "none:none_drift>none_drift": 3592,
+   "none:none_fold>none_fold": 2468,
+   "none:none_never_held>none_never_held": 1469,
+   "none:none_never_unseen>none_never_unseen": 3895,
+   "none:none_retracted>none_retracted": 321,
+   "none:none_retracted>one": 27,
+   "none:one>none_drift": 190,
+   "none:one>none_fold": 39,
+   "none:one>none_retracted": 115,
+   "none:one>one": 14021,
+   "none:one>several": 21,
+   "none:several>none_drift": 1,
+   "none:several>none_fold": 1,
+   "none:several>none_retracted": 1,
+   "none:several>one": 303,
+   "none:several>several": 13970,
+   "own:none_drift>none_drift": 3187,
+   "own:none_drift>none_fold": 2,
+   "own:none_drift>one": 667,
+   "own:none_fold>none_fold": 5408,
+   "own:none_fold>one": 530,
+   "own:none_never_held>none_fold": 1,
+   "own:none_never_held>none_never_held": 1598,
+   "own:none_never_held>one": 275,
+   "own:none_never_unseen>none_fold": 1,
+   "own:none_never_unseen>none_never_held": 476,
+   "own:none_never_unseen>one": 2149,
+   "own:none_retracted>none_retracted": 68,
+   "own:none_retracted>one": 185,
+   "own:none_retracted>several": 6,
+   "own:one>none_drift": 100,
+   "own:one>none_fold": 203,
+   "own:one>none_retracted": 3,
+   "own:one>one": 62460,
+   "own:one>several": 661,
+   "own:several>none_drift": 1,
+   "own:several>none_fold": 17,
+   "own:several>none_retracted": 1,
+   "own:several>one": 1036,
+   "own:several>several": 44049,
+   "partial:none_drift>none_drift": 315,
+   "partial:none_drift>none_fold": 1,
+   "partial:none_drift>one": 62,
+   "partial:none_fold>none_fold": 295,
+   "partial:none_fold>one": 31,
+   "partial:none_never_held>none_never_held": 111,
+   "partial:none_never_held>one": 24,
+   "partial:none_never_unseen>none_never_held": 31,
+   "partial:none_never_unseen>one": 115,
+   "partial:none_retracted>none_retracted": 4,
+   "partial:none_retracted>one": 10,
+   "partial:none_retracted>several": 1,
+   "partial:one>none_drift": 12,
+   "partial:one>none_fold": 11,
+   "partial:one>none_retracted": 2,
+   "partial:one>one": 2355,
+   "partial:one>several": 119,
+   "partial:several>one": 82,
+   "partial:several>several": 5195,
+   "pieces:none_drift>none_drift": 451,
+   "pieces:none_drift>none_fold": 4,
+   "pieces:none_drift>one": 177,
+   "pieces:none_drift>several": 47,
+   "pieces:none_fold>none_fold": 882,
+   "pieces:none_fold>one": 403,
+   "pieces:none_fold>several": 87,
+   "pieces:none_never_held>none_fold": 4,
+   "pieces:none_never_held>none_never_held": 133,
+   "pieces:none_never_held>one": 101,
+   "pieces:none_never_held>several": 26,
+   "pieces:none_never_unseen>none_fold": 1,
+   "pieces:none_never_unseen>none_never_held": 10,
+   "pieces:none_never_unseen>one": 54,
+   "pieces:none_never_unseen>several": 237,
+   "pieces:none_retracted>none_retracted": 5,
+   "pieces:none_retracted>one": 29,
+   "pieces:none_retracted>several": 12,
+   "pieces:one>none_drift": 13,
+   "pieces:one>none_fold": 111,
+   "pieces:one>one": 6360,
+   "pieces:one>several": 4044,
+   "pieces:several>none_fold": 16,
+   "pieces:several>one": 536,
+   "pieces:several>several": 29824
+  },
+  "fragment_outcomes_by_scope": {
+   "floor:bind_no_majority": 12010,
+   "floor:bind_other": 10989,
+   "floor:bind_primary": 64985,
+   "floor:bind_second": 34727,
+   "floor:birth_first": 452,
+   "floor:birth_with_carrier": 3036,
+   "object:bind_no_majority": 17373,
+   "object:bind_other": 21472,
+   "object:bind_primary": 136451,
+   "object:bind_second": 48541,
+   "object:birth_first": 4586,
+   "object:birth_with_carrier": 8739,
+   "structural:bind_no_majority": 86135,
+   "structural:bind_other": 57495,
+   "structural:bind_primary": 96850,
+   "structural:bind_second": 80780,
+   "structural:birth_first": 3320,
+   "structural:birth_with_carrier": 12782
+  },
+  "mask_class_by_part": {
+   "base:absorbed": 1571,
+   "base:none": 40434,
+   "base:own": 123084,
+   "base:partial": 8776,
+   "base:pieces": 43567
+  },
+  "record_after_by_part": {
+   "base:none_drift": 8161,
+   "base:none_fold": 9580,
+   "base:none_never_held": 3939,
+   "base:none_never_unseen": 4097,
+   "base:none_retracted": 529,
+   "base:one": 92483,
+   "base:several": 98643
+  },
+  "none_by_cover": {
+   "base:0.05-0.5": 1125,
+   "base:<0.05": 39307,
+   "base:>=0.5": 2
+  },
+  "mask_class_step": {
+   "absorbed>absorbed": 448,
+   "absorbed>none": 360,
+   "absorbed>own": 284,
+   "absorbed>partial": 38,
+   "absorbed>pieces": 29,
+   "none>absorbed": 311,
+   "none>none": 20801,
+   "none>own": 7506,
+   "none>partial": 1866,
+   "none>pieces": 1849,
+   "own>absorbed": 241,
+   "own>none": 5781,
+   "own>own": 75651,
+   "own>partial": 1061,
+   "own>pieces": 11185,
+   "partial>absorbed": 31,
+   "partial>none": 1181,
+   "partial>own": 1194,
+   "partial>partial": 2361,
+   "partial>pieces": 2653,
+   "pieces>absorbed": 27,
+   "pieces>none": 1193,
+   "pieces>own": 10728,
+   "pieces>partial": 2166,
+   "pieces>pieces": 21615
+  },
+  "pieces_step_by_count": {
+   "changed": 8700,
+   "same": 12915
+  }
+ },
+ "chain_top": {
+  "own|bind_primary|one": 59643,
+  "own|bind_primary|several": 34311,
+  "pieces|bind_primary+bind_second|several": 14984,
+  "none|no_mask|one": 14351,
+  "none|no_mask|several": 13991,
+  "own|bind_second|several": 7995,
+  "pieces|bind_primary+bind_other|one": 4134,
+  "none|no_mask|none_never_unseen": 3895,
+  "none|no_mask|none_drift": 3783,
+  "own|bind_no_majority|none_fold": 3339,
+  "partial|bind_primary|several": 3018,
+  "own|birth_first|one": 2997,
+  "pieces|bind_primary+birth_with_carrier|several": 2983,
+  "pieces|bind_primary+bind_second+bind_second|several": 2966,
+  "none|no_mask|none_fold": 2508,
+  "own|bind_no_majority|one": 2503,
+  "own|bind_other|none_fold": 2189,
+  "partial|bind_primary|one": 2024,
+  "partial|bind_second|several": 1951,
+  "own|bind_other|one": 1772,
+  "own|bind_no_majority|none_drift": 1673,
+  "own|bind_other|none_drift": 1615,
+  "own|bind_other|none_never_held": 1560,
+  "pieces|bind_primary+bind_no_majority|one": 1507,
+  "none|no_mask|none_never_held": 1469,
+  "pieces|bind_primary+bind_other|several": 1450,
+  "pieces|bind_second+bind_second|several": 1423,
+  "pieces|bind_primary+bind_second+bind_other|several": 1280,
+  "pieces|bind_primary+bind_no_majority|several": 1168,
+  "pieces|bind_primary+bind_second+birth_with_carrier|several": 978,
+  "own|bind_no_majority|several": 948,
+  "own|bind_other|several": 923,
+  "pieces|bind_primary+bind_second+bind_second+bind_second|several": 656,
+  "own|birth_with_carrier|several": 539,
+  "pieces|bind_other+bind_no_majority|none_fold": 526,
+  "pieces|bind_primary+bind_second+bind_no_majority|several": 521,
+  "own|bind_no_majority|none_never_held": 514,
+  "absorbed|no_mask|one": 491,
+  "none|no_mask|none_retracted": 437,
+  "pieces|bind_second+bind_other|several": 390,
+  "(other)": 12027
+ },
+ "outcomes_by_mask_class": {
+  "own": {
+   "bind_primary": 94049,
+   "bind_no_majority": 9008,
+   "bind_second": 8331,
+   "bind_other": 8099,
+   "birth_first": 3000,
+   "birth_with_carrier": 597
+  },
+  "pieces": {
+   "bind_primary+bind_second": 15342,
+   "bind_primary+bind_other": 5633,
+   "bind_primary+birth_with_carrier": 3063,
+   "bind_primary+bind_second+bind_second": 2981,
+   "bind_primary+bind_no_majority": 2717,
+   "bind_second+bind_second": 1427,
+   "bind_primary+bind_second+bind_other": 1308,
+   "bind_other+bind_no_majority": 1032,
+   "bind_primary+bind_second+birth_with_carrier": 987,
+   "bind_primary+bind_second+bind_second+bind_second": 656,
+   "bind_primary+bind_second+bind_no_majority": 535,
+   "bind_no_majority+bind_no_majority": 498,
+   "bind_other+bind_other": 427,
+   "bind_second+bind_other": 405,
+   "bind_primary+bind_other+birth_with_carrier": 343,
+   "bind_primary+bind_second+bind_second+bind_other": 340,
+   "bind_primary+birth_with_carrier+birth_with_carrier": 299,
+   "bind_primary+bind_second+bind_second+birth_with_carrier": 297,
+   "bind_no_majority+birth_first": 285,
+   "birth_first+birth_first": 268,
+   "(other)": 4724
+  },
+  "partial": {
+   "bind_primary": 5043,
+   "bind_second": 1984,
+   "bind_no_majority": 845,
+   "bind_other": 622,
+   "birth_first": 184,
+   "birth_with_carrier": 98
+  },
+  "absorbed": {
+   "no_mask": 1571
+  },
+  "none": {
+   "no_mask": 40434
+  }
+ },
+ "mask_class_by_type": {
+  "AlarmClock": {
+   "own": 533,
+   "none": 54,
+   "pieces": 45,
+   "absorbed": 26
+  },
+  "Apple": {
+   "own": 45,
+   "pieces": 5
+  },
+  "ArmChair": {
+   "own": 2436,
+   "pieces": 1471,
+   "none": 424,
+   "partial": 127,
+   "absorbed": 1
+  },
+  "BaseballBat": {
+   "none": 85,
+   "absorbed": 3,
+   "own": 369,
+   "pieces": 5
+  },
+  "BasketBall": {
+   "own": 973,
+   "pieces": 28,
+   "none": 9
+  },
+  "Bed": {
+   "none": 2902,
+   "own": 5189,
+   "partial": 1361,
+   "pieces": 6474,
+   "absorbed": 8
+  },
+  "Book": {
+   "own": 1859,
+   "pieces": 203,
+   "partial": 22,
+   "none": 121,
+   "absorbed": 43
+  },
+  "Boots": {
+   "none": 8,
+   "own": 42,
+   "pieces": 15
+  },
+  "Bottle": {
+   "own": 146,
+   "none": 23,
+   "pieces": 10,
+   "partial": 1
+  },
+  "Bowl": {
+   "own": 969,
+   "pieces": 56,
+   "absorbed": 19,
+   "none": 56,
+   "partial": 2
+  },
+  "Box": {
+   "none": 150,
+   "own": 1479,
+   "pieces": 190,
+   "partial": 61,
+   "absorbed": 14
+  },
+  "Bread": {
+   "own": 268,
+   "pieces": 42,
+   "none": 6
+  },
+  "Candle": {
+   "own": 13,
+   "none": 85,
+   "absorbed": 8,
+   "partial": 1,
+   "pieces": 4
+  },
+  "Cart": {
+   "none": 1650,
+   "partial": 165,
+   "pieces": 57,
+   "own": 43,
+   "absorbed": 9
+  },
+  "CellPhone": {
+   "pieces": 2,
+   "own": 201,
+   "absorbed": 11,
+   "none": 24
+  },
+  "Chair": {
+   "none": 7950,
+   "partial": 841,
+   "pieces": 2428,
+   "own": 6876,
+   "absorbed": 155
+  },
+  "Cloth": {
+   "own": 11
+  },
+  "ClothesDryer": {
+   "own": 202,
+   "pieces": 267,
+   "partial": 13,
+   "none": 27,
+   "absorbed": 2
+  },
+  "CoffeeMachine": {
+   "own": 367,
+   "none": 121,
+   "pieces": 77,
+   "partial": 56,
+   "absorbed": 17
+  },
+  "CoffeeTable": {
+   "none": 52,
+   "own": 189,
+   "partial": 73,
+   "pieces": 90
+  },
+  "CounterTop": {
+   "own": 4649,
+   "pieces": 2922,
+   "none": 801,
+   "partial": 614,
+   "absorbed": 22
+  },
+  "CreditCard": {
+   "own": 4
+  },
+  "Cup": {
+   "pieces": 13,
+   "own": 74,
+   "none": 35,
+   "absorbed": 4
+  },
+  "Desk": {
+   "own": 662,
+   "none": 394,
+   "partial": 75,
+   "pieces": 409,
+   "absorbed": 17
+  },
+  "DeskLamp": {
+   "none": 409,
+   "own": 827,
+   "pieces": 544,
+   "partial": 33,
+   "absorbed": 12
+  },
+  "DiningTable": {
+   "own": 7576,
+   "none": 8603,
+   "pieces": 3420,
+   "partial": 885,
+   "absorbed": 55
+  },
+  "DishSponge": {
+   "pieces": 5,
+   "own": 46,
+   "none": 6
+  },
+  "DogBed": {
+   "own": 2729,
+   "pieces": 238,
+   "none": 42
+  },
+  "Dresser": {
+   "own": 9442,
+   "pieces": 2555,
+   "partial": 206,
+   "none": 792,
+   "absorbed": 12
+  },
+  "Dumbbell": {
+   "own": 11,
+   "pieces": 1
+  },
+  "Egg": {
+   "own": 12
+  },
+  "Faucet": {
+   "absorbed": 35,
+   "none": 219,
+   "partial": 11,
+   "own": 159,
+   "pieces": 11
+  },
+  "FloorLamp": {
+   "none": 573,
+   "own": 1337,
+   "partial": 172,
+   "pieces": 589
+  },
+  "Fridge": {
+   "own": 5252,
+   "pieces": 1368,
+   "partial": 162,
+   "none": 416,
+   "absorbed": 37
+  },
+  "GarbageBag": {
+   "own": 1618,
+   "pieces": 12,
+   "none": 3
+  },
+  "GarbageCan": {
+   "own": 5689,
+   "pieces": 851,
+   "none": 106,
+   "partial": 30,
+   "absorbed": 1
+  },
+  "HousePlant": {
+   "none": 2857,
+   "pieces": 203,
+   "partial": 431,
+   "own": 531,
+   "absorbed": 6
+  },
+  "Kettle": {
+   "none": 68,
+   "own": 136,
+   "pieces": 20,
+   "absorbed": 1
+  },
+  "Knife": {
+   "own": 5,
+   "none": 8
+  },
+  "Ladle": {
+   "none": 2,
+   "own": 4,
+   "pieces": 7
+  },
+  "Laptop": {
+   "own": 1441,
+   "pieces": 231,
+   "absorbed": 78,
+   "none": 214,
+   "partial": 23
+  },
+  "LaundryHamper": {
+   "own": 228,
+   "pieces": 87,
+   "none": 3
+  },
+  "Lettuce": {
+   "own": 133,
+   "pieces": 25
+  },
+  "Microwave": {
+   "own": 321,
+   "none": 40,
+   "pieces": 44,
+   "partial": 4,
+   "absorbed": 3
+  },
+  "Mug": {
+   "own": 173,
+   "absorbed": 2,
+   "pieces": 3,
+   "none": 1
+  },
+  "Newspaper": {
+   "own": 194,
+   "pieces": 9,
+   "absorbed": 9,
+   "none": 7
+  },
+  "Ottoman": {
+   "own": 178,
+   "pieces": 18,
+   "none": 4
+  },
+  "Painting": {
+   "own": 29270,
+   "pieces": 5370,
+   "none": 1380,
+   "absorbed": 58,
+   "partial": 1056
+  },
+  "Pan": {
+   "own": 117,
+   "none": 43,
+   "pieces": 54,
+   "absorbed": 15,
+   "partial": 5
+  },
+  "PaperTowelRoll": {
+   "own": 130,
+   "pieces": 6,
+   "none": 10,
+   "absorbed": 1
+  },
+  "PepperShaker": {
+   "none": 20,
+   "own": 19,
+   "pieces": 4
+  },
+  "Pillow": {
+   "own": 3044,
+   "pieces": 334,
+   "none": 57,
+   "absorbed": 6
+  },
+  "Plate": {
+   "own": 537,
+   "pieces": 88,
+   "none": 13,
+   "absorbed": 4
+  },
+  "Plunger": {
+   "own": 41,
+   "none": 51,
+   "absorbed": 4,
+   "pieces": 2
+  },
+  "Pot": {
+   "none": 29,
+   "pieces": 23,
+   "own": 180,
+   "absorbed": 9,
+   "partial": 1
+  },
+  "Potato": {
+   "own": 24,
+   "pieces": 3
+  },
+  "RemoteControl": {
+   "own": 132,
+   "none": 16,
+   "pieces": 8,
+   "absorbed": 4
+  },
+  "Safe": {
+   "pieces": 61,
+   "own": 209,
+   "none": 7,
+   "partial": 5,
+   "absorbed": 2
+  },
+  "SaltShaker": {
+   "none": 3,
+   "own": 2,
+   "pieces": 1
+  },
+  "ShelvingUnit": {
+   "own": 1122,
+   "pieces": 697,
+   "none": 610,
+   "partial": 189,
+   "absorbed": 13
+  },
+  "SideTable": {
+   "none": 872,
+   "own": 2213,
+   "pieces": 427,
+   "partial": 71,
+   "absorbed": 29
+  },
+  "Sink": {
+   "partial": 298,
+   "pieces": 823,
+   "none": 1157,
+   "own": 1274,
+   "absorbed": 18
+  },
+  "SoapBar": {
+   "own": 3
+  },
+  "SoapBottle": {
+   "none": 93,
+   "own": 201,
+   "pieces": 21,
+   "absorbed": 10
+  },
+  "Sofa": {
+   "partial": 439,
+   "own": 3603,
+   "pieces": 4752,
+   "none": 880,
+   "absorbed": 17
+  },
+  "Spatula": {
+   "none": 4,
+   "absorbed": 1,
+   "own": 1
+  },
+  "SprayBottle": {
+   "none": 23,
+   "own": 109,
+   "pieces": 34
+  },
+  "Statue": {
+   "none": 712,
+   "own": 691,
+   "pieces": 343,
+   "partial": 23,
+   "absorbed": 35
+  },
+  "Stool": {
+   "none": 633,
+   "own": 359,
+   "pieces": 62,
+   "partial": 61,
+   "absorbed": 4
+  },
+  "TVStand": {
+   "absorbed": 541,
+   "none": 2216,
+   "own": 2769,
+   "pieces": 867,
+   "partial": 310
+  },
+  "TeddyBear": {
+   "own": 563,
+   "none": 261,
+   "pieces": 71,
+   "partial": 13,
+   "absorbed": 3
+  },
+  "Television": {
+   "own": 7752,
+   "partial": 238,
+   "none": 1036,
+   "pieces": 3017,
+   "absorbed": 146
+  },
+  "TennisRacket": {
+   "own": 106,
+   "absorbed": 25,
+   "none": 23,
+   "pieces": 9,
+   "partial": 1
+  },
+  "TissueBox": {
+   "none": 37,
+   "own": 85,
+   "pieces": 3
+  },
+  "Toaster": {
+   "own": 675,
+   "pieces": 57,
+   "absorbed": 6,
+   "none": 89
+  },
+  "Toilet": {
+   "none": 760,
+   "own": 970,
+   "partial": 695,
+   "pieces": 1185,
+   "absorbed": 9
+  },
+  "ToiletPaper": {
+   "own": 44,
+   "none": 1,
+   "pieces": 4
+  },
+  "Tomato": {
+   "own": 116,
+   "pieces": 7
+  },
+  "Vase": {
+   "own": 877,
+   "pieces": 124,
+   "none": 12,
+   "absorbed": 1
+  },
+  "WashingMachine": {
+   "own": 101,
+   "pieces": 47,
+   "none": 15,
+   "partial": 2
+  },
+  "WineBottle": {
+   "own": 104,
+   "none": 21,
+   "pieces": 9
+  }
+ },
+ "absorbed_type_pairs": {
+  "TVStand>Television": 479,
+  "Television>TVStand": 66,
+  "TVStand>none": 60,
+  "Television>none": 59,
+  "Chair>wall": 57,
+  "Chair>room": 44,
+  "Painting>wall": 42,
+  "DiningTable>room": 37,
+  "Faucet>Sink": 35,
+  "Laptop>Sofa": 31,
+  "Laptop>DiningTable": 27,
+  "Chair>none": 23,
+  "Book>Dresser": 18,
+  "AlarmClock>SideTable": 16,
+  "Chair>Chair": 16,
+  "CoffeeMachine>CounterTop": 16,
+  "Desk>none": 15,
+  "Fridge>none": 15,
+  "Television>door": 15,
+  "CounterTop>none": 14,
+  "Sink>room": 14,
+  "Fridge>door": 13,
+  "Pan>CounterTop": 13,
+  "TennisRacket>DiningTable": 13,
+  "Laptop>Bed": 12,
+  "ShelvingUnit>wall": 12,
+  "SideTable>none": 12,
+  "Sofa>none": 12,
+  "TennisRacket>Bed": 12,
+  "Box>ArmChair": 11,
+  "(other)": 362
+ },
+ "houses": [
+  {
+   "episode_id": "procthor10k-0.1.2-train-00086",
+   "half": "even",
+   "frames": 896,
+   "object_frames": 2146,
+   "mask": {
+    "own": 1071,
+    "pieces": 393,
+    "partial": 155,
+    "absorbed": 46,
+    "none": 481
+   },
+   "record_after": {
+    "one": 920,
+    "several": 1040,
+    "none_retracted": 1,
+    "none_drift": 101,
+    "none_fold": 17,
+    "none_never_held": 14,
+    "none_never_unseen": 53
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00107",
+   "half": "odd",
+   "frames": 557,
+   "object_frames": 2410,
+   "mask": {
+    "own": 1466,
+    "pieces": 339,
+    "partial": 79,
+    "absorbed": 20,
+    "none": 506
+   },
+   "record_after": {
+    "one": 1136,
+    "several": 818,
+    "none_retracted": 0,
+    "none_drift": 185,
+    "none_fold": 165,
+    "none_never_held": 43,
+    "none_never_unseen": 63
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00118",
+   "half": "even",
+   "frames": 985,
+   "object_frames": 3376,
+   "mask": {
+    "own": 1934,
+    "pieces": 584,
+    "partial": 176,
+    "absorbed": 11,
+    "none": 671
+   },
+   "record_after": {
+    "one": 1254,
+    "several": 1658,
+    "none_retracted": 16,
+    "none_drift": 140,
+    "none_fold": 193,
+    "none_never_held": 44,
+    "none_never_unseen": 71
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00343",
+   "half": "odd",
+   "frames": 1546,
+   "object_frames": 5426,
+   "mask": {
+    "own": 3320,
+    "pieces": 842,
+    "partial": 241,
+    "absorbed": 120,
+    "none": 903
+   },
+   "record_after": {
+    "one": 2575,
+    "several": 2555,
+    "none_retracted": 15,
+    "none_drift": 92,
+    "none_fold": 96,
+    "none_never_held": 32,
+    "none_never_unseen": 61
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00536",
+   "half": "even",
+   "frames": 1008,
+   "object_frames": 3226,
+   "mask": {
+    "own": 2094,
+    "pieces": 686,
+    "partial": 134,
+    "absorbed": 4,
+    "none": 308
+   },
+   "record_after": {
+    "one": 1365,
+    "several": 1690,
+    "none_retracted": 1,
+    "none_drift": 67,
+    "none_fold": 45,
+    "none_never_held": 9,
+    "none_never_unseen": 49
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00586",
+   "half": "odd",
+   "frames": 586,
+   "object_frames": 1806,
+   "mask": {
+    "own": 1064,
+    "pieces": 426,
+    "partial": 70,
+    "absorbed": 0,
+    "none": 246
+   },
+   "record_after": {
+    "one": 742,
+    "several": 942,
+    "none_retracted": 0,
+    "none_drift": 16,
+    "none_fold": 55,
+    "none_never_held": 21,
+    "none_never_unseen": 30
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00624",
+   "half": "even",
+   "frames": 1582,
+   "object_frames": 4836,
+   "mask": {
+    "own": 2730,
+    "pieces": 1074,
+    "partial": 178,
+    "absorbed": 25,
+    "none": 829
+   },
+   "record_after": {
+    "one": 1939,
+    "several": 2475,
+    "none_retracted": 16,
+    "none_drift": 111,
+    "none_fold": 157,
+    "none_never_held": 75,
+    "none_never_unseen": 63
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00749",
+   "half": "odd",
+   "frames": 1631,
+   "object_frames": 6120,
+   "mask": {
+    "own": 3227,
+    "pieces": 1390,
+    "partial": 343,
+    "absorbed": 67,
+    "none": 1093
+   },
+   "record_after": {
+    "one": 2629,
+    "several": 2637,
+    "none_retracted": 2,
+    "none_drift": 301,
+    "none_fold": 343,
+    "none_never_held": 73,
+    "none_never_unseen": 135
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00968",
+   "half": "even",
+   "frames": 1518,
+   "object_frames": 4129,
+   "mask": {
+    "own": 2322,
+    "pieces": 891,
+    "partial": 183,
+    "absorbed": 27,
+    "none": 706
+   },
+   "record_after": {
+    "one": 1811,
+    "several": 1977,
+    "none_retracted": 2,
+    "none_drift": 54,
+    "none_fold": 161,
+    "none_never_held": 49,
+    "none_never_unseen": 75
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-00987",
+   "half": "odd",
+   "frames": 802,
+   "object_frames": 2051,
+   "mask": {
+    "own": 1077,
+    "pieces": 383,
+    "partial": 130,
+    "absorbed": 7,
+    "none": 454
+   },
+   "record_after": {
+    "one": 983,
+    "several": 957,
+    "none_retracted": 1,
+    "none_drift": 20,
+    "none_fold": 21,
+    "none_never_held": 14,
+    "none_never_unseen": 55
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-01025",
+   "half": "even",
+   "frames": 420,
+   "object_frames": 1350,
+   "mask": {
+    "own": 884,
+    "pieces": 196,
+    "partial": 50,
+    "absorbed": 8,
+    "none": 212
+   },
+   "record_after": {
+    "one": 656,
+    "several": 581,
+    "none_retracted": 0,
+    "none_drift": 7,
+    "none_fold": 20,
+    "none_never_held": 41,
+    "none_never_unseen": 45
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-01698",
+   "half": "odd",
+   "frames": 1263,
+   "object_frames": 3899,
+   "mask": {
+    "own": 2292,
+    "pieces": 847,
+    "partial": 187,
+    "absorbed": 21,
+    "none": 552
+   },
+   "record_after": {
+    "one": 1615,
+    "several": 1736,
+    "none_retracted": 8,
+    "none_drift": 107,
+    "none_fold": 309,
+    "none_never_held": 31,
+    "none_never_unseen": 93
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-01871",
+   "half": "even",
+   "frames": 1049,
+   "object_frames": 2654,
+   "mask": {
+    "own": 1472,
+    "pieces": 644,
+    "partial": 133,
+    "absorbed": 16,
+    "none": 389
+   },
+   "record_after": {
+    "one": 994,
+    "several": 1424,
+    "none_retracted": 2,
+    "none_drift": 11,
+    "none_fold": 88,
+    "none_never_held": 42,
+    "none_never_unseen": 93
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02038",
+   "half": "odd",
+   "frames": 802,
+   "object_frames": 3028,
+   "mask": {
+    "own": 1726,
+    "pieces": 579,
+    "partial": 89,
+    "absorbed": 12,
+    "none": 622
+   },
+   "record_after": {
+    "one": 931,
+    "several": 1558,
+    "none_retracted": 0,
+    "none_drift": 107,
+    "none_fold": 107,
+    "none_never_held": 273,
+    "none_never_unseen": 52
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02151",
+   "half": "even",
+   "frames": 1207,
+   "object_frames": 3088,
+   "mask": {
+    "own": 1775,
+    "pieces": 702,
+    "partial": 110,
+    "absorbed": 58,
+    "none": 443
+   },
+   "record_after": {
+    "one": 1157,
+    "several": 1635,
+    "none_retracted": 3,
+    "none_drift": 36,
+    "none_fold": 105,
+    "none_never_held": 26,
+    "none_never_unseen": 126
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02450",
+   "half": "odd",
+   "frames": 1103,
+   "object_frames": 3932,
+   "mask": {
+    "own": 2348,
+    "pieces": 517,
+    "partial": 134,
+    "absorbed": 9,
+    "none": 924
+   },
+   "record_after": {
+    "one": 1732,
+    "several": 1900,
+    "none_retracted": 10,
+    "none_drift": 15,
+    "none_fold": 196,
+    "none_never_held": 30,
+    "none_never_unseen": 49
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02500",
+   "half": "even",
+   "frames": 1163,
+   "object_frames": 5126,
+   "mask": {
+    "own": 2893,
+    "pieces": 848,
+    "partial": 173,
+    "absorbed": 29,
+    "none": 1183
+   },
+   "record_after": {
+    "one": 2194,
+    "several": 2396,
+    "none_retracted": 26,
+    "none_drift": 196,
+    "none_fold": 133,
+    "none_never_held": 61,
+    "none_never_unseen": 120
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02593",
+   "half": "odd",
+   "frames": 493,
+   "object_frames": 1455,
+   "mask": {
+    "own": 691,
+    "pieces": 262,
+    "partial": 101,
+    "absorbed": 9,
+    "none": 392
+   },
+   "record_after": {
+    "one": 532,
+    "several": 639,
+    "none_retracted": 2,
+    "none_drift": 43,
+    "none_fold": 106,
+    "none_never_held": 68,
+    "none_never_unseen": 65
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02859",
+   "half": "even",
+   "frames": 1827,
+   "object_frames": 8094,
+   "mask": {
+    "own": 3789,
+    "pieces": 1565,
+    "partial": 416,
+    "absorbed": 55,
+    "none": 2269
+   },
+   "record_after": {
+    "one": 3363,
+    "several": 3671,
+    "none_retracted": 16,
+    "none_drift": 332,
+    "none_fold": 260,
+    "none_never_held": 224,
+    "none_never_unseen": 228
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "half": "odd",
+   "frames": 1824,
+   "object_frames": 6734,
+   "mask": {
+    "own": 3834,
+    "pieces": 1296,
+    "partial": 279,
+    "absorbed": 75,
+    "none": 1250
+   },
+   "record_after": {
+    "one": 2970,
+    "several": 2954,
+    "none_retracted": 22,
+    "none_drift": 300,
+    "none_fold": 348,
+    "none_never_held": 45,
+    "none_never_unseen": 95
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03642",
+   "half": "even",
+   "frames": 100,
+   "object_frames": 109,
+   "mask": {
+    "own": 49,
+    "pieces": 35,
+    "partial": 6,
+    "absorbed": 0,
+    "none": 19
+   },
+   "record_after": {
+    "one": 36,
+    "several": 40,
+    "none_retracted": 0,
+    "none_drift": 20,
+    "none_fold": 0,
+    "none_never_held": 0,
+    "none_never_unseen": 13
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03700",
+   "half": "odd",
+   "frames": 954,
+   "object_frames": 3456,
+   "mask": {
+    "own": 2163,
+    "pieces": 694,
+    "partial": 110,
+    "absorbed": 24,
+    "none": 465
+   },
+   "record_after": {
+    "one": 1565,
+    "several": 1644,
+    "none_retracted": 3,
+    "none_drift": 32,
+    "none_fold": 110,
+    "none_never_held": 62,
+    "none_never_unseen": 40
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04274",
+   "half": "even",
+   "frames": 900,
+   "object_frames": 2983,
+   "mask": {
+    "own": 1772,
+    "pieces": 682,
+    "partial": 108,
+    "absorbed": 11,
+    "none": 410
+   },
+   "record_after": {
+    "one": 1186,
+    "several": 1471,
+    "none_retracted": 3,
+    "none_drift": 201,
+    "none_fold": 73,
+    "none_never_held": 17,
+    "none_never_unseen": 32
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04466",
+   "half": "odd",
+   "frames": 232,
+   "object_frames": 758,
+   "mask": {
+    "own": 453,
+    "pieces": 162,
+    "partial": 14,
+    "absorbed": 2,
+    "none": 127
+   },
+   "record_after": {
+    "one": 355,
+    "several": 364,
+    "none_retracted": 0,
+    "none_drift": 2,
+    "none_fold": 5,
+    "none_never_held": 1,
+    "none_never_unseen": 31
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04521",
+   "half": "even",
+   "frames": 2468,
+   "object_frames": 7399,
+   "mask": {
+    "own": 4264,
+    "pieces": 1556,
+    "partial": 256,
+    "absorbed": 22,
+    "none": 1301
+   },
+   "record_after": {
+    "one": 3072,
+    "several": 2897,
+    "none_retracted": 27,
+    "none_drift": 352,
+    "none_fold": 662,
+    "none_never_held": 232,
+    "none_never_unseen": 157
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04755",
+   "half": "odd",
+   "frames": 1977,
+   "object_frames": 5128,
+   "mask": {
+    "own": 2991,
+    "pieces": 857,
+    "partial": 173,
+    "absorbed": 22,
+    "none": 1085
+   },
+   "record_after": {
+    "one": 2227,
+    "several": 2310,
+    "none_retracted": 26,
+    "none_drift": 158,
+    "none_fold": 191,
+    "none_never_held": 98,
+    "none_never_unseen": 118
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-04982",
+   "half": "even",
+   "frames": 1937,
+   "object_frames": 5833,
+   "mask": {
+    "own": 3350,
+    "pieces": 1288,
+    "partial": 218,
+    "absorbed": 84,
+    "none": 893
+   },
+   "record_after": {
+    "one": 2689,
+    "several": 2462,
+    "none_retracted": 16,
+    "none_drift": 217,
+    "none_fold": 322,
+    "none_never_held": 29,
+    "none_never_unseen": 98
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05044",
+   "half": "odd",
+   "frames": 1447,
+   "object_frames": 5583,
+   "mask": {
+    "own": 3244,
+    "pieces": 1316,
+    "partial": 187,
+    "absorbed": 16,
+    "none": 820
+   },
+   "record_after": {
+    "one": 2319,
+    "several": 2753,
+    "none_retracted": 10,
+    "none_drift": 127,
+    "none_fold": 296,
+    "none_never_held": 31,
+    "none_never_unseen": 47
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05051",
+   "half": "even",
+   "frames": 737,
+   "object_frames": 2616,
+   "mask": {
+    "own": 1463,
+    "pieces": 599,
+    "partial": 122,
+    "absorbed": 12,
+    "none": 420
+   },
+   "record_after": {
+    "one": 1073,
+    "several": 1418,
+    "none_retracted": 1,
+    "none_drift": 9,
+    "none_fold": 32,
+    "none_never_held": 31,
+    "none_never_unseen": 52
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05093",
+   "half": "odd",
+   "frames": 2452,
+   "object_frames": 8319,
+   "mask": {
+    "own": 4198,
+    "pieces": 1632,
+    "partial": 354,
+    "absorbed": 26,
+    "none": 2109
+   },
+   "record_after": {
+    "one": 3174,
+    "several": 3677,
+    "none_retracted": 32,
+    "none_drift": 594,
+    "none_fold": 389,
+    "none_never_held": 278,
+    "none_never_unseen": 175
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05231",
+   "half": "even",
+   "frames": 1882,
+   "object_frames": 5182,
+   "mask": {
+    "own": 3542,
+    "pieces": 821,
+    "partial": 100,
+    "absorbed": 45,
+    "none": 674
+   },
+   "record_after": {
+    "one": 2521,
+    "several": 2195,
+    "none_retracted": 20,
+    "none_drift": 114,
+    "none_fold": 199,
+    "none_never_held": 32,
+    "none_never_unseen": 101
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05519",
+   "half": "odd",
+   "frames": 320,
+   "object_frames": 1688,
+   "mask": {
+    "own": 1025,
+    "pieces": 303,
+    "partial": 32,
+    "absorbed": 3,
+    "none": 325
+   },
+   "record_after": {
+    "one": 802,
+    "several": 540,
+    "none_retracted": 0,
+    "none_drift": 218,
+    "none_fold": 103,
+    "none_never_held": 4,
+    "none_never_unseen": 21
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-05947",
+   "half": "even",
+   "frames": 1032,
+   "object_frames": 3172,
+   "mask": {
+    "own": 1520,
+    "pieces": 661,
+    "partial": 209,
+    "absorbed": 5,
+    "none": 777
+   },
+   "record_after": {
+    "one": 1105,
+    "several": 1439,
+    "none_retracted": 3,
+    "none_drift": 302,
+    "none_fold": 157,
+    "none_never_held": 89,
+    "none_never_unseen": 77
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06308",
+   "half": "odd",
+   "frames": 953,
+   "object_frames": 2833,
+   "mask": {
+    "own": 1662,
+    "pieces": 552,
+    "partial": 141,
+    "absorbed": 24,
+    "none": 454
+   },
+   "record_after": {
+    "one": 1312,
+    "several": 1309,
+    "none_retracted": 12,
+    "none_drift": 53,
+    "none_fold": 56,
+    "none_never_held": 54,
+    "none_never_unseen": 37
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06346",
+   "half": "even",
+   "frames": 1140,
+   "object_frames": 4070,
+   "mask": {
+    "own": 2289,
+    "pieces": 749,
+    "partial": 183,
+    "absorbed": 27,
+    "none": 822
+   },
+   "record_after": {
+    "one": 1653,
+    "several": 1885,
+    "none_retracted": 14,
+    "none_drift": 120,
+    "none_fold": 301,
+    "none_never_held": 38,
+    "none_never_unseen": 59
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06415",
+   "half": "odd",
+   "frames": 284,
+   "object_frames": 1072,
+   "mask": {
+    "own": 714,
+    "pieces": 228,
+    "partial": 26,
+    "absorbed": 23,
+    "none": 81
+   },
+   "record_after": {
+    "one": 540,
+    "several": 470,
+    "none_retracted": 0,
+    "none_drift": 17,
+    "none_fold": 25,
+    "none_never_held": 16,
+    "none_never_unseen": 4
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06630",
+   "half": "even",
+   "frames": 808,
+   "object_frames": 2863,
+   "mask": {
+    "own": 1707,
+    "pieces": 581,
+    "partial": 78,
+    "absorbed": 5,
+    "none": 492
+   },
+   "record_after": {
+    "one": 1266,
+    "several": 1301,
+    "none_retracted": 0,
+    "none_drift": 88,
+    "none_fold": 64,
+    "none_never_held": 52,
+    "none_never_unseen": 92
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06672",
+   "half": "odd",
+   "frames": 1365,
+   "object_frames": 4411,
+   "mask": {
+    "own": 2732,
+    "pieces": 944,
+    "partial": 148,
+    "absorbed": 21,
+    "none": 566
+   },
+   "record_after": {
+    "one": 1764,
+    "several": 2392,
+    "none_retracted": 17,
+    "none_drift": 129,
+    "none_fold": 38,
+    "none_never_held": 38,
+    "none_never_unseen": 33
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06756",
+   "half": "even",
+   "frames": 221,
+   "object_frames": 492,
+   "mask": {
+    "own": 245,
+    "pieces": 134,
+    "partial": 18,
+    "absorbed": 2,
+    "none": 93
+   },
+   "record_after": {
+    "one": 162,
+    "several": 315,
+    "none_retracted": 0,
+    "none_drift": 9,
+    "none_fold": 0,
+    "none_never_held": 0,
+    "none_never_unseen": 6
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06797",
+   "half": "odd",
+   "frames": 1348,
+   "object_frames": 4783,
+   "mask": {
+    "own": 2939,
+    "pieces": 971,
+    "partial": 196,
+    "absorbed": 23,
+    "none": 654
+   },
+   "record_after": {
+    "one": 2164,
+    "several": 2287,
+    "none_retracted": 0,
+    "none_drift": 86,
+    "none_fold": 112,
+    "none_never_held": 42,
+    "none_never_unseen": 92
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-06806",
+   "half": "even",
+   "frames": 2589,
+   "object_frames": 8913,
+   "mask": {
+    "own": 4537,
+    "pieces": 1799,
+    "partial": 320,
+    "absorbed": 65,
+    "none": 2192
+   },
+   "record_after": {
+    "one": 3315,
+    "several": 4246,
+    "none_retracted": 15,
+    "none_drift": 512,
+    "none_fold": 327,
+    "none_never_held": 260,
+    "none_never_unseen": 238
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07200",
+   "half": "odd",
+   "frames": 504,
+   "object_frames": 1901,
+   "mask": {
+    "own": 989,
+    "pieces": 251,
+    "partial": 122,
+    "absorbed": 11,
+    "none": 528
+   },
+   "record_after": {
+    "one": 815,
+    "several": 647,
+    "none_retracted": 3,
+    "none_drift": 206,
+    "none_fold": 147,
+    "none_never_held": 15,
+    "none_never_unseen": 68
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07228",
+   "half": "even",
+   "frames": 245,
+   "object_frames": 1163,
+   "mask": {
+    "own": 555,
+    "pieces": 379,
+    "partial": 69,
+    "absorbed": 2,
+    "none": 158
+   },
+   "record_after": {
+    "one": 388,
+    "several": 751,
+    "none_retracted": 0,
+    "none_drift": 6,
+    "none_fold": 1,
+    "none_never_held": 0,
+    "none_never_unseen": 17
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07236",
+   "half": "odd",
+   "frames": 2214,
+   "object_frames": 8283,
+   "mask": {
+    "own": 4830,
+    "pieces": 1412,
+    "partial": 295,
+    "absorbed": 79,
+    "none": 1667
+   },
+   "record_after": {
+    "one": 3911,
+    "several": 3328,
+    "none_retracted": 50,
+    "none_drift": 264,
+    "none_fold": 473,
+    "none_never_held": 103,
+    "none_never_unseen": 154
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07306",
+   "half": "even",
+   "frames": 2887,
+   "object_frames": 9852,
+   "mask": {
+    "own": 5431,
+    "pieces": 1858,
+    "partial": 379,
+    "absorbed": 48,
+    "none": 2136
+   },
+   "record_after": {
+    "one": 4986,
+    "several": 3150,
+    "none_retracted": 54,
+    "none_drift": 404,
+    "none_fold": 923,
+    "none_never_held": 186,
+    "none_never_unseen": 149
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07383",
+   "half": "odd",
+   "frames": 101,
+   "object_frames": 244,
+   "mask": {
+    "own": 132,
+    "pieces": 72,
+    "partial": 8,
+    "absorbed": 2,
+    "none": 30
+   },
+   "record_after": {
+    "one": 132,
+    "several": 96,
+    "none_retracted": 0,
+    "none_drift": 0,
+    "none_fold": 10,
+    "none_never_held": 0,
+    "none_never_unseen": 6
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07592",
+   "half": "even",
+   "frames": 1463,
+   "object_frames": 4527,
+   "mask": {
+    "own": 2588,
+    "pieces": 1065,
+    "partial": 222,
+    "absorbed": 20,
+    "none": 632
+   },
+   "record_after": {
+    "one": 1841,
+    "several": 1999,
+    "none_retracted": 21,
+    "none_drift": 318,
+    "none_fold": 119,
+    "none_never_held": 190,
+    "none_never_unseen": 39
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-07605",
+   "half": "odd",
+   "frames": 2701,
+   "object_frames": 7679,
+   "mask": {
+    "own": 4557,
+    "pieces": 1416,
+    "partial": 200,
+    "absorbed": 79,
+    "none": 1427
+   },
+   "record_after": {
+    "one": 3545,
+    "several": 2967,
+    "none_retracted": 12,
+    "none_drift": 321,
+    "none_fold": 598,
+    "none_never_held": 151,
+    "none_never_unseen": 85
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-08733",
+   "half": "even",
+   "frames": 277,
+   "object_frames": 1143,
+   "mask": {
+    "own": 524,
+    "pieces": 258,
+    "partial": 58,
+    "absorbed": 49,
+    "none": 254
+   },
+   "record_after": {
+    "one": 417,
+    "several": 502,
+    "none_retracted": 0,
+    "none_drift": 54,
+    "none_fold": 29,
+    "none_never_held": 109,
+    "none_never_unseen": 32
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09095",
+   "half": "odd",
+   "frames": 321,
+   "object_frames": 1268,
+   "mask": {
+    "own": 665,
+    "pieces": 258,
+    "partial": 77,
+    "absorbed": 5,
+    "none": 263
+   },
+   "record_after": {
+    "one": 473,
+    "several": 639,
+    "none_retracted": 1,
+    "none_drift": 37,
+    "none_fold": 55,
+    "none_never_held": 27,
+    "none_never_unseen": 36
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09185",
+   "half": "even",
+   "frames": 118,
+   "object_frames": 203,
+   "mask": {
+    "own": 125,
+    "pieces": 37,
+    "partial": 21,
+    "absorbed": 2,
+    "none": 18
+   },
+   "record_after": {
+    "one": 97,
+    "several": 98,
+    "none_retracted": 0,
+    "none_drift": 6,
+    "none_fold": 0,
+    "none_never_held": 0,
+    "none_never_unseen": 2
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09193",
+   "half": "odd",
+   "frames": 701,
+   "object_frames": 3061,
+   "mask": {
+    "own": 1691,
+    "pieces": 750,
+    "partial": 104,
+    "absorbed": 8,
+    "none": 508
+   },
+   "record_after": {
+    "one": 1282,
+    "several": 1558,
+    "none_retracted": 1,
+    "none_drift": 28,
+    "none_fold": 78,
+    "none_never_held": 93,
+    "none_never_unseen": 21
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09199",
+   "half": "even",
+   "frames": 214,
+   "object_frames": 620,
+   "mask": {
+    "own": 415,
+    "pieces": 140,
+    "partial": 16,
+    "absorbed": 0,
+    "none": 49
+   },
+   "record_after": {
+    "one": 296,
+    "several": 295,
+    "none_retracted": 0,
+    "none_drift": 4,
+    "none_fold": 5,
+    "none_never_held": 5,
+    "none_never_unseen": 15
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09408",
+   "half": "odd",
+   "frames": 1818,
+   "object_frames": 5526,
+   "mask": {
+    "own": 3278,
+    "pieces": 1204,
+    "partial": 239,
+    "absorbed": 9,
+    "none": 796
+   },
+   "record_after": {
+    "one": 2373,
+    "several": 2702,
+    "none_retracted": 5,
+    "none_drift": 127,
+    "none_fold": 170,
+    "none_never_held": 80,
+    "none_never_unseen": 69
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09621",
+   "half": "even",
+   "frames": 279,
+   "object_frames": 935,
+   "mask": {
+    "own": 544,
+    "pieces": 198,
+    "partial": 55,
+    "absorbed": 0,
+    "none": 138
+   },
+   "record_after": {
+    "one": 389,
+    "several": 497,
+    "none_retracted": 7,
+    "none_drift": 19,
+    "none_fold": 0,
+    "none_never_held": 7,
+    "none_never_unseen": 16
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09716",
+   "half": "odd",
+   "frames": 299,
+   "object_frames": 1259,
+   "mask": {
+    "own": 727,
+    "pieces": 251,
+    "partial": 89,
+    "absorbed": 0,
+    "none": 192
+   },
+   "record_after": {
+    "one": 604,
+    "several": 487,
+    "none_retracted": 0,
+    "none_drift": 64,
+    "none_fold": 70,
+    "none_never_held": 30,
+    "none_never_unseen": 4
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09801",
+   "half": "even",
+   "frames": 3299,
+   "object_frames": 10109,
+   "mask": {
+    "own": 5367,
+    "pieces": 2308,
+    "partial": 355,
+    "absorbed": 147,
+    "none": 1932
+   },
+   "record_after": {
+    "one": 3852,
+    "several": 4731,
+    "none_retracted": 32,
+    "none_drift": 661,
+    "none_fold": 478,
+    "none_never_held": 173,
+    "none_never_unseen": 182
+   }
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-09879",
+   "half": "odd",
+   "frames": 785,
+   "object_frames": 3110,
+   "mask": {
+    "own": 1798,
+    "pieces": 682,
+    "partial": 107,
+    "absorbed": 29,
+    "none": 494
+   },
+   "record_after": {
+    "one": 1284,
+    "several": 1538,
+    "none_retracted": 1,
+    "none_drift": 41,
+    "none_fold": 37,
+    "none_never_held": 151,
+    "none_never_unseen": 58
+   }
+  }
+ ],
+ "rule_ledger": {
+  "floor_rule": "the lowest floor of [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9] at which the even houses' precision reaches 0.9; if none does, the floor with the highest even-house precision (ties: the lowest)",
+  "halves": {
+   "even": {
+    "pairs_not_apart": 498490,
+    "same_object_pairs_with_apart": 49278,
+    "pairs_by_class_relation": {
+     "object_object:nested": 1686,
+     "object_object:overlapping": 2994,
+     "object_object:touching": 12668,
+     "object_structure:nested": 503,
+     "object_structure:overlapping": 9742,
+     "object_structure:touching": 133508,
+     "same_floor:nested": 15265,
+     "same_floor:overlapping": 1883,
+     "same_floor:touching": 417,
+     "same_object:nested": 19804,
+     "same_object:overlapping": 3492,
+     "same_object:touching": 11948,
+     "same_structural:nested": 45350,
+     "same_structural:overlapping": 6463,
+     "same_structural:touching": 6252,
+     "structure_structure:nested": 7532,
+     "structure_structure:overlapping": 36860,
+     "structure_structure:touching": 176583,
+     "unlabelled:nested": 1480,
+     "unlabelled:overlapping": 659,
+     "unlabelled:touching": 3401
+    },
+    "rules": {
+     "nested": {
+      "joined": {
+       "same_object": 19804,
+       "same_floor": 15265,
+       "same_structural": 45350,
+       "object_object": 1686,
+       "object_structure": 503,
+       "structure_structure": 7532,
+       "unlabelled": 1480
+      },
+      "fixed": 19804,
+      "broken": 2189,
+      "lost_only_mask": 1753,
+      "precision": 0.9004683308325376,
+      "reach": 0.40188319331141686,
+      "by_relation": {
+       "nested": 91620
+      },
+      "broken_type_pairs": {
+       "Painting>wall": 251,
+       "Pillow>Bed": 129,
+       "Safe>Dresser": 110,
+       "Laptop>DiningTable": 106,
+       "Television>TVStand": 95,
+       "Book>DiningTable": 79,
+       "Bowl>DiningTable": 79,
+       "Plate>DiningTable": 75,
+       "Book>Bed": 49,
+       "Box>DiningTable": 46,
+       "Box>ArmChair": 43,
+       "Laptop>Bed": 35,
+       "Book>Dresser": 33,
+       "Book>Desk": 28,
+       "Plate>SideTable": 26,
+       "Pillow>Sofa": 25,
+       "DeskLamp>DiningTable": 24,
+       "Book>ArmChair": 22,
+       "Laptop>DogBed": 21,
+       "Bed>wall": 20
+      }
+     },
+     "nested_ratio_ge_0.5": {
+      "joined": {
+       "same_object": 8723,
+       "same_floor": 8702,
+       "same_structural": 22955,
+       "object_object": 0,
+       "object_structure": 3,
+       "structure_structure": 26,
+       "unlabelled": 303
+      },
+      "fixed": 8723,
+      "broken": 3,
+      "lost_only_mask": 3,
+      "precision": 0.99965619986248,
+      "reach": 0.17701611266691017,
+      "by_relation": {
+       "nested": 40712
+      },
+      "broken_type_pairs": {
+       "Chair>wall": 2,
+       "Chair>room": 1
+      }
+     },
+     "nested_ratio_lt_0.5": {
+      "joined": {
+       "same_object": 11081,
+       "same_floor": 6563,
+       "same_structural": 22395,
+       "object_object": 1686,
+       "object_structure": 500,
+       "structure_structure": 7506,
+       "unlabelled": 1177
+      },
+      "fixed": 11081,
+      "broken": 2186,
+      "lost_only_mask": 1750,
+      "precision": 0.8352302705962161,
+      "reach": 0.22486708064450667,
+      "by_relation": {
+       "nested": 50908
+      },
+      "broken_type_pairs": {
+       "Painting>wall": 251,
+       "Pillow>Bed": 129,
+       "Safe>Dresser": 110,
+       "Laptop>DiningTable": 106,
+       "Television>TVStand": 95,
+       "Book>DiningTable": 79,
+       "Bowl>DiningTable": 79,
+       "Plate>DiningTable": 75,
+       "Book>Bed": 49,
+       "Box>DiningTable": 46,
+       "Box>ArmChair": 43,
+       "Laptop>Bed": 35,
+       "Book>Dresser": 33,
+       "Book>Desk": 28,
+       "Plate>SideTable": 26,
+       "Pillow>Sofa": 25,
+       "DeskLamp>DiningTable": 24,
+       "Book>ArmChair": 22,
+       "Laptop>DogBed": 21,
+       "Bed>wall": 20
+      }
+     },
+     "nested_cosine": {
+      "joined": {
+       "same_object": 19804,
+       "same_floor": 15265,
+       "same_structural": 45350,
+       "object_object": 1686,
+       "object_structure": 502,
+       "structure_structure": 7532,
+       "unlabelled": 1480
+      },
+      "fixed": 19804,
+      "broken": 2188,
+      "lost_only_mask": 1752,
+      "precision": 0.9005092761004001,
+      "reach": 0.40188319331141686,
+      "by_relation": {
+       "nested": 91619
+      },
+      "broken_type_pairs": {
+       "Painting>wall": 251,
+       "Pillow>Bed": 129,
+       "Safe>Dresser": 110,
+       "Laptop>DiningTable": 106,
+       "Television>TVStand": 95,
+       "Book>DiningTable": 79,
+       "Bowl>DiningTable": 79,
+       "Plate>DiningTable": 75,
+       "Book>Bed": 49,
+       "Box>DiningTable": 46,
+       "Box>ArmChair": 43,
+       "Laptop>Bed": 35,
+       "Book>Dresser": 33,
+       "Book>Desk": 28,
+       "Plate>SideTable": 26,
+       "Pillow>Sofa": 25,
+       "DeskLamp>DiningTable": 24,
+       "Book>ArmChair": 22,
+       "Laptop>DogBed": 21,
+       "Bed>wall": 20
+      }
+     },
+     "overlapping_cosine": {
+      "joined": {
+       "same_object": 469,
+       "same_floor": 160,
+       "same_structural": 1160,
+       "object_object": 65,
+       "object_structure": 16,
+       "structure_structure": 405,
+       "unlabelled": 1
+      },
+      "fixed": 469,
+      "broken": 81,
+      "lost_only_mask": 56,
+      "precision": 0.8527272727272728,
+      "reach": 0.00951743171394943,
+      "by_relation": {
+       "overlapping": 2276
+      },
+      "broken_type_pairs": {
+       "Pillow>Pillow": 42,
+       "Chair>Chair": 4,
+       "Dresser>Bed": 4,
+       "room>Bed": 4,
+       "Bed>room": 3,
+       "CounterTop>Fridge": 3,
+       "Tomato>Tomato": 3,
+       "wall>Television": 3,
+       "Book>Book": 2,
+       "Chair>Pillow": 2,
+       "wall>Bed": 2,
+       "Chair>DiningTable": 1,
+       "Chair>wall": 1,
+       "Microwave>CoffeeMachine": 1,
+       "Painting>Painting": 1,
+       "Pillow>Bed": 1,
+       "Statue>Book": 1,
+       "room>Sofa": 1,
+       "wall>Chair": 1,
+       "wall>FloorLamp": 1
+      }
+     },
+     "touching_cosine": {
+      "joined": {
+       "same_object": 4465,
+       "same_floor": 278,
+       "same_structural": 2181,
+       "object_object": 442,
+       "object_structure": 498,
+       "structure_structure": 6511,
+       "unlabelled": 11
+      },
+      "fixed": 4465,
+      "broken": 940,
+      "lost_only_mask": 502,
+      "precision": 0.8260869565217391,
+      "reach": 0.09060838508056333,
+      "by_relation": {
+       "touching": 14386
+      },
+      "broken_type_pairs": {
+       "Dresser>Bed": 70,
+       "room>Bed": 56,
+       "Pillow>Pillow": 51,
+       "room>Chair": 36,
+       "Ottoman>Sofa": 29,
+       "Pillow>Bed": 28,
+       "wall>Sink": 28,
+       "Bed>Dresser": 26,
+       "Desk>wall": 21,
+       "Chair>DiningTable": 20,
+       "wall>Bed": 19,
+       "wall>Television": 18,
+       "wall>ShelvingUnit": 17,
+       "Bed>room": 16,
+       "room>Sofa": 16,
+       "Painting>Painting": 15,
+       "wall>DiningTable": 15,
+       "wall>FloorLamp": 15,
+       "room>DiningTable": 13,
+       "wall>Desk": 13
+      }
+     },
+     "all_relations_cosine": {
+      "joined": {
+       "same_object": 24738,
+       "same_floor": 15703,
+       "same_structural": 48691,
+       "object_object": 2193,
+       "object_structure": 1016,
+       "structure_structure": 14448,
+       "unlabelled": 1492
+      },
+      "fixed": 24738,
+      "broken": 3209,
+      "lost_only_mask": 2310,
+      "precision": 0.8851755107882778,
+      "reach": 0.5020090101059296,
+      "by_relation": {
+       "nested": 91619,
+       "overlapping": 2276,
+       "touching": 14386
+      },
+      "broken_type_pairs": {
+       "Painting>wall": 251,
+       "Pillow>Bed": 158,
+       "Safe>Dresser": 110,
+       "Laptop>DiningTable": 106,
+       "Television>TVStand": 95,
+       "Pillow>Pillow": 93,
+       "Book>DiningTable": 79,
+       "Bowl>DiningTable": 79,
+       "Plate>DiningTable": 75,
+       "Dresser>Bed": 74,
+       "room>Bed": 60,
+       "Book>Bed": 49,
+       "Box>DiningTable": 46,
+       "Box>ArmChair": 43,
+       "room>Chair": 36,
+       "Laptop>Bed": 35,
+       "Book>Dresser": 33,
+       "Ottoman>Sofa": 29,
+       "Book>Desk": 28,
+       "wall>Sink": 28
+      }
+     }
+    },
+    "cosine_curves": {
+     "nested": {
+      "0.0": {
+       "fixed": 19804,
+       "broken": 2188,
+       "lost_only_mask": 1752,
+       "precision": 0.9005092761004001,
+       "reach": 0.40188319331141686
+      },
+      "0.1": {
+       "fixed": 19804,
+       "broken": 2185,
+       "lost_only_mask": 1750,
+       "precision": 0.9006321342489426,
+       "reach": 0.40188319331141686
+      },
+      "0.2": {
+       "fixed": 19804,
+       "broken": 2174,
+       "lost_only_mask": 1746,
+       "precision": 0.9010829010829011,
+       "reach": 0.40188319331141686
+      },
+      "0.3": {
+       "fixed": 19803,
+       "broken": 2137,
+       "lost_only_mask": 1726,
+       "precision": 0.9025979945305378,
+       "reach": 0.40186290028004384
+      },
+      "0.4": {
+       "fixed": 19790,
+       "broken": 2025,
+       "lost_only_mask": 1637,
+       "precision": 0.9071739628695852,
+       "reach": 0.4015990908721945
+      },
+      "0.5": {
+       "fixed": 19759,
+       "broken": 1754,
+       "lost_only_mask": 1420,
+       "precision": 0.918467903128341,
+       "reach": 0.4009700068996307
+      },
+      "0.6": {
+       "fixed": 19674,
+       "broken": 1322,
+       "lost_only_mask": 1098,
+       "precision": 0.9370356258334921,
+       "reach": 0.3992450992329234
+      },
+      "0.7": {
+       "fixed": 19377,
+       "broken": 774,
+       "lost_only_mask": 640,
+       "precision": 0.9615899955337204,
+       "reach": 0.39321806891513456
+      },
+      "0.8": {
+       "fixed": 18244,
+       "broken": 348,
+       "lost_only_mask": 286,
+       "precision": 0.9812822719449226,
+       "reach": 0.3702260643694955
+      },
+      "0.9": {
+       "fixed": 14227,
+       "broken": 93,
+       "lost_only_mask": 83,
+       "precision": 0.9935055865921788,
+       "reach": 0.28870895734404806
+      }
+     },
+     "overlapping": {
+      "0.0": {
+       "fixed": 3492,
+       "broken": 12495,
+       "lost_only_mask": 7680,
+       "precision": 0.21842747232126103,
+       "reach": 0.07086326555460855
+      },
+      "0.1": {
+       "fixed": 3492,
+       "broken": 11923,
+       "lost_only_mask": 7327,
+       "precision": 0.22653259811871554,
+       "reach": 0.07086326555460855
+      },
+      "0.2": {
+       "fixed": 3492,
+       "broken": 10537,
+       "lost_only_mask": 6526,
+       "precision": 0.24891296599900206,
+       "reach": 0.07086326555460855
+      },
+      "0.3": {
+       "fixed": 3484,
+       "broken": 8217,
+       "lost_only_mask": 5140,
+       "precision": 0.2977523288607811,
+       "reach": 0.07070092130362433
+      },
+      "0.4": {
+       "fixed": 3470,
+       "broken": 5371,
+       "lost_only_mask": 3487,
+       "precision": 0.392489537382649,
+       "reach": 0.07041681886440196
+      },
+      "0.5": {
+       "fixed": 3419,
+       "broken": 2994,
+       "lost_only_mask": 2019,
+       "precision": 0.5331358178699517,
+       "reach": 0.06938187426437761
+      },
+      "0.6": {
+       "fixed": 3223,
+       "broken": 1557,
+       "lost_only_mask": 1047,
+       "precision": 0.6742677824267782,
+       "reach": 0.06540444011526442
+      },
+      "0.7": {
+       "fixed": 2702,
+       "broken": 698,
+       "lost_only_mask": 493,
+       "precision": 0.7947058823529412,
+       "reach": 0.05483177076991761
+      },
+      "0.8": {
+       "fixed": 1688,
+       "broken": 300,
+       "lost_only_mask": 203,
+       "precision": 0.8490945674044266,
+       "reach": 0.034254636957668734
+      },
+      "0.9": {
+       "fixed": 469,
+       "broken": 81,
+       "lost_only_mask": 56,
+       "precision": 0.8527272727272728,
+       "reach": 0.00951743171394943
+      }
+     },
+     "touching": {
+      "0.0": {
+       "fixed": 11948,
+       "broken": 141628,
+       "lost_only_mask": 81833,
+       "precision": 0.07779861436682815,
+       "reach": 0.24246113884492065
+      },
+      "0.1": {
+       "fixed": 11948,
+       "broken": 129381,
+       "lost_only_mask": 74860,
+       "precision": 0.08454032788741164,
+       "reach": 0.24246113884492065
+      },
+      "0.2": {
+       "fixed": 11933,
+       "broken": 103732,
+       "lost_only_mask": 60204,
+       "precision": 0.1031686335537976,
+       "reach": 0.24215674337432525
+      },
+      "0.3": {
+       "fixed": 11881,
+       "broken": 68171,
+       "lost_only_mask": 40300,
+       "precision": 0.1484160295807725,
+       "reach": 0.24110150574292788
+      },
+      "0.4": {
+       "fixed": 11750,
+       "broken": 36227,
+       "lost_only_mask": 21707,
+       "precision": 0.24490901890489192,
+       "reach": 0.23844311863306142
+      },
+      "0.5": {
+       "fixed": 11368,
+       "broken": 16003,
+       "lost_only_mask": 9474,
+       "precision": 0.41533009389499836,
+       "reach": 0.23069118064856528
+      },
+      "0.6": {
+       "fixed": 10421,
+       "broken": 6700,
+       "lost_only_mask": 3886,
+       "precision": 0.6086677180071257,
+       "reach": 0.21147367993830918
+      },
+      "0.7": {
+       "fixed": 8253,
+       "broken": 2721,
+       "lost_only_mask": 1517,
+       "precision": 0.752050300710771,
+       "reach": 0.16747838792158773
+      },
+      "0.8": {
+       "fixed": 4465,
+       "broken": 940,
+       "lost_only_mask": 502,
+       "precision": 0.8260869565217391,
+       "reach": 0.09060838508056333
+      },
+      "0.9": {
+       "fixed": 986,
+       "broken": 217,
+       "lost_only_mask": 127,
+       "precision": 0.8196176226101413,
+       "reach": 0.02000892893380413
+      }
+     }
+    }
+   },
+   "odd": {
+    "pairs_not_apart": 490639,
+    "same_object_pairs_with_apart": 43981,
+    "pairs_by_class_relation": {
+     "object_object:nested": 1533,
+     "object_object:overlapping": 2766,
+     "object_object:touching": 11412,
+     "object_structure:nested": 547,
+     "object_structure:overlapping": 9607,
+     "object_structure:touching": 130350,
+     "same_floor:nested": 17528,
+     "same_floor:overlapping": 1980,
+     "same_floor:touching": 737,
+     "same_object:nested": 17668,
+     "same_object:overlapping": 3332,
+     "same_object:touching": 9937,
+     "same_structural:nested": 44620,
+     "same_structural:overlapping": 5602,
+     "same_structural:touching": 8598,
+     "structure_structure:nested": 8994,
+     "structure_structure:overlapping": 36220,
+     "structure_structure:touching": 173619,
+     "unlabelled:nested": 1437,
+     "unlabelled:overlapping": 660,
+     "unlabelled:touching": 3492
+    },
+    "rules": {
+     "nested": {
+      "joined": {
+       "same_object": 17668,
+       "same_floor": 17528,
+       "same_structural": 44620,
+       "object_object": 1533,
+       "object_structure": 547,
+       "structure_structure": 8994,
+       "unlabelled": 1437
+      },
+      "fixed": 17668,
+      "broken": 2080,
+      "lost_only_mask": 1648,
+      "precision": 0.8946728782661535,
+      "reach": 0.4017189240808531,
+      "by_relation": {
+       "nested": 92327
+      },
+      "broken_type_pairs": {
+       "Pillow>Bed": 240,
+       "Painting>wall": 142,
+       "Television>TVStand": 126,
+       "Book>DiningTable": 124,
+       "Laptop>DiningTable": 81,
+       "CounterTop>room": 59,
+       "TVStand>Television": 51,
+       "Pillow>Sofa": 47,
+       "Plate>DiningTable": 46,
+       "Bowl>DiningTable": 44,
+       "Book>Dresser": 39,
+       "AlarmClock>Dresser": 33,
+       "Vase>DiningTable": 32,
+       "Laptop>Bed": 28,
+       "Laptop>Dresser": 27,
+       "Painting>window": 26,
+       "Book>Desk": 25,
+       "CounterTop>Fridge": 25,
+       "Laptop>Sofa": 24,
+       "AlarmClock>DiningTable": 23
+      }
+     },
+     "nested_ratio_ge_0.5": {
+      "joined": {
+       "same_object": 8386,
+       "same_floor": 8892,
+       "same_structural": 21787,
+       "object_object": 3,
+       "object_structure": 0,
+       "structure_structure": 24,
+       "unlabelled": 303
+      },
+      "fixed": 8386,
+      "broken": 3,
+      "lost_only_mask": 2,
+      "precision": 0.9996423888425319,
+      "reach": 0.1906732452650008,
+      "by_relation": {
+       "nested": 39395
+      },
+      "broken_type_pairs": {
+       "DiningTable>TennisRacket": 2,
+       "TVStand>Television": 1
+      }
+     },
+     "nested_ratio_lt_0.5": {
+      "joined": {
+       "same_object": 9282,
+       "same_floor": 8636,
+       "same_structural": 22833,
+       "object_object": 1530,
+       "object_structure": 547,
+       "structure_structure": 8970,
+       "unlabelled": 1134
+      },
+      "fixed": 9282,
+      "broken": 2077,
+      "lost_only_mask": 1646,
+      "precision": 0.8171493969539572,
+      "reach": 0.2110456788158523,
+      "by_relation": {
+       "nested": 52932
+      },
+      "broken_type_pairs": {
+       "Pillow>Bed": 240,
+       "Painting>wall": 142,
+       "Television>TVStand": 126,
+       "Book>DiningTable": 124,
+       "Laptop>DiningTable": 81,
+       "CounterTop>room": 59,
+       "TVStand>Television": 50,
+       "Pillow>Sofa": 47,
+       "Plate>DiningTable": 46,
+       "Bowl>DiningTable": 44,
+       "Book>Dresser": 39,
+       "AlarmClock>Dresser": 33,
+       "Vase>DiningTable": 32,
+       "Laptop>Bed": 28,
+       "Laptop>Dresser": 27,
+       "Painting>window": 26,
+       "Book>Desk": 25,
+       "CounterTop>Fridge": 25,
+       "Laptop>Sofa": 24,
+       "AlarmClock>DiningTable": 23
+      }
+     },
+     "nested_cosine": {
+      "joined": {
+       "same_object": 17668,
+       "same_floor": 17528,
+       "same_structural": 44620,
+       "object_object": 1533,
+       "object_structure": 547,
+       "structure_structure": 8994,
+       "unlabelled": 1437
+      },
+      "fixed": 17668,
+      "broken": 2080,
+      "lost_only_mask": 1648,
+      "precision": 0.8946728782661535,
+      "reach": 0.4017189240808531,
+      "by_relation": {
+       "nested": 92327
+      },
+      "broken_type_pairs": {
+       "Pillow>Bed": 240,
+       "Painting>wall": 142,
+       "Television>TVStand": 126,
+       "Book>DiningTable": 124,
+       "Laptop>DiningTable": 81,
+       "CounterTop>room": 59,
+       "TVStand>Television": 51,
+       "Pillow>Sofa": 47,
+       "Plate>DiningTable": 46,
+       "Bowl>DiningTable": 44,
+       "Book>Dresser": 39,
+       "AlarmClock>Dresser": 33,
+       "Vase>DiningTable": 32,
+       "Laptop>Bed": 28,
+       "Laptop>Dresser": 27,
+       "Painting>window": 26,
+       "Book>Desk": 25,
+       "CounterTop>Fridge": 25,
+       "Laptop>Sofa": 24,
+       "AlarmClock>DiningTable": 23
+      }
+     },
+     "overlapping_cosine": {
+      "joined": {
+       "same_object": 441,
+       "same_floor": 279,
+       "same_structural": 788,
+       "object_object": 49,
+       "object_structure": 12,
+       "structure_structure": 405,
+       "unlabelled": 1
+      },
+      "fixed": 441,
+      "broken": 61,
+      "lost_only_mask": 36,
+      "precision": 0.8784860557768924,
+      "reach": 0.010027057138309725,
+      "by_relation": {
+       "overlapping": 1975
+      },
+      "broken_type_pairs": {
+       "Pillow>Pillow": 33,
+       "Painting>Painting": 4,
+       "Statue>Laptop": 3,
+       "wall>SideTable": 3,
+       "Bed>wall": 2,
+       "Chair>Chair": 2,
+       "DiningTable>Laptop": 2,
+       "Dresser>room": 2,
+       "Fridge>door": 2,
+       "Microwave>Fridge": 2,
+       "room>Bed": 2,
+       "Bed>Pillow": 1,
+       "Painting>wall": 1,
+       "Pillow>Bed": 1,
+       "Television>Laptop": 1
+      }
+     },
+     "touching_cosine": {
+      "joined": {
+       "same_object": 3785,
+       "same_floor": 550,
+       "same_structural": 3404,
+       "object_object": 332,
+       "object_structure": 557,
+       "structure_structure": 4978,
+       "unlabelled": 14
+      },
+      "fixed": 3785,
+      "broken": 889,
+      "lost_only_mask": 445,
+      "precision": 0.8097988874625588,
+      "reach": 0.08605988949773766,
+      "by_relation": {
+       "touching": 13620
+      },
+      "broken_type_pairs": {
+       "Bed>wall": 62,
+       "Pillow>Pillow": 54,
+       "Pillow>Bed": 53,
+       "room>Bed": 49,
+       "Bed>room": 39,
+       "wall>Bed": 38,
+       "wall>Fridge": 37,
+       "room>Sofa": 29,
+       "Bed>Pillow": 22,
+       "wall>Television": 22,
+       "Painting>Painting": 15,
+       "Television>TVStand": 15,
+       "Television>wall": 15,
+       "TVStand>Television": 14,
+       "wall>SideTable": 13,
+       "Chair>Chair": 12,
+       "Sofa>room": 12,
+       "DeskLamp>wall": 11,
+       "room>DiningTable": 11,
+       "wall>ShelvingUnit": 11
+      }
+     },
+     "all_relations_cosine": {
+      "joined": {
+       "same_object": 21894,
+       "same_floor": 18357,
+       "same_structural": 48812,
+       "object_object": 1914,
+       "object_structure": 1116,
+       "structure_structure": 14377,
+       "unlabelled": 1452
+      },
+      "fixed": 21894,
+      "broken": 3030,
+      "lost_only_mask": 2129,
+      "precision": 0.8784304285026481,
+      "reach": 0.49780587071690047,
+      "by_relation": {
+       "nested": 92327,
+       "overlapping": 1975,
+       "touching": 13620
+      },
+      "broken_type_pairs": {
+       "Pillow>Bed": 294,
+       "Painting>wall": 143,
+       "Television>TVStand": 141,
+       "Book>DiningTable": 124,
+       "Pillow>Pillow": 87,
+       "Laptop>DiningTable": 81,
+       "TVStand>Television": 65,
+       "Bed>wall": 64,
+       "CounterTop>room": 59,
+       "room>Bed": 51,
+       "Pillow>Sofa": 47,
+       "Plate>DiningTable": 46,
+       "Bowl>DiningTable": 44,
+       "Bed>room": 39,
+       "Book>Dresser": 39,
+       "wall>Bed": 38,
+       "wall>Fridge": 37,
+       "AlarmClock>Dresser": 33,
+       "Vase>DiningTable": 32,
+       "room>Sofa": 29
+      }
+     }
+    },
+    "cosine_curves": {
+     "nested": {
+      "0.0": {
+       "fixed": 17668,
+       "broken": 2080,
+       "lost_only_mask": 1648,
+       "precision": 0.8946728782661535,
+       "reach": 0.4017189240808531
+      },
+      "0.1": {
+       "fixed": 17668,
+       "broken": 2076,
+       "lost_only_mask": 1644,
+       "precision": 0.8948541329011345,
+       "reach": 0.4017189240808531
+      },
+      "0.2": {
+       "fixed": 17668,
+       "broken": 2067,
+       "lost_only_mask": 1636,
+       "precision": 0.8952622244742843,
+       "reach": 0.4017189240808531
+      },
+      "0.3": {
+       "fixed": 17667,
+       "broken": 2038,
+       "lost_only_mask": 1623,
+       "precision": 0.8965744734838873,
+       "reach": 0.4016961869898365
+      },
+      "0.4": {
+       "fixed": 17655,
+       "broken": 1923,
+       "lost_only_mask": 1533,
+       "precision": 0.9017775053631627,
+       "reach": 0.4014233418976376
+      },
+      "0.5": {
+       "fixed": 17636,
+       "broken": 1681,
+       "lost_only_mask": 1327,
+       "precision": 0.9129782057255268,
+       "reach": 0.4009913371683227
+      },
+      "0.6": {
+       "fixed": 17557,
+       "broken": 1278,
+       "lost_only_mask": 1009,
+       "precision": 0.9321475975577382,
+       "reach": 0.39919510697801325
+      },
+      "0.7": {
+       "fixed": 17232,
+       "broken": 822,
+       "lost_only_mask": 660,
+       "precision": 0.9544699235626454,
+       "reach": 0.39180555239762627
+      },
+      "0.8": {
+       "fixed": 16209,
+       "broken": 376,
+       "lost_only_mask": 297,
+       "precision": 0.9773289116671692,
+       "reach": 0.3685455082876697
+      },
+      "0.9": {
+       "fixed": 12793,
+       "broken": 94,
+       "lost_only_mask": 65,
+       "precision": 0.9927058275781796,
+       "reach": 0.2908756053750483
+      }
+     },
+     "overlapping": {
+      "0.0": {
+       "fixed": 3332,
+       "broken": 12094,
+       "lost_only_mask": 7930,
+       "precision": 0.21599896279009465,
+       "reach": 0.07575998726722903
+      },
+      "0.1": {
+       "fixed": 3332,
+       "broken": 11457,
+       "lost_only_mask": 7534,
+       "precision": 0.22530258976266143,
+       "reach": 0.07575998726722903
+      },
+      "0.2": {
+       "fixed": 3332,
+       "broken": 10031,
+       "lost_only_mask": 6683,
+       "precision": 0.24934520691461498,
+       "reach": 0.07575998726722903
+      },
+      "0.3": {
+       "fixed": 3328,
+       "broken": 7853,
+       "lost_only_mask": 5307,
+       "precision": 0.2976477953671407,
+       "reach": 0.07566903890316273
+      },
+      "0.4": {
+       "fixed": 3314,
+       "broken": 5098,
+       "lost_only_mask": 3523,
+       "precision": 0.39396100808368995,
+       "reach": 0.07535071962893067
+      },
+      "0.5": {
+       "fixed": 3249,
+       "broken": 2924,
+       "lost_only_mask": 1975,
+       "precision": 0.5263243155677952,
+       "reach": 0.07387280871285327
+      },
+      "0.6": {
+       "fixed": 3077,
+       "broken": 1404,
+       "lost_only_mask": 958,
+       "precision": 0.6866770810087034,
+       "reach": 0.06996202905800232
+      },
+      "0.7": {
+       "fixed": 2644,
+       "broken": 630,
+       "lost_only_mask": 413,
+       "precision": 0.807574832009774,
+       "reach": 0.0601168686478252
+      },
+      "0.8": {
+       "fixed": 1601,
+       "broken": 239,
+       "lost_only_mask": 129,
+       "precision": 0.8701086956521739,
+       "reach": 0.036402082717537115
+      },
+      "0.9": {
+       "fixed": 441,
+       "broken": 61,
+       "lost_only_mask": 36,
+       "precision": 0.8784860557768924,
+       "reach": 0.010027057138309725
+      }
+     },
+     "touching": {
+      "0.0": {
+       "fixed": 9935,
+       "broken": 136501,
+       "lost_only_mask": 81246,
+       "precision": 0.06784533857794531,
+       "reach": 0.22589299924967599
+      },
+      "0.1": {
+       "fixed": 9935,
+       "broken": 123943,
+       "lost_only_mask": 73873,
+       "precision": 0.07420935478570041,
+       "reach": 0.22589299924967599
+      },
+      "0.2": {
+       "fixed": 9923,
+       "broken": 98795,
+       "lost_only_mask": 59125,
+       "precision": 0.09127283430526684,
+       "reach": 0.2256201541574771
+      },
+      "0.3": {
+       "fixed": 9904,
+       "broken": 65065,
+       "lost_only_mask": 39315,
+       "precision": 0.13210793794768505,
+       "reach": 0.22518814942816215
+      },
+      "0.4": {
+       "fixed": 9812,
+       "broken": 34220,
+       "lost_only_mask": 20635,
+       "precision": 0.22283793604651161,
+       "reach": 0.22309633705463722
+      },
+      "0.5": {
+       "fixed": 9520,
+       "broken": 15395,
+       "lost_only_mask": 9079,
+       "precision": 0.3820991370660245,
+       "reach": 0.21645710647779723
+      },
+      "0.6": {
+       "fixed": 8818,
+       "broken": 6542,
+       "lost_only_mask": 3733,
+       "precision": 0.5740885416666667,
+       "reach": 0.20049566858416135
+      },
+      "0.7": {
+       "fixed": 7089,
+       "broken": 2614,
+       "lost_only_mask": 1395,
+       "precision": 0.7305987838812739,
+       "reach": 0.16118323821650257
+      },
+      "0.8": {
+       "fixed": 3785,
+       "broken": 889,
+       "lost_only_mask": 445,
+       "precision": 0.8097988874625588,
+       "reach": 0.08605988949773766
+      },
+      "0.9": {
+       "fixed": 866,
+       "broken": 242,
+       "lost_only_mask": 93,
+       "precision": 0.7815884476534296,
+       "reach": 0.019690320820354244
+      }
+     }
+    }
+   }
+  },
+  "cosine_floors": {
+   "nested": 0.0,
+   "overlapping": 0.9,
+   "touching": 0.8
+  },
+  "cosine_floor": 0.0
+ }
+}

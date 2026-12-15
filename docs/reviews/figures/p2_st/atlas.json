@@ -1,0 +1,1974 @@
+{
+ "halves": "even",
+ "seed": 20261216,
+ "per_class": 8,
+ "houses": [
+  "procthor10k-0.1.2-train-00086",
+  "procthor10k-0.1.2-train-00118",
+  "procthor10k-0.1.2-train-00536",
+  "procthor10k-0.1.2-train-00624",
+  "procthor10k-0.1.2-train-00968",
+  "procthor10k-0.1.2-train-01025",
+  "procthor10k-0.1.2-train-01871",
+  "procthor10k-0.1.2-train-02151",
+  "procthor10k-0.1.2-train-02500",
+  "procthor10k-0.1.2-train-02859",
+  "procthor10k-0.1.2-train-03642",
+  "procthor10k-0.1.2-train-04274",
+  "procthor10k-0.1.2-train-04521",
+  "procthor10k-0.1.2-train-04982",
+  "procthor10k-0.1.2-train-05051",
+  "procthor10k-0.1.2-train-05231",
+  "procthor10k-0.1.2-train-05947",
+  "procthor10k-0.1.2-train-06346",
+  "procthor10k-0.1.2-train-06630",
+  "procthor10k-0.1.2-train-06756",
+  "procthor10k-0.1.2-train-06806",
+  "procthor10k-0.1.2-train-07228",
+  "procthor10k-0.1.2-train-07306",
+  "procthor10k-0.1.2-train-07592",
+  "procthor10k-0.1.2-train-08733",
+  "procthor10k-0.1.2-train-09185",
+  "procthor10k-0.1.2-train-09199",
+  "procthor10k-0.1.2-train-09621",
+  "procthor10k-0.1.2-train-09801"
+ ],
+ "cases": [
+  {
+   "class": "pieces_near_duplicate",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-00536",
+   "failure": {
+    "tick": 941,
+    "key": "Painting|8|4",
+    "visible_px": 1876,
+    "mask_class": "pieces",
+    "kind": "near_duplicate",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_second",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-00536",
+    "tick": 821,
+    "key": "Painting|6|5",
+    "visible_px": 1646
+   }
+  },
+  {
+   "class": "pieces_near_duplicate",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-01871",
+   "failure": {
+    "tick": 487,
+    "key": "Statue|surface|6|48",
+    "visible_px": 618,
+    "mask_class": "pieces",
+    "kind": "near_duplicate",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_other",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-01871",
+    "tick": 324,
+    "key": "Statue|surface|6|48",
+    "visible_px": 742
+   }
+  },
+  {
+   "class": "pieces_near_duplicate",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-04521",
+   "failure": {
+    "tick": 157,
+    "key": "Toilet|9|0",
+    "visible_px": 557,
+    "mask_class": "pieces",
+    "kind": "near_duplicate",
+    "absorber": null,
+    "outcomes": "bind_primary+birth_with_carrier+birth_with_carrier",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04521",
+    "tick": 155,
+    "key": "Toilet|9|0",
+    "visible_px": 440
+   }
+  },
+  {
+   "class": "pieces_near_duplicate",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-05231",
+   "failure": {
+    "tick": 1757,
+    "key": "Boots|3|3",
+    "visible_px": 746,
+    "mask_class": "pieces",
+    "kind": "near_duplicate",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_second",
+    "record_after": "several"
+   },
+   "match_level": "same type",
+   "match": {
+    "house": "procthor10k-0.1.2-train-05231",
+    "tick": 323,
+    "key": "Boots|3|3",
+    "visible_px": 306
+   }
+  },
+  {
+   "class": "pieces_near_duplicate",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-05231",
+   "failure": {
+    "tick": 1004,
+    "key": "Painting|4|5",
+    "visible_px": 802,
+    "mask_class": "pieces",
+    "kind": "near_duplicate",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_no_majority",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-05231",
+    "tick": 1019,
+    "key": "Painting|7|5",
+    "visible_px": 656
+   }
+  },
+  {
+   "class": "pieces_near_duplicate",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06630",
+   "failure": {
+    "tick": 140,
+    "key": "Bread|surface|6|23",
+    "visible_px": 614,
+    "mask_class": "pieces",
+    "kind": "near_duplicate",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_other",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06630",
+    "tick": 606,
+    "key": "Bread|surface|6|23",
+    "visible_px": 520
+   }
+  },
+  {
+   "class": "pieces_near_duplicate",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07306",
+   "failure": {
+    "tick": 1302,
+    "key": "Bowl|surface|10|118",
+    "visible_px": 325,
+    "mask_class": "pieces",
+    "kind": "near_duplicate",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_second",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07306",
+    "tick": 2295,
+    "key": "Bowl|surface|4|47",
+    "visible_px": 312
+   }
+  },
+  {
+   "class": "pieces_near_duplicate",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07306",
+   "failure": {
+    "tick": 2124,
+    "key": "SideTable|10|5",
+    "visible_px": 3781,
+    "mask_class": "pieces",
+    "kind": "near_duplicate",
+    "absorber": null,
+    "outcomes": "bind_no_majority+birth_first",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07306",
+    "tick": 1830,
+    "key": "SideTable|3|2",
+    "visible_px": 1962
+   }
+  },
+  {
+   "class": "pieces_part_in_whole",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-01871",
+   "failure": {
+    "tick": 327,
+    "key": "TeddyBear|surface|6|44",
+    "visible_px": 1386,
+    "mask_class": "pieces",
+    "kind": "part_in_whole",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_other",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-01871",
+    "tick": 1047,
+    "key": "TeddyBear|surface|6|44",
+    "visible_px": 616
+   }
+  },
+  {
+   "class": "pieces_part_in_whole",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02151",
+   "failure": {
+    "tick": 386,
+    "key": "GarbageCan|7|3",
+    "visible_px": 930,
+    "mask_class": "pieces",
+    "kind": "part_in_whole",
+    "absorber": null,
+    "outcomes": "bind_primary+birth_with_carrier",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02151",
+    "tick": 385,
+    "key": "GarbageCan|7|3",
+    "visible_px": 733
+   }
+  },
+  {
+   "class": "pieces_part_in_whole",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02151",
+   "failure": {
+    "tick": 509,
+    "key": "Sink|7|1|0",
+    "visible_px": 1565,
+    "mask_class": "pieces",
+    "kind": "part_in_whole",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_other",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02151",
+    "tick": 573,
+    "key": "Sink|5|1|0",
+    "visible_px": 1319
+   }
+  },
+  {
+   "class": "pieces_part_in_whole",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-05231",
+   "failure": {
+    "tick": 554,
+    "key": "Dresser|4|2",
+    "visible_px": 2925,
+    "mask_class": "pieces",
+    "kind": "part_in_whole",
+    "absorber": null,
+    "outcomes": "bind_second+bind_no_majority",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-05231",
+    "tick": 1644,
+    "key": "Dresser|7|1",
+    "visible_px": 2646
+   }
+  },
+  {
+   "class": "pieces_part_in_whole",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06806",
+   "failure": {
+    "tick": 1859,
+    "key": "Desk|7|3|0",
+    "visible_px": 9801,
+    "mask_class": "pieces",
+    "kind": "part_in_whole",
+    "absorber": null,
+    "outcomes": "bind_second+bind_no_majority",
+    "record_after": "several"
+   },
+   "match_level": "same type",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07592",
+    "tick": 44,
+    "key": "Desk|6|4",
+    "visible_px": 1061
+   }
+  },
+  {
+   "class": "pieces_part_in_whole",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06806",
+   "failure": {
+    "tick": 2235,
+    "key": "DiningTable|8|2|0",
+    "visible_px": 835,
+    "mask_class": "pieces",
+    "kind": "part_in_whole",
+    "absorber": null,
+    "outcomes": "bind_primary+birth_with_carrier",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06806",
+    "tick": 681,
+    "key": "DiningTable|3|0",
+    "visible_px": 471
+   }
+  },
+  {
+   "class": "pieces_part_in_whole",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07306",
+   "failure": {
+    "tick": 2654,
+    "key": "DiningTable|6|1|0",
+    "visible_px": 2564,
+    "mask_class": "pieces",
+    "kind": "part_in_whole",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_no_majority",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07306",
+    "tick": 740,
+    "key": "DiningTable|6|1|0",
+    "visible_px": 3225
+   }
+  },
+  {
+   "class": "pieces_part_in_whole",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-09801",
+   "failure": {
+    "tick": 188,
+    "key": "Dresser|8|1",
+    "visible_px": 3077,
+    "mask_class": "pieces",
+    "kind": "part_in_whole",
+    "absorber": null,
+    "outcomes": "bind_second+bind_second",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-09801",
+    "tick": 2399,
+    "key": "Dresser|8|1",
+    "visible_px": 2710
+   }
+  },
+  {
+   "class": "pieces_separate",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-00118",
+   "failure": {
+    "tick": 393,
+    "key": "Box|8|2",
+    "visible_px": 2022,
+    "mask_class": "pieces",
+    "kind": "touching",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_other+birth_with_carrier",
+    "record_after": "several"
+   },
+   "match_level": "same type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-05231",
+    "tick": 999,
+    "key": "Box|surface|4|41",
+    "visible_px": 2909
+   }
+  },
+  {
+   "class": "pieces_separate",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-00536",
+   "failure": {
+    "tick": 975,
+    "key": "Painting|6|6",
+    "visible_px": 2172,
+    "mask_class": "pieces",
+    "kind": "touching",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_no_majority",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-00536",
+    "tick": 676,
+    "key": "Painting|6|4",
+    "visible_px": 4157
+   }
+  },
+  {
+   "class": "pieces_separate",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02151",
+   "failure": {
+    "tick": 182,
+    "key": "Television|6|2|1",
+    "visible_px": 1625,
+    "mask_class": "pieces",
+    "kind": "overlapping",
+    "absorber": null,
+    "outcomes": "bind_primary+birth_with_carrier+birth_with_carrier",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02151",
+    "tick": 939,
+    "key": "Television|4|3",
+    "visible_px": 3360
+   }
+  },
+  {
+   "class": "pieces_separate",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02859",
+   "failure": {
+    "tick": 864,
+    "key": "Bed|5|0",
+    "visible_px": 4671,
+    "mask_class": "pieces",
+    "kind": "overlapping",
+    "absorber": null,
+    "outcomes": "bind_second+bind_second",
+    "record_after": "several"
+   },
+   "match_level": "same type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-05231",
+    "tick": 1222,
+    "key": "Bed|6|0|0",
+    "visible_px": 1770
+   }
+  },
+  {
+   "class": "pieces_separate",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-04982",
+   "failure": {
+    "tick": 872,
+    "key": "Toilet|5|0",
+    "visible_px": 1140,
+    "mask_class": "pieces",
+    "kind": "touching",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_other",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04982",
+    "tick": 49,
+    "key": "Toilet|7|0",
+    "visible_px": 478
+   }
+  },
+  {
+   "class": "pieces_separate",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06346",
+   "failure": {
+    "tick": 875,
+    "key": "Cart|7|3",
+    "visible_px": 2741,
+    "mask_class": "pieces",
+    "kind": "touching",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_no_majority",
+    "record_after": "several"
+   },
+   "match_level": "same type",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06346",
+    "tick": 75,
+    "key": "Cart|7|3",
+    "visible_px": 450
+   }
+  },
+  {
+   "class": "pieces_separate",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06630",
+   "failure": {
+    "tick": 95,
+    "key": "Chair|6|4",
+    "visible_px": 5687,
+    "mask_class": "pieces",
+    "kind": "touching",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_second",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06630",
+    "tick": 504,
+    "key": "Chair|6|4",
+    "visible_px": 2454
+   }
+  },
+  {
+   "class": "pieces_separate",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07228",
+   "failure": {
+    "tick": 95,
+    "key": "Sofa|3|1",
+    "visible_px": 5604,
+    "mask_class": "pieces",
+    "kind": "touching",
+    "absorber": null,
+    "outcomes": "bind_primary+bind_second+bind_second",
+    "record_after": "several"
+   },
+   "match_level": "same type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07306",
+    "tick": 1925,
+    "key": "Sofa|3|1",
+    "visible_px": 1988
+   }
+  },
+  {
+   "class": "partial",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-01871",
+   "failure": {
+    "tick": 866,
+    "key": "Painting|3|5",
+    "visible_px": 10857,
+    "mask_class": "partial",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_primary",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-01871",
+    "tick": 777,
+    "key": "Painting|3|6",
+    "visible_px": 6715
+   }
+  },
+  {
+   "class": "partial",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02500",
+   "failure": {
+    "tick": 253,
+    "key": "SideTable|7|3",
+    "visible_px": 5096,
+    "mask_class": "partial",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_primary",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02500",
+    "tick": 656,
+    "key": "SideTable|7|3",
+    "visible_px": 3170
+   }
+  },
+  {
+   "class": "partial",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02859",
+   "failure": {
+    "tick": 1585,
+    "key": "Chair|6|4|2",
+    "visible_px": 665,
+    "mask_class": "partial",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_no_majority",
+    "record_after": "none_fold"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02859",
+    "tick": 492,
+    "key": "Chair|2|3|2",
+    "visible_px": 563
+   }
+  },
+  {
+   "class": "partial",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02859",
+   "failure": {
+    "tick": 645,
+    "key": "Painting|6|9",
+    "visible_px": 613,
+    "mask_class": "partial",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_primary",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02859",
+    "tick": 244,
+    "key": "Painting|5|7",
+    "visible_px": 1105
+   }
+  },
+  {
+   "class": "partial",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-04982",
+   "failure": {
+    "tick": 131,
+    "key": "Bed|6|0",
+    "visible_px": 1417,
+    "mask_class": "partial",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_other",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04982",
+    "tick": 577,
+    "key": "Bed|6|0",
+    "visible_px": 1260
+   }
+  },
+  {
+   "class": "partial",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-05231",
+   "failure": {
+    "tick": 13,
+    "key": "WashingMachine|5|3",
+    "visible_px": 11452,
+    "mask_class": "partial",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_second",
+    "record_after": "several"
+   },
+   "match_level": "same type",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06346",
+    "tick": 104,
+    "key": "WashingMachine|5|2",
+    "visible_px": 2026
+   }
+  },
+  {
+   "class": "partial",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06806",
+   "failure": {
+    "tick": 374,
+    "key": "Desk|7|3|0___5",
+    "visible_px": 1002,
+    "mask_class": "partial",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_no_majority",
+    "record_after": "none_never_held"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06806",
+    "tick": 319,
+    "key": "Desk|7|3|0___4",
+    "visible_px": 569
+   }
+  },
+  {
+   "class": "partial",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-09801",
+   "failure": {
+    "tick": 254,
+    "key": "Painting|7|6",
+    "visible_px": 1239,
+    "mask_class": "partial",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_primary",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-09801",
+    "tick": 1019,
+    "key": "Painting|6|7",
+    "visible_px": 606
+   }
+  },
+  {
+   "class": "absorbed_object",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-00118",
+   "failure": {
+    "tick": 610,
+    "key": "Dresser|8|1___7",
+    "visible_px": 427,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "object",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-00118",
+    "tick": 778,
+    "key": "Dresser|7|0",
+    "visible_px": 683
+   }
+  },
+  {
+   "class": "absorbed_object",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-01871",
+   "failure": {
+    "tick": 34,
+    "key": "Dresser|5|1___9",
+    "visible_px": 1166,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "object",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-01871",
+    "tick": 892,
+    "key": "Dresser|5|1",
+    "visible_px": 582
+   }
+  },
+  {
+   "class": "absorbed_object",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02151",
+   "failure": {
+    "tick": 136,
+    "key": "Dresser|6|1___4",
+    "visible_px": 470,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "object",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02151",
+    "tick": 541,
+    "key": "Dresser|6|1",
+    "visible_px": 627
+   }
+  },
+  {
+   "class": "absorbed_object",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-04274",
+   "failure": {
+    "tick": 366,
+    "key": "TVStand|7|0|0___1",
+    "visible_px": 198,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "object",
+    "outcomes": "no_mask",
+    "record_after": "none_never_held"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04274",
+    "tick": 346,
+    "key": "TVStand|7|0|0___3",
+    "visible_px": 338
+   }
+  },
+  {
+   "class": "absorbed_object",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-04521",
+   "failure": {
+    "tick": 2174,
+    "key": "Fridge|2|2",
+    "visible_px": 350,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "object",
+    "outcomes": "no_mask",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04521",
+    "tick": 488,
+    "key": "Fridge|2|2",
+    "visible_px": 367
+   }
+  },
+  {
+   "class": "absorbed_object",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-09801",
+   "failure": {
+    "tick": 1129,
+    "key": "DeskLamp|surface|7|53",
+    "visible_px": 234,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "object",
+    "outcomes": "no_mask",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-09801",
+    "tick": 2586,
+    "key": "DeskLamp|surface|4|31",
+    "visible_px": 355
+   }
+  },
+  {
+   "class": "absorbed_object",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-09801",
+   "failure": {
+    "tick": 69,
+    "key": "Dresser|4|6___2",
+    "visible_px": 201,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "object",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-09801",
+    "tick": 2721,
+    "key": "Dresser|8|1",
+    "visible_px": 370
+   }
+  },
+  {
+   "class": "absorbed_object",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-09801",
+   "failure": {
+    "tick": 198,
+    "key": "Dresser|8|1___9",
+    "visible_px": 394,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "object",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-09801",
+    "tick": 1209,
+    "key": "Dresser|7|1",
+    "visible_px": 374
+   }
+  },
+  {
+   "class": "absorbed_structure",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-01871",
+   "failure": {
+    "tick": 974,
+    "key": "CounterTop|2|0",
+    "visible_px": 264,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "structural",
+    "outcomes": "no_mask",
+    "record_after": "several"
+   },
+   "match_level": "same type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06346",
+    "tick": 248,
+    "key": "CounterTop|6|0",
+    "visible_px": 350
+   }
+  },
+  {
+   "class": "absorbed_structure",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02500",
+   "failure": {
+    "tick": 8,
+    "key": "Sink|5|1|0",
+    "visible_px": 1881,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "floor",
+    "outcomes": "no_mask",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02500",
+    "tick": 3,
+    "key": "Sink|5|1|0",
+    "visible_px": 1676
+   }
+  },
+  {
+   "class": "absorbed_structure",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-06630",
+   "failure": {
+    "tick": 11,
+    "key": "DiningTable|7|1",
+    "visible_px": 257,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "structural",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06630",
+    "tick": 384,
+    "key": "DiningTable|7|1",
+    "visible_px": 297
+   }
+  },
+  {
+   "class": "absorbed_structure",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-06806",
+   "failure": {
+    "tick": 1146,
+    "key": "DiningTable|8|2|0",
+    "visible_px": 453,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "floor",
+    "outcomes": "no_mask",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06806",
+    "tick": 2391,
+    "key": "DiningTable|2|0|0",
+    "visible_px": 970
+   }
+  },
+  {
+   "class": "absorbed_structure",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06806",
+   "failure": {
+    "tick": 391,
+    "key": "Fridge|2|2",
+    "visible_px": 380,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "structural",
+    "outcomes": "no_mask",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06806",
+    "tick": 54,
+    "key": "Fridge|2|2",
+    "visible_px": 383
+   }
+  },
+  {
+   "class": "absorbed_structure",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07306",
+   "failure": {
+    "tick": 345,
+    "key": "SideTable|11|4",
+    "visible_px": 205,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "structural",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07306",
+    "tick": 2771,
+    "key": "SideTable|3|3",
+    "visible_px": 285
+   }
+  },
+  {
+   "class": "absorbed_structure",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07306",
+   "failure": {
+    "tick": 2833,
+    "key": "Sink|11|1|0",
+    "visible_px": 200,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "floor",
+    "outcomes": "no_mask",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07306",
+    "tick": 1956,
+    "key": "Sink|11|1|0",
+    "visible_px": 200
+   }
+  },
+  {
+   "class": "absorbed_structure",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-08733",
+   "failure": {
+    "tick": 137,
+    "key": "Chair|2|2|5",
+    "visible_px": 228,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "structural",
+    "outcomes": "no_mask",
+    "record_after": "none_drift"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-08733",
+    "tick": 202,
+    "key": "Chair|2|2|5",
+    "visible_px": 262
+   }
+  },
+  {
+   "class": "absorbed_unlabelled",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02151",
+   "failure": {
+    "tick": 749,
+    "key": "TVStand|6|2|0___5",
+    "visible_px": 216,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "unlabelled",
+    "outcomes": "no_mask",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02151",
+    "tick": 133,
+    "key": "TVStand|6|2|0",
+    "visible_px": 197
+   }
+  },
+  {
+   "class": "absorbed_unlabelled",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02859",
+   "failure": {
+    "tick": 274,
+    "key": "Dresser|5|1___1",
+    "visible_px": 466,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "unlabelled",
+    "outcomes": "no_mask",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02859",
+    "tick": 1587,
+    "key": "Dresser|6|1",
+    "visible_px": 1034
+   }
+  },
+  {
+   "class": "absorbed_unlabelled",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02859",
+   "failure": {
+    "tick": 247,
+    "key": "Dresser|5|1___2",
+    "visible_px": 343,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "unlabelled",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02859",
+    "tick": 731,
+    "key": "Dresser|6|1",
+    "visible_px": 265
+   }
+  },
+  {
+   "class": "absorbed_unlabelled",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-04521",
+   "failure": {
+    "tick": 289,
+    "key": "Dresser|7|2___1",
+    "visible_px": 348,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "unlabelled",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04521",
+    "tick": 2354,
+    "key": "Dresser|7|2",
+    "visible_px": 343
+   }
+  },
+  {
+   "class": "absorbed_unlabelled",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-05051",
+   "failure": {
+    "tick": 352,
+    "key": "Dresser|4|1___1",
+    "visible_px": 213,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "unlabelled",
+    "outcomes": "no_mask",
+    "record_after": "none_fold"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-05051",
+    "tick": 142,
+    "key": "Dresser|4|1",
+    "visible_px": 278
+   }
+  },
+  {
+   "class": "absorbed_unlabelled",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07592",
+   "failure": {
+    "tick": 249,
+    "key": "Dresser|5|3___11",
+    "visible_px": 300,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "unlabelled",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06346",
+    "tick": 1110,
+    "key": "Dresser|4|1",
+    "visible_px": 316
+   }
+  },
+  {
+   "class": "absorbed_unlabelled",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-09199",
+   "failure": {
+    "tick": 161,
+    "key": "Dresser|2|1",
+    "visible_px": 280,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "unlabelled",
+    "outcomes": "no_mask",
+    "record_after": "one"
+   },
+   "match_level": "same type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02151",
+    "tick": 1013,
+    "key": "Dresser|6|1",
+    "visible_px": 351
+   }
+  },
+  {
+   "class": "absorbed_unlabelled",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-09801",
+   "failure": {
+    "tick": 3039,
+    "key": "Desk|7|3|0___4",
+    "visible_px": 199,
+    "mask_class": "absorbed",
+    "kind": null,
+    "absorber": "unlabelled",
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-09801",
+    "tick": 820,
+    "key": "Desk|6|6|0",
+    "visible_px": 203
+   }
+  },
+  {
+   "class": "none",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-01871",
+   "failure": {
+    "tick": 811,
+    "key": "TVStand|4|2",
+    "visible_px": 5492,
+    "mask_class": "none",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "no_mask",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-01871",
+    "tick": 840,
+    "key": "TVStand|4|2",
+    "visible_px": 4178
+   }
+  },
+  {
+   "class": "none",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02500",
+   "failure": {
+    "tick": 670,
+    "key": "DeskLamp|surface|7|43",
+    "visible_px": 427,
+    "mask_class": "none",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "no_mask",
+    "record_after": "one"
+   },
+   "match_level": "same type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06346",
+    "tick": 600,
+    "key": "DeskLamp|surface|4|1",
+    "visible_px": 669
+   }
+  },
+  {
+   "class": "none",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02500",
+   "failure": {
+    "tick": 274,
+    "key": "Toaster|surface|6|16",
+    "visible_px": 405,
+    "mask_class": "none",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02500",
+    "tick": 810,
+    "key": "Toaster|surface|6|16",
+    "visible_px": 578
+   }
+  },
+  {
+   "class": "none",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-04982",
+   "failure": {
+    "tick": 803,
+    "key": "ShelvingUnit|8|2",
+    "visible_px": 357,
+    "mask_class": "none",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "no_mask",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04982",
+    "tick": 752,
+    "key": "ShelvingUnit|8|2___2",
+    "visible_px": 244
+   }
+  },
+  {
+   "class": "none",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-05947",
+   "failure": {
+    "tick": 541,
+    "key": "Painting|4|5",
+    "visible_px": 201,
+    "mask_class": "none",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "no_mask",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-05947",
+    "tick": 822,
+    "key": "Painting|7|5",
+    "visible_px": 376
+   }
+  },
+  {
+   "class": "none",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06630",
+   "failure": {
+    "tick": 321,
+    "key": "Dresser|4|1",
+    "visible_px": 2454,
+    "mask_class": "none",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "no_mask",
+    "record_after": "none_never_held"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06630",
+    "tick": 420,
+    "key": "Dresser|7|4",
+    "visible_px": 4509
+   }
+  },
+  {
+   "class": "none",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06806",
+   "failure": {
+    "tick": 1336,
+    "key": "DiningTable|2|0|0",
+    "visible_px": 236,
+    "mask_class": "none",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "no_mask",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06806",
+    "tick": 858,
+    "key": "DiningTable|8|2|0",
+    "visible_px": 273
+   }
+  },
+  {
+   "class": "none",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07306",
+   "failure": {
+    "tick": 719,
+    "key": "Dresser|6|3",
+    "visible_px": 3674,
+    "mask_class": "none",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "no_mask",
+    "record_after": "none_never_unseen"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07306",
+    "tick": 170,
+    "key": "Dresser|8|1",
+    "visible_px": 3340
+   }
+  },
+  {
+   "class": "own_several_carriers",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-00968",
+   "failure": {
+    "tick": 153,
+    "key": "DishSponge|surface|5|21",
+    "visible_px": 234,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_second",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-00968",
+    "tick": 1508,
+    "key": "DishSponge|surface|5|21",
+    "visible_px": 280
+   }
+  },
+  {
+   "class": "own_several_carriers",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-00968",
+   "failure": {
+    "tick": 1204,
+    "key": "DogBed|4|3",
+    "visible_px": 807,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_primary",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-00968",
+    "tick": 623,
+    "key": "DogBed|4|3",
+    "visible_px": 1246
+   }
+  },
+  {
+   "class": "own_several_carriers",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02859",
+   "failure": {
+    "tick": 507,
+    "key": "Television|4|0|1",
+    "visible_px": 799,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_primary",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02859",
+    "tick": 1747,
+    "key": "Television|4|0|1",
+    "visible_px": 890
+   }
+  },
+  {
+   "class": "own_several_carriers",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-04274",
+   "failure": {
+    "tick": 414,
+    "key": "Microwave|surface|6|11",
+    "visible_px": 247,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_primary",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04274",
+    "tick": 375,
+    "key": "Microwave|surface|6|11",
+    "visible_px": 250
+   }
+  },
+  {
+   "class": "own_several_carriers",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-04982",
+   "failure": {
+    "tick": 1610,
+    "key": "Fridge|8|1",
+    "visible_px": 666,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_primary",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04982",
+    "tick": 735,
+    "key": "Fridge|8|1",
+    "visible_px": 1007
+   }
+  },
+  {
+   "class": "own_several_carriers",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06346",
+   "failure": {
+    "tick": 423,
+    "key": "Sofa|7|2",
+    "visible_px": 1754,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_no_majority",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06346",
+    "tick": 19,
+    "key": "Sofa|7|2",
+    "visible_px": 2510
+   }
+  },
+  {
+   "class": "own_several_carriers",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07306",
+   "failure": {
+    "tick": 229,
+    "key": "Painting|3|5",
+    "visible_px": 7048,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_primary",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07306",
+    "tick": 216,
+    "key": "Painting|3|5",
+    "visible_px": 7057
+   }
+  },
+  {
+   "class": "own_several_carriers",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-09801",
+   "failure": {
+    "tick": 813,
+    "key": "ArmChair|6|5|0",
+    "visible_px": 6137,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_primary",
+    "record_after": "several"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-09801",
+    "tick": 797,
+    "key": "ArmChair|6|4|0",
+    "visible_px": 1701
+   }
+  },
+  {
+   "class": "own_no_carrier",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-00536",
+   "failure": {
+    "tick": 331,
+    "key": "Painting|9|7",
+    "visible_px": 1909,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_other",
+    "record_after": "none_fold"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-00536",
+    "tick": 40,
+    "key": "Painting|8|5",
+    "visible_px": 3589
+   }
+  },
+  {
+   "class": "own_no_carrier",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-01025",
+   "failure": {
+    "tick": 36,
+    "key": "Laptop|surface|2|10",
+    "visible_px": 1270,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_no_majority",
+    "record_after": "none_never_held"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-01025",
+    "tick": 159,
+    "key": "Laptop|surface|2|10",
+    "visible_px": 1580
+   }
+  },
+  {
+   "class": "own_no_carrier",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-04521",
+   "failure": {
+    "tick": 266,
+    "key": "Chair|7|1|2",
+    "visible_px": 1437,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_no_majority",
+    "record_after": "none_never_held"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04521",
+    "tick": 2311,
+    "key": "Chair|6|3|1",
+    "visible_px": 1471
+   }
+  },
+  {
+   "class": "own_no_carrier",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-06806",
+   "failure": {
+    "tick": 1704,
+    "key": "Book|surface|7|80",
+    "visible_px": 224,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_no_majority",
+    "record_after": "none_never_held"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06806",
+    "tick": 1879,
+    "key": "Book|surface|2|1",
+    "visible_px": 371
+   }
+  },
+  {
+   "class": "own_no_carrier",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07306",
+   "failure": {
+    "tick": 1813,
+    "key": "SideTable|3|3",
+    "visible_px": 1108,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_other",
+    "record_after": "none_fold"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07306",
+    "tick": 1274,
+    "key": "SideTable|10|3",
+    "visible_px": 1243
+   }
+  },
+  {
+   "class": "own_no_carrier",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07306",
+   "failure": {
+    "tick": 2552,
+    "key": "SideTable|7|4",
+    "visible_px": 533,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_other",
+    "record_after": "none_fold"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07306",
+    "tick": 1841,
+    "key": "SideTable|3|2",
+    "visible_px": 762
+   }
+  },
+  {
+   "class": "own_no_carrier",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-09199",
+   "failure": {
+    "tick": 9,
+    "key": "PaperTowelRoll|surface|3|11",
+    "visible_px": 551,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_other",
+    "record_after": "none_never_held"
+   },
+   "match_level": "same type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04521",
+    "tick": 1271,
+    "key": "PaperTowelRoll|surface|2|0",
+    "visible_px": 403
+   }
+  },
+  {
+   "class": "own_no_carrier",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-09801",
+   "failure": {
+    "tick": 595,
+    "key": "TennisRacket|surface|7|51",
+    "visible_px": 390,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_no_majority",
+    "record_after": "none_never_held"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-09801",
+    "tick": 2995,
+    "key": "TennisRacket|surface|7|51",
+    "visible_px": 390
+   }
+  },
+  {
+   "class": "own_bound_elsewhere",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-00536",
+   "failure": {
+    "tick": 125,
+    "key": "HousePlant|surface|6|3",
+    "visible_px": 307,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "birth_first",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-00536",
+    "tick": 360,
+    "key": "HousePlant|surface|9|14",
+    "visible_px": 282
+   }
+  },
+  {
+   "class": "own_bound_elsewhere",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-00968",
+   "failure": {
+    "tick": 151,
+    "key": "ClothesDryer|5|4",
+    "visible_px": 1589,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "bind_other",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-00968",
+    "tick": 298,
+    "key": "ClothesDryer|5|4",
+    "visible_px": 562
+   }
+  },
+  {
+   "class": "own_bound_elsewhere",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02151",
+   "failure": {
+    "tick": 656,
+    "key": "CellPhone|surface|8|30",
+    "visible_px": 206,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "birth_first",
+    "record_after": "one"
+   },
+   "match_level": "same type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-05231",
+    "tick": 582,
+    "key": "CellPhone|surface|7|64",
+    "visible_px": 221
+   }
+  },
+  {
+   "class": "own_bound_elsewhere",
+   "sheet": 1,
+   "house": "procthor10k-0.1.2-train-02151",
+   "failure": {
+    "tick": 103,
+    "key": "Painting|8|5",
+    "visible_px": 238,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "birth_first",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02151",
+    "tick": 1168,
+    "key": "Painting|7|5",
+    "visible_px": 257
+   }
+  },
+  {
+   "class": "own_bound_elsewhere",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-02859",
+   "failure": {
+    "tick": 212,
+    "key": "Box|surface|5|54",
+    "visible_px": 213,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "birth_first",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-02859",
+    "tick": 213,
+    "key": "Box|surface|5|54",
+    "visible_px": 265
+   }
+  },
+  {
+   "class": "own_bound_elsewhere",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-04521",
+   "failure": {
+    "tick": 764,
+    "key": "Painting|5|7",
+    "visible_px": 508,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "birth_first",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-04521",
+    "tick": 246,
+    "key": "Painting|7|5",
+    "visible_px": 661
+   }
+  },
+  {
+   "class": "own_bound_elsewhere",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-06346",
+   "failure": {
+    "tick": 476,
+    "key": "Plate|surface|6|12",
+    "visible_px": 237,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "birth_first",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-06346",
+    "tick": 480,
+    "key": "Plate|surface|6|12",
+    "visible_px": 241
+   }
+  },
+  {
+   "class": "own_bound_elsewhere",
+   "sheet": 2,
+   "house": "procthor10k-0.1.2-train-07592",
+   "failure": {
+    "tick": 332,
+    "key": "Television|9|0|1",
+    "visible_px": 367,
+    "mask_class": "own",
+    "kind": null,
+    "absorber": null,
+    "outcomes": "birth_first",
+    "record_after": "one"
+   },
+   "match_level": "same house, type and size bin",
+   "match": {
+    "house": "procthor10k-0.1.2-train-07592",
+    "tick": 1198,
+    "key": "Television|9|0|1",
+    "visible_px": 367
+   }
+  }
+ ]
+}
