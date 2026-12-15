@@ -129,6 +129,30 @@ granted slot capped by the P2-02 memory rule; largest house first.
 Order: a trial first (cache jobs of the largest house `train-09801` for both arms, and the control replay of
 `train-00086`), reported with peak memory and time; then the 58 houses.
 
+### Trial (2026-12-16, 02:13 to 02:40 CST, westc, code `c09350f`)
+
+Released by the user ("放行 GR 试跑"); slot of 3 job processes granted by the coordinating session; one thread
+per process, nice 19. Every job exited 0; `oom_kill` stayed 0, anon memory peaked at 1.02 GiB.
+
+| Job | Frames | Wall | Peak RSS | Result |
+|---|---|---|---|---|
+| cache O-G, `train-09801` | 3,299 | 1,604 s | 143 MiB | checks passed: 0 unchanged frames differ, 1,037 of 1,037 join geometries rebuilt, seal verified |
+| cache R-G, `train-09801` | 3,299 | 1,559 s | 598 MiB | checks passed: 0 unchanged frames differ, seal verified |
+| control replay, `train-00086` | 896 | 329 s | 710 MiB | final memory identical to the released observe job (C2 passed) |
+
+Counts of `train-09801` (30,530 masks): O-G removed 1,547 nested masks and joined 2,429 masks into 1,037
+(27,591 masks left, 1,695 frames changed, no join refused); R-G removed 5,299 masks, 3,023 by the ratio
+condition and 2,276 by the cosine condition (25,231 left, 2,507 frames changed). R-G removes more masks than
+O-G because O-G leaves structural and unlabelled masks alone; whether its extra removals cost objects is read
+from the runs, not from these counts.
+
+Size and time for the 58 houses (65,634 frames; source cache 14,890 MiB), scaled from the trial house: grouped
+caches 0.955 (O-G) and 0.921 (R-G) of the source, about 13.9 and 13.4 GiB, 27.3 GiB for both; cache about
+0.48 s per frame, 8.8 CPU-h per arm; run about 0.37 s per frame without the P2-02i hook, 6.7 CPU-h per arm;
+trace 6.4 (private) and 3.7 (base) CPU-h per arm as in ST. About 51 CPU-h for both arms, 6.5 h at 8 workers.
+With 62 GiB free after the trial, both arms leave about 36 GiB free, 6 GiB above the 30 GiB stop. Running the
+arms one after the other does not lower that peak, since the run step needs each arm's cache in place.
+
 ## 8. Limits
 
 1. The R-G thresholds were chosen on the 58 houses the runs read, and the cosine 0.8 was read from ST's curve
