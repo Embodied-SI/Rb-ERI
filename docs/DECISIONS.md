@@ -5828,3 +5828,42 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   check runs on open edges only; an open self-edge is still a violation. No stored edge, row or arm output changes.
 - P2-04-2 reran at `60e06fa` (2026-12-15 06:42 to 13:14 CST, failed trial directories set aside, not deleted). Its
   results are used only after the user reviews this fix.
+
+### Ruling on 2026-12-15: the P2-04-2 checks of the `on` edge (approved by the user)
+
+- **What was presented.** P2-04-2 of the `on` edge at `60e06fa` on P2-dev, seed 7, frozen base, 60 instance and 58
+  SAM 2.1 episodes (westc, 8 workers per front end; 0 invariant violations, every final node memory identical to its
+  base job). Receipts `results/p2_04a_on_checks_{instance,sam2}_60e06fa.json`.
+
+  | check | line | instance | SAM 2.1 |
+  |---|---|---|---|
+  | 4 candidate recall (T-E rollout) | >= 0.80 | 0.895 (1,197 / 1,338) | 0.627 (806 / 1,285); 48 of 58 houses below |
+  | 5 T-E mean house F1 | >= 0.70 | 0.886 (pooled 0.878: P 0.97, R 0.80) | 0.547 (pooled 0.484: P 0.88, R 0.33) |
+  | 5 room, T-E minus `rule` | +0.05, LB > 0 | +0.706, LB 0.688 | +0.435, LB 0.407 |
+  | 6 `on_link`, both rollouts | >= 0.99 | 0.9993 / 0.9996 | 0.9986 / 0.9989 |
+  | 6 `on_unlink`, T-E | >= 0.99 | 0.9888 (172 changed alone / 15,380) | 0.937 (282 / 4,474) |
+  | 6 `on_unlink`, `rule` | >= 0.99 | no transition | no transition |
+  | O-E mean house F1 | - | 0.919 | 0.721 |
+
+  On SAM 2.1, 48.7 % of the observable truth edge-frames have an end without a carrier record (`no_carrier`
+  66,807 / 137,252), against 17.7 % on instance. Four items with recommendations: (1) review the fix `187fe35`;
+  (2) the `rule` rollout's `on_unlink` is not evaluable for check 6; (3) split the 172 instance label changes before
+  ruling on check 6; (4) the SAM 2.1 `on` track stops as a node-layer limit.
+- **User's words.** 「然后前面四项裁决按照推荐来」.
+- **Effects.**
+  1. The engineering fix `187fe35` / `60e06fa` is reviewed (D-059); the P2-04-2 results at `60e06fa` are used.
+  2. `rule` UNLINK closes on every unlink row, so its rows never meet a next tick: `on_unlink` of the `rule`
+     rollout is not evaluable for check 6, which reads `on_unlink` on the T-E rollout alone. `on_link` keeps both
+     rollouts. The batch-2 reading "a row type without a transition does not pass" stays for every other case.
+  3. Split, read-only over the kept T-E arm files (`ops/p2/p2_04a_unlink_split.py`,
+     `results/p2_04a_on_unlink_split_60e06fa.json`). Instance, 228 label changes (56 with the truth, 172 alone):
+     115 the child record's majority instance changed (79 of them to no majority), 58 the parent record's changed,
+     55 both instances stayed and the truth edge ended (`truth_edge` to `not_an_edge`). Every change goes from a
+     true edge to a false one. The 172 changes counted alone are therefore record drift of the base memory (173 of
+     the 228 by this split), not label flips: the label is right for the record's current majority. SAM 2.1: 303
+     changes, 192 child drift, 93 parent drift, 18 same instances. The ruling on instance check 6 waits for the
+     user with this split.
+  4. The `on` edge track on SAM 2.1 stops at P2-04-2 as a node-layer limit: checks 4 and 5 fail with half of the
+     truth edge-frames without a carrier and oracle edge decisions at 0.72; the candidate rule is not redesigned
+     and no SAM 2.1 `on` head is trained. `on` claims rest on instance. R3-b on SAM 2.1 is not affected by this
+     item and keeps its own checks.
