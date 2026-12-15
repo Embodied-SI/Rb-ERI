@@ -57,6 +57,10 @@ FLOOR_RULE = (f"the lowest floor of {list(COSINE_FLOORS)} at which the even hous
 FIXED_CLASS = "same_object"
 BROKEN_CLASSES = ("object_object", "object_structure")
 TOP = 20
+#: A private key with this mark is a part instance of its base (``Dresser|4|1___2``: a drawer of ``Dresser|4|1``).
+PART_MARK = "___"
+#: Share of a ``none`` instance's visible pixels that lie in any admitted mask (exclusive upper bounds).
+COVER_BINS = ((0.05, "<0.05"), (0.5, "0.05-0.5"), (None, ">=0.5"))
 NOTES = {
     "status": "exploratory, read-only, not reviewed before it ran (user release of 2026-12-16); supports no claim",
     "input": "the P2-03b p2-02i observe jobs (SAM 2.1, seed 7, frozen memory, no repair) of the 58 P2-dev houses",
@@ -64,6 +68,8 @@ NOTES = {
     "below_floor": "the cache keeps no mask under 196 px, so masks of an instance below the floor count as no mask",
     "carrier": "a record whose strict-majority label is the instance; the record classes count carriers that are "
                "not retracted",
+    "part": "part: the private key carries ___k (a drawer or door of its base object, a separate private instance); "
+            "base: every other in-scope key",
     "join": "a rule joins a same-frame pair of masks by dropping the smaller one",
     "halves": "even: houses at list positions 0, 2, ... of the sorted episode IDs (rules are written from them); "
               "odd: the rest (rules are counted on them)",
@@ -72,6 +78,10 @@ NOTES = {
 
 def say(text: str) -> None:
     print(f"[p2-st] {text}", flush=True)
+
+
+def cover_bin(share: float) -> str:
+    return next(name for upper, name in COVER_BINS if upper is None or share < upper)
 
 
 def size_bin(pixels: int) -> str:
@@ -246,7 +256,8 @@ def cmd_report(args: argparse.Namespace) -> int:
     counts: dict[str, dict[str, int]] = {name: {} for name in (
         "object_frames_by_scope", "mask_class_by_scope", "piece_kind_by_scope", "pieces_whole_by_scope_kind",
         "absorber_by_scope", "mask_class_by_size", "record_after_by_scope", "mask_to_record", "piece_kind_to_record",
-        "record_transition", "mask_class_to_transition", "fragment_outcomes_by_scope", "chain")}
+        "record_transition", "mask_class_to_transition", "fragment_outcomes_by_scope", "chain", "mask_class_by_part",
+        "record_after_by_part", "none_by_cover")}
     by_type: dict[str, dict[str, int]] = {}
     outcomes_by_class: dict[str, dict[str, int]] = {name: {} for name in st.MASK_CLASSES}
     absorbed_pairs: dict[str, int] = {}
@@ -286,6 +297,11 @@ def cmd_report(args: argparse.Namespace) -> int:
             house["mask"][mask_class] += 1
             house["record_after"][after] += 1
             bump(counts["mask_class_by_size"], f"{size_bin(int(row['visible_px']))}:{mask_class}")
+            part = "part" if PART_MARK in str(row["key"]) else "base"
+            bump(counts["mask_class_by_part"], f"{part}:{mask_class}")
+            bump(counts["record_after_by_part"], f"{part}:{after}")
+            if mask_class == "none":
+                bump(counts["none_by_cover"], f"{part}:{cover_bin(float(row['covered_by_any']))}")
             bump(counts["mask_to_record"], f"{mask_class}:{after}")
             bump(counts["record_transition"], f"{row['record_before']}>{after}")
             bump(counts["mask_class_to_transition"], f"{mask_class}:{row['record_before']}>{after}")
