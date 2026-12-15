@@ -60,6 +60,25 @@ class ReplaySpec(unittest.TestCase):
         self.assertEqual(spec["reference_job"], str(reference))
 
 
+class TraceJobs(unittest.TestCase):
+    def test_the_base_level_writes_beside_the_private_one(self):
+        import argparse
+
+        base = {"job_id": f"p2_dev/sam2/{EPISODE}/s7/pieces", "episode_id": EPISODE, "seed": 7, "frames": 896,
+                "released": {"frozen": "/runs/observe"}, "out": "/x"}
+        original = p2_gr.p2_02f.dev_jobs
+        p2_gr.p2_02f.dev_jobs = lambda args, commit: [dict(base)]
+        try:
+            for level, name in (("private", "trace"), ("base", "trace_base")):
+                args = argparse.Namespace(out="/gr", level=level)
+                job = p2_gr.jobs_of(args, "c" * 40, "trace", "O-G")[0]
+                self.assertEqual(Path(job["out"]), Path("/gr/jobs/O-G") / EPISODE / "s7" / name)
+                self.assertEqual((job["level"], job["observe_phase"]), (level, "p2_gr"))
+                self.assertEqual(Path(job["released"]["frozen"]), Path("/gr/jobs/O-G") / EPISODE / "s7" / "run")
+        finally:
+            p2_gr.p2_02f.dev_jobs = original
+
+
 class ClassTally(unittest.TestCase):
     def test_object_frames_are_counted_by_mask_and_record_class(self):
         table = {"columns": ["tick", "key", "scope", "mask_class", "record_after"],

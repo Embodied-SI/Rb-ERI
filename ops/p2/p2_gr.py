@@ -24,6 +24,7 @@ Output layout under ``--out`` (outside Git)::
   jobs/<arm>/<episode>/s7/cache/               grouping.json.gz, grouping.json, receipt.json
   jobs/<arm>/<episode>/s7/run/                 p2_job.json, history.json.gz, audit/, receipt.json
   jobs/<arm>/<episode>/s7/trace/               objects.json.gz, pairs.json.gz, fragments.json.gz, trace.json, receipt.json
+  jobs/<arm>/<episode>/s7/trace_base/          the same at the base level (``--level base``)
   jobs/control/<episode>/s7/run/               the control replay
   log_<step>.json                              one per step: code, workers and their basis, job states
 
@@ -62,6 +63,7 @@ CACHE_JOB = HERE.parent / "p2_gr_cache_job.py"
 RUN_JOB = HERE.parent / "p2_03b_job.py"
 TRACE_JOB = HERE.parent / "p2_st_job.py"
 STEPS = ("cache", "run", "trace")
+LEVELS = ("private", "base")
 PART_MARK = "___"
 
 
@@ -128,7 +130,10 @@ def jobs_of(args: argparse.Namespace, commit: str | None, step: str, arm: str) -
                               commit=commit, reference=released / replay.JOB_FILE if control else None)
             job["frames"] = int(base["frames"])
         else:
-            job = {**base, "job_id": f"p2_dev/sam2/{episode}/s{seed}/trace-{arm}", "out": str(target), "level": "private",
+            level = str(getattr(args, "level", None) or "private")
+            name = "trace" if level == "private" else f"trace_{level}"
+            target = job_dir(out, arm, episode, seed, name)
+            job = {**base, "job_id": f"p2_dev/sam2/{episode}/s{seed}/{name}-{arm}", "out": str(target), "level": level,
                    "released": {"frozen": str(job_dir(out, arm, episode, seed, "run"))}, "observe_phase": PHASE,
                    "gr_arm": arm}
         jobs.append(job)
@@ -211,7 +216,8 @@ def run_step(args: argparse.Namespace, step: str, script: Path) -> int:
     log.update({"pool": pool, "finished_utc": common.utc_now(), "complete": all(v == "done" for v in states.values()),
                 "states": {name: sum(1 for v in states.values() if v == name) for name in sorted(set(states.values()))},
                 "check_failures": failed_checks})
-    name = f"log_{step}_{'_'.join(arms)}" + ("_partial" if args.episode else "") + ".json"
+    level = f"_{args.level}" if step == "trace" else ""
+    name = f"log_{step}{level}_{'_'.join(arms)}" + ("_partial" if args.episode else "") + ".json"
     common.write_json(out / name, log)
     say(f"{step} complete: {log['complete']} {log['states']}; mechanism-check failures {len(failed_checks)}")
     if failed_checks:
@@ -316,20 +322,24 @@ def cmd_report(args: argparse.Namespace) -> int:
     checks = report.mechanism_checks(cache_summaries=cache_summaries, control_identical=identical, pairs=pairs,
                                      runs_done=runs_done, houses=len(base) if args.episode else report.HOUSES)
     traces: dict[str, Any] = {}
-    sources = {arm: [Path(j["out"]) for j in jobs_of(args, state["commit"], "trace", arm)] for arm in ARMS}
-    if args.st_out:
-        sources[report.CONTROL] = [Path(args.st_out) / "jobs" / "p2_dev" / "sam2" / j["episode_id"] / f"s{j['seed']}" / "trace"
-                                   for j in base]
-    for arm, paths in sources.items():
-        done = [path for path in paths if replay.job_state(path) == "done"]
-        if len(done) != len(paths):
-            traces[arm] = {"jobs": len(done), "of": len(paths), "tally": None}
-            continue
-        tally: dict[str, dict[str, int]] = {}
-        for path in done:
-            add_tally(tally, class_tally(path / "objects.json.gz"))
-        traces[arm] = {"jobs": len(done), "of": len(paths), "object_frames": sum(tally["mask_class"].values()),
-                       "tally": {block: dict(sorted(counts.items())) for block, counts in tally.items()}}
+    for level in LEVELS:  # the user's ruling of 2026-12-16: both truth levels are reported
+        name = "trace" if level == "private" else f"trace_{level}"
+        at_level = argparse.Namespace(**{**vars(args), "level": level})
+        sources = {arm: [Path(j["out"]) for j in jobs_of(at_level, state["commit"], "trace", arm)] for arm in ARMS}
+        if args.st_out:
+            sources[report.CONTROL] = [Path(args.st_out) / "jobs" / "p2_dev" / "sam2" / j["episode_id"] / f"s{j['seed']}" / name
+                                       for j in base]
+        traces[level] = {}
+        for arm, paths in sources.items():
+            done = [path for path in paths if replay.job_state(path) == "done"]
+            if len(done) != len(paths):
+                traces[level][arm] = {"jobs": len(done), "of": len(paths), "tally": None}
+                continue
+            tally: dict[str, dict[str, int]] = {}
+            for path in done:
+                add_tally(tally, class_tally(path / "objects.json.gz"))
+            traces[level][arm] = {"jobs": len(done), "of": len(paths), "object_frames": sum(tally["mask_class"].values()),
+                                  "tally": {block: dict(sorted(counts.items())) for block, counts in tally.items()}}
     export: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION, "report_schema": report.SCHEMA_VERSION, "code": state,
         "registration": "docs/reviews/2026-12-16_p2_sam2_gr_registration.md", "generated_utc": common.utc_now(),
@@ -375,6 +385,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--retry-failed", action="store_true", help="set failed job directories aside and run them again")
         p.add_argument("--min-free-gib", type=float, default=30.0, help="stop starting jobs below this free disk")
         p.add_argument("--allow-dirty", action="store_true")
+        if step == "trace":
+            p.add_argument("--level", choices=LEVELS, default="private",
+                           help="ST's truth level: private instances, or parts merged into their bases")
         p.set_defaults(func=func)
     p = sub.add_parser("report", help="mechanism checks, registered reads, export")
     p.add_argument("--p2-03b-out", required=True)
