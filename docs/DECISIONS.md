@@ -7341,3 +7341,11 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Checked.** The 22 tests pass locally (Windows, CPU); the doctest passes. **Not checked.** The table step on a
   stored job (the replay, the stream reader on a 1.5 GiB file, the count check, memory and time); the training
   on full-size tables.
+
+### Review on 2026-12-15: SF-L code passes (reviewed, not run)
+
+- **User's ruling (verbatim).** 「SF-L 代码（084e039、3a6f05a）评审通过，读法 1–9 按实现」.
+- **Effect.** The SF-L entry (`084e039` rules, `3a6f05a` entry and tests) is reviewed with the nine implementer's
+  readings of the delivery record above as implemented. Nothing has run. The run follows the run plan of that
+  record on westc once the user releases it and the slot is agreed with the coordinating session, which owns
+  the host schedule; the instance validation chain keeps its 20 workers.
