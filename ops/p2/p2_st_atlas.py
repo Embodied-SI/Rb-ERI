@@ -204,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", required=True, help="the ST output root of p2_st.py run")
     parser.add_argument("--atlas-out", required=True)
     parser.add_argument("--halves", choices=("even", "odd", "both"), required=True)
+    parser.add_argument("--episode", action="append", help="draw from these houses only (repeatable; a dry check)")
     parser.add_argument("--per-class", type=int, default=8)
     parser.add_argument("--seed", type=int, default=20261216)
     args = parser.parse_args(argv)
@@ -220,6 +221,8 @@ def main(argv: list[str] | None = None) -> int:
 
     wanted = {"even": (0,), "odd": (1,), "both": (0, 1)}[args.halves]
     chosen = {spec["episode_id"]: spec for position, spec in enumerate(specs) if position % 2 in wanted}
+    if args.episode:
+        chosen = {spec["episode_id"]: spec for spec in specs if spec["episode_id"] in set(args.episode)}
     rows_by_house = {}
     for house, spec in chosen.items():
         receipt = common.load_json(Path(spec["out"]) / p2_02_job.RECEIPT_FILE)
