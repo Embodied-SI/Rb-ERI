@@ -20,8 +20,10 @@ Rule ledger.  A rule joins a same-frame pair of masks, which here means dropping
 rule and half: the joined pairs by class; ``fixed`` = joined ``same_object`` pairs; ``broken`` = joined
 ``object_object`` and ``object_structure`` pairs; ``lost_only_mask`` = broken pairs whose smaller mask is the only
 mask of its label in the frame; precision = fixed / (fixed + broken); reach = fixed / all same-object pairs of the
-half (apart ones included).  The cosine floor of rule ``nested_cosine`` is chosen on the even houses by
-``FLOOR_RULE`` and applied to the odd ones.
+half (apart ones included).  Rules ``nested_cosine``, ``overlapping_cosine`` and ``touching_cosine`` join the pairs of
+one relation whose descriptor cosine reaches a floor; each floor is chosen on the even houses by ``FLOOR_RULE`` and
+applied to the odd ones.  ``all_relations_cosine`` is the three together (their pairs are disjoint, so it is their
+sum).
 
 Example (server; resolve the paths there, do not guess them):
 
@@ -36,7 +38,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parent))
@@ -109,7 +111,7 @@ def floor_rule(floor: float, relation: str = "nested") -> Callable[[Mapping[str,
     return lambda p: p["relation"] == relation and p["cosine"] is not None and p["cosine"] >= floor
 
 
-#: Relations whose pairs are also counted at every cosine floor (the curve of each; only ``nested`` enters a rule).
+#: Relations with a cosine rule: their pairs are counted at every floor, and the floor is chosen on the even houses.
 CURVE_RELATIONS = ("nested", "overlapping", "touching")
 
 
@@ -118,7 +120,7 @@ def type_of(label: str | None) -> str:
 
 
 def all_rules() -> dict[str, Callable[[Mapping[str, Any]], bool]]:
-    """``RULES`` and the nested rule at every cosine floor (``nested_cosine@<floor>``)."""
+    """``RULES`` and the cosine rule of every relation at every floor (``<relation>_cosine@<floor>``)."""
 
     return {**RULES, **{f"{relation}_cosine@{floor}": floor_rule(floor, relation)
                         for relation in CURVE_RELATIONS for floor in COSINE_FLOORS}}
@@ -158,6 +160,22 @@ def choose_floor(curve: Mapping[str, Mapping[str, Any]]) -> float:
     return sorted(COSINE_FLOORS, key=lambda floor: (-(curve[str(floor)]["precision"] or 0.0), floor))[0]
 
 
+def total(parts: Sequence[Mapping[str, Any]], same_object_pairs: int) -> dict[str, Any]:
+    """The finished tally of rules that join disjoint pairs, taken together."""
+
+    fixed, broken = sum(p["fixed"] for p in parts), sum(p["broken"] for p in parts)
+    types: dict[str, int] = {}
+    for part in parts:
+        for name, n in part["broken_type_pairs"].items():      # each part keeps its TOP types only
+            types[name] = types.get(name, 0) + n
+    return {"joined": {name: sum(p["joined"][name] for p in parts) for name in st.PAIR_CLASSES},
+            "fixed": fixed, "broken": broken, "lost_only_mask": sum(p["lost_only_mask"] for p in parts),
+            "precision": fixed / (fixed + broken) if fixed + broken else None,
+            "reach": fixed / same_object_pairs if same_object_pairs else None,
+            "by_relation": {k: v for p in parts for k, v in p["by_relation"].items()},
+            "broken_type_pairs": dict(sorted(types.items(), key=lambda item: (-item[1], item[0]))[:TOP])}
+
+
 def ledger(tallies: Mapping[str, Mapping[str, Mapping[str, Any]]], classes: Mapping[str, Mapping[str, int]],
            same_object_pairs: Mapping[str, int]) -> dict[str, Any]:
     """The rule ledger of the halves present (half -> rule -> tally); the cosine floor needs the even half."""
@@ -165,14 +183,19 @@ def ledger(tallies: Mapping[str, Mapping[str, Mapping[str, Any]]], classes: Mapp
     out: dict[str, Any] = {"floor_rule": FLOOR_RULE, "halves": {}}
     finished = {half: {name: finish(tally, int(same_object_pairs[half])) for name, tally in rules.items()}
                 for half, rules in tallies.items()}
-    floor = None
+    floors: dict[str, float] = {}
     if "even" in finished:
-        floor = choose_floor({str(f): finished["even"][f"nested_cosine@{f}"] for f in COSINE_FLOORS})
-        out["cosine_floor"] = floor
+        floors = {relation: choose_floor({str(f): finished["even"][f"{relation}_cosine@{f}"] for f in COSINE_FLOORS})
+                  for relation in CURVE_RELATIONS}
+        out["cosine_floors"] = floors
+        out["cosine_floor"] = floors["nested"]
     for half, rules in finished.items():
         chosen = {name: rules[name] for name in RULES}
-        if floor is not None:
-            chosen["nested_cosine"] = rules[f"nested_cosine@{floor}"]
+        for relation, floor in floors.items():
+            chosen[f"{relation}_cosine"] = rules[f"{relation}_cosine@{floor}"]
+        if floors:
+            chosen["all_relations_cosine"] = total([chosen[f"{relation}_cosine"] for relation in CURVE_RELATIONS],
+                                                   int(same_object_pairs[half]))
         keep = ("fixed", "broken", "lost_only_mask", "precision", "reach")
         out["halves"][half] = {
             "pairs_not_apart": sum(classes[half].values()), "same_object_pairs_with_apart": int(same_object_pairs[half]),

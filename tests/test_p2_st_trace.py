@@ -168,6 +168,9 @@ class Ledger(unittest.TestCase):
         self.assertEqual(half["rules"]["nested"]["broken_type_pairs"], {"Mug>Cabinet": 2})
         self.assertEqual(out["cosine_floor"], 0.8)  # the lowest floor with even-house precision >= 0.9
         self.assertEqual(half["rules"]["nested_cosine"]["fixed"], 1)
+        self.assertEqual(out["cosine_floors"], {"nested": 0.8, "overlapping": 0.0, "touching": 0.0})
+        both = half["rules"]["all_relations_cosine"]
+        self.assertEqual((both["fixed"], both["broken"], both["reach"]), (2, 0, 0.5))
         self.assertEqual(half["pairs_not_apart"], 5)
         self.assertEqual(half["cosine_curves"]["touching"]["0.9"]["fixed"], 1)
         self.assertEqual(half["cosine_curves"]["nested"]["0.8"]["broken"], 0)
