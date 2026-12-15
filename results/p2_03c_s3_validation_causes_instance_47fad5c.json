@@ -1,0 +1,648 @@
+{
+ "check": "P2-S3 CR, reported beside R-A and R-B1, not gating: causes and strata of the misplaced fragments at the episode end (validation)",
+ "decision": "docs/DECISIONS.md, Ruling on 2026-12-10: P2-S3 supplement of P2-03b-P for the learned CR heads",
+ "code": {
+  "commit": "47fad5cbc2c7fbf652b9c6f252da50c4cbdf964d",
+  "dirty": false
+ },
+ "config_sha256": "079434377ae434b282350d3c2ffdc95a4ee7f5f1f6ea176e6eed8db8a567f525",
+ "written_utc": "2026-12-15T17:16:19Z",
+ "front_end": "instance",
+ "split": "validation",
+ "schema_version": "p2-03c-causes-v1",
+ "report_step": {
+  "passed": false,
+  "code": {
+   "commit": "47fad5cbc2c7fbf652b9c6f252da50c4cbdf964d",
+   "dirty": false
+  }
+ },
+ "definitions": {
+  "misplaced": "an in-scope fragment of a live record at the episode end whose instance is not the record's in-scope strict majority; every in-scope fragment of a record without one (as D-B1 counts)",
+  "fragmented": "an in-place fragment outside the largest record that carries its instance",
+  "origin": "the record that took the fragment at its BIRTH, BIND or REACTIVATE, then the successor after a SPLIT, then the canonical record after an executed MERGE; a deduplication fold does not change it",
+  "home": "the origin that holds most fragments of the record's majority (ties: the smaller ID); the record itself when it has no majority",
+  "refold": "the origin is not the home and both are split successors of one lineage",
+  "fold_other": "the origin is not the home (joined by a deduplication fold)",
+  "split_residual": "the origin is the home and a SPLIT placed the fragment there",
+  "merge_joined": "an executed MERGE placed the fragment there and it was of its source record's majority",
+  "merge_carried": "an executed MERGE placed the fragment there and it was already misplaced in its source record",
+  "wrong_bind": "bound by BIND or REACTIVATE to a record whose in-scope strict majority before that tick was another instance",
+  "other": "none of the above",
+  "same_object": "the fragment's instance and the majority are equal up to the part suffix ___k",
+  "same_type": "the same first label field",
+  "other_type": "another first label field",
+  "no_majority": "the record has no in-scope strict majority"
+ },
+ "arms": {
+  "frozen": {
+   "episodes": 215,
+   "in_scope": 841590,
+   "misplaced": 136538,
+   "fragmented": 5437,
+   "misplaced_share": 0.1622381444646443,
+   "fragmented_share": 0.006460390451407455,
+   "executed": {
+    "split": 0,
+    "merge": 0
+   },
+   "causes": {
+    "split_residual": {
+     "fragments": 0,
+     "share_of_misplaced": 0.0,
+     "per_in_scope": 0.0
+    },
+    "fold_other": {
+     "fragments": 70500,
+     "share_of_misplaced": 0.5163397735428965,
+     "per_in_scope": 0.08377000677289416
+    },
+    "refold": {
+     "fragments": 0,
+     "share_of_misplaced": 0.0,
+     "per_in_scope": 0.0
+    },
+    "wrong_bind": {
+     "fragments": 22413,
+     "share_of_misplaced": 0.1641521041761268,
+     "per_in_scope": 0.0266317327915018
+    },
+    "merge_joined": {
+     "fragments": 0,
+     "share_of_misplaced": 0.0,
+     "per_in_scope": 0.0
+    },
+    "merge_carried": {
+     "fragments": 0,
+     "share_of_misplaced": 0.0,
+     "per_in_scope": 0.0
+    },
+    "other": {
+     "fragments": 43625,
+     "share_of_misplaced": 0.31950812228097675,
+     "per_in_scope": 0.05183640490024834
+    }
+   },
+   "strata": {
+    "same_object": {
+     "fragments": 15300,
+     "share_of_misplaced": 0.11205671681143711,
+     "per_in_scope": 0.01817987381028767
+    },
+    "same_type": {
+     "fragments": 20794,
+     "share_of_misplaced": 0.15229459930568778,
+     "per_in_scope": 0.024707993203341293
+    },
+    "other_type": {
+     "fragments": 8838,
+     "share_of_misplaced": 0.06472923288754778,
+     "per_in_scope": 0.010501550636295584
+    },
+    "no_majority": {
+     "fragments": 91606,
+     "share_of_misplaced": 0.6709194509953273,
+     "per_in_scope": 0.10884872681471976
+    }
+   },
+   "cause_by_stratum": {
+    "split_residual": {
+     "same_object": 0,
+     "same_type": 0,
+     "other_type": 0,
+     "no_majority": 0
+    },
+    "fold_other": {
+     "same_object": 9656,
+     "same_type": 5495,
+     "other_type": 3042,
+     "no_majority": 52307
+    },
+    "refold": {
+     "same_object": 0,
+     "same_type": 0,
+     "other_type": 0,
+     "no_majority": 0
+    },
+    "wrong_bind": {
+     "same_object": 3170,
+     "same_type": 9791,
+     "other_type": 3776,
+     "no_majority": 5676
+    },
+    "merge_joined": {
+     "same_object": 0,
+     "same_type": 0,
+     "other_type": 0,
+     "no_majority": 0
+    },
+    "merge_carried": {
+     "same_object": 0,
+     "same_type": 0,
+     "other_type": 0,
+     "no_majority": 0
+    },
+    "other": {
+     "same_object": 2474,
+     "same_type": 5508,
+     "other_type": 2020,
+     "no_majority": 33623
+    }
+   }
+  },
+  "CR": {
+   "episodes": 215,
+   "in_scope": 841590,
+   "misplaced": 49939,
+   "fragmented": 19065,
+   "misplaced_share": 0.05933887047136967,
+   "fragmented_share": 0.022653548640074146,
+   "executed": {
+    "split": 6353,
+    "merge": 2284
+   },
+   "causes": {
+    "split_residual": {
+     "fragments": 12489,
+     "share_of_misplaced": 0.25008510382666854,
+     "per_in_scope": 0.01483976758278972
+    },
+    "fold_other": {
+     "fragments": 4817,
+     "share_of_misplaced": 0.09645767836760848,
+     "per_in_scope": 0.0057236896826245555
+    },
+    "refold": {
+     "fragments": 0,
+     "share_of_misplaced": 0.0,
+     "per_in_scope": 0.0
+    },
+    "wrong_bind": {
+     "fragments": 19296,
+     "share_of_misplaced": 0.38639139750495605,
+     "per_in_scope": 0.022928029087798098
+    },
+    "merge_joined": {
+     "fragments": 593,
+     "share_of_misplaced": 0.011874486873986264,
+     "per_in_scope": 0.0007046186385294502
+    },
+    "merge_carried": {
+     "fragments": 210,
+     "share_of_misplaced": 0.004205130258915877,
+     "per_in_scope": 0.0002495276797490464
+    },
+    "other": {
+     "fragments": 12534,
+     "share_of_misplaced": 0.2509862031678648,
+     "per_in_scope": 0.0148932377998788
+    }
+   },
+   "strata": {
+    "same_object": {
+     "fragments": 14412,
+     "share_of_misplaced": 0.28859208234045536,
+     "per_in_scope": 0.01712472819306313
+    },
+    "same_type": {
+     "fragments": 13506,
+     "share_of_misplaced": 0.270449948937704,
+     "per_in_scope": 0.016048194489002958
+    },
+    "other_type": {
+     "fragments": 4814,
+     "share_of_misplaced": 0.09639760507819539,
+     "per_in_scope": 0.005720125001485284
+    },
+    "no_majority": {
+     "fragments": 17207,
+     "share_of_misplaced": 0.34456036364364523,
+     "per_in_scope": 0.020445822787818296
+    }
+   },
+   "cause_by_stratum": {
+    "split_residual": {
+     "same_object": 5421,
+     "same_type": 1739,
+     "other_type": 839,
+     "no_majority": 4490
+    },
+    "fold_other": {
+     "same_object": 672,
+     "same_type": 1437,
+     "other_type": 537,
+     "no_majority": 2171
+    },
+    "refold": {
+     "same_object": 0,
+     "same_type": 0,
+     "other_type": 0,
+     "no_majority": 0
+    },
+    "wrong_bind": {
+     "same_object": 6484,
+     "same_type": 6968,
+     "other_type": 2526,
+     "no_majority": 3318
+    },
+    "merge_joined": {
+     "same_object": 225,
+     "same_type": 150,
+     "other_type": 40,
+     "no_majority": 178
+    },
+    "merge_carried": {
+     "same_object": 75,
+     "same_type": 29,
+     "other_type": 19,
+     "no_majority": 87
+    },
+    "other": {
+     "same_object": 1535,
+     "same_type": 3183,
+     "other_type": 853,
+     "no_majority": 6963
+    }
+   }
+  },
+  "CR_noFG": {
+   "episodes": 215,
+   "in_scope": 841590,
+   "misplaced": 75322,
+   "fragmented": 19989,
+   "misplaced_share": 0.08949963759075084,
+   "fragmented_share": 0.02375147043096995,
+   "executed": {
+    "split": 5911,
+    "merge": 2425
+   },
+   "causes": {
+    "split_residual": {
+     "fragments": 17487,
+     "share_of_misplaced": 0.2321632457980404,
+     "per_in_scope": 0.020778526360817024
+    },
+    "fold_other": {
+     "fragments": 16847,
+     "share_of_misplaced": 0.22366639228910545,
+     "per_in_scope": 0.020018061051105644
+    },
+    "refold": {
+     "fragments": 212,
+     "share_of_misplaced": 0.0028145827248347095,
+     "per_in_scope": 0.0002519041338418945
+    },
+    "wrong_bind": {
+     "fragments": 20267,
+     "share_of_misplaced": 0.2690714532274767,
+     "per_in_scope": 0.02408179754987583
+    },
+    "merge_joined": {
+     "fragments": 1017,
+     "share_of_misplaced": 0.01350203127904198,
+     "per_in_scope": 0.0012084269062132393
+    },
+    "merge_carried": {
+     "fragments": 1040,
+     "share_of_misplaced": 0.013807386952019331,
+     "per_in_scope": 0.001235756128280992
+    },
+    "other": {
+     "fragments": 18452,
+     "share_of_misplaced": 0.24497490772948144,
+     "per_in_scope": 0.021925165460616215
+    }
+   },
+   "strata": {
+    "same_object": {
+     "fragments": 18629,
+     "share_of_misplaced": 0.24732481877804627,
+     "per_in_scope": 0.022135481647833268
+    },
+    "same_type": {
+     "fragments": 17680,
+     "share_of_misplaced": 0.23472557818432863,
+     "per_in_scope": 0.02100785418077686
+    },
+    "other_type": {
+     "fragments": 5930,
+     "share_of_misplaced": 0.0787286582937256,
+     "per_in_scope": 0.007046186385294502
+    },
+    "no_majority": {
+     "fragments": 33083,
+     "share_of_misplaced": 0.4392209447438995,
+     "per_in_scope": 0.03931011537684621
+    }
+   },
+   "cause_by_stratum": {
+    "split_residual": {
+     "same_object": 5567,
+     "same_type": 3306,
+     "other_type": 733,
+     "no_majority": 7881
+    },
+    "fold_other": {
+     "same_object": 5254,
+     "same_type": 2261,
+     "other_type": 1223,
+     "no_majority": 8109
+    },
+    "refold": {
+     "same_object": 0,
+     "same_type": 0,
+     "other_type": 0,
+     "no_majority": 212
+    },
+    "wrong_bind": {
+     "same_object": 5044,
+     "same_type": 8125,
+     "other_type": 2881,
+     "no_majority": 4217
+    },
+    "merge_joined": {
+     "same_object": 247,
+     "same_type": 304,
+     "other_type": 42,
+     "no_majority": 424
+    },
+    "merge_carried": {
+     "same_object": 384,
+     "same_type": 274,
+     "other_type": 86,
+     "no_majority": 296
+    },
+    "other": {
+     "same_object": 2133,
+     "same_type": 3410,
+     "other_type": 965,
+     "no_majority": 11944
+    }
+   }
+  },
+  "T_CR": {
+   "episodes": 215,
+   "in_scope": 841590,
+   "misplaced": 15346,
+   "fragmented": 9562,
+   "misplaced_share": 0.018234532254423175,
+   "fragmented_share": 0.011361827017906582,
+   "executed": {
+    "split": 5953,
+    "merge": 3216
+   },
+   "causes": {
+    "split_residual": {
+     "fragments": 4768,
+     "share_of_misplaced": 0.3106998566401668,
+     "per_in_scope": 0.005665466557349778
+    },
+    "fold_other": {
+     "fragments": 90,
+     "share_of_misplaced": 0.0058647204483252965,
+     "per_in_scope": 0.00010694043417816276
+    },
+    "refold": {
+     "fragments": 0,
+     "share_of_misplaced": 0.0,
+     "per_in_scope": 0.0
+    },
+    "wrong_bind": {
+     "fragments": 8125,
+     "share_of_misplaced": 0.5294539293627004,
+     "per_in_scope": 0.00965434475219525
+    },
+    "merge_joined": {
+     "fragments": 0,
+     "share_of_misplaced": 0.0,
+     "per_in_scope": 0.0
+    },
+    "merge_carried": {
+     "fragments": 362,
+     "share_of_misplaced": 0.023589208914375083,
+     "per_in_scope": 0.0004301381908054991
+    },
+    "other": {
+     "fragments": 2001,
+     "share_of_misplaced": 0.13039228463443242,
+     "per_in_scope": 0.0023776423198944856
+    }
+   },
+   "strata": {
+    "same_object": {
+     "fragments": 8497,
+     "share_of_misplaced": 0.5536947738824449,
+     "per_in_scope": 0.010096365213464988
+    },
+    "same_type": {
+     "fragments": 2423,
+     "share_of_misplaced": 0.15789130718102437,
+     "per_in_scope": 0.0028790741334854264
+    },
+    "other_type": {
+     "fragments": 1605,
+     "share_of_misplaced": 0.10458751466180112,
+     "per_in_scope": 0.0019071044095105693
+    },
+    "no_majority": {
+     "fragments": 2821,
+     "share_of_misplaced": 0.18382640427472957,
+     "per_in_scope": 0.0033519884979621908
+    }
+   },
+   "cause_by_stratum": {
+    "split_residual": {
+     "same_object": 2718,
+     "same_type": 640,
+     "other_type": 351,
+     "no_majority": 1059
+    },
+    "fold_other": {
+     "same_object": 48,
+     "same_type": 2,
+     "other_type": 40,
+     "no_majority": 0
+    },
+    "refold": {
+     "same_object": 0,
+     "same_type": 0,
+     "other_type": 0,
+     "no_majority": 0
+    },
+    "wrong_bind": {
+     "same_object": 4905,
+     "same_type": 1541,
+     "other_type": 955,
+     "no_majority": 724
+    },
+    "merge_joined": {
+     "same_object": 0,
+     "same_type": 0,
+     "other_type": 0,
+     "no_majority": 0
+    },
+    "merge_carried": {
+     "same_object": 286,
+     "same_type": 17,
+     "other_type": 59,
+     "no_majority": 0
+    },
+    "other": {
+     "same_object": 540,
+     "same_type": 223,
+     "other_type": 200,
+     "no_majority": 1038
+    }
+   }
+  },
+  "OG": {
+   "episodes": 215,
+   "in_scope": 841590,
+   "misplaced": 3673,
+   "fragmented": 4209,
+   "misplaced_share": 0.004364357941515465,
+   "fragmented_share": 0.005001247638398746,
+   "executed": {
+    "split": 25832,
+    "merge": 2939
+   },
+   "causes": {
+    "split_residual": {
+     "fragments": 229,
+     "share_of_misplaced": 0.06234685543152736,
+     "per_in_scope": 0.000272103993631103
+    },
+    "fold_other": {
+     "fragments": 37,
+     "share_of_misplaced": 0.010073509392866867,
+     "per_in_scope": 4.3964400717689135e-05
+    },
+    "refold": {
+     "fragments": 7,
+     "share_of_misplaced": 0.0019057990743261638,
+     "per_in_scope": 8.317589324968215e-06
+    },
+    "wrong_bind": {
+     "fragments": 2458,
+     "share_of_misplaced": 0.6692077320991016,
+     "per_in_scope": 0.0029206620801102675
+    },
+    "merge_joined": {
+     "fragments": 68,
+     "share_of_misplaced": 0.018513476722025593,
+     "per_in_scope": 8.079943915683409e-05
+    },
+    "merge_carried": {
+     "fragments": 16,
+     "share_of_misplaced": 0.004356112169888375,
+     "per_in_scope": 1.9011632742784493e-05
+    },
+    "other": {
+     "fragments": 858,
+     "share_of_misplaced": 0.23359651511026408,
+     "per_in_scope": 0.0010194988058318183
+    }
+   },
+   "strata": {
+    "same_object": {
+     "fragments": 1264,
+     "share_of_misplaced": 0.3441328614211816,
+     "per_in_scope": 0.0015019189866799748
+    },
+    "same_type": {
+     "fragments": 953,
+     "share_of_misplaced": 0.25946093111897633,
+     "per_in_scope": 0.0011323803752421012
+    },
+    "other_type": {
+     "fragments": 796,
+     "share_of_misplaced": 0.21671658045194664,
+     "per_in_scope": 0.0009458287289535284
+    },
+    "no_majority": {
+     "fragments": 660,
+     "share_of_misplaced": 0.17968962700789545,
+     "per_in_scope": 0.0007842298506398603
+    }
+   },
+   "cause_by_stratum": {
+    "split_residual": {
+     "same_object": 40,
+     "same_type": 115,
+     "other_type": 14,
+     "no_majority": 60
+    },
+    "fold_other": {
+     "same_object": 20,
+     "same_type": 1,
+     "other_type": 14,
+     "no_majority": 2
+    },
+    "refold": {
+     "same_object": 4,
+     "same_type": 0,
+     "other_type": 3,
+     "no_majority": 0
+    },
+    "wrong_bind": {
+     "same_object": 886,
+     "same_type": 736,
+     "other_type": 540,
+     "no_majority": 296
+    },
+    "merge_joined": {
+     "same_object": 41,
+     "same_type": 0,
+     "other_type": 3,
+     "no_majority": 24
+    },
+    "merge_carried": {
+     "same_object": 15,
+     "same_type": 0,
+     "other_type": 1,
+     "no_majority": 0
+    },
+    "other": {
+     "same_object": 258,
+     "same_type": 101,
+     "other_type": 221,
+     "no_majority": 278
+    }
+   }
+  }
+ },
+ "consistency": {
+  "jobs": 1075,
+  "failed": [],
+  "replays_differing_from_their_job": [],
+  "passed": true
+ },
+ "workers": {
+  "cpu_workers": 30,
+  "memory_cap": 17,
+  "per_worker_gib": 3.0,
+  "workers": 17,
+  "workers_cap": null,
+  "resources": {
+   "cpu_quota": 32,
+   "cpu_quota_source": "cgroup cpu.max",
+   "memory_bytes": 64424509440,
+   "memory_source": "cgroup memory.max",
+   "disks": {
+    "/root/autodl-tmp": {
+     "free_gib": 62.4,
+     "total_gib": 450.0
+    },
+    "/root": {
+     "free_gib": 27.8,
+     "total_gib": 30.0
+    }
+   },
+   "visible_cores": 32,
+   "vcpu": 32
+  },
+  "order": "set, then episode ID, then seed",
+  "peak_rss_mib_max": 211.5
+ },
+ "errors": {}
+}

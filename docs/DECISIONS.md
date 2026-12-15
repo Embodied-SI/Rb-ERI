@@ -7391,3 +7391,57 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
      labels count `oo` rows as negative by design; whether such merges harm the node metrics was not measured.
   5. *Symptom.* Nearly all acceptances are `together` rows (22,395 of 22,591); `registered`-only rows have
      precision 0.02.
+
+### Result on 2026-12-16: instance validation of the P2-S3 supplement, R-A not passed (run, verified)
+
+- **Run.** As released on 2026-12-15 (「放行 instance 验证」), westc, `/root/Rb-ERI-p203c-a` at `47fad5c`, chain
+  `val_chain.sh`, 20 workers per job set. `frozen` 02:54 to 06:27 CST, `cr` (CR and CR with F and G rows
+  refused, 430 jobs) to 16:53, `t-cr` to 21:28 (2026-12-15), `og` to 01:14, `report --export` exit 3 at 01:15,
+  `causes --export` exit 0 at 01:16 (2026-12-16). 1,075 jobs, all receipts `succeeded`, 0 failed, oom_kill 0.
+  Peak resident memory per job from the receipts: CR 1,759 MiB, CR with F and G refused 1,639, T-CR 1,669,
+  `observe` 1,208, OG 1,165 (below the 2.0 GiB alert line); `causes` peak 212 MiB on 17 workers. The validation
+  set was read once (item S8).
+- **Engineering notes.** The chain's status file reads `complete: report 0 causes 0`, because `step` in
+  `val_chain.sh` overwrites the global `rc` before the status line is written; `val_report.exit` and the chain
+  log record exit 3. A duplicate `report` that I started by mistake at 01:15 was stopped before it wrote
+  anything; the step file and the export carry the chain's digest (`f9748759…`, the same as the chain log).
+- **Results (equal on westc and here).**
+  - `results/p2_03c_s3_validation_instance_47fad5c.json`, sha256
+    `f974875920643bdffcac155cd02b3e79db588ab7e4348e6a17e284a0b5362de6`;
+  - `results/p2_03c_s3_validation_causes_instance_47fad5c.json`, sha256
+    `38bb8182b9decfdb492996057c83c32ee4d74b383627a2aa1a44435e0cc7d9ce` (1,075 jobs replayed, 0 failed, 0
+    replays differ from their job).
+- **R-A (43 houses, seeds 7, 19, 31, 43, 59; two-level bootstrap, 10,000 draws; point, one-sided 95 % lower
+  bound): not passed.**
+
+  | Item | Comparison | Point | Lower bound | Line | Passed |
+  |---|---|---|---|---|---|
+  | IDF1 | CR − frozen | +0.0478 | +0.0394 | lower bound > 0, 82-1, point ≥ +0.0423 (half of T-CR) | yes |
+  | node F1 guard | CR − frozen | +0.0249 | +0.0183 | lower bound > −0.02 | yes |
+  | B³ recall guard | CR − T-CR | −0.0346 | −0.0428 | lower bound > −0.02 | **no** |
+
+  R-B1 is not read. Claim allowed for instance (item S7): "Negative result for the learned arm; the ceilings T-CR
+  and OG are reported". Under item S8 no further learned SPLIT or MERGE design runs on the frozen memory in paper
+  two without a new decision.
+- **Reported, not gating.**
+  - Bounds: T-CR − frozen IDF1 +0.0846 (+0.0723), OG − frozen +0.1009 (+0.0868). CR keeps 0.565 of the T-CR gain
+    and 0.473 of the OG gain.
+  - CR(t1) − CR(t0) on the selection houses: +0.0033 (copied from S-sel-t1).
+  - Mean B³ recall: frozen 0.936, CR 0.930, CR without F and G 0.913, T-CR 0.964, OG 0.988. CR − frozen B³ recall
+    is −0.006 (−0.013): CR's IDF1 gain comes from B³ precision (+0.071, lower bound +0.060), not from fewer
+    fragments.
+  - Fragmented share at the episode end (causes): frozen 0.65 %, CR 2.27 %, CR without F and G 2.38 %, T-CR
+    1.14 %, OG 0.50 %. Misplaced share: 16.2 %, 5.9 %, 9.0 %, 1.8 %, 0.44 %. In CR, split residuals hold 12,489
+    misplaced fragments against 4,768 under T-CR, with about the same number of executed splits (6,353 against
+    5,953).
+  - Agreement on the validation rows (CR): F splits accepted 5,333 (precision 0.70, reach 0.056 of 66,542
+    positives); G splits 2,878 (0.70, 0.027); registered splits 3,912 (0.55, 0.019); registered merges 296 (0.32,
+    0.002 of 57,117); second-pass merges 2,797 (0.34, 0.32). Executed merges per job: CR 10.6, T-CR 15.0.
+  - F and G rows add +0.0231 IDF1 (+0.0176) and +0.0168 B³ recall (+0.0110) over CR with them refused.
+  - Identity continuity, HC@10, HC at episode end, retrieval success and false retract rate: no CR − frozen
+    lower bound above 0.
+- **Reading (hypothesis, not tested).** The learned heads choose splits that T-CR does not and accept almost no
+  registered merge, so CR cleans mixed records (precision) while leaving more same-object fragments apart than
+  the teacher does; the B³ recall guard was registered to stop exactly this trade. Whether a different decision
+  rule on the same heads would keep the IDF1 gain without the recall loss cannot be read on these houses (item
+  S8).

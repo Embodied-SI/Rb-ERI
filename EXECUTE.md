@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-16: instance validation, R-A not passed (LOG-339)** — CR gains +0.048 IDF1 over frozen (lower bound +0.039, at least half of T-CR) and passes the node F1 guard, but loses B³ recall against T-CR (−0.035, lower bound −0.043, line −0.02); the learned arm is a negative result on instance, and T-CR (+0.085) and OG (+0.101) are reported.
+
 **2026-12-08: the B1 revision round fails C-B1 on both front ends (LOG-335)** — revised T-B1 (`archived`) gains +0.047 IDF1 over frozen on instance (lower bound +0.040; line +0.05) and +0.062 on SAM 2.1 (+0.052; line +0.088), up from +0.018 and +0.020; OG under the archived rule reaches +0.098 and +0.178. B1 is a negative P2-dev result on both front ends; no further revision runs (D5). The remaining gap sits in near-miss partitions and MERGE candidates that reach under 0.6 % of the needed record-ticks.
 
 **2026-12-08: P2-04 `on` is a truth-build defect (LOG-334)** — the object table P2-04 reads holds pickupable objects only, so every receptacle parent falls out; `on` readings of LOG-333 are void, the composition and `part_of` edge readings stand; fix planned, not made.
@@ -7227,3 +7229,36 @@ P2-dev result on both front ends with both ceilings, beside the registered C-B1 
 R-B1 on validation is not read. What paper two does next is the user's choice.
 
 **Status.** Run as registered. Nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-339: instance validation of the learned CR heads: R-A not passed on the B³ recall guard (2026-12-16)
+
+**Run.** P2-S3 supplement (ruling of 2026-12-10, items S6 to S8), delivery 4 reviewed and released on 2026-12-15;
+westc, `47fad5c`, 43 validation houses × memory seeds 7, 19, 31, 43, 59, five arms (frozen, CR, CR with F and G
+rows refused, T-CR, OG under `archived`), 1,075 jobs, all succeeded, 20 workers, about 22 h of wall time. Peak per
+job 1.7 GiB (CR). Details, engineering notes and digests: DECISIONS, "Result on 2026-12-16: instance validation of
+the P2-S3 supplement".
+
+- `results/p2_03c_s3_validation_instance_47fad5c.json`, sha256
+  `f974875920643bdffcac155cd02b3e79db588ab7e4348e6a17e284a0b5362de6`;
+- `results/p2_03c_s3_validation_causes_instance_47fad5c.json`, sha256
+  `38bb8182b9decfdb492996057c83c32ee4d74b383627a2aa1a44435e0cc7d9ce`.
+
+**R-A (two-level bootstrap; point, one-sided 95 % lower bound).**
+
+| Item | Comparison | Point | Lower bound | Line | Passed |
+|---|---|---|---|---|---|
+| IDF1 | CR − frozen | +0.048 | +0.039 | > 0 and point ≥ +0.042 | yes |
+| node F1 guard | CR − frozen | +0.025 | +0.018 | > −0.02 | yes |
+| B³ recall guard | CR − T-CR | −0.035 | −0.043 | > −0.02 | no |
+
+R-A fails, R-B1 is not read: on instance the learned arm is a negative result, and the ceilings are reported
+(T-CR − frozen IDF1 +0.085, lower bound +0.072; OG +0.101, +0.087). Under item S8 no further learned SPLIT or
+MERGE design runs on the frozen memory in paper two without a new decision. SAM 2.1 ran no validation arm
+(S-sel-t1 not met).
+
+**Beside the rules.** CR keeps 0.565 of the T-CR IDF1 gain and 0.473 of the OG gain. Its gain is B³ precision
+(+0.071 over frozen); B³ recall falls by 0.006 against frozen, while T-CR raises it by 0.029. The fragmented share
+at the episode end is 2.27 % under CR against 0.65 % frozen and 1.14 % under T-CR, with split residuals 12,489
+fragments against 4,768 at about the same number of executed splits. The heads accept 296 registered merges
+(precision 0.32, reach 0.002). Reading, not tested: the heads split where the teacher does not and merge almost
+never, which is the trade the B³ recall guard was registered to stop.
