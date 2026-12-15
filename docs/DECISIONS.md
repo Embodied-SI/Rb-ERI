@@ -5791,3 +5791,40 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     3 (a) comparison of P2-04-2 (closed-loop compose against `together`) waits for the constrained-repair observer
     of the D-B1 branch. A failed check 4 to 6 stops for a ruling.
   - The branch is not merged into `main` by this ruling.
+
+### Ruling on 2026-12-15: P2-04-1 batch 3 reviewed, the R3-b constants approved (approved by the user)
+
+- **What was presented.** Batch 3 of the P2-04-1 code on branch `claude/p2-04-exec-a48e27`, R3-b (the `part_of`
+  edge): `cf39871` the edge layer per edge type (`on` outputs byte-identical on the stand-in jobs), `d41c02e` the
+  `part_of` candidates, `f86fc15` the `part_of` heads and the rule fallback per row type, `761f00b` per-pair counts
+  and the house assets in the job row, `80e9344` rule R-P, the asset strata and check 11, `ed2a03a` per-type checks,
+  heads and report in the entry (636 P2 tests on stand-ins, nothing of `part_of` run). Three proposed constants in
+  `constants_r3b` of `configs/p2/p2_04a_protocol.json`: at least 2 contact frames, one since the previous repair
+  tick; box inside share at least 0.9; "inside or flush with" read with the parent's box widened by 0.25 m on every
+  side (alternative 0.05 m: fewer rows, recall risk on SAM 2.1 boxes). Eleven readings R1 to R11 in
+  `p2-04-1-batch-3-review-note.md` of the shared notes folder, among them: `part_of` unlink on `seen_away` only;
+  the persistence filter acts on `on` only; change metrics apply to `on` only; an empty `asset_id` is no asset, so
+  a `part_of` edge's stratum follows its whole's asset; unattributed false and duplicate predictions count in both
+  strata; the unseen-stratum size is read from the truth side of the pair counts; without trained `part_of` heads
+  R-P is not evaluable and needs a ruling; seen assets are those of the r0 harvest houses (training and selection).
+- **User's words.** 「第 3 批评审通过，part_of 常数和读法按推荐」.
+- **Effects.**
+  - Batch 3 is reviewed (D-059); the three constants (2 frames, 0.9, 0.25 m) and the readings R1 to R11 stand as
+    written; `constants_r3b.approved` is true.
+  - `part_of` still does not run: the stage keeps `RUN_EDGE_TYPES = ("on",)` until its own go, which needs a
+    commit setting the run types and the stage block, and a run record listing `edge_types`. Its checks 4 to 6 need
+    a P2-dev ceilings run of about the size of the `on` run.
+  - Not covered: the readings of the P2-04-2 checks of the `on` edge and the engineering fix `187fe35` (below),
+    which wait for their own ruling and review. The branch is not merged into `main` by this ruling.
+
+### Engineering fix on 2026-12-15: `edge_to_itself` is checked on open edges only (review pending)
+
+- Both P2-04-2 trial jobs at `2f5196f` failed their mechanism check on `edge_to_itself` (instance `rule` 8,926;
+  SAM 2.1 `rule` 57,460 and `T-E` 2,030). Every flagged edge was a closed `on` edge with reason `endpoints_folded`:
+  a fold made its child and parent one record, propagation closed it as reviewed in batch 1, and the closed history
+  row keeps both ends; `violations()` flagged it on every later frame. The counts equal the sum, over the 3, 33 and
+  1 such edges, of the frames from closing to the last frame inclusive.
+- Fix `187fe35` (cherry-picked onto `2f5196f` as `60e06fa`, branch `claude/p2-04-2-run`, which westc ran): the
+  check runs on open edges only; an open self-edge is still a violation. No stored edge, row or arm output changes.
+- P2-04-2 reran at `60e06fa` (2026-12-15 06:42 to 13:14 CST, failed trial directories set aside, not deleted). Its
+  results are used only after the user reviews this fix.

@@ -2,10 +2,10 @@
  "schema_version": "p2-04a-protocol-v1",
  "decision": "DECISIONS P2-04-P, Stage A (Section 5; protocol approved by the user on 2026-12-07) and 'Ruling on 2026-12-15: P2-04-1 go, four items'",
  "status": {
-  "implemented": "the on edge: the edge store, the pair evidence, the candidates, their teacher, the arms, the heads, the edge layer of an episode, the edge change metrics, the report core, the job and the stage entry; the part_of edge (R3-b) through the same modules, off until constants_r3b are approved and a run record lists it; R3-a, R1, container retrieval and the item 3 (a) compose job are planned",
-  "verified": "unit tests on stand-ins only",
-  "run": false,
-  "code_review": "batch 1 (533d05b to 28ee6d5) reviewed by the user on 2026-12-15 (DECISIONS 'Ruling on 2026-12-15: P2-04-1 batch 1 reviewed, five implementation items'); batch 2 (c5efb5d to 365ba10: the shared replay, the report core, the job and the stage entry) reviewed on 2026-12-15 (DECISIONS 'Ruling on 2026-12-15: P2-04-1 batch 2 reviewed, P2-04-2 of the on edge approved'); batch 3 (cf39871 to ed2a03a: R3-b, the part_of edge) review pending (D-059)",
+  "implemented": "the on edge: the edge store, the pair evidence, the candidates, their teacher, the arms, the heads, the edge layer of an episode, the edge change metrics, the report core, the job and the stage entry; the part_of edge (R3-b) through the same modules, off until a run record lists it (its constants approved on 2026-12-15); R3-a, R1, container retrieval and the item 3 (a) compose job are planned",
+  "verified": "unit tests on stand-ins; the on edge's P2-04-2 ceilings and checks ran on P2-dev (2026-12-15)",
+  "run": "P2-04-2 of the on edge only",
+  "code_review": "batch 1 (533d05b to 28ee6d5) reviewed by the user on 2026-12-15 (DECISIONS 'Ruling on 2026-12-15: P2-04-1 batch 1 reviewed, five implementation items'); batch 2 (c5efb5d to 365ba10: the shared replay, the report core, the job and the stage entry) reviewed on 2026-12-15 (DECISIONS 'Ruling on 2026-12-15: P2-04-1 batch 2 reviewed, P2-04-2 of the on edge approved'); batch 3 (cf39871 to ed2a03a: R3-b, the part_of edge) reviewed on 2026-12-15 (DECISIONS 'Ruling on 2026-12-15: P2-04-1 batch 3 reviewed, the R3-b constants approved')",
   "constants_approved": true,
   "approval_rule": "no entry point runs Stage A without the review of its code and its own go; the go creates the run record named in the stage block"
  },
@@ -548,8 +548,8 @@
   "r0_rollout": "the rule arm (P2-03b harvested r0 with nothing executed; without open edges there is no UNLINK row, so r0 needs an arm that links)"
  },
  "constants_r3b": {
-  "status": "proposed by the implementer with batch 3 (R3-b, part_of); not approved: the stage's jobs carry the on rows only (stage.edge_types) until the user approves these and reviews the code",
-  "approved": false,
+  "status": "proposed by the implementer with batch 3 (R3-b, part_of; P2-04-P names the rules, Section 5 item 7, and not these values); approved by the user on 2026-12-15 with the code review; the stage's jobs still carry the on rows only (stage.edge_types) until a run record lists part_of",
+  "approved": true,
   "part_of_min_contact_frames": "2, stated by P2-04-P Section 5 item 7 (pairs nested or in contact in at least 2 frames); one of the frames must be since the previous repair tick",
   "part_of_box_inside_min": "0.9, the nested containment of P2-03b (pair_relation) and of derived part_of.box",
   "part_of_flush_pad_m": "0.25 m, NODE_BOX_PAD_M of ruling 77: 'inside or flush with' reads the child's box against the parent's box widened by this on every side",
