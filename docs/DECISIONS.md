@@ -7349,3 +7349,45 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   readings of the delivery record above as implemented. Nothing has run. The run follows the run plan of that
   record on westc once the user releases it and the slot is agreed with the coordinating session, which owns
   the host schedule; the instance validation chain keeps its 20 workers.
+
+### Result on 2026-12-15: SF-L reads "not learnable" (run, verified)
+
+- **Run.** westc, checkout `/root/Rb-ERI-sfl` at `0b36aa5` (clean), released by the user on 2026-12-15
+  (「放行 SF-L」), slot agreed with the coordinating session. `inventory`; `table` on train-07306 alone (580 s,
+  peak 557 MiB), then on the other 57 houses with 10 workers (1446 s, exit 0, 0 failed; peak 1305 MiB on
+  train-00968, 2.39 M rows); `read --workers 2 --export` (2920 s, exit 0; peak per training worker 6.6 GiB,
+  above the 3 GiB estimate). No `oom_kill`; the instance validation chain ran beside it unchanged.
+- **Export.** `results/p2_03c_sf_learn_sam2_0b36aa5.json`, sha256 `6743ce34d95ad72d579cc65940de8f2120c8bdd2c62c526ed585fad1360b00cc`
+  on the host and after the pull.
+- **Check (passed).** All 58 houses equal their trial counts; rows 10,375,498, positives 17,994. No unlabelled
+  row, no row naming a record that is not live, no `together` row without a common frame in the replayed ledger
+  (the replay agrees with the memory the jobs saw). 297,231 rows have no common frame (reading 3); 34,754
+  second-pass rows were counted and left out (reading 1).
+- **Outcome (frozen line: held-out precision ≥ 0.5 and reach ≥ 0.30): not learnable.**
+
+  | Head | AUC | AP | Precision | Reach | Line |
+  |---|---|---|---|---|---|
+  | `sf` (row + pair columns) | 0.994 | 0.493 | 0.448 | 0.582 | not learnable |
+  | `stored` (row columns) | 0.991 | 0.224 | 0.366 | 0.230 | not learnable |
+  | `probe` (pair columns) | 0.946 | 0.129 | 0.313 | 0.079 | not learnable |
+
+  The `sf` head misses on precision in both held-out halves (0.446, 0.451); its reach passes. Per the
+  consequence fixed before the run, P2-03c gets no same-frame MERGE family; the class stays with P2-04 and the
+  result is reported as negative.
+- **Descriptive readings (not part of the line; none selects anything).**
+  1. *Ranking against threshold transfer.* On the held-out curve the `sf` head reaches precision 0.72 at reach
+     0.30 and 0.53 at reach 0.50; the threshold where held-out precision is 0.5 is 0.246, against 0.194 and
+     0.204 chosen on the selection quarters. The miss comes from the frozen rule (the lowest threshold with
+     precision ≥ 0.5 on the selection quarter), which sits on the edge of the constraint, so a small shift
+     between quarters and held-out houses drops precision below 0.5. A rule with a margin would be a new rule
+     chosen after seeing this curve and cannot be tested on these 58 houses.
+  2. *Pair columns.* Adding the 16 pair columns doubles AP over the stored columns (0.49 against 0.22) and
+     raises reach at the operating point from 0.23 to 0.58. The pair columns alone are weak (AP 0.13).
+  3. *House spread.* 30 of 58 houses reach precision 0.5. Three houses carry 24% of the 12,461 false
+     acceptances (train-00968 precision 0.10, train-06308 0.14, train-04982 0.24); without them precision is
+     0.504.
+  4. *Scope of false acceptances.* 7,308 of the 12,461 false acceptances join two records with no in-scope
+     evidence (`oo`); precision among `xx` rows is 0.82. Precision with `oo` negatives left out is 0.66. The
+     labels count `oo` rows as negative by design; whether such merges harm the node metrics was not measured.
+  5. *Symptom.* Nearly all acceptances are `together` rows (22,395 of 22,591); `registered`-only rows have
+     precision 0.02.
