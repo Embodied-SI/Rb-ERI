@@ -105,8 +105,12 @@ RULES: dict[str, Callable[[Mapping[str, Any]], bool]] = {
 }
 
 
-def floor_rule(floor: float) -> Callable[[Mapping[str, Any]], bool]:
-    return lambda p: nested(p) and p["cosine"] is not None and p["cosine"] >= floor
+def floor_rule(floor: float, relation: str = "nested") -> Callable[[Mapping[str, Any]], bool]:
+    return lambda p: p["relation"] == relation and p["cosine"] is not None and p["cosine"] >= floor
+
+
+#: Relations whose pairs are also counted at every cosine floor (the curve of each; only ``nested`` enters a rule).
+CURVE_RELATIONS = ("nested", "overlapping", "touching")
 
 
 def type_of(label: str | None) -> str:
@@ -116,7 +120,8 @@ def type_of(label: str | None) -> str:
 def all_rules() -> dict[str, Callable[[Mapping[str, Any]], bool]]:
     """``RULES`` and the nested rule at every cosine floor (``nested_cosine@<floor>``)."""
 
-    return {**RULES, **{f"nested_cosine@{floor}": floor_rule(floor) for floor in COSINE_FLOORS}}
+    return {**RULES, **{f"{relation}_cosine@{floor}": floor_rule(floor, relation)
+                        for relation in CURVE_RELATIONS for floor in COSINE_FLOORS}}
 
 
 def new_tally() -> dict[str, Any]:
@@ -172,7 +177,8 @@ def ledger(tallies: Mapping[str, Mapping[str, Mapping[str, Any]]], classes: Mapp
         out["halves"][half] = {
             "pairs_not_apart": sum(classes[half].values()), "same_object_pairs_with_apart": int(same_object_pairs[half]),
             "pairs_by_class_relation": dict(sorted(classes[half].items())), "rules": chosen,
-            "cosine_curve": {str(f): {k: rules[f"nested_cosine@{f}"][k] for k in keep} for f in COSINE_FLOORS}}
+            "cosine_curves": {relation: {str(f): {k: rules[f"{relation}_cosine@{f}"][k] for k in keep}
+                                         for f in COSINE_FLOORS} for relation in CURVE_RELATIONS}}
     return out
 
 
