@@ -1,0 +1,641 @@
+{
+ "schema_version": "p2-04a-unlink-split-v1",
+ "step": "P2-04-2 diagnostic: the on_unlink label changes of the T-E rollout (check 6), split by what changed",
+ "script": "ops/p2/p2_04a_unlink_split.py (read-only over the kept arm files)",
+ "jobs_commit": "60e06fadffb9678436e09b4fe380f39e1b7f1c6d",
+ "split": "P2-dev",
+ "seed": 7,
+ "base": "frozen",
+ "inputs": "/root/autodl-tmp/p2_runs/p2-04a/jobs/ceilings/<front>/p2_dev/*/s7/arms/T-E/{candidates,labels}.json.gz (westc)",
+ "receipt_check_6": {
+  "instance": {
+   "transitions": 15380,
+   "kept": 15152,
+   "changed_with_truth": 56,
+   "changed_alone": 172,
+   "consistency": 0.9888166449934981
+  },
+  "sam2": {
+   "transitions": 4474,
+   "kept": 4171,
+   "changed_with_truth": 21,
+   "changed_alone": 282,
+   "consistency": 0.9369691551184622
+  }
+ },
+ "front_ends": {
+  "instance": {
+   "counts": {
+    "transitions": 15380,
+    "kept": 15152,
+    "same_instances": 55,
+    "child_drift": 115,
+    "parent_drift": 58
+   },
+   "houses_per_kind": {
+    "child_drift": 41,
+    "parent_drift": 27,
+    "same_instances": 31
+   },
+   "causes": {
+    "child_drift: truth_edge -> no_majority": 79,
+    "same_instances: truth_edge -> not_an_edge": 55,
+    "parent_drift: truth_edge -> no_majority": 40,
+    "child_drift: truth_edge -> not_an_edge": 29,
+    "parent_drift: truth_edge -> not_an_edge": 18,
+    "child_drift: truth_edge -> out_of_scope": 7
+   },
+   "examples": {
+    "same_instances": [
+     {
+      "house": "procthor10k-0.1.2-train-00086",
+      "ticks": [
+       370,
+       460
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Bread|surface|6|38",
+       "Bread|surface|6|38"
+      ],
+      "parent": [
+       "CounterTop|6|0",
+       "CounterTop|6|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00343",
+      "ticks": [
+       670,
+       820
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Pillow|surface|4|4",
+       "Pillow|surface|4|4"
+      ],
+      "parent": [
+       "Bed|4|0",
+       "Bed|4|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00624",
+      "ticks": [
+       810,
+       870
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "RemoteControl|surface|4|8",
+       "RemoteControl|surface|4|8"
+      ],
+      "parent": [
+       "DiningTable|4|2|0",
+       "DiningTable|4|2|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00624",
+      "ticks": [
+       740,
+       980
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "AlarmClock|surface|6|19",
+       "AlarmClock|surface|6|19"
+      ],
+      "parent": [
+       "Dresser|6|2",
+       "Dresser|6|2"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     }
+    ],
+    "child_drift": [
+     {
+      "house": "procthor10k-0.1.2-train-00086",
+      "ticks": [
+       630,
+       640
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "PaperTowelRoll|surface|5|19",
+       "Faucet|5|1|1"
+      ],
+      "parent": [
+       "Toilet|5|0",
+       "Toilet|5|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00107",
+      "ticks": [
+       50,
+       60
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Bottle|surface|2|13",
+       null
+      ],
+      "parent": [
+       "DiningTable|2|3|0",
+       "DiningTable|2|3|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "no_majority"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00107",
+      "ticks": [
+       110,
+       120
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Bowl|surface|2|12",
+       null
+      ],
+      "parent": [
+       "DiningTable|2|3|0",
+       "DiningTable|2|3|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "no_majority"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00107",
+      "ticks": [
+       260,
+       270
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Bottle|surface|2|13",
+       null
+      ],
+      "parent": [
+       "DiningTable|2|3|0",
+       "DiningTable|2|3|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "no_majority"
+      ]
+     }
+    ],
+    "parent_drift": [
+     {
+      "house": "procthor10k-0.1.2-train-00536",
+      "ticks": [
+       310,
+       400
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "SprayBottle|surface|8|6",
+       "SprayBottle|surface|8|6"
+      ],
+      "parent": [
+       "ShelvingUnit|8|2___0",
+       null
+      ],
+      "cause": [
+       "truth_edge",
+       "no_majority"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00749",
+      "ticks": [
+       180,
+       310
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Pillow|surface|6|19",
+       "Pillow|surface|6|19"
+      ],
+      "parent": [
+       "Bed|6|0",
+       "Bed|4|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00749",
+      "ticks": [
+       180,
+       310
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "TeddyBear|surface|6|18",
+       "TeddyBear|surface|6|18"
+      ],
+      "parent": [
+       "Bed|6|0",
+       "Bed|4|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00749",
+      "ticks": [
+       690,
+       700
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Pillow|surface|4|5",
+       "Pillow|surface|4|5"
+      ],
+      "parent": [
+       "Bed|4|0",
+       null
+      ],
+      "cause": [
+       "truth_edge",
+       "no_majority"
+      ]
+     }
+    ]
+   }
+  },
+  "sam2": {
+   "counts": {
+    "transitions": 4474,
+    "kept": 4171,
+    "child_drift": 192,
+    "parent_drift": 93,
+    "same_instances": 18
+   },
+   "houses_per_kind": {
+    "child_drift": 47,
+    "parent_drift": 30,
+    "same_instances": 15
+   },
+   "causes": {
+    "child_drift: truth_edge -> no_majority": 124,
+    "child_drift: truth_edge -> not_an_edge": 63,
+    "parent_drift: truth_edge -> no_majority": 56,
+    "parent_drift: truth_edge -> not_an_edge": 36,
+    "same_instances: truth_edge -> not_an_edge": 18,
+    "child_drift: truth_edge -> out_of_scope": 5,
+    "parent_drift: truth_edge -> out_of_scope": 1
+   },
+   "examples": {
+    "child_drift": [
+     {
+      "house": "procthor10k-0.1.2-train-00086",
+      "ticks": [
+       540,
+       550
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Book|surface|7|43",
+       "Sofa|7|0|1"
+      ],
+      "parent": [
+       "Sofa|7|0|1",
+       "Sofa|7|0|1"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00086",
+      "ticks": [
+       50,
+       620
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "DishSponge|surface|5|16",
+       null
+      ],
+      "parent": [
+       "Toilet|5|0",
+       "Toilet|5|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "no_majority"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00086",
+      "ticks": [
+       550,
+       730
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Book|surface|7|43",
+       "Sofa|7|0|1"
+      ],
+      "parent": [
+       "Sofa|7|0|1",
+       "Sofa|7|0|1"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00086",
+      "ticks": [
+       810,
+       820
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "PaperTowelRoll|surface|5|19",
+       null
+      ],
+      "parent": [
+       "Toilet|5|0",
+       "Toilet|5|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "no_majority"
+      ]
+     }
+    ],
+    "parent_drift": [
+     {
+      "house": "procthor10k-0.1.2-train-00107",
+      "ticks": [
+       30,
+       210
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Statue|surface|2|8",
+       "Statue|surface|2|8"
+      ],
+      "parent": [
+       "ShelvingUnit|2|5",
+       null
+      ],
+      "cause": [
+       "truth_edge",
+       "no_majority"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00343",
+      "ticks": [
+       1390,
+       1480
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Book|surface|4|13",
+       "Book|surface|4|13"
+      ],
+      "parent": [
+       "DiningTable|4|3|0",
+       "room|4"
+      ],
+      "cause": [
+       "truth_edge",
+       "out_of_scope"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00586",
+      "ticks": [
+       240,
+       260
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Lettuce|surface|6|15",
+       "Lettuce|surface|6|15"
+      ],
+      "parent": [
+       "CounterTop|6|0",
+       "Fridge|6|1"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00624",
+      "ticks": [
+       220,
+       230
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Pillow|4|0|1",
+       "Pillow|4|0|1"
+      ],
+      "parent": [
+       "Bed|4|0|0",
+       "Bed|4|3"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     }
+    ],
+    "same_instances": [
+     {
+      "house": "procthor10k-0.1.2-train-00624",
+      "ticks": [
+       740,
+       980
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "AlarmClock|surface|6|19",
+       "AlarmClock|surface|6|19"
+      ],
+      "parent": [
+       "Dresser|6|2",
+       "Dresser|6|2"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-00968",
+      "ticks": [
+       700,
+       890
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Pillow|4|0|1",
+       "Pillow|4|0|1"
+      ],
+      "parent": [
+       "Bed|4|0|0",
+       "Bed|4|0|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-01871",
+      "ticks": [
+       450,
+       560
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Mug|surface|2|1",
+       "Mug|surface|2|1"
+      ],
+      "parent": [
+       "CounterTop|2|0",
+       "CounterTop|2|0"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     },
+     {
+      "house": "procthor10k-0.1.2-train-02151",
+      "ticks": [
+       610,
+       690
+      ],
+      "label": [
+       false,
+       true
+      ],
+      "child": [
+       "Vase|surface|4|4",
+       "Vase|surface|4|4"
+      ],
+      "parent": [
+       "Dresser|4|1",
+       "Dresser|4|1"
+      ],
+      "cause": [
+       "truth_edge",
+       "not_an_edge"
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

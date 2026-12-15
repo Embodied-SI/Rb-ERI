@@ -1,0 +1,299 @@
+{
+ "schema_version": "p2-04a-report-v1",
+ "edge_type": "on",
+ "front_end": "sam2",
+ "seed": 7,
+ "houses": 58,
+ "check_4_candidate_recall": {
+  "min": 0.8,
+  "read_on": "T-E",
+  "arms": {
+   "rule": {
+    "houses": 58,
+    "truth_observable": 1285,
+    "offered": 804,
+    "recall": 0.6256809338521401,
+    "houses_below": [
+     "procthor10k-0.1.2-train-00086",
+     "procthor10k-0.1.2-train-00107",
+     "procthor10k-0.1.2-train-00118",
+     "procthor10k-0.1.2-train-00343",
+     "procthor10k-0.1.2-train-00536",
+     "procthor10k-0.1.2-train-00586",
+     "procthor10k-0.1.2-train-00749",
+     "procthor10k-0.1.2-train-00968",
+     "procthor10k-0.1.2-train-00987",
+     "procthor10k-0.1.2-train-01025",
+     "procthor10k-0.1.2-train-01698",
+     "procthor10k-0.1.2-train-01871",
+     "procthor10k-0.1.2-train-02038",
+     "procthor10k-0.1.2-train-02151",
+     "procthor10k-0.1.2-train-02450",
+     "procthor10k-0.1.2-train-02500",
+     "procthor10k-0.1.2-train-02593",
+     "procthor10k-0.1.2-train-02859",
+     "procthor10k-0.1.2-train-02969",
+     "procthor10k-0.1.2-train-03642",
+     "procthor10k-0.1.2-train-03700",
+     "procthor10k-0.1.2-train-04274",
+     "procthor10k-0.1.2-train-04521",
+     "procthor10k-0.1.2-train-04755",
+     "procthor10k-0.1.2-train-04982",
+     "procthor10k-0.1.2-train-05044",
+     "procthor10k-0.1.2-train-05051",
+     "procthor10k-0.1.2-train-05093",
+     "procthor10k-0.1.2-train-05231",
+     "procthor10k-0.1.2-train-05519",
+     "procthor10k-0.1.2-train-05947",
+     "procthor10k-0.1.2-train-06308",
+     "procthor10k-0.1.2-train-06346",
+     "procthor10k-0.1.2-train-06630",
+     "procthor10k-0.1.2-train-06672",
+     "procthor10k-0.1.2-train-06797",
+     "procthor10k-0.1.2-train-06806",
+     "procthor10k-0.1.2-train-07200",
+     "procthor10k-0.1.2-train-07306",
+     "procthor10k-0.1.2-train-07383",
+     "procthor10k-0.1.2-train-07592",
+     "procthor10k-0.1.2-train-07605",
+     "procthor10k-0.1.2-train-09095",
+     "procthor10k-0.1.2-train-09193",
+     "procthor10k-0.1.2-train-09408",
+     "procthor10k-0.1.2-train-09621",
+     "procthor10k-0.1.2-train-09801",
+     "procthor10k-0.1.2-train-09879"
+    ],
+    "recall_miss": {
+     "held": 8621,
+     "link_blocked": 3088,
+     "link_needed": 61824,
+     "link_no_candidate": 56093,
+     "link_offered": 2643,
+     "link_recall_miss": 59181,
+     "no_carrier": 66807,
+     "truth_observable": 137252,
+     "unlink_needed": 95692,
+     "unlink_offered": 13223,
+     "unlink_recall_miss": 82469
+    }
+   },
+   "T-E": {
+    "houses": 58,
+    "truth_observable": 1285,
+    "offered": 806,
+    "recall": 0.6272373540856031,
+    "houses_below": [
+     "procthor10k-0.1.2-train-00086",
+     "procthor10k-0.1.2-train-00107",
+     "procthor10k-0.1.2-train-00118",
+     "procthor10k-0.1.2-train-00343",
+     "procthor10k-0.1.2-train-00536",
+     "procthor10k-0.1.2-train-00586",
+     "procthor10k-0.1.2-train-00749",
+     "procthor10k-0.1.2-train-00968",
+     "procthor10k-0.1.2-train-00987",
+     "procthor10k-0.1.2-train-01025",
+     "procthor10k-0.1.2-train-01698",
+     "procthor10k-0.1.2-train-01871",
+     "procthor10k-0.1.2-train-02038",
+     "procthor10k-0.1.2-train-02151",
+     "procthor10k-0.1.2-train-02450",
+     "procthor10k-0.1.2-train-02500",
+     "procthor10k-0.1.2-train-02593",
+     "procthor10k-0.1.2-train-02859",
+     "procthor10k-0.1.2-train-02969",
+     "procthor10k-0.1.2-train-03642",
+     "procthor10k-0.1.2-train-03700",
+     "procthor10k-0.1.2-train-04274",
+     "procthor10k-0.1.2-train-04521",
+     "procthor10k-0.1.2-train-04755",
+     "procthor10k-0.1.2-train-04982",
+     "procthor10k-0.1.2-train-05044",
+     "procthor10k-0.1.2-train-05051",
+     "procthor10k-0.1.2-train-05093",
+     "procthor10k-0.1.2-train-05231",
+     "procthor10k-0.1.2-train-05519",
+     "procthor10k-0.1.2-train-05947",
+     "procthor10k-0.1.2-train-06308",
+     "procthor10k-0.1.2-train-06346",
+     "procthor10k-0.1.2-train-06630",
+     "procthor10k-0.1.2-train-06672",
+     "procthor10k-0.1.2-train-06797",
+     "procthor10k-0.1.2-train-06806",
+     "procthor10k-0.1.2-train-07200",
+     "procthor10k-0.1.2-train-07306",
+     "procthor10k-0.1.2-train-07383",
+     "procthor10k-0.1.2-train-07592",
+     "procthor10k-0.1.2-train-07605",
+     "procthor10k-0.1.2-train-09095",
+     "procthor10k-0.1.2-train-09193",
+     "procthor10k-0.1.2-train-09408",
+     "procthor10k-0.1.2-train-09621",
+     "procthor10k-0.1.2-train-09801",
+     "procthor10k-0.1.2-train-09879"
+    ],
+    "recall_miss": {
+     "held": 44886,
+     "link_blocked": 1063,
+     "link_needed": 25559,
+     "link_no_candidate": 23153,
+     "link_offered": 1343,
+     "link_recall_miss": 24216,
+     "no_carrier": 66807,
+     "truth_observable": 137252,
+     "unlink_needed": 3489,
+     "unlink_offered": 454,
+     "unlink_recall_miss": 3035
+    }
+   }
+  },
+  "passed": false
+ },
+ "check_5_ceiling": {
+  "ceiling_arm": "T-E",
+  "f1_min": 0.7,
+  "mean_house_f1": 0.5474514962527723,
+  "houses": 58,
+  "houses_undefined": 0,
+  "pooled": {
+   "rule": {
+    "precision": 0.18191257397985672,
+    "recall": 0.06378071084912804,
+    "f1": 0.09444713386371796,
+    "recall_all": 0.02341495769606856
+   },
+   "T-E": {
+    "precision": 0.8837553211000319,
+    "recall": 0.3332993557856968,
+    "f1": 0.484045761934948,
+    "recall_all": 0.12248487466896232
+   }
+  },
+  "room": {
+   "metric": "edge_f1",
+   "arm": "T-E",
+   "control": "rule",
+   "run_seed": 7,
+   "houses": 58,
+   "mean_advantage": 0.4349392145324565,
+   "lower_bound_one_sided": 0.4065145777884864,
+   "confidence": 0.95,
+   "iterations": 10000,
+   "seed": 20261205,
+   "excluded_undefined": 0,
+   "excluded_houses": []
+  },
+  "room_min": 0.05,
+  "train_heads": true,
+  "arm_of_the_type": "learned",
+  "passed": false
+ },
+ "check_6_label_consistency": {
+  "min": 0.99,
+  "arms": {
+   "rule": {
+    "on_link": {
+     "transitions": 205072,
+     "kept": 204751,
+     "changed_with_truth": 24,
+     "changed_alone": 297,
+     "consistency": 0.9985517281735196
+    },
+    "on_unlink": {
+     "transitions": 0,
+     "kept": 0,
+     "changed_with_truth": 0,
+     "changed_alone": 0,
+     "consistency": null
+    }
+   },
+   "T-E": {
+    "on_link": {
+     "transitions": 213988,
+     "kept": 213728,
+     "changed_with_truth": 22,
+     "changed_alone": 238,
+     "consistency": 0.9988877881002673
+    },
+    "on_unlink": {
+     "transitions": 4474,
+     "kept": 4171,
+     "changed_with_truth": 21,
+     "changed_alone": 282,
+     "consistency": 0.9369691551184622
+    }
+   }
+  },
+  "passed": false
+ },
+ "base_arms": {
+  "O-E": {
+   "mean_house_f1": 0.7207631115634946,
+   "pooled": {
+    "precision": 1.0,
+    "recall": 0.5153095548747102,
+    "f1": 0.6801376698470266,
+    "recall_all": 0.18898452941248722
+   }
+  },
+  "derived.extent": {
+   "mean_house_f1": 0.13203915047034165,
+   "pooled": {
+    "precision": 0.09667097322888053,
+    "recall": 0.16022282475740032,
+    "f1": 0.12058598941812859,
+    "recall_all": 0.05907250172361218
+   }
+  },
+  "derived.top": {
+   "mean_house_f1": 0.1852131725154707,
+   "pooled": {
+    "precision": 0.2147877491995302,
+    "recall": 0.14393617269137127,
+    "f1": 0.1723650120561344,
+    "recall_all": 0.053068029677637796
+   }
+  }
+ },
+ "invariant_violations": 0,
+ "passed": false,
+ "train_heads": true,
+ "notes": {
+  "house": "one episode is one house; the bootstrap resamples houses",
+  "check_4": "read on the T-E rollout (an open edge removes its child's link rows, so the offered rows depend on the rollout); the rule rollout is reported",
+  "check_5": "the 0.70 line is the mean per-house F1 of T-E; the F1 of the summed counts is beside it",
+  "check_6": "must hold on both rollouts; a row type without a transition does not pass",
+  "derived": "the control of R-E is the derived variant with the highest mean F1 over houses and seeds",
+  "change_metrics": "per-house rates; a house without a judged change is excluded for every arm; the rates of the summed counts are beside them",
+  "rule_as_method": "without trained heads there is no LinkOnly arm: the stale-edge criterion of R-E is not evaluable and needs a ruling",
+  "false_unlink": "reported per arm and as differences; P2-04-P names no line for it",
+  "stale_up_to_9_frames": "decisions fall on repair ticks, so every arm, T-E included, can hold a stale edge for up to 9 frames after a move"
+ },
+ "step": "P2-04-2 checks sam2",
+ "code": {
+  "commit": "60e06fadffb9678436e09b4fe380f39e1b7f1c6d",
+  "dirty": false
+ },
+ "written_utc": "2026-12-15T05:14:17Z",
+ "conditions": {
+  "run_record": "configs/p2/p2_04a_run.json",
+  "run_record_sha256": "ea7f78f8551968d9371afb3e08bbcf7f74b6c309fc9a46bfe584f0984a02f0f4",
+  "decision": "DECISIONS, 'Ruling on 2026-12-15: P2-04-1 batch 2 reviewed, P2-04-2 of the on edge approved'",
+  "base": "frozen"
+ },
+ "mechanism": {
+  "jobs": 58,
+  "jobs_failing_checks": [],
+  "base_digest": {
+   "jobs": 58,
+   "identical": 58,
+   "jobs_without_base_job": 0
+  },
+  "violations": 0,
+  "passed": true
+ },
+ "base": "frozen",
+ "job_commits": [
+  "60e06fadffb9678436e09b4fe380f39e1b7f1c6d"
+ ]
+}
