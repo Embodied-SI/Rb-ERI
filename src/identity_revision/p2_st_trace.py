@@ -40,6 +40,13 @@ smaller mask first, with containment, IoU, pixel ratio, the cosine of the two pr
 ``structure_structure`` (two labels) or ``unlabelled`` (a mask without a label).  ``only_small`` says that the smaller
 mask is the only mask of its label in the frame: a rule that drops it takes that instance's mask away.
 
+Base level (a second reading, ``level`` ``base`` of the job).  The private map gives every drawer and door of a piece
+of furniture its own instance (``Dresser|4|1___2`` beside ``Dresser|4|1``).  At the base level those part instances
+are merged into their base (``merge_parts``) before anything is counted, and a mask's label is the frozen dominance
+rule at 0.5 share over the merged instances.  The ledger then runs on those labels, so the record classes are the
+base level's own and are not checked against the released analysis.  The private level is the evaluator's truth; the
+base level says how much of a difference is the part granularity of the truth.
+
 Example (one frame, 20 x 20, ``MIN_VISIBLE_PX`` lowered to 20).  A cabinet of 100 px with masks m0 (all of it) and m1
 (30 px inside m0); a mug of 40 px with no mask of its own, 30 of its pixels inside a mask m2 labelled ``room|3``.
 The cabinet is ``pieces`` of kind ``part_in_whole`` with ``has_whole``; the mug is ``absorbed`` by ``floor``; the
@@ -72,6 +79,9 @@ RECORD_CLASSES = ("one", "several", "none_retracted", "none_drift", "none_fold",
 PAIR_CLASSES = ("same_object", "same_floor", "same_structural", "object_object", "object_structure",
                 "structure_structure", "unlabelled")
 BIND_ATOMS = ("BIND", "REACTIVATE")
+LEVELS = ("private", "base")
+#: A private key with this mark is a part instance of its base (``p2_04_truth.part_base``).
+PART_MARK = "___"
 
 
 class P2StageError(ValueError):
@@ -98,6 +108,19 @@ def key_image(image: Any, label_to_object: Mapping[int, str]) -> tuple[np.ndarra
     lookup = np.array([index[str(label_to_object[int(v)])] if int(v) in label_to_object else -1 for v in values.tolist()],
                       dtype=np.int32)
     return lookup[np.asarray(inverse).reshape(array.shape)], keys
+
+
+def base_of(key: str) -> str:
+    return str(key).split(PART_MARK, 1)[0]
+
+
+def merge_parts(kid: np.ndarray, keys: Sequence[str]) -> tuple[np.ndarray, list[str]]:
+    """The key image with every part instance merged into its base."""
+
+    bases = sorted({base_of(key) for key in keys})
+    index = {base: n for n, base in enumerate(bases)}
+    lookup = np.array([index[base_of(key)] for key in keys] + [-1], dtype=np.int32)  # kid -1 reads the last entry
+    return lookup[kid], bases
 
 
 def pixels_on_keys(stack: np.ndarray, kid: np.ndarray, count: int) -> np.ndarray:
@@ -348,7 +371,7 @@ def outcome_code(outcomes: Sequence[str]) -> str:
 
 
 __all__ = [
-    "ABSORBED_MIN_SHARE", "ABSORBERS", "MASK_CLASSES", "MIN_VISIBLE_PX", "NEAR_DUPLICATE_MIN_RATIO", "OUTCOMES",
+    "ABSORBED_MIN_SHARE", "ABSORBERS", "LEVELS", "MASK_CLASSES", "PART_MARK", "base_of", "merge_parts", "MIN_VISIBLE_PX", "NEAR_DUPLICATE_MIN_RATIO", "OUTCOMES",
     "OWN_MIN_COVERAGE", "P2StageError", "PAIR_CLASSES", "PIECE_KINDS", "RECORD_CLASSES", "SCHEMA_VERSION",
     "StageLedger", "WHOLE_MIN_COVERAGE", "absorber_of", "cosine", "frame_objects", "frame_pairs", "key_image",
     "outcome_code", "overlap_shares", "pair_class", "piece_kind", "pixels_on_keys",

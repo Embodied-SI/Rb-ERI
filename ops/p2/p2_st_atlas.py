@@ -112,7 +112,7 @@ class Episode:
     def __init__(self, common: Any, spec: Mapping[str, Any]) -> None:
         import lean_s2_04_evaluate_episode as s2_04
 
-        self.common, self.s2_04 = common, s2_04
+        self.common, self.s2_04, self.level = common, s2_04, str(spec.get("level", "private"))
         inputs = f_job.released_dev_inputs(common, spec)
         self.cache_dir, self.root, self.digests = inputs["cache_dir"], inputs["episode_root"], inputs["frame_digests"]
         self.paths = sorted(self.cache_dir.glob(f"*{s2_04.diag.cache_runner.FRAME_FILE_SUFFIX}"))
@@ -142,6 +142,8 @@ class Episode:
         with Image.open(public / public_record["rgb_path"]) as picture:
             rgb = np.asarray(picture.convert("RGB"), dtype=np.uint8)
         kid, keys = st.key_image(image, ev.object_of_label(record))
+        if self.level == "base":
+            kid, keys = st.merge_parts(kid, keys)
         return {"ids": [str(row["fragment_id"]) for row in frame["fragments"]],
                 "masks": np.asarray(masks["masks"], dtype=bool), "rgb": rgb, "kid": kid, "keys": keys,
                 "fragments": self.fragments.get(tick, {})}
@@ -205,10 +207,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--atlas-out", required=True)
     parser.add_argument("--halves", choices=("even", "odd", "both"), required=True)
     parser.add_argument("--episode", action="append", help="draw from these houses only (repeatable; a dry check)")
+    parser.add_argument("--level", choices=("private", "base"), default="private")
     parser.add_argument("--per-class", type=int, default=8)
     parser.add_argument("--seed", type=int, default=20261216)
     args = parser.parse_args(argv)
-    specs = sorted((json.loads(path.read_text(encoding="utf-8")) for path in Path(args.out).glob("jobs/p2_dev/sam2/*/s7/trace/job_spec.json")),
+    specs = sorted((json.loads(path.read_text(encoding="utf-8")) for path in Path(args.out).glob(f"jobs/p2_dev/sam2/*/s7/{'trace' if args.level == 'private' else 'trace_base'}/job_spec.json")),
                    key=lambda spec: spec["episode_id"])
     if not specs:
         print("[p2-st atlas] no trace job under --out", flush=True)

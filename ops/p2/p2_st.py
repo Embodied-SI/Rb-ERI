@@ -70,6 +70,8 @@ NOTES = {
                "not retracted",
     "part": "part: the private key carries ___k (a drawer or door of its base object, a separate private instance); "
             "base: every other in-scope key",
+    "level": "private: the evaluator's instances; base: part instances merged into their base and labels recomputed "
+             "(the record classes are then the base level's own)",
     "join": "a rule joins a same-frame pair of masks by dropping the smaller one",
     "halves": "even: houses at list positions 0, 2, ... of the sorted episode IDs (rules are written from them); "
               "odd: the rest (rules are counted on them)",
@@ -181,10 +183,13 @@ def ledger(tallies: Mapping[str, Mapping[str, Mapping[str, Any]]], classes: Mapp
 def trace_jobs(args: argparse.Namespace, commit: str | None) -> list[dict[str, Any]]:
     """The P2-02f P2-dev job list (one per usable SAM 2.1 episode), pointed at the trace job's directory."""
 
+    level = str(getattr(args, "level", None) or "private")
+    name = "trace" if level == "private" else f"trace_{level}"
     jobs = p2_02f.dev_jobs(args, commit)
     for job in jobs:
-        job["job_id"] = job["job_id"].rsplit("/", 1)[0] + "/trace"
-        job["out"] = str(Path(job["out"]).with_name("trace"))
+        job["job_id"] = job["job_id"].rsplit("/", 1)[0] + "/" + name
+        job["out"] = str(Path(job["out"]).with_name(name))
+        job["level"] = level
     return jobs
 
 
@@ -205,7 +210,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     run_log: dict[str, Any] = {
         "step": "ST run", "code": state, "frozen_code": frozen_head, "started_utc": common.utc_now(),
         "episodes_requested": list(args.episode or []), "jobs": len(jobs), "frames": sum(j["frames"] for j in jobs),
-        "sizing": sizing, "workers_cap": int(args.workers), "workers": workers,
+        "sizing": sizing, "workers_cap": int(args.workers), "workers": workers, "level": args.level,
         "per_worker_basis": "--per-worker-gib; a job holds one history log, one frame, the ReID head and its rows "
                             "(each receipt records its peak RSS); --workers is the slot granted on the shared host"}
     replay.JOB_SCRIPT = JOB_SCRIPT  # the P2-02 pool, with the trace job in place of p2_02_job.py
@@ -215,7 +220,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     run_log.update({"pool": pool, "finished_utc": common.utc_now(), "complete": all(v == "done" for v in states.values()),
                     "states": {name: sum(1 for v in states.values() if v == name) for name in sorted(set(states.values()))},
                     "check_failures": failed_checks})
-    common.write_json(out / ("run.json" if not args.episode else "run_partial.json"), run_log)
+    common.write_json(out / (f"run_{args.level}.json" if not args.episode else f"run_{args.level}_partial.json"), run_log)
     say(f"complete: {run_log['complete']} {run_log['states']}; mechanism-check failures {len(failed_checks)}")
     if failed_checks:
         say("a job failed a mechanism check (labels, mask digests or the analysis reproduction): stop and report")
@@ -246,8 +251,8 @@ def records(body: Mapping[str, Any]) -> Iterable[dict[str, Any]]:
 
 
 def cmd_report(args: argparse.Namespace) -> int:
-    jobs = sorted(trace_jobs(argparse.Namespace(out=args.out, p2_03b_out=args.p2_03b_out, frozen_root=None, episode=None),
-                             None), key=lambda j: j["episode_id"])
+    jobs = sorted(trace_jobs(argparse.Namespace(out=args.out, p2_03b_out=args.p2_03b_out, frozen_root=None, episode=None,
+                                                level=args.level), None), key=lambda j: j["episode_id"])
     missing = [j["job_id"] for j in jobs if replay.job_state(Path(j["out"])) != "done"]
     if missing:
         say(f"{len(missing)} of {len(jobs)} jobs are not done (first: {missing[0]})")
@@ -261,7 +266,8 @@ def cmd_report(args: argparse.Namespace) -> int:
     by_type: dict[str, dict[str, int]] = {}
     outcomes_by_class: dict[str, dict[str, int]] = {name: {} for name in st.MASK_CLASSES}
     absorbed_pairs: dict[str, int] = {}
-    houses, checks = [], {"frames": 0, "label_mismatch": 0, "fragments_without_label": 0, "mask_digest_mismatch": 0}
+    houses, checks = [], {"frames": 0, "label_mismatch": 0, "fragments_without_label": 0, "mask_digest_mismatch": 0,
+                          "base_label_differs": 0, "base_label_gained": 0}
     rules = all_rules()
     tallies = {half: {name: new_tally() for name in rules} for half in halves}
     classes: dict[str, dict[str, int]] = {half: {} for half in halves}
@@ -275,7 +281,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         cpu_seconds += float(receipt["wall_seconds"])
         peak = max(peak, float(receipt.get("peak_rss_mib") or 0.0))
         for name in checks:
-            checks[name] += int(summary["checks"][name])
+            checks[name] += int(summary["checks"].get(name, 0))
         same_object[half] += int(summary["same_label_pairs"]["object"])
         house = {"episode_id": job["episode_id"], "half": half, "frames": summary["frames"], "object_frames": 0,
                  "mask": {name: 0 for name in st.MASK_CLASSES}, "record_after": {name: 0 for name in st.RECORD_CLASSES}}
@@ -320,7 +326,7 @@ def cmd_report(args: argparse.Namespace) -> int:
                     if rule(pair):
                         add_pair(tallies[half][name], pair)
     export = {
-        "schema_version": st.SCHEMA_VERSION, "notes": NOTES, "code": common.code_state(), "episodes": len(jobs),
+        "schema_version": st.SCHEMA_VERSION, "level": args.level, "notes": NOTES, "code": common.code_state(), "episodes": len(jobs),
         "halves_counted": list(halves), "checks": checks, "job_seconds": round(cpu_seconds, 1), "peak_rss_mib": peak,
         "constants": {"min_visible_px": st.MIN_VISIBLE_PX, "own_min_coverage": st.OWN_MIN_COVERAGE,
                       "absorbed_min_share": st.ABSORBED_MIN_SHARE, "whole_min_coverage": st.WHOLE_MIN_COVERAGE,
@@ -349,6 +355,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--workers", type=int, required=True, help="the cap on the pool (the granted slot)")
     p.add_argument("--per-worker-gib", type=float, default=2.5, help="memory per job for the memory cap")
     p.add_argument("--episode", action="append", help="run only this episode (repeatable)")
+    p.add_argument("--level", choices=st.LEVELS, default="private", help="private instances, or parts merged into bases")
     p.add_argument("--retry-failed", action="store_true", help="set failed job directories aside and run them again")
     p.add_argument("--min-free-gib", type=float, default=20.0, help="stop starting jobs below this free disk")
     p.add_argument("--allow-dirty", action="store_true")
@@ -357,6 +364,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--p2-03b-out", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--halves", choices=("even", "odd", "both"), required=True)
+    p.add_argument("--level", choices=st.LEVELS, default="private")
     p.add_argument("--export", required=True)
     p.set_defaults(func=cmd_report)
     args = parser.parse_args(argv)

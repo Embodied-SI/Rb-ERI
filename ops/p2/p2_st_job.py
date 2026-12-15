@@ -22,6 +22,11 @@ Order of work:
    same-frame mask pair that is not apart), ``fragments.json.gz`` (one row per mask), ``trace.json`` (counts and
    checks) and ``receipt.json``.  A failed check fails the job; its outputs are kept.
 
+Base level (spec ``"level": "base"``; see ``p2_st_trace``): part instances are merged into their base, the labels are
+recomputed on the merged instances, and the ledger runs on them.  The label and analysis checks of the private level
+drop out; ``base_label_differs`` counts the masks whose base-level label is not the base of their private label, and
+``base_label_gained`` those that have a label only at the base level.
+
 Example spec::
 
   {"job_id": "p2_dev/sam2/procthor10k-0.1.2-train-09801/s7/trace", "reading": "p2_dev",
@@ -90,7 +95,11 @@ def trace_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
     inputs = f_job.released_dev_inputs(common, spec)
     run = inputs["runs"]["frozen"]
     history = run["history"]
-    labels = history["labels"]
+    level = str(spec.get("level", "private"))
+    if level not in st.LEVELS:
+        raise common.EntryRefusal(f"level {level} is not one of {st.LEVELS}")
+    private_labels = history["labels"]
+    labels = private_labels if level == "private" else {}
     log = sorted(history["transaction_log"], key=lambda r: int(r["tick"]))
     recall = {int(t): v for t, v in (history.get("recall_births") or {}).items()}
     project = f_job.frozen_projection(inputs["descriptor"], inputs["weights"], mask_source=str(spec["mask_source"]))
@@ -98,7 +107,8 @@ def trace_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
     objects: list[list[Any]] = []
     pairs: list[list[Any]] = []
     fragments: list[list[Any]] = []
-    checks = {"frames": 0, "label_mismatch": 0, "fragments_without_label": 0, "mask_digest_mismatch": 0}
+    checks = {"frames": 0, "label_mismatch": 0, "fragments_without_label": 0, "mask_digest_mismatch": 0,
+              "base_label_differs": 0, "base_label_gained": 0}
     same_label = {"object": 0, "floor": 0, "structural": 0}
     frames = f_job.episode_frames(inputs["cache_dir"], inputs["episode_root"], mask_source=str(spec["mask_source"]),
                                   frames=len(inputs["frame_digests"]))
@@ -116,18 +126,28 @@ def trace_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
             raise RuntimeError(f"frame {index}: the masks file does not match the sealed frame")
         checks["mask_digest_mismatch"] += sum(1 for n in range(len(ids)) if ev.fc.mask_sha256_of(stack[n]) != expected[n])
         kid, keys = st.key_image(image, ev.object_of_label(record))
+        if level == "base":
+            kid, keys = st.merge_parts(kid, keys)
         on = st.pixels_on_keys(stack, kid, len(keys))
         sizes = stack.reshape(stack.shape[0], -1).sum(axis=1) if len(ids) else np.zeros(0, dtype=np.int64)
         frame_labels: dict[str, str | None] = {}
         for n, fragment_id in enumerate(ids):
             key = errors.evidence_key(digest, fragment_id)
-            if key not in labels:
+            if key not in private_labels:
                 checks["fragments_without_label"] += 1
                 frame_labels[fragment_id] = None
+                if level == "base":
+                    labels[key] = None
                 continue
-            frame_labels[fragment_id] = labels[key]
-            if errors.fragment_label(st.overlap_shares(on, sizes, keys, n))["key"] != labels[key]:
-                checks["label_mismatch"] += 1
+            found_label = errors.fragment_label(st.overlap_shares(on, sizes, keys, n))["key"]
+            if level == "private":
+                frame_labels[fragment_id] = labels[key]
+                checks["label_mismatch"] += int(found_label != labels[key])
+            else:
+                private = private_labels[key]
+                labels[key] = frame_labels[fragment_id] = found_label
+                checks["base_label_differs"] += int(found_label != (None if private is None else st.base_of(private)))
+                checks["base_label_gained"] += int(private is None and found_label is not None)
         rows = st.frame_objects(masks=stack, fragment_ids=ids, labels=frame_labels, kid=kid, keys=keys, on=on)
         found = st.frame_pairs(frame_digest=digest, fragment_ids=ids, masks=stack, labels=frame_labels,
                                descriptors=project(frame))
@@ -152,16 +172,18 @@ def trace_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
                               item["target_majority"], item["outcome"]])
     if checks["frames"] != len(log):
         raise RuntimeError(f"{checks['frames']} frames read for a history log of {len(log)}")
-    mine = {"conflation": _normal(ledger.ledger.conflation_report()),
-            "fragmentation": _normal(ledger.ledger.fragmentation_report(history["totals"]))}
-    differing = sorted(name for name in mine if mine[name] != _normal(run["job"]["analysis"][name]))
-    checks.update({"analysis_differing": differing, "analysis_reproduced": not differing})
+    differing: list[str] = []
+    if level == "private":
+        mine = {"conflation": _normal(ledger.ledger.conflation_report()),
+                "fragmentation": _normal(ledger.ledger.fragmentation_report(history["totals"]))}
+        differing = sorted(name for name in mine if mine[name] != _normal(run["job"]["analysis"][name]))
+    checks.update({"analysis_differing": differing, "analysis_reproduced": not differing if level == "private" else None})
     passed = not differing and checks["label_mismatch"] == 0 and checks["mask_digest_mismatch"] == 0
     out = Path(spec["out"])
     common.write_json_gz(out / OBJECTS_FILE, {"columns": list(OBJECT_COLUMNS), "rows": objects})
     common.write_json_gz(out / PAIRS_FILE, {"columns": list(PAIR_COLUMNS), "rows": pairs})
     common.write_json_gz(out / FRAGMENTS_FILE, {"columns": list(FRAGMENT_COLUMNS), "rows": fragments})
-    summary = {"schema_version": st.SCHEMA_VERSION, "job_id": spec["job_id"], "episode_id": spec["episode_id"],
+    summary = {"schema_version": st.SCHEMA_VERSION, "level": level, "job_id": spec["job_id"], "episode_id": spec["episode_id"],
                "seed": int(spec["seed"]), "frames": checks["frames"], "object_frames": len(objects), "pairs": len(pairs),
                "fragments": len(fragments), "same_label_pairs": same_label, "checks": checks, "checks_passed": passed,
                "released": {"dir": run["dir"], "code_commit": str(run["receipt"]["code_commit"]),

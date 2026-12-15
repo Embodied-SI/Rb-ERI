@@ -169,3 +169,26 @@ class Ledger(unittest.TestCase):
         self.assertEqual(out["cosine_floor"], 0.8)  # the lowest floor with even-house precision >= 0.9
         self.assertEqual(half["rules"]["nested_cosine"]["fixed"], 1)
         self.assertEqual(half["pairs_not_apart"], 5)
+
+
+class BaseLevel(unittest.TestCase):
+    def test_merge_parts(self) -> None:
+        image = np.zeros((4, 6), dtype=np.int32)
+        image[0:2, 0:3] = 1      # Dresser|1|1
+        image[2:4, 0:3] = 2      # Dresser|1|1___1, a drawer
+        image[0:4, 4:6] = 3      # Mug|1|2
+        kid, keys = st.key_image(image, {1: "Dresser|1|1", 2: "Dresser|1|1___1", 3: MUG})
+        merged, bases = st.merge_parts(kid, keys)
+        self.assertEqual(bases, ["Dresser|1|1", MUG])
+        self.assertEqual(int((merged == 0).sum()), 12)
+        self.assertEqual(int((merged == -1).sum()), 4)
+        whole = np.zeros((1, 4, 6), dtype=bool)
+        whole[0, 0:4, 0:3] = True
+        private = st.frame_objects(masks=whole, fragment_ids=["f0"], labels={"f0": None}, kid=kid, keys=keys, min_visible=6)
+        base = st.frame_objects(masks=whole, fragment_ids=["f0"], labels={"f0": "Dresser|1|1"}, kid=merged, keys=bases,
+                                min_visible=6)
+        self.assertEqual({r["key"]: (r["mask_class"], r["absorber"]) for r in private},
+                         {"Dresser|1|1": ("absorbed", "unlabelled"), "Dresser|1|1___1": ("absorbed", "unlabelled"),
+                          MUG: ("none", None)})
+        self.assertEqual({r["key"]: r["mask_class"] for r in base}, {"Dresser|1|1": "own", MUG: "none"})
+        self.assertEqual(st.base_of("Dresser|1|1___1"), "Dresser|1|1")
