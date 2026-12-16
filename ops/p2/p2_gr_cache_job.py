@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GR: the grouped cache of one SAM 2.1 P2-dev episode for one arm (O-G or R-G), in its own process.
+"""GR: the grouped cache of one SAM 2.1 P2-dev episode for one arm (O-G, R-G or L-G), in its own process.
 
 Registered in ``docs/reviews/2026-12-16_p2_sam2_gr_registration.md``.  Started by ``p2_gr.py cache`` as
 ``python -X utf8 ops/p2/p2_gr_cache_job.py --spec <job dir>/job_spec.json``.  The method is
@@ -13,6 +13,11 @@ Order of work:
 3. Every frame in order: the sealed frame and its masks; the plan of the arm; the grouped frame; the frame and masks
    files written in the frozen builder's encoding under ``<cache>.partial``.
    - R-G reads the frame, its masks and the frozen ReID projection of its descriptors.  It reads no label.
+   - L-G (``docs/reviews/2026-12-16_p2_sam2_lg_registration.md``) reads the frame, its masks, the frozen ReID
+     projection and the public depth of every frame with two or more masks; the pair head named by ``head``
+     (its sha256 pinned as ``head_sha256``) scores every pair (``p2_lg_pairs.frame_pairs``), the masks are
+     grouped (``p2_lg_pairs.average_linkage``) and each group goes through O-G's plan (``group_plan``).
+     It reads no label.
    - O-G reads each mask's private label from the observe job's history log (the labels ST recomputed from the
      instance image in all 58 houses).  A frame with a join also reads the public depth, intrinsics and causal pose.
 4. Checks (a failed check fails the job; the partial cache and the outputs are kept):
@@ -104,12 +109,24 @@ def group_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
     if len(paths) != len(digests):
         raise RuntimeError(f"{source} has {len(paths)} frames, the observe run {len(digests)}")
     labels = inputs["runs"]["frozen"]["history"]["labels"] if arm == "O-G" else None
-    project = None if arm != "R-G" else f_job.frozen_projection(inputs["descriptor"], inputs["weights"],
+    project = None if arm == "O-G" else f_job.frozen_projection(inputs["descriptor"], inputs["weights"],
                                                                  mask_source=mask_source)
+    scorer = None
+    if arm == "L-G":  # the pair head trained by ``p2_lg.py train``, pinned by its digest in the spec
+        from identity_revision import p2_lg_head as lg_head
+        from identity_revision import p2_lg_pairs as lp
+
+        head_path = Path(spec["head"])
+        f_job.dev_boundary(common, [head_path])
+        if common.file_sha256(head_path) != spec["head_sha256"]:
+            raise common.EntryRefusal(f"{head_path} is not the head the spec pins ({spec['head_sha256'][:12]})")
+        scorer = lg_head.Scorer(common.load_json(head_path))
     floor = int(float(spec.get("min_free_gib", 0.0)) * 2 ** 30)
     partial.mkdir(parents=True)
     counts: dict[str, int] = {"frames": 0, "frames_changed": 0, "fragments_before": 0, "fragments_after": 0, "drops": 0,
                               "joins": 0, "joins_failed": 0, "masks_joined": 0, "fragments_without_label": 0}
+    if arm == "L-G":
+        counts.update({"pairs_scored": 0, "groups": 0, "masks_grouped": 0})
     checks = {"unchanged_differs": 0, "geometry_differs": 0, "geometry_checked": 0, "frame_digest_differs": 0}
     histogram: dict[str, int] = {}
     rows: list[dict[str, Any]] = []
@@ -121,15 +138,26 @@ def group_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
         checks["frame_digest_differs"] += int(digest != digests[index])
         ids = [str(row["fragment_id"]) for row in frame["fragments"]]
         stack = np.asarray(masks, dtype=bool)
+        public = None
         if arm == "R-G":
             plan = gr.rule_plan(ids, stack, project(frame)) if len(ids) >= 2 else {"drops": [], "joins": []}
+        elif arm == "L-G":
+            plan = {"drops": [], "joins": []}
+            if len(ids) >= 2:
+                public = f.public_frame(raw, index)
+                rows_x = lp.frame_pairs(frame["fragments"], stack, public[1], project(frame))
+                found = lp.average_linkage(ids, rows_x["pairs"], scorer(rows_x["x"]).tolist())
+                counts["pairs_scored"] += len(rows_x["pairs"])
+                counts["groups"] += len(found)
+                counts["masks_grouped"] += sum(len(g) for g in found)
+                plan = gr.group_plan(ids, stack, {f"group:{k}": g for k, g in enumerate(found)}, why="nested_same_group")
         else:
             keys = {fragment_id: errors.evidence_key(digest, fragment_id) for fragment_id in ids}
             counts["fragments_without_label"] += sum(1 for key in keys.values() if key not in labels)
             plan = gr.truth_plan(ids, stack, {fragment_id: labels.get(key) for fragment_id, key in keys.items()})
         geometry: dict[str, Any] = {}
         if plan["joins"]:
-            record, depth = f.public_frame(raw, index)
+            record, depth = public if public is not None else f.public_frame(raw, index)
             if str(record["frame_digest"]) != digest:
                 raise RuntimeError(f"frame {index}: the public record is not the cache frame's")
             geometry = {"depth_m": depth, "calibration": record["intrinsics"], "pose": f.pose(raw, record),
@@ -190,6 +218,8 @@ def group_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
                "seed": int(spec["seed"]), "counts": counts, "checks": checks, "checks_passed": passed,
                "rule": {"nested_min_containment": gr.NESTED_MIN_CONTAINMENT, "min_ratio": gr.RULE_MIN_RATIO,
                         "min_cosine": gr.RULE_MIN_COSINE} if arm == "R-G" else None,
+               "head": {"path": spec["head"], "sha256": spec["head_sha256"],
+                        "group_min_probability": lp.GROUP_MIN_PROBABILITY} if arm == "L-G" else None,
                "source_cache": str(source), "source_episode_seal_sha256": source_seal["payload_sha256"],
                "episode_seal_sha256": sealed["payload_sha256"],
                "identical_to_source": sealed["payload_sha256"] == source_seal["payload_sha256"],

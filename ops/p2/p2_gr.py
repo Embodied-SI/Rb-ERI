@@ -56,7 +56,8 @@ import p2_02_replay as replay  # noqa: E402
 import p2_02f  # noqa: E402
 
 SCHEMA_VERSION = "p2-gr-v1"
-ARMS = ("O-G", "R-G")
+ARMS = ("O-G", "R-G", "L-G")  # L-G: docs/reviews/2026-12-16_p2_sam2_lg_registration.md
+REPORT_ARMS = ("O-G", "R-G")  # the GR report; L-G has its own (ops/p2/p2_lg.py report)
 CONTROL = "control"
 PHASE = "p2_gr"
 CACHE_JOB = HERE.parent / "p2_gr_cache_job.py"
@@ -123,6 +124,8 @@ def jobs_of(args: argparse.Namespace, commit: str | None, step: str, arm: str) -
         if step == "cache":
             job = {**base, "job_id": f"p2_dev/sam2/{episode}/s{seed}/cache-{arm}", "gr_arm": arm, "out": str(target),
                    "cache": str(cache_dir(out, arm, episode)), "min_free_gib": float(args.min_free_gib)}
+            if arm == "L-G" and getattr(args, "head", None):  # the later steps list these jobs only for their state
+                job.update(lg_head(args))
         elif step == "run":
             observe = common.load_json(released / "job_spec.json")
             control = arm == CONTROL
@@ -138,6 +141,18 @@ def jobs_of(args: argparse.Namespace, commit: str | None, step: str, arm: str) -
                    "gr_arm": arm}
         jobs.append(job)
     return jobs
+
+
+def lg_head(args: argparse.Namespace) -> dict[str, str]:
+    """The L-G pair head the cache step reads (``--head``), pinned by its sha256."""
+
+    head = getattr(args, "head", None)
+    if not head:
+        raise common.EntryRefusal("the L-G cache step needs --head (a payload written by p2_lg.py train)")
+    path = Path(head).resolve()
+    if not path.is_file():
+        raise common.EntryRefusal(f"no L-G head at {path}")
+    return {"head": str(path), "head_sha256": common.file_sha256(path)}
 
 
 def not_done(jobs: list[dict[str, Any]]) -> dict[str, int]:
@@ -169,6 +184,8 @@ def run_step(args: argparse.Namespace, step: str, script: Path) -> int:
     arms = arms_of(args, control=step == "run")
     if CONTROL in arms and not args.episode:
         raise common.EntryRefusal("the control replay needs --episode (the trial houses)")
+    if step == "cache" and "L-G" in arms:
+        lg_head(args)  # refuses without a readable --head
     out = Path(args.out)
     frozen_head = replay.preflight(protocol, argparse.Namespace(data_root=args.p2_03b_out, out=args.out,
                                                                 frozen_root=args.frozen_root, t2_dest=None))
@@ -289,7 +306,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         rows.append(report.job_row(common.load_json(released / replay.JOB_FILE), arm=report.CONTROL))
         labels = common.load_json_gz(released / "history.json.gz")["labels"]
         pairs[report.CONTROL] = pairs.get(report.CONTROL, 0) + report.same_object_pairs(labels)
-    for arm in ARMS:
+    for arm in REPORT_ARMS:
         for step in ("cache", "run"):
             for job in jobs_of(args, state["commit"], step, arm):
                 path = Path(job["out"])
@@ -325,7 +342,7 @@ def cmd_report(args: argparse.Namespace) -> int:
     for level in LEVELS:  # the user's ruling of 2026-12-16: both truth levels are reported
         name = "trace" if level == "private" else f"trace_{level}"
         at_level = argparse.Namespace(**{**vars(args), "level": level})
-        sources = {arm: [Path(j["out"]) for j in jobs_of(at_level, state["commit"], "trace", arm)] for arm in ARMS}
+        sources = {arm: [Path(j["out"]) for j in jobs_of(at_level, state["commit"], "trace", arm)] for arm in REPORT_ARMS}
         if args.st_out:
             sources[report.CONTROL] = [Path(args.st_out) / "jobs" / "p2_dev" / "sam2" / j["episode_id"] / f"s{j['seed']}" / name
                                        for j in base]
@@ -375,7 +392,9 @@ def main(argv: list[str] | None = None) -> int:
                              ("trace", cmd_trace, "the stage trace of the grouped runs")):
         p = sub.add_parser(step, help=text)
         p.add_argument("--arm", action="append", required=True,
-                       help="O-G or R-G (repeatable)" + ("; control replays the source cache" if step == "run" else ""))
+                       help="O-G, R-G or L-G (repeatable)" + ("; control replays the source cache" if step == "run" else ""))
+        if step == "cache":
+            p.add_argument("--head", default=None, help="L-G: the pair head payload of p2_lg.py train (seed 7)")
         p.add_argument("--p2-03b-out", required=True, help="the P2-03b output root (its jobs/p2_02i/sam2/p2_dev/)")
         p.add_argument("--out", required=True, help="GR output root (outside Git)")
         p.add_argument("--frozen-root", required=True, help="the clean dea8c20 worktree P2-03b used")

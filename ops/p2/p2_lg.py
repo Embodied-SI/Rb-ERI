@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""L-G (learned grouping): the pair tables, the pair head, its pre-run checks and the report, for SAM 2.1.
+
+Registered in ``docs/reviews/2026-12-16_p2_sam2_lg_registration.md`` (user ruling of 2026-12-16).  The head learns
+O-G's grouping of a frame's masks from public pair fields on training houses, is selected on selection houses, and is
+read on the 58 P2-dev houses with GR's entry points (``p2_gr.py cache|run|trace --arm L-G``).  Nothing here reads the
+validation or test sets, and no P2-dev or P2-dev2 house enters a table.
+
+Steps, in order; each refuses to start until the one before it is done:
+
+  pairs    one job per training and selection house (``p2_lg_pairs_job.py``): the pair table of every fifth frame.
+  train    the head of every seed of ``p2_lg_head.SEEDS`` (one process each, one thread) after the coverage check.
+  check    coverage and, on the selection houses, open-loop imitation of the head of seed 7 (precision at least 0.90);
+           the other seeds are reported.  Exit 3 when a check fails: the caches are not built.
+  (then)   ``p2_gr.py cache --arm L-G --head <out>/heads/s7.json``, ``run --arm L-G``, ``trace --arm L-G`` (both levels)
+  report   the L-G mechanism checks and, when they pass, the registered reads (``p2_lg_report``); one export.
+
+Houses (``house_lists``): the ruling 104-1 1a training houses (S3 train manifest, first 240) and selection houses (last
+60) that have a SAM 2.1 cache, without P2-dev (the first 60 succeeded train episodes, ``boundary.p2_dev_episodes``)
+and P2-dev2 (the next 60).  On the frozen inputs: 85 training houses (88,041 frames), 47 selection houses (49,433).
+
+Output layout under ``--out`` (outside Git)::
+
+  pairs/<train|select>/<episode>/     pairs.npz, pairs.json, receipt.json
+  heads/s<seed>.json                  head payloads (weights, encoding, per-epoch losses)
+  coverage.json, check.json           the pre-run checks
+  log_<step>.json                     code, workers and their basis, job states
+
+Examples (westc)::
+
+  python -X utf8 ops/p2/p2_lg.py pairs --data-root /root/autodl-tmp --out /root/autodl-tmp/p2-sam2-lg \\
+      --frozen-root /root/p2-frozen-dea8c20 --workers 8
+  python -X utf8 ops/p2/p2_lg.py train --out /root/autodl-tmp/p2-sam2-lg --workers 5
+  python -X utf8 ops/p2/p2_lg.py check --out /root/autodl-tmp/p2-sam2-lg
+  python -X utf8 ops/p2/p2_lg.py report --p2-03b-out /root/autodl-tmp/p2_runs/p2-03b --gr-out /root/autodl-tmp/p2-sam2-gr \\
+      --out /root/autodl-tmp/p2-sam2-lg --export /root/autodl-tmp/p2-exports/p2_lg_sam2_<commit>.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+from pathlib import Path
+from typing import Any, Mapping
+
+HERE = Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parents[2] / "src"))
+
+import p2_common as common  # noqa: E402
+import p2_02_replay as replay  # noqa: E402
+
+SCHEMA_VERSION = "p2-lg-v1"
+PAIRS_JOB = HERE.parent / "p2_lg_pairs_job.py"
+ROLES = ("train", "select")
+STRIDE = 5
+FRONT_END = "sam2"
+P2_DEV_SIZE = 60
+
+
+def say(text: str) -> None:
+    print(f"[p2-lg {time.strftime('%H:%M:%S')}] {text}", flush=True)
+
+
+# --------------------------------------------------------------------------
+# houses and paths
+# --------------------------------------------------------------------------
+
+def house_lists() -> dict[str, Any]:
+    """Training and selection houses with a SAM 2.1 cache, and the excluded P2-dev and P2-dev2 houses."""
+
+    import p2_03b as stage_b
+    from identity_revision import boundary
+    from vsmt import lean_s3_03
+
+    spec = common.load_json(common.ROOT / "configs" / "p2" / "p2_02_protocol.json")["inputs"]["episodes"]["p2_dev"]
+    manifest = common.load_json(common.ROOT / spec["train_manifest"])["train"]
+    raw = common.load_json(common.ROOT / spec["raw_report"])["houses"]
+    extended = boundary.p2_dev_episodes(manifest, raw, extended=True)
+    dev, dev2 = extended[:P2_DEV_SIZE], extended[P2_DEV_SIZE:]
+    split = lean_s3_03.checkpoint_split(lean_s3_03.manifest_houses(lean_s3_03.load_manifest(), "train"))
+    frames = stage_b.episodes({"protocol": stage_b.load_protocol()}, FRONT_END, "train")
+    excluded = sorted(set(dev) | set(dev2))
+    out = {"train": [h for h in split["training_houses"] if h in frames and h not in excluded],
+           "select": [h for h in split["selection_houses"] if h in frames and h not in excluded],
+           "excluded": excluded, "frames": {h: int(n) for h, n in frames.items()}, "rule": split["rule"]}
+    if set(out["train"]) & set(out["select"]) or (set(out["train"]) | set(out["select"])) & set(excluded):
+        raise common.EntryRefusal("the L-G house lists overlap")
+    return out
+
+
+def paths(data_root: Path) -> dict[str, Any]:
+    import p2_03b as stage_b
+
+    protocol = stage_b.load_protocol()
+    restore = protocol["side"]["restore"]
+    return {"cache": data_root / restore["cache"][FRONT_END]["train"], "raw": data_root / restore["raw"]["train"],
+            "weights": data_root / restore["reid"][FRONT_END], "descriptor": protocol["frozen"]["descriptor"],
+            "frozen_commit": protocol["frozen"]["commit"],
+            "mask_source": protocol["frozen"]["front_ends"][FRONT_END]["mask_source"]}
+
+
+def pair_jobs(args: argparse.Namespace, commit: str | None, roles: list[str]) -> list[dict[str, Any]]:
+    lists = house_lists()
+    where = paths(Path(args.data_root)) if getattr(args, "data_root", None) else None
+    wanted = set(args.episode or [])
+    jobs = []
+    for role in roles:
+        for episode in lists[role]:
+            if wanted and episode not in wanted:
+                continue
+            job = {"job_id": f"lg_pairs/{role}/{episode}", "role": role, "episode_id": episode,
+                   "frames": lists["frames"][episode], "seed": 7, "variant": "frozen", "reading": "lg_pairs",
+                   "stride": STRIDE, "excluded": lists["excluded"], "out": str(Path(args.out) / "pairs" / role / episode),
+                   "our_commit": commit}
+            if where is not None:
+                job.update({"cache_dir": str(where["cache"] / episode), "episode_root": str(where["raw"] / episode),
+                            "descriptor": where["descriptor"], "weights": str(where["weights"]),
+                            "mask_source": where["mask_source"], "frozen_commit": where["frozen_commit"],
+                            "frozen_root": str(Path(args.frozen_root))})
+            jobs.append(job)
+    return jobs
+
+
+def load_tables(args: argparse.Namespace, role: str) -> list[dict[str, Any]]:
+    """The pair tables of one role; refuses while a job of the role is not done."""
+
+    import numpy as np
+
+    jobs = pair_jobs(argparse.Namespace(out=args.out, episode=None), None, [role])
+    waiting = [j["episode_id"] for j in jobs if replay.job_state(Path(j["out"])) != "done"]
+    if waiting:
+        raise common.EntryRefusal(f"{len(waiting)} {role} pair jobs are not done ({waiting[:3]})")
+    tables = []
+    for job in jobs:
+        with np.load(Path(job["out"]) / "pairs.npz") as data:
+            tables.append({"house": job["episode_id"], **{k: data[k] for k in data.files}})
+    return tables
+
+
+# --------------------------------------------------------------------------
+# pairs
+# --------------------------------------------------------------------------
+
+def cmd_pairs(args: argparse.Namespace) -> int:
+    protocol = replay.load_protocol()  # P2-02's worker rule and frozen worktree
+    state = common.code_state()
+    replay.refuse_dirty(state, args)
+    frozen_head = replay.preflight(protocol, argparse.Namespace(data_root=args.data_root, out=args.out,
+                                                                frozen_root=args.frozen_root, t2_dest=None))
+    roles = list(dict.fromkeys(args.role or ROLES))
+    jobs = pair_jobs(args, state["commit"], roles)
+    sizing = replay.worker_count(common.resources(), per_worker_gib=float(args.per_worker_gib), protocol=protocol,
+                                 jobs=len(jobs))
+    workers = max(1, min(int(sizing["workers"]), int(args.workers)))
+    log: dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION, "step": "L-G pairs", "roles": roles, "code": state, "frozen_code": frozen_head,
+        "started_utc": common.utc_now(), "jobs": len(jobs), "frames": sum(int(j["frames"]) for j in jobs),
+        "stride": STRIDE, "sizing": sizing, "workers_cap": int(args.workers), "workers": workers,
+        "order": "largest episode first, then episode ID; one process per job, one thread per process"}
+    replay.JOB_SCRIPT = PAIRS_JOB
+    pool = replay.run_pool(jobs, workers=workers, retry_failed=args.retry_failed, min_free_gib=args.min_free_gib,
+                           out=Path(args.out))
+    states = {j["job_id"]: replay.job_state(Path(j["out"])) for j in jobs}
+    log.update({"pool": pool, "finished_utc": common.utc_now(), "complete": all(v == "done" for v in states.values()),
+                "states": {name: sum(1 for v in states.values() if v == name) for name in sorted(set(states.values()))}})
+    name = f"log_pairs_{'_'.join(roles)}" + ("_partial" if args.episode else "") + ".json"
+    common.write_json(Path(args.out) / name, log)
+    say(f"pairs complete: {log['complete']} {log['states']}")
+    return 0 if log["complete"] else 1
+
+
+# --------------------------------------------------------------------------
+# train and check
+# --------------------------------------------------------------------------
+
+_TABLES: dict[str, list[dict[str, Any]]] = {}
+
+
+def _train_one(seed: int) -> dict[str, Any]:
+    from identity_revision import p2_lg_head as head
+
+    return head.train(_TABLES["train"], _TABLES["select"], seed=seed)
+
+
+def head_path(out: Path, seed: int) -> Path:
+    return out / "heads" / f"s{seed}.json"
+
+
+def cmd_train(args: argparse.Namespace) -> int:
+    from identity_revision import p2_lg_head as head
+
+    state = common.code_state()
+    replay.refuse_dirty(state, args)
+    out = Path(args.out)
+    _TABLES["train"], _TABLES["select"] = load_tables(args, "train"), load_tables(args, "select")
+    coverage = head.coverage(_TABLES["train"])
+    common.write_json(out / "coverage.json", {"code": state, "written_utc": common.utc_now(), **coverage})
+    if not coverage["passed"]:
+        say(f"coverage check failed: {coverage}; no head is trained")
+        return 3
+    seeds = [int(s) for s in (args.seed or head.SEEDS)]
+    workers = max(1, min(len(seeds), int(args.workers)))
+    started = time.time()
+    if workers == 1:
+        payloads = [_train_one(seed) for seed in seeds]
+    else:  # forked workers share the tables; one torch thread each (p2_lg_head.train)
+        import multiprocessing
+
+        with multiprocessing.get_context("fork").Pool(processes=workers) as pool:
+            payloads = pool.map(_train_one, seeds)
+    for seed, payload in zip(seeds, payloads):
+        payload["code"] = state
+        common.write_json(head_path(out, seed), payload)
+        say(f"head s{seed}: best epoch {payload['best_epoch']}, select loss "
+            f"{payload['epochs'][payload['best_epoch']]['select_loss']:.4f}, rows {payload['rows']}")
+    common.write_json(out / "log_train.json", {
+        "schema_version": SCHEMA_VERSION, "step": "L-G train", "code": state, "seeds": seeds, "workers": workers,
+        "seconds": round(time.time() - started, 1), "coverage": coverage,
+        "heads": {str(seed): {"sha256": common.file_sha256(head_path(out, seed)), "best_epoch": p["best_epoch"],
+                              "rows": p["rows"], "epochs": p["epochs"]} for seed, p in zip(seeds, payloads)}})
+    return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    from identity_revision import p2_lg_head as head
+
+    state = common.code_state()
+    out = Path(args.out)
+    train_tables, select_tables = load_tables(args, "train"), load_tables(args, "select")
+    coverage = head.coverage(train_tables)
+    readings: dict[str, Any] = {}
+    for seed in head.SEEDS:
+        path = head_path(out, seed)
+        if not path.is_file():
+            raise common.EntryRefusal(f"no head {path}; run the train step first")
+        readings[str(seed)] = head.open_loop(select_tables, head.Scorer(common.load_json(path)))
+        rates = readings[str(seed)]["rates"]["all"]
+        say(f"open loop s{seed}: precision {rates['precision']}, recall {rates['recall']}")
+    imitation = head.imitation(readings[str(head.SEED)])
+    decided = head_path(out, head.SEED)
+    body = {"schema_version": SCHEMA_VERSION, "code": state, "written_utc": common.utc_now(),
+            "passed": bool(coverage["passed"] and imitation["passed"]), "coverage": coverage, "imitation": imitation,
+            "head": {"seed": head.SEED, "path": str(decided.resolve()), "sha256": common.file_sha256(decided)},
+            "open_loop": readings, "selection_houses": len(select_tables)}
+    common.write_json(out / "check.json", body)
+    say(f"pre-run checks passed: {body['passed']} (coverage {coverage['passed']}, imitation {imitation})")
+    return 0 if body["passed"] else 3
+
+
+# --------------------------------------------------------------------------
+# report
+# --------------------------------------------------------------------------
+
+def cmd_report(args: argparse.Namespace) -> int:
+    import p2_02f
+    import p2_gr as gr_driver
+    from identity_revision import p2_gr_report as gr_report
+    from identity_revision import p2_lg_report as report
+
+    state = common.code_state()
+    out = Path(args.out)
+    gr_args = argparse.Namespace(p2_03b_out=args.p2_03b_out, out=args.gr_out, frozen_root=None, episode=None,
+                                 min_free_gib=30.0, level="private", head=None)
+    base = p2_02f.dev_jobs(gr_args, state["commit"])
+    rows: list[dict[str, Any]] = []
+    runs_done: dict[str, int] = {}
+    for job in base:
+        released = Path(job["released"]["frozen"])
+        if replay.job_state(released) == "done":
+            runs_done[report.CONTROL] = runs_done.get(report.CONTROL, 0) + 1
+            rows.append(gr_report.job_row(common.load_json(released / replay.JOB_FILE), arm=report.CONTROL))
+    for arm in ("R-G", "O-G", "L-G"):
+        for job in gr_driver.jobs_of(gr_args, state["commit"], "run", arm):
+            path = Path(job["out"])
+            if replay.job_state(path) == "done":
+                runs_done[arm] = runs_done.get(arm, 0) + 1
+                rows.append(gr_report.job_row(common.load_json(path / replay.JOB_FILE), arm=arm))
+    summaries = [common.load_json(Path(j["out"]) / "grouping.json")
+                 for j in gr_driver.jobs_of(gr_args, state["commit"], "cache", "L-G")
+                 if replay.job_state(Path(j["out"])) == "done"]
+    check_path = out / "check.json"
+    pre_run = common.load_json(check_path) if check_path.is_file() else None
+    checks = report.mechanism_checks(pre_run=pre_run, head_sha256=(pre_run or {}).get("head", {}).get("sha256"),
+                                     cache_summaries=summaries, runs_done=runs_done)
+    traces: dict[str, Any] = {}
+    for level in gr_driver.LEVELS:
+        name = "trace" if level == "private" else f"trace_{level}"
+        at_level = argparse.Namespace(**{**vars(gr_args), "level": level})
+        paths_ = [Path(j["out"]) for j in gr_driver.jobs_of(at_level, state["commit"], "trace", "L-G")]
+        done = [p for p in paths_ if replay.job_state(p) == "done"]
+        if len(done) != len(paths_):
+            traces[level] = {"jobs": len(done), "of": len(paths_), "tally": None}
+            continue
+        tally: dict[str, dict[str, int]] = {}
+        for path in done:
+            gr_driver.add_tally(tally, gr_driver.class_tally(path / "objects.json.gz"))
+        traces[level] = {"jobs": len(done), "of": len(paths_), "object_frames": sum(tally["mask_class"].values()),
+                         "tally": {block: dict(sorted(c.items())) for block, c in tally.items()}}
+    cache_counts: dict[str, int] = {}
+    for summary in summaries:
+        for key, n in summary["counts"].items():
+            cache_counts[key] = cache_counts.get(key, 0) + int(n)
+    per_house: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        per_house.setdefault(row["episode_id"], {})[row["arm"]] = {"metrics": row["metrics"], "counts": row["counts"]}
+    export: dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION, "report_schema": report.SCHEMA_VERSION, "code": state,
+        "registration": "docs/reviews/2026-12-16_p2_sam2_lg_registration.md", "generated_utc": common.utc_now(),
+        "reading": "P2-dev, SAM 2.1, memory seed 7, head seed 7; development houses (R-G's thresholds were chosen on them)",
+        "pre_run": pre_run, "runs_done": runs_done, "mechanism_checks": checks, "cache_counts": cache_counts,
+        "traces": traces, "per_house": dict(sorted(per_house.items()))}
+    if checks["passed"]:
+        export["effects"] = report.evaluate(rows)
+    else:
+        export["effects"] = None
+        export["effects_withheld"] = "a mechanism check failed; the registered reads are not evaluated (ruling 88)"
+    path = common.write_json(Path(args.export), export)
+    failed = [name for name, item in checks["checks"].items() if not item["passed"]]
+    say(f"mechanism checks passed: {checks['passed']}" + (f" (failed: {failed})" if failed else ""))
+    if export["effects"] is not None:
+        f, r = export["effects"]["falsifier"], export["effects"]["reading"]
+        say(f"L-G - R-G: IDF1 {f['idf1_gain_over_rule']:+.4f}; L-G - frozen node F1 {f['node_f1_gain_over_frozen']:+.4f}; "
+            f"closes: {f['closes']} {f['reasons']}")
+        say(f"L-G - frozen: IDF1 {r['idf1_gain']:+.4f}, share of the ceiling {r['share_of_ceiling']}; reading: {r['reading']}")
+    say(f"export {path} sha256 {common.file_sha256(path)}")
+    return 0 if checks["passed"] else 3
+
+
+# --------------------------------------------------------------------------
+# command line
+# --------------------------------------------------------------------------
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("pairs", help="the pair tables of the training and selection houses")
+    p.add_argument("--data-root", required=True, help="root of vsmt_caches/, vsmt_outputs/ and vsmt_private/")
+    p.add_argument("--out", required=True, help="L-G output root (outside Git)")
+    p.add_argument("--frozen-root", required=True)
+    p.add_argument("--role", action="append", choices=ROLES)
+    p.add_argument("--episode", action="append", help="only these episodes (a trial)")
+    p.add_argument("--workers", type=int, required=True, help="the slot granted on the shared host")
+    p.add_argument("--per-worker-gib", type=float, default=2.0)
+    p.add_argument("--min-free-gib", type=float, default=30.0)
+    p.add_argument("--retry-failed", action="store_true")
+    p.add_argument("--allow-dirty", action="store_true")
+    p.set_defaults(func=cmd_pairs)
+    p = sub.add_parser("train", help="the pair heads, after the coverage check")
+    p.add_argument("--out", required=True)
+    p.add_argument("--seed", action="append", type=int, help="only these seeds (default: all of p2_lg_head.SEEDS)")
+    p.add_argument("--workers", type=int, required=True)
+    p.add_argument("--allow-dirty", action="store_true")
+    p.set_defaults(func=cmd_train)
+    p = sub.add_parser("check", help="coverage and open-loop imitation on the selection houses")
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=cmd_check)
+    p = sub.add_parser("report", help="mechanism checks, registered reads, export")
+    p.add_argument("--p2-03b-out", required=True)
+    p.add_argument("--gr-out", required=True, help="GR output root, holding the R-G, O-G and L-G jobs")
+    p.add_argument("--out", required=True, help="L-G output root (check.json)")
+    p.add_argument("--export", required=True)
+    p.set_defaults(func=cmd_report)
+    args = parser.parse_args(argv)
+    try:
+        return int(args.func(args))
+    except common.EntryRefusal as exc:
+        say(f"refused: {exc}")
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
