@@ -257,3 +257,96 @@ withheld. The cache, run and trace steps of Section 6 run anyway on the 58 P2-de
 `diagnostic_effects`, labelled as not a registered read. This happens only when `pre_run` is the only failed
 check. The report still exits 3. A favourable diagnostic is not evidence of a pass; a claim would need
 confirmation on houses outside P2-dev under limits fixed before that run.
+
+## 13. L-G-c: grouping at the calibrated threshold (registered 2026-12-17)
+
+Status: **registered, implemented, not run.** The user ruled on 2026-12-17 「登记校准门槛 L-G」 after the
+read-only analysis of the objects L-G absorbs (below). The code has not been reviewed by the user; it has run on
+hand-made data and, for the pre-run check only, on the selection tables copied from westc. No run starts before
+the user's code review (D-059), the user's release and a slot on westc from the coordinating session.
+
+### 13.1 What the analysis found (read-only, P2-dev and selection houses)
+
+Inputs: the L-G and frozen base-level traces, the L-G grouping rows of the 58 P2-dev houses, and the selection
+pair tables. Nothing was rerun.
+
+- L-G absorbs 13,194 object-frames that frozen did not absorb; 11,996 of them had one mask of their own under
+  frozen. It repairs 34,646 (pieces to own). 90 % of the absorbed are under 1,000 px.
+- Joins cause most absorptions: 10,313 by joins alone (apart 5,431, touching 3,662, overlapping 1,618); nested
+  drops alone cause 2,085. Per decision, nested drops are wrong 5.5 % of the time, joins 34 %.
+- The main patterns: two objects of one type joined across a gap (Chair with Chair 880, Painting with Painting
+  730); an object joined to its support (Pillow and Bed, Television and TVStand, items on a DiningTable); a
+  picture joined to its wall (structure absorbs 2,529).
+- Public fields do not draw a rule line: by pixel ratio and ReID cosine, join error rates stay 20 to 60 % in
+  every cell.
+- The cause found is the threshold. The head is trained with positive weight w = negatives / positives = 40.73
+  (Section 5). Binary cross-entropy with that weight is minimised by sigma(logit) = w q / (w q + 1 - q), where q is
+  the probability that the pair is one object. A score of 0.5 therefore means q of about 0.024, and q = 0.5 is the
+  score w / (1 + w) = 0.9760. On the 586,277 selection pairs, scores in [0.5, 0.7) are 9 % positive, scores in
+  [0.976, 0.99) 49 %, scores of 0.999 and above 91 %. Section 11 item 3 fixed 0.5 without this correction; the
+  mistake is the registration's.
+
+### 13.2 The arm
+
+L-G-c is L-G with one change: `average_linkage` groups at `p2_lg_pairs.calibrated_threshold(w)` = w / (1 + w),
+with w the `pos_weight` stored in the head payload. The head (seed 7, sha256 `2ce915f2...`, the one L-G read), the
+pair fields, `group_plan`, the frozen memory, the 58 P2-dev houses and memory seed 7 are unchanged. The threshold
+is computed from the training class ratio; it is not tuned on P2-dev or on the selection houses.
+
+| Step | Command | Output |
+|---|---|---|
+| check-c | `ops/p2/p2_lg.py check-c --out <lg out>` | `check_c.json`; exit 3 on failure |
+| cache | `ops/p2/p2_gr.py cache --arm L-G-c --head <lg out>/heads/s7.json` | `<gr out>/cache/L-G-c/...` |
+| run | `ops/p2/p2_gr.py run --arm L-G-c` | `<gr out>/jobs/L-G-c/<house>/s7/run` |
+| trace | `ops/p2/p2_gr.py trace --arm L-G-c --level private\|base` | ST classes, both truth levels |
+| report-c | `ops/p2/p2_lg.py report-c --export ...` | checks, reads, export |
+
+Code: `p2_lg_pairs.calibrated_threshold`; `p2_lg_head.open_loop(..., threshold=)` and `calibration`;
+`p2_gr_grouping.LEARNED_ARMS` and the cache job's threshold per arm (L-G keeps 0.5 and its outputs); the new
+`src/identity_revision/p2_lgc_report.py`; `p2_lg.py check-c` and `report-c`, with `report` and `report-c` sharing
+one row collector. Tests: `tests/test_p2_lgc.py` (9 tests); the L-G and GR suites still pass (37 and 31 tests).
+
+### 13.3 Checks, limits fixed before any run
+
+| Check | Limit |
+|---|---|
+| `pre_run` (`check-c`) | on the 47 selection houses, grouped-pair precision of the seed 7 head at the calibrated threshold at least 0.5 and above its precision at 0.5 |
+| `threshold` | every L-G-c cache job grouped at w / (1 + w) of the head the check read (tolerance 1e-9) |
+| `same_head` | every L-G-c cache job read that head (sha256) |
+| `cache_checks` | 58 L-G-c cache jobs, each passing its own checks |
+| `joins_failed_share` | at most 1 % of planned joins refused for depth support |
+| `runs_complete` | frozen, R-G, O-G, L-G and L-G-c each with 58 succeeded runs |
+
+The pre-run value is already known: computed on 2026-12-17 from the selection tables copied from westc (the
+precision at 0.5 reproduces `check.json`, 0.357), the calibrated threshold gives grouped-pair precision 0.640
+and recall 0.419; at 0.5 they are 0.357 and 0.763. The check therefore guards the server run against a different
+head or table; it is not evidence. The 0.90 imitation limit of Section 7 is not applied to L-G-c, for the reason
+recorded in Section 12.
+
+### 13.4 Reads, decision and falsifier, fixed before any run
+
+The reads are means over the 58 houses with the one-sided bootstrap of GR (`p2_gr_report.comparison`).
+
+- Decision: L-G-c replaces L-G as the arm carried to the confirmation on P2-dev2 when L-G-c minus L-G is above 0
+  on node F1 and at least -0.01 on IDF1; otherwise L-G is carried.
+- Falsifier of the over-grouping hypothesis (wrong joins cost node F1): it closes when L-G-c minus L-G on node F1
+  is not above 0.
+- Reported beside them: L-G-c minus frozen, R-G and O-G on every metric of GR, and the base-level absorbed and
+  pieces object-frames of L-G and L-G-c from the traces.
+
+Expected before the run: fewer absorbed object-frames, more pieces than L-G, and IDF1 between R-G and L-G. On the
+selection tables, grouped-pair recall falls from 0.763 to 0.419, so part of L-G's IDF1 gain may be given back.
+
+### 13.5 Cost and limits
+
+Cost, from the L-G closed loop (8 workers, one thread each, about 4 h wall): cache about 80 min (the pair fields
+of every frame dominate; the threshold does not change them), run about 75 min, traces about 50 min; peak anon
+memory 6.2 GiB; under 15 GiB of disk for the cache. `check-c` takes minutes on one process.
+
+1. P2-dev is a development set; L-G's results on it were known when L-G-c was registered, and the analysis that
+   found the threshold read it. The threshold itself comes from the training class ratio. The decision only
+   chooses the arm for the confirmation.
+2. One head seed and one memory seed, as for L-G.
+3. The tolerance of -0.01 IDF1 (7 % of O-G's gain of 0.142) is a choice fixed here for review.
+4. The calibration argument holds for the pair score; `average_linkage` thresholds the mean score of two groups,
+   so the group-level meaning of w / (1 + w) is approximate.
