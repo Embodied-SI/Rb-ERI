@@ -103,6 +103,22 @@ class Report(unittest.TestCase):
         self.assertFalse(missing["checks"]["pre_run"]["passed"])
         self.assertFalse(missing["checks"]["cache_checks"]["passed"])
 
+    def test_diagnostic_only_when_pre_run_is_the_sole_failure(self):
+        summary = {"head": {"sha256": "h7"}, "checks_passed": True, "counts": {"joins": 99, "joins_failed": 0}}
+        runs = {arm: 58 for arm in report.ARMS}
+        failed_pre = {"passed": False, "coverage": {"passed": True}, "imitation": {"passed": False}}
+        checks = report.mechanism_checks(pre_run=failed_pre, head_sha256="h7", cache_summaries=[summary] * 58, runs_done=runs)
+        self.assertFalse(checks["passed"])
+        found = report.diagnostic(checks, rows(0.08, 0.06, 0.14))
+        self.assertEqual(found["label"], report.DIAGNOSTIC_LABEL)
+        self.assertEqual(found["failed_checks"], ["pre_run"])
+        self.assertAlmostEqual(found["falsifier"]["idf1_gain_over_rule"], 0.02)
+        short = report.mechanism_checks(pre_run=failed_pre, head_sha256="h7", cache_summaries=[summary] * 57, runs_done=runs)
+        self.assertIsNone(report.diagnostic(short, rows(0.08, 0.06, 0.14)))
+        passed = report.mechanism_checks(pre_run={"passed": True}, head_sha256="h7", cache_summaries=[summary] * 58,
+                                         runs_done=runs)
+        self.assertIsNone(report.diagnostic(passed, rows(0.08, 0.06, 0.14)))
+
 
 if __name__ == "__main__":
     unittest.main()

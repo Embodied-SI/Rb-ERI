@@ -316,6 +316,8 @@ def cmd_report(args: argparse.Namespace) -> int:
     else:
         export["effects"] = None
         export["effects_withheld"] = "a mechanism check failed; the registered reads are not evaluated (ruling 88)"
+        if args.diagnostic:
+            export["diagnostic_effects"] = report.diagnostic(checks, rows)
     path = common.write_json(Path(args.export), export)
     failed = [name for name, item in checks["checks"].items() if not item["passed"]]
     say(f"mechanism checks passed: {checks['passed']}" + (f" (failed: {failed})" if failed else ""))
@@ -324,6 +326,11 @@ def cmd_report(args: argparse.Namespace) -> int:
         say(f"L-G - R-G: IDF1 {f['idf1_gain_over_rule']:+.4f}; L-G - frozen node F1 {f['node_f1_gain_over_frozen']:+.4f}; "
             f"closes: {f['closes']} {f['reasons']}")
         say(f"L-G - frozen: IDF1 {r['idf1_gain']:+.4f}, share of the ceiling {r['share_of_ceiling']}; reading: {r['reading']}")
+    if export.get("diagnostic_effects"):
+        f, r = export["diagnostic_effects"]["falsifier"], export["diagnostic_effects"]["reading"]
+        say(f"DIAGNOSTIC (pre-run check failed; not a registered read): L-G - R-G IDF1 {f['idf1_gain_over_rule']:+.4f}; "
+            f"L-G - frozen node F1 {f['node_f1_gain_over_frozen']:+.4f}; L-G - frozen IDF1 {r['idf1_gain']:+.4f}, "
+            f"share of the ceiling {r['share_of_ceiling']}")
     say(f"export {path} sha256 {common.file_sha256(path)}")
     return 0 if checks["passed"] else 3
 
@@ -361,6 +368,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--gr-out", required=True, help="GR output root, holding the R-G, O-G and L-G jobs")
     p.add_argument("--out", required=True, help="L-G output root (check.json)")
     p.add_argument("--export", required=True)
+    p.add_argument("--diagnostic", action="store_true",
+                   help="also export the comparisons, labelled diagnostic, when pre_run is the only failed check "
+                        "(user ruling 2026-12-16)")
     p.set_defaults(func=cmd_report)
     args = parser.parse_args(argv)
     try:

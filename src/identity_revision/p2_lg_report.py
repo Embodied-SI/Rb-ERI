@@ -21,6 +21,11 @@ Mechanism checks (``mechanism_checks``); the effects are not read when one fails
 - ``joins_failed_share``: L-G joins refused for depth support are at most 1 % of the joins planned;
 - ``runs_complete``: every house has a succeeded run in every arm.
 
+Diagnostic reads (``diagnostic``), ruled by the user on 2026-12-16 after the pre-run imitation check failed: the
+closed loop runs anyway and the same comparisons are computed, but only when every check other than ``pre_run``
+passes, and they are exported apart from the registered effects, labelled as not a registered read.  The failed
+check stays on record and the report still exits as failed.
+
 Example: with rows of the four arms for 58 houses, ``evaluate(rows)`` returns the comparisons ``L-G - frozen``,
 ``L-G - R-G`` and ``L-G - O-G`` on every metric of ``p2_gr_report.METRICS``, the totals, the falsifier and the reading.
 """
@@ -102,6 +107,20 @@ def mechanism_checks(*, pre_run: Mapping[str, Any] | None, head_sha256: str | No
     return {"checks": checks, "passed": all(item["passed"] for item in checks.values())}
 
 
+DIAGNOSTIC_LABEL = ("diagnostic: the pre-run check failed (imitation precision below its limit); the user ruled on "
+                    "2026-12-16 to run the closed loop anyway; not a registered read and not evidence of a pass")
+
+
+def diagnostic(checks: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
+    """``evaluate(rows)`` labelled diagnostic when ``pre_run`` is the only failed check; None otherwise (including when
+    every check passed, where the registered effects apply)."""
+
+    failed = sorted(name for name, item in checks["checks"].items() if not item["passed"])
+    if failed != ["pre_run"]:
+        return None
+    return {"label": DIAGNOSTIC_LABEL, "failed_checks": failed, **evaluate(rows)}
+
+
 def evaluate(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     arms = {str(row["arm"]) for row in rows}
     _require(arms == set(ARMS), f"arms_differ:{sorted(arms)}")
@@ -111,5 +130,5 @@ def evaluate(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "totals": gr_report.totals(rows), "falsifier": falsifier(rows), "reading": reading(rows)}
 
 
-__all__ = ["ARMS", "CHECK_LIMITS", "COMPARISONS", "CONTROL", "FALSIFIER", "P2LgReportError", "READING", "SCHEMA_VERSION",
-           "evaluate", "falsifier", "mechanism_checks", "reading"]
+__all__ = ["ARMS", "CHECK_LIMITS", "COMPARISONS", "CONTROL", "DIAGNOSTIC_LABEL", "FALSIFIER", "P2LgReportError", "READING", "SCHEMA_VERSION",
+           "diagnostic", "evaluate", "falsifier", "mechanism_checks", "reading"]
