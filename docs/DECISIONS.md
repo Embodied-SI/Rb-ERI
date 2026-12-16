@@ -5671,8 +5671,8 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   before any full-run result was read. Within the pass every job runs among about 16 concurrent processes, the
   trial's included; changing the worker count mid-run would mix two contention levels, so the run continues on 16.
   Absolute times are read as this host's (16 workers, shared host, load log), only comparisons within the pass
-  are claimed, and they are not set beside part B's 232 and 275 ms (8 workers). A restart on 8 workers
-  remains the user's call.
+  are claimed, and they are not set beside part B's 232 and 275 ms (8 workers). The user, 2026-12-17:
+  「保持 16 跑完」 (no restart on 8 workers).
 - **Effects.** Validation only and descriptive; no configuration, head, rule or claim of the first paper changes,
   and no test path is read. The draft's Figure 10 and its model-performance paragraph take their numbers from the
   export; the conclusion no longer lists the timing as a limit.
