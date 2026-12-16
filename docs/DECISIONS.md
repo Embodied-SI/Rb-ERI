@@ -5670,7 +5670,8 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   entry before the start. The trial ran on 8 and the run on 16, and this entry was written after the start but
   before any full-run result was read. Within the pass every job runs among about 16 concurrent processes, the
   trial's included; changing the worker count mid-run would mix two contention levels, so the run continues on 16.
-  Absolute times are read as this host's, and only comparisons within the pass are claimed. A restart on 8 workers
+  Absolute times are read as this host's (16 workers, shared host, load log), only comparisons within the pass
+  are claimed, and they are not set beside part B's 232 and 275 ms (8 workers). A restart on 8 workers
   remains the user's call.
 - **Effects.** Validation only and descriptive; no configuration, head, rule or claim of the first paper changes,
   and no test path is read. The draft's Figure 10 and its model-performance paragraph take their numbers from the

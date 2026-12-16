@@ -625,6 +625,8 @@ Either cap changes `feasible_set_size` from "how many feasible interventions thi
 
 **S4 progress addendum 8 (2026-12-07, appended; D-224-REV)**: for the review of the SCI draft, two validation-only diagnostics are registered and implemented, awaiting the user's code review and not run: part A, the event paths of identity continuity (frozen full node audits of Rb-ERI, AssocOnly and HandCost, 946 jobs, check C1 against S3-03); part B, the per-frame CPU time and memory size of the Rb-ERI memory update against kept records (check C3). Entry `ops/vsmt/review_diagnostics.py` (steps REV-0 to REV-6) on westc after the inputs are fetched; the test set is not read.
 
+**S4 progress addendum 9 (2026-12-16, appended; D-224-REV part C)**: parts A and B are done (LOG-337). For the supervisor's model-performance figure, part C times the memory step of all nine methods on the 43 validation episodes of both front ends (`ops/vsmt/review_runtime_arms.py`, `bf46293` and `e036ea8`, code review pending; DECISIONS ruling of 2026-12-16). Running on westc since 21:43 CST on 16 workers; trial 18 of 18 with C3 identical. Next: report, LOG-342, Figure 10 of the SCI draft. Its times are compared only within the pass, not with part B.
+
 ## 8. Timeline and recent actions
 
 | Stage | Estimate | Main uncertainties |
