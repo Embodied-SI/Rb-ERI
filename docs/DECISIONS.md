@@ -5643,3 +5643,36 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   underestimate are recorded in the run's LOG entry.
 - **Effects.** No code, registered value or reading changes. Part B starts later, after part A, the P2-04-0 rerun
   and the P2-03c M1 run have exited; M1 runs on at most 12 workers beside part A.
+
+### Ruling on 2026-12-16: D-224-REV part C times the memory step of all nine methods (approved by the user)
+
+- **Why.** The supervisor's review of the SCI draft on 2026-12-16 asks for a model-performance figure across
+  methods (memory as bars, inference time as a line). Part B (LOG-337) timed Rb-ERI only, through the plug-in, and the
+  draft's conclusion listed "only Rb-ERI was timed" as a limit. GPU memory does not apply: every method's memory runs
+  on a CPU and the front end is shared, so peak resident memory (RSS) stands in for it.
+- **Ruling.** The user, 2026-12-16: 「按推荐补测」, on the recommendation to time all nine methods on westc on the
+  validation episodes, CPU time per frame and peak RSS.
+- **Protocol** (`ops/vsmt/review_runtime_arms.py`, `bf46293`; report extended in `e036ea8`). The nine methods of
+  the main table at their S3-04 configurations (learned methods at seed 7 with their S3-03 heads; NoVersion with the
+  Rb-ERI heads, as in S3-04) replay the 43 validation episodes of both front ends (774 jobs, 824,868 frames) through
+  the frozen runner of `dea8c20`. Timed: process CPU time and wall time of `lean_runner.run_frame` per frame; cache
+  reading, seal checks and the public depth view are outside. Peak RSS is the job process's `ru_maxrss`, with the
+  RSS after setup recorded beside it. Check C3: each trajectory digest must equal the S3-03 reference audit; a job
+  that differs is left out of the reading. One BLAS thread per job. The reading gives per method and front end the
+  CPU-time quantiles, peak RSS, stored entity records per frame and the slope of CPU time on them. Rb-ERI is timed
+  again so that all nine share one host, one pass and one code path; part B stays the plug-in reading.
+- **Execution.** Trial (RTA-2, the median and the 75th-percentile SAM 2.1 episode, 18 jobs) on 2026-12-16 from
+  21:04 to 21:40 CST on 8 workers beside the 8-worker L-G run of paper two: 18 of 18 succeeded, C3 identical in all;
+  upper bound 291.7 CPU-h. Run (RTA-3) started at 21:43 CST on 16 workers, with the trial's 18 jobs kept. The load
+  at the start was 0.5 (L-G had exited); the one-minute load is sampled. Jobs start longest episode first and,
+  within an episode, all nine methods in turn, so drift in host load reaches the methods alike.
+- **Deviation.** The S2 coordination recommended a trial on at most 2 workers and the run on at most 8, and this
+  entry before the start. The trial ran on 8 and the run on 16, and this entry was written after the start but
+  before any full-run result was read. Within the pass every job runs among about 16 concurrent processes, the
+  trial's included; changing the worker count mid-run would mix two contention levels, so the run continues on 16.
+  Absolute times are read as this host's, and only comparisons within the pass are claimed. A restart on 8 workers
+  remains the user's call.
+- **Effects.** Validation only and descriptive; no configuration, head, rule or claim of the first paper changes,
+  and no test path is read. The draft's Figure 10 and its model-performance paragraph take their numbers from the
+  export; the conclusion no longer lists the timing as a limit.
+- **Code review.** Pending (D-059): `bf46293` (timed jobs) and `e036ea8` (report).
