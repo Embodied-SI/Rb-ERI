@@ -53,6 +53,8 @@ COVERAGE_POSITIVES = 2000
 COVERAGE_HOUSES = 30
 COVERAGE_PER_RELATION = 200
 IMITATION_MIN_PRECISION = 0.90
+#: L-G-c pre-run check: grouped-pair precision on the selection houses at the calibrated threshold (Section 13)
+CALIBRATED_MIN_PRECISION = 0.5
 
 
 class P2LgHeadError(ValueError):
@@ -228,9 +230,10 @@ def coverage(train_tables: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "limits": {"positives": COVERAGE_POSITIVES, "houses": COVERAGE_HOUSES, "per_relation": COVERAGE_PER_RELATION}}
 
 
-def open_loop(tables: Sequence[Mapping[str, Any]], scorer: Any) -> dict[str, Any]:
+def open_loop(tables: Sequence[Mapping[str, Any]], scorer: Any, *,
+              threshold: float = pairs.GROUP_MIN_PROBABILITY) -> dict[str, Any]:
     """Grouped-pair counts of a scorer on the sampled frames of the tables: per frame, every pair scored, the frame's
-    fragments grouped by ``p2_lg_pairs.average_linkage``, and each pair counted as grouped or not."""
+    fragments grouped by ``p2_lg_pairs.average_linkage`` at ``threshold``, and each pair counted as grouped or not."""
 
     total = {name: {"pairs": 0, "positives": 0, "grouped": 0, "grouped_positives": 0} for name in (*pairs.RELATIONS, "all")}
     for table in tables:
@@ -243,7 +246,7 @@ def open_loop(tables: Sequence[Mapping[str, Any]], scorer: Any) -> dict[str, Any
             names = [(int(small[r]), int(large[r])) for r in rows]
             ids = sorted({f for pair in names for f in pair})
             groups = pairs.average_linkage([str(f) for f in ids], [(str(a), str(b)) for a, b in names],
-                                           probabilities[rows].tolist())
+                                           probabilities[rows].tolist(), threshold=threshold)
             counts = pairs.grouped_pair_counts([(str(a), str(b)) for a, b in names],
                                                [pairs.RELATIONS[int(r)] for r in np.asarray(table["relation"])[rows]],
                                                np.asarray(table["y"])[rows].tolist(), groups)
@@ -259,6 +262,18 @@ def imitation(result: Mapping[str, Any]) -> dict[str, Any]:
             "recall": result["rates"]["all"]["recall"], "limit": IMITATION_MIN_PRECISION}
 
 
-__all__ = ["COVERAGE_HOUSES", "COVERAGE_PER_RELATION", "COVERAGE_POSITIVES", "EPOCHS", "IMITATION_MIN_PRECISION",
-           "P2LgHeadError", "SCHEMA_VERSION", "SEED", "SEEDS", "SEED_NAME", "Scorer", "check_table", "coverage",
+def calibration(result: Mapping[str, Any], *, threshold: float, reference: Mapping[str, Any]) -> dict[str, Any]:
+    """L-G-c's pre-run check: at the calibrated threshold, grouped-pair precision is at least
+    ``CALIBRATED_MIN_PRECISION`` and above the precision of ``reference`` (the open loop at 0.5)."""
+
+    precision = result["rates"]["all"]["precision"]
+    before = reference["rates"]["all"]["precision"]
+    passed = precision is not None and precision >= CALIBRATED_MIN_PRECISION and (before is None or precision > before)
+    return {"passed": bool(passed), "threshold": float(threshold), "precision": precision,
+            "recall": result["rates"]["all"]["recall"], "limit": CALIBRATED_MIN_PRECISION,
+            "precision_at_0.5": before, "recall_at_0.5": reference["rates"]["all"]["recall"]}
+
+
+__all__ = ["CALIBRATED_MIN_PRECISION", "COVERAGE_HOUSES", "COVERAGE_PER_RELATION", "COVERAGE_POSITIVES", "EPOCHS", "IMITATION_MIN_PRECISION",
+           "P2LgHeadError", "SCHEMA_VERSION", "SEED", "SEEDS", "SEED_NAME", "Scorer", "calibration", "check_table", "coverage",
            "encode", "encoding_statistics", "imitation", "open_loop", "recipe", "stacked", "train"]

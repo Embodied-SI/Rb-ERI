@@ -33,6 +33,12 @@ Grouping (``average_linkage``): every fragment starts alone; the two groups with
 merge while that mean is at least ``GROUP_MIN_PROBABILITY`` (0.5); ties by the sorted member lists.  Groups of one
 are dropped from the output.
 
+Calibrated threshold (``calibrated_threshold``; arm L-G-c, ``docs/reviews/2026-12-16_p2_sam2_lg_registration.md``
+Section 13).  The head is trained with binary cross-entropy whose positive term is weighted by w = negatives /
+positives (``p2_lg_head.train``).  That loss is minimised by sigma(logit) = w q / (w q + 1 - q), where q is the
+probability that the pair is one object; q = 0.5 is therefore the score w / (1 + w), not 0.5.  With the head of seed
+7 (w = 40.73) the calibrated threshold is 0.9760.
+
 Example (one 6 x 6 frame): a bin (12 px) and its lid (4 px, all inside the bin) and a mug apart from both.  The pair
 (lid, bin) has ``rel_nested`` 1, ``containment`` 1.0, ``ratio`` 0.333; (mug, bin) has ``rel_apart`` 1 and
 ``containment`` 0.  With probabilities {(lid, bin): 0.93, (mug, bin): 0.04, (mug, lid): 0.02} ``average_linkage``
@@ -200,6 +206,15 @@ def pair_target(label_a: str | None, label_b: str | None) -> int:
     return int(label_a is not None and label_a == label_b and errors.in_scope_instance(label_a))
 
 
+def calibrated_threshold(pos_weight: float) -> float:
+    """The score of a head trained with positive weight ``pos_weight`` at which the pair is one object with
+    probability 0.5: w / (1 + w)."""
+
+    w = float(pos_weight)
+    _require(math.isfinite(w) and w > 0.0, "pos_weight_not_positive")
+    return w / (1.0 + w)
+
+
 def average_linkage(fragment_ids: Sequence[str], pairs: Sequence[tuple[str, str]], probabilities: Sequence[float], *,
                     threshold: float = GROUP_MIN_PROBABILITY) -> list[list[str]]:
     """The groups of two or more fragments, each sorted, in the order of their first member."""
@@ -258,4 +273,4 @@ def precision_recall(counts: Mapping[str, Mapping[str, int]]) -> dict[str, dict[
 
 
 __all__ = ["ENCODING", "FIELDS", "GROUP_MIN_PROBABILITY", "P2LgPairsError", "RELATIONS", "SCHEMA_VERSION",
-           "average_linkage", "frame_pairs", "grouped_pair_counts", "pair_target", "precision_recall"]
+           "average_linkage", "calibrated_threshold", "frame_pairs", "grouped_pair_counts", "pair_target", "precision_recall"]

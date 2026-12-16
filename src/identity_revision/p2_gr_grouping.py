@@ -49,7 +49,9 @@ from identity_revision import p2_03b_candidates as cands
 from vsmt import lean_frontend_cache as fc
 
 SCHEMA_VERSION = "p2-gr-grouping-v1"
-ARMS = ("O-G", "R-G", "L-G")  # L-G: docs/reviews/2026-12-16_p2_sam2_lg_registration.md
+ARMS = ("O-G", "R-G", "L-G", "L-G-c")  # L-G, L-G-c: docs/reviews/2026-12-16_p2_sam2_lg_registration.md
+#: the arms grouped by the learned pair head: L-G at 0.5, L-G-c at the calibrated threshold (Section 13)
+LEARNED_ARMS = ("L-G", "L-G-c")
 NESTED_MIN_CONTAINMENT = cands.NESTED_MIN_CONTAINMENT
 #: R-G: the smaller mask of a nested pair is removed at this pixel ratio (smaller / larger) or above ...
 RULE_MIN_RATIO = 0.5
