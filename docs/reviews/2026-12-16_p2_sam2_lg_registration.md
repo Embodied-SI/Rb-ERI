@@ -224,3 +224,36 @@ only when the checks pass and the user releases them.
 
 No EXECUTE.md or docs/DECISIONS.md entry is written by this registration; LOG-340 (reserved for GR) is written
 with the next ruling.
+
+## 12. Pre-run check result and the user's ruling (2026-12-16)
+
+Run on westc at `da7af87`, one thread per process, nice 19, no OOM kill:
+
+| Step | Wall | Exit | Peak memory | Output |
+|---|---|---|---|---|
+| pairs (10 workers) | 24 min | 0 | 551 MiB RSS per job, about 2.4 GiB anon | 132 of 132 jobs; 1,659,228 pairs, 40,085 positive |
+| train (5 seeds) | 8 min | 0 | 8 GiB anon | best epochs 0 to 6 of 20; seed 7 at epoch 0, selection loss 0.613 |
+| check | 117 s | 3 | | coverage passed, imitation failed |
+
+- Coverage passed: 25,713 training positives in 85 houses; the smallest relation (overlapping) has 1,840.
+- Imitation failed: seed 7 grouped-pair precision 0.357 and recall 0.763 against the limit 0.90. The other
+  seeds give precision 0.33 to 0.41 and recall 0.76 to 0.81.
+
+Read-only diagnosis on 20 of the houses (12 training, 8 selection; a sample, not the registered population):
+
+- The head ranks pairs well: selection AUC 0.98 for seed 7, against 0.97 for a logistic regression and 0.984
+  for gradient-boosted trees on the same encoded fields. The failure is not a training defect.
+- Positives are about 2 % of pairs. Pair precision of seed 7 is 0.71 at probability 0.99; the boosted trees
+  reach 0.89 only at 15 % recall. High-probability false pairs match true pairs on every public field
+  (nested, near, descriptor cosine about 0.9). Hypothesis, not checked against private labels: they are
+  fragments of one structural surface (labelled 0 by Section 4) or neighbouring look-alike objects.
+- R-G's rule (nested, ratio ≥ 0.5 or ReID cosine ≥ 0.8) has pair precision 0.22 and recall 0.45 on the same
+  sample; the head at the same number of flagged pairs has 0.38 and 0.79. The limit 0.90 was not calibrated
+  against the rule it must beat.
+
+Ruling (user, 2026-12-16, 「闭环当诊断跑」): the failed check stays on record and the registered reads stay
+withheld. The cache, run and trace steps of Section 6 run anyway on the 58 P2-dev houses with the seed 7 head.
+`p2_lg.py report --diagnostic` then exports the same comparisons, falsifier and reading under
+`diagnostic_effects`, labelled as not a registered read. This happens only when `pre_run` is the only failed
+check. The report still exits 3. A favourable diagnostic is not evidence of a pass; a claim would need
+confirmation on houses outside P2-dev under limits fixed before that run.
