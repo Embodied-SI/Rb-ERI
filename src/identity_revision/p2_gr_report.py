@@ -45,6 +45,7 @@ from vsmt import lean_teacher as lt
 
 SCHEMA_VERSION = "p2-gr-report-v1"
 ARMS = ("frozen", "O-G", "R-G")
+ROW_ARMS = (*ARMS, "L-G")  # rows L-G's report (p2_lg_report) also reads
 CONTROL = "frozen"
 SEED = 7
 HOUSES = 58
@@ -71,7 +72,7 @@ def _require(condition: bool, code: str) -> None:
 def job_row(job: Mapping[str, Any], *, arm: str) -> dict[str, Any]:
     """The row of one job (``p2_job.json`` of a P2-03b observe job or of a GR run)."""
 
-    _require(arm in ARMS, f"arm_unknown:{arm}")
+    _require(arm in ROW_ARMS, f"arm_unknown:{arm}")
     report, analysis = job["first_paper"]["report"], job["analysis"]
     metrics: dict[str, Any] = {name: (report.get(block) or {}).get(field)
                                for name, (block, field) in rule.FIRST_PAPER_FIELDS.items()}
@@ -209,5 +210,5 @@ def evaluate(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
 
 __all__ = ["ARMS", "BOOTSTRAP", "CHECK_LIMITS", "COMPARISONS", "CONTROL", "EXTRA", "FALSIFIER", "HOUSES", "METRICS",
-           "P2GrReportError", "RULE_READING", "SCHEMA_VERSION", "SEED", "comparison", "evaluate", "falsifier", "job_row",
+           "P2GrReportError", "ROW_ARMS", "RULE_READING", "SCHEMA_VERSION", "SEED", "comparison", "evaluate", "falsifier", "job_row",
            "mechanism_checks", "rule_reading", "same_object_pairs", "totals"]
