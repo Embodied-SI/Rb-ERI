@@ -319,7 +319,7 @@ def reading(rd: Any, jobs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             mine = [j for j in jobs if j["front_end"] == front and j["arm"] == arm]
             receipts = {j["job_id"]: rd.load_json(Path(j["out"]) / RECEIPT_FILE) for j in mine}
             differing = sorted(k for k, r in receipts.items() if not r.get("c3_identical"))
-            cpu, wall = [], []
+            cpu, wall, stored, mapped = [], [], [], []
             for job in mine:
                 if job["job_id"] in differing:
                     continue
@@ -328,7 +328,10 @@ def reading(rd: Any, jobs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 at = {name: i for i, name in enumerate(table["columns"])}
                 cpu += [float(r[at["cpu_ms"]]) for r in table["rows"]]
                 wall += [float(r[at["wall_ms"]]) for r in table["rows"]]
+                mapped += [r[at["active"]] + r[at["dormant"]] for r in table["rows"]]
+                stored += [r[at["active"]] + r[at["dormant"]] + r[at["retracted"]] for r in table["rows"]]
             used = [r for k, r in receipts.items() if k not in differing]
+            fit = rd.least_squares(stored, cpu)   # per frame, before sorting: CPU ms against the stored entity records
             cpu.sort()
             wall.sort()
             out[front][arm] = {
@@ -336,6 +339,11 @@ def reading(rd: Any, jobs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 "cpu_ms_per_frame": {"mean": None if not cpu else sum(cpu) / len(cpu), "median": rd.percentile(cpu, 0.5),
                                      "p90": rd.percentile(cpu, 0.9), "p99": rd.percentile(cpu, 0.99), "max": cpu[-1] if cpu else None},
                 "wall_ms_per_frame": {"mean": None if not wall else sum(wall) / len(wall), "median": rd.percentile(wall, 0.5)},
+                "stored_records_per_frame": {"mean": None if not stored else sum(stored) / len(stored),
+                                             "median": None if not stored else statistics.median(stored)},
+                "map_entities_per_frame": {"mean": None if not mapped else sum(mapped) / len(mapped),
+                                           "median": None if not mapped else statistics.median(mapped)},
+                "cpu_ms_on_stored_records": fit,
                 "peak_rss_mib": {"max": max((float(r["peak_rss_mib"]) for r in used), default=None),
                                  "median": None if not used else statistics.median(float(r["peak_rss_mib"]) for r in used)},
                 "rss_after_setup_mib_median": None if not used else statistics.median(float(r["rss_after_setup_mib"]) for r in used),
