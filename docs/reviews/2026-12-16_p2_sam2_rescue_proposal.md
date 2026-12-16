@@ -158,7 +158,8 @@ whether paper two's SAM 2.1 contribution sits at the mask, the assignment or the
 
 ### GR. Grouping before association, measured in closed loop on the frozen memory
 
-Registered on 2026-12-16 (not run): `docs/reviews/2026-12-16_p2_sam2_gr_registration.md`.
+Registered and run on 2026-12-16: `docs/reviews/2026-12-16_p2_sam2_gr_registration.md` (Full run). O-G +0.142
+IDF1 and +0.115 node F1 over frozen, so GR does not close; R-G +0.067 / +0.062, 46.8 % of the ceiling, `short`.
 
 1. *Problem.* Defect A is regenerated at every frame, so a record-level MERGE does not hold (Section 1, reading 3).
 2. *Mechanism.* Join same-object masks of one frame into one fragment before the assignment, so that the

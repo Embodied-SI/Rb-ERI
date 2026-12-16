@@ -153,6 +153,87 @@ trace 6.4 (private) and 3.7 (base) CPU-h per arm as in ST. About 51 CPU-h for bo
 With 62 GiB free after the trial, both arms leave about 36 GiB free, 6 GiB above the 30 GiB stop. Running the
 arms one after the other does not lower that peak, since the run step needs each arm's cache in place.
 
+### Full run (2026-12-16, 04:18 to 10:58 CST, westc, code `40a5866`)
+
+Released by the user ("放行 GR 全量"); the coordinating session granted the slot with its conditions (both arms
+at once, at most 10 workers, a pause below 32 GiB free). 8 workers, one thread per process, nice 19. Every job
+and every step exited 0; `oom_kill` stayed 0; anon memory peaked at about 4.4 GiB (run step); free space never
+fell below 61 GiB (other sessions freed space during the run). Export
+`results/p2_gr_sam2_40a5866.json` (sha256 `148a7efd07a30fa4...`).
+
+| Step | Jobs | Wall | Job-hours (O-G / R-G) | Peak RSS per job |
+|---|---|---|---|---|
+| cache | 116 (114 new, the trial's 2 kept) | 2 h 32 min | 10.9 / 10.3 | 168 / 623 MiB |
+| run | 116 | 2 h 42 min | 11.0 / 10.6 | 1,077 / 1,035 MiB |
+| trace, private level | 116 | 41 min | | |
+| trace, base level | 116 | 41 min | | |
+
+The cache step took about 1.2 times and the run step about 1.6 times the CPU time scaled from the trial.
+
+**Mechanism checks.** All five passed: C1 zero differing frames or join geometries in 116 cache jobs, every
+seal verified; C2 the control replay identical; C3 0 of 17,829 O-G joins refused; C4 0 same-object mask pairs
+left in the O-G runs (84,458 in frozen; R-G, not gating, 37,036); C5 58 runs per arm.
+
+**Cache counts** (65,634 frames, 705,118 masks). O-G removed 33,049 nested masks and joined 41,950 masks into
+17,829 (647,948 left, 31,232 frames changed). R-G removed 141,488 masks, 71,248 by the ratio condition and
+70,240 by the cosine condition (563,630 left, 52,035 frames changed).
+
+**Reads** (58 houses, arm minus frozen, paired house bootstrap lower bound; for the rates and the record counts
+a positive advantage means lower, that is better):
+
+| Metric | frozen | O-G | O-G − frozen (bound) | R-G | R-G − frozen (bound) |
+|---|---|---|---|---|---|
+| IDF1 | 0.741 | 0.883 | +0.142 (+0.128) | 0.808 | +0.067 (+0.056) |
+| node F1 | 0.515 | 0.630 | +0.115 (+0.104) | 0.577 | +0.062 (+0.054) |
+| B³ precision | 0.760 | 0.869 | +0.109 (+0.095) | 0.856 | +0.096 (+0.084) |
+| B³ recall | 0.775 | 0.927 | +0.152 (+0.136) | 0.807 | +0.032 (+0.023) |
+| records per instance | 2.57 | 1.61 | +0.95 (+0.88) | 2.10 | +0.46 (+0.42) |
+| minority-evidence share | 0.181 | 0.101 | +0.080 (+0.069) | 0.108 | +0.074 (+0.063) |
+| false-retract rate (53 houses) | 0.630 | 0.668 | −0.037 (−0.064) | 0.670 | −0.040 (−0.070) |
+| missing-residual rate (44) | 0.073 | 0.108 | −0.034 (−0.069) | 0.114 | −0.041 (−0.096) |
+| identity continuity (37) | 0.099 | 0.118 | +0.019 (−0.053) | 0.127 | +0.028 (−0.049) |
+| retrieval success (37) | 0.160 | 0.134 | −0.026 (−0.086) | 0.206 | +0.046 (−0.013) |
+
+Births summed over houses (F1 / F2 / F3): frozen 292 / 7,824 / 5,164; O-G 178 / 667 / 3,633; R-G 173 / 3,280 /
+3,614. Extra records: 6,004 / 2,513 / 4,179.
+
+**Falsifier.** O-G − frozen is +0.142 IDF1 (limit +0.035) and +0.115 node F1 (limit above 0): GR does not
+close. **Reading of the rule.** R-G reaches 46.8 % of O-G's IDF1 gain with node F1 above frozen: `short` (the
+registered line is 50 %). Per house, 30 of 58 lie at or above half of their own O-G gain; R-G is below frozen
+on IDF1 in 5 houses (at most −0.026), among them `train-07383` (10 objects), where O-G gains +0.460.
+
+**Traces** (object-frames; private level 249,905, base level 217,432). Mask classes, private level:
+
+| Class | frozen | R-G | O-G |
+|---|---|---|---|
+| own | 118,198 (47.3 %) | 137,244 (54.9 %) | 155,804 (62.3 %) |
+| pieces | 40,918 (16.4 %) | 19,778 (7.9 %) | 0 |
+| partial | 9,118 | 9,427 | 12,430 |
+| absorbed | 34,036 | 35,813 | 34,040 |
+| none | 47,635 | 47,643 | 47,631 |
+
+At the base level the same order holds: `pieces` 43,567 / 20,993 / 3,381 (O-G joins at the private level, so a
+part's mask and its base's mask stay apart), `own` 56.6 / 66.4 / 73.6 %, `absorbed` 1,571 / 2,220 / 1,573.
+Record classes after the frame, private level: `several` 36.5 / 33.4 / 10.7 %, `one` 38.3 / 43.6 / 65.1 %, all
+`none_*` 25.2 / 23.0 / 24.2 %; base level `several` 45.4 / 41.5 / 16.1 %.
+
+**Trade-off of the rule.** R-G turns 21,140 `pieces` object-frames into 19,046 `own` (private level) at the cost
+of 1,777 object-frames that move to `absorbed`, about one object-frame lost per twelve repaired (base level:
+22,574 fewer `pieces`, 21,364 more `own`, 649 more `absorbed`). The `pieces` R-G leaves (19,778) are pieces that are not nested: touching,
+overlapping or apart, which removal cannot repair. With one mask per object, the records do not follow:
+`several` falls only from 36.5 % to 33.4 %, and the `own` object-frames that still have several records rise
+from 39,805 to 45,788; records split by the pieces of earlier frames stay split. O-G's `several` (10.7 %) is
+what remains when no object has two masks in any frame: births of F3 type (the object had no record in memory)
+and history. F2 births, the ones the one-mask-per-record assignment forces, fall by 91 % under O-G and by 58 %
+under R-G.
+
+Not read here: the base-level score of the closed loop (Section 8, limit 4); why both arms raise the
+false-retract and missing-residual rates (the one-sided bounds test only for an improvement, so these means are
+not tested for a worsening); a second seed.
+
+Under Section 6, O-G passing with R-G `short` means the gain lies in pieces the rule cannot join, and a learned
+grouping would have to be registered. That step needs the user's ruling and is not started.
+
 ## 8. Limits
 
 1. The R-G thresholds were chosen on the 58 houses the runs read, and the cosine 0.8 was read from ST's curve
