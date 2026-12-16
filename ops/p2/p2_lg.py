@@ -15,6 +15,13 @@ Steps, in order; each refuses to start until the one before it is done:
   (then)   ``p2_gr.py cache --arm L-G --head <out>/heads/s7.json``, ``run --arm L-G``, ``trace --arm L-G`` (both levels)
   report   the L-G mechanism checks and, when they pass, the registered reads (``p2_lg_report``); one export.
 
+L-G-c (Section 13 of the registration; user ruling of 2026-12-17): the same head grouped at the calibrated threshold.
+
+  check-c  on the selection houses, the open loop of the head of seed 7 at 0.5 and at the calibrated threshold
+           (``p2_lg_head.calibration``).  Exit 3 when the check fails: the caches are not built.
+  (then)   ``p2_gr.py cache --arm L-G-c --head <out>/heads/s7.json``, ``run --arm L-G-c``, ``trace --arm L-G-c``
+  report-c the L-G-c mechanism checks and, when they pass, the registered reads (``p2_lgc_report``); one export.
+
 Houses (``house_lists``): the ruling 104-1 1a training houses (S3 train manifest, first 240) and selection houses (last
 60) that have a SAM 2.1 cache, without P2-dev (the first 60 succeeded train episodes, ``boundary.p2_dev_episodes``)
 and P2-dev2 (the next 60).  On the frozen inputs: 85 training houses (88,041 frames), 47 selection houses (49,433).
@@ -34,6 +41,9 @@ Examples (westc)::
   python -X utf8 ops/p2/p2_lg.py check --out /root/autodl-tmp/p2-sam2-lg
   python -X utf8 ops/p2/p2_lg.py report --p2-03b-out /root/autodl-tmp/p2_runs/p2-03b --gr-out /root/autodl-tmp/p2-sam2-gr \\
       --out /root/autodl-tmp/p2-sam2-lg --export /root/autodl-tmp/p2-exports/p2_lg_sam2_<commit>.json
+  python -X utf8 ops/p2/p2_lg.py check-c --out /root/autodl-tmp/p2-sam2-lg
+  python -X utf8 ops/p2/p2_lg.py report-c --p2-03b-out /root/autodl-tmp/p2_runs/p2-03b --gr-out /root/autodl-tmp/p2-sam2-gr \\
+      --out /root/autodl-tmp/p2-sam2-lg --export /root/autodl-tmp/p2-exports/p2_lgc_sam2_<commit>.json
 """
 
 from __future__ import annotations
@@ -249,55 +259,82 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0 if body["passed"] else 3
 
 
+def cmd_check_c(args: argparse.Namespace) -> int:
+    """L-G-c's pre-run check: the open loop of the head of seed 7 at 0.5 and at its calibrated threshold."""
+
+    from identity_revision import p2_lg_head as head
+    from identity_revision import p2_lg_pairs as lp
+
+    state = common.code_state()
+    out = Path(args.out)
+    select_tables = load_tables(args, "select")
+    decided = head_path(out, head.SEED)
+    if not decided.is_file():
+        raise common.EntryRefusal(f"no head {decided}; run the train step first")
+    payload = common.load_json(decided)
+    scorer = head.Scorer(payload)
+    threshold = lp.calibrated_threshold(payload["pos_weight"])
+    at_half = head.open_loop(select_tables, scorer)
+    at_threshold = head.open_loop(select_tables, scorer, threshold=threshold)
+    calibration = head.calibration(at_threshold, threshold=threshold, reference=at_half)
+    body = {"schema_version": SCHEMA_VERSION, "code": state, "written_utc": common.utc_now(),
+            "passed": calibration["passed"], "calibration": calibration,
+            "head": {"seed": head.SEED, "path": str(decided.resolve()), "sha256": common.file_sha256(decided),
+                     "pos_weight": payload["pos_weight"]},
+            "open_loop": {"0.5": at_half, "calibrated": at_threshold}, "selection_houses": len(select_tables)}
+    common.write_json(out / "check_c.json", body)
+    say(f"L-G-c pre-run check passed: {body['passed']} ({calibration})")
+    return 0 if body["passed"] else 3
+
+
 # --------------------------------------------------------------------------
 # report
 # --------------------------------------------------------------------------
 
-def cmd_report(args: argparse.Namespace) -> int:
+def collect(args: argparse.Namespace, state: Mapping[str, Any], *, arms: tuple[str, ...],
+            learned: tuple[str, ...]) -> dict[str, Any]:
+    """The finished P2-dev rows of ``arms`` (frozen first), the cache summaries of the last learned arm, and the
+    trace tallies of every arm of ``learned`` at both levels."""
+
     import p2_02f
     import p2_gr as gr_driver
     from identity_revision import p2_gr_report as gr_report
-    from identity_revision import p2_lg_report as report
 
-    state = common.code_state()
-    out = Path(args.out)
     gr_args = argparse.Namespace(p2_03b_out=args.p2_03b_out, out=args.gr_out, frozen_root=None, episode=None,
                                  min_free_gib=30.0, level="private", head=None)
-    base = p2_02f.dev_jobs(gr_args, state["commit"])
     rows: list[dict[str, Any]] = []
     runs_done: dict[str, int] = {}
-    for job in base:
+    for job in p2_02f.dev_jobs(gr_args, state["commit"]):
         released = Path(job["released"]["frozen"])
         if replay.job_state(released) == "done":
-            runs_done[report.CONTROL] = runs_done.get(report.CONTROL, 0) + 1
-            rows.append(gr_report.job_row(common.load_json(released / replay.JOB_FILE), arm=report.CONTROL))
-    for arm in ("R-G", "O-G", "L-G"):
+            runs_done[gr_report.CONTROL] = runs_done.get(gr_report.CONTROL, 0) + 1
+            rows.append(gr_report.job_row(common.load_json(released / replay.JOB_FILE), arm=gr_report.CONTROL))
+    for arm in arms:
+        if arm == gr_report.CONTROL:
+            continue
         for job in gr_driver.jobs_of(gr_args, state["commit"], "run", arm):
             path = Path(job["out"])
             if replay.job_state(path) == "done":
                 runs_done[arm] = runs_done.get(arm, 0) + 1
                 rows.append(gr_report.job_row(common.load_json(path / replay.JOB_FILE), arm=arm))
     summaries = [common.load_json(Path(j["out"]) / "grouping.json")
-                 for j in gr_driver.jobs_of(gr_args, state["commit"], "cache", "L-G")
+                 for j in gr_driver.jobs_of(gr_args, state["commit"], "cache", learned[-1])
                  if replay.job_state(Path(j["out"])) == "done"]
-    check_path = out / "check.json"
-    pre_run = common.load_json(check_path) if check_path.is_file() else None
-    checks = report.mechanism_checks(pre_run=pre_run, head_sha256=(pre_run or {}).get("head", {}).get("sha256"),
-                                     cache_summaries=summaries, runs_done=runs_done)
     traces: dict[str, Any] = {}
-    for level in gr_driver.LEVELS:
-        name = "trace" if level == "private" else f"trace_{level}"
-        at_level = argparse.Namespace(**{**vars(gr_args), "level": level})
-        paths_ = [Path(j["out"]) for j in gr_driver.jobs_of(at_level, state["commit"], "trace", "L-G")]
-        done = [p for p in paths_ if replay.job_state(p) == "done"]
-        if len(done) != len(paths_):
-            traces[level] = {"jobs": len(done), "of": len(paths_), "tally": None}
-            continue
-        tally: dict[str, dict[str, int]] = {}
-        for path in done:
-            gr_driver.add_tally(tally, gr_driver.class_tally(path / "objects.json.gz"))
-        traces[level] = {"jobs": len(done), "of": len(paths_), "object_frames": sum(tally["mask_class"].values()),
-                         "tally": {block: dict(sorted(c.items())) for block, c in tally.items()}}
+    for arm in learned:
+        for level in gr_driver.LEVELS:
+            at_level = argparse.Namespace(**{**vars(gr_args), "level": level})
+            paths_ = [Path(j["out"]) for j in gr_driver.jobs_of(at_level, state["commit"], "trace", arm)]
+            done = [p for p in paths_ if replay.job_state(p) == "done"]
+            if len(done) != len(paths_):
+                traces.setdefault(arm, {})[level] = {"jobs": len(done), "of": len(paths_), "tally": None}
+                continue
+            tally: dict[str, dict[str, int]] = {}
+            for path in done:
+                gr_driver.add_tally(tally, gr_driver.class_tally(path / "objects.json.gz"))
+            traces.setdefault(arm, {})[level] = {
+                "jobs": len(done), "of": len(paths_), "object_frames": sum(tally["mask_class"].values()),
+                "tally": {block: dict(sorted(c.items())) for block, c in tally.items()}}
     cache_counts: dict[str, int] = {}
     for summary in summaries:
         for key, n in summary["counts"].items():
@@ -305,12 +342,28 @@ def cmd_report(args: argparse.Namespace) -> int:
     per_house: dict[str, dict[str, Any]] = {}
     for row in rows:
         per_house.setdefault(row["episode_id"], {})[row["arm"]] = {"metrics": row["metrics"], "counts": row["counts"]}
+    return {"rows": rows, "runs_done": runs_done, "summaries": summaries, "traces": traces,
+            "cache_counts": cache_counts, "per_house": dict(sorted(per_house.items()))}
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    from identity_revision import p2_lg_report as report
+
+    state = common.code_state()
+    out = Path(args.out)
+    got = collect(args, state, arms=report.ARMS, learned=("L-G",))
+    rows, runs_done, summaries = got["rows"], got["runs_done"], got["summaries"]
+    traces, cache_counts, per_house = got["traces"]["L-G"], got["cache_counts"], got["per_house"]
+    check_path = out / "check.json"
+    pre_run = common.load_json(check_path) if check_path.is_file() else None
+    checks = report.mechanism_checks(pre_run=pre_run, head_sha256=(pre_run or {}).get("head", {}).get("sha256"),
+                                     cache_summaries=summaries, runs_done=runs_done)
     export: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION, "report_schema": report.SCHEMA_VERSION, "code": state,
         "registration": "docs/reviews/2026-12-16_p2_sam2_lg_registration.md", "generated_utc": common.utc_now(),
         "reading": "P2-dev, SAM 2.1, memory seed 7, head seed 7; development houses (R-G's thresholds were chosen on them)",
         "pre_run": pre_run, "runs_done": runs_done, "mechanism_checks": checks, "cache_counts": cache_counts,
-        "traces": traces, "per_house": dict(sorted(per_house.items()))}
+        "traces": traces, "per_house": per_house}
     if checks["passed"]:
         export["effects"] = report.evaluate(rows)
     else:
@@ -331,6 +384,40 @@ def cmd_report(args: argparse.Namespace) -> int:
         say(f"DIAGNOSTIC (pre-run check failed; not a registered read): L-G - R-G IDF1 {f['idf1_gain_over_rule']:+.4f}; "
             f"L-G - frozen node F1 {f['node_f1_gain_over_frozen']:+.4f}; L-G - frozen IDF1 {r['idf1_gain']:+.4f}, "
             f"share of the ceiling {r['share_of_ceiling']}")
+    say(f"export {path} sha256 {common.file_sha256(path)}")
+    return 0 if checks["passed"] else 3
+
+
+def cmd_report_c(args: argparse.Namespace) -> int:
+    from identity_revision import p2_lgc_report as report
+
+    state = common.code_state()
+    out = Path(args.out)
+    got = collect(args, state, arms=report.ARMS, learned=(report.BEFORE, report.ARM))
+    check_path = out / "check_c.json"
+    pre_run = common.load_json(check_path) if check_path.is_file() else None
+    head = (pre_run or {}).get("head", {})
+    checks = report.mechanism_checks(pre_run=pre_run, head_sha256=head.get("sha256"), head_pos_weight=head.get("pos_weight"),
+                                     cache_summaries=got["summaries"], runs_done=got["runs_done"])
+    export: dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION, "report_schema": report.SCHEMA_VERSION, "code": state,
+        "registration": "docs/reviews/2026-12-16_p2_sam2_lg_registration.md (Section 13)", "generated_utc": common.utc_now(),
+        "reading": "P2-dev, SAM 2.1, memory seed 7, head seed 7; development houses, L-G's results on them were known "
+                   "when L-G-c was registered; chooses the arm carried to the P2-dev2 confirmation",
+        "pre_run": pre_run, "runs_done": got["runs_done"], "mechanism_checks": checks, "cache_counts": got["cache_counts"],
+        "traces": got["traces"], "per_house": got["per_house"]}
+    if checks["passed"]:
+        export["effects"] = report.evaluate(got["rows"])
+    else:
+        export["effects"] = None
+        export["effects_withheld"] = "a mechanism check failed; the registered reads are not evaluated (ruling 88)"
+    path = common.write_json(Path(args.export), export)
+    failed = [name for name, item in checks["checks"].items() if not item["passed"]]
+    say(f"mechanism checks passed: {checks['passed']}" + (f" (failed: {failed})" if failed else ""))
+    if export["effects"] is not None:
+        d = export["effects"]["decision"]
+        say(f"L-G-c - L-G: node F1 {d['node_f1_gain']:+.4f}, IDF1 {d['idf1_gain']:+.4f}; "
+            f"carried to the confirmation: {d['carried_to_confirmation']}; falsifier closes: {d['falsifier']['closes']}")
     say(f"export {path} sha256 {common.file_sha256(path)}")
     return 0 if checks["passed"] else 3
 
@@ -372,6 +459,15 @@ def main(argv: list[str] | None = None) -> int:
                    help="also export the comparisons, labelled diagnostic, when pre_run is the only failed check "
                         "(user ruling 2026-12-16)")
     p.set_defaults(func=cmd_report)
+    p = sub.add_parser("check-c", help="L-G-c: the open loop at the calibrated threshold on the selection houses")
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=cmd_check_c)
+    p = sub.add_parser("report-c", help="L-G-c: mechanism checks, registered reads, export")
+    p.add_argument("--p2-03b-out", required=True)
+    p.add_argument("--gr-out", required=True, help="GR output root, holding the R-G, O-G, L-G and L-G-c jobs")
+    p.add_argument("--out", required=True, help="L-G output root (check_c.json)")
+    p.add_argument("--export", required=True)
+    p.set_defaults(func=cmd_report_c)
     args = parser.parse_args(argv)
     try:
         return int(args.func(args))
