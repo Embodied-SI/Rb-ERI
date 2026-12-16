@@ -49,7 +49,7 @@ from identity_revision import p2_03b_candidates as cands
 from vsmt import lean_frontend_cache as fc
 
 SCHEMA_VERSION = "p2-gr-grouping-v1"
-ARMS = ("O-G", "R-G")
+ARMS = ("O-G", "R-G", "L-G")  # L-G: docs/reviews/2026-12-16_p2_sam2_lg_registration.md
 NESTED_MIN_CONTAINMENT = cands.NESTED_MIN_CONTAINMENT
 #: R-G: the smaller mask of a nested pair is removed at this pixel ratio (smaller / larger) or above ...
 RULE_MIN_RATIO = 0.5
@@ -121,23 +121,23 @@ def rule_plan(fragment_ids: Sequence[str], masks: Any, descriptors: Mapping[str,
     return {"drops": [found[f] for f in ids if f in found], "joins": []}
 
 
-def truth_plan(fragment_ids: Sequence[str], masks: Any, labels: Mapping[str, str | None]) -> dict[str, Any]:
-    """O-G on one frame.  ``labels``: fragment ID -> the evaluator's private label (None: unlabelled).
+def group_plan(fragment_ids: Sequence[str], masks: Any, groups: Mapping[str, Sequence[str]], *,
+               why: str = "nested_same_label") -> dict[str, Any]:
+    """O-G's plan for given groups of one frame (``groups``: group name -> fragment IDs, two or more each).
 
-    Returns ``{"drops": [...], "joins": [...]}``; a join is ``{"label", "members", "pixels"}`` with the members from
-    the largest to the smallest.  A drop names the member it is nested in.
+    Per group, in name order, the members are taken from the largest to the smallest; a member nested in a larger
+    member that stays is removed; if two or more stay, they are joined.  Returns ``{"drops": [...], "joins": [...]}``;
+    a join is ``{"label", "members", "pixels"}`` with the members from the largest to the smallest, a drop names the
+    member it is nested in.  ``truth_plan`` passes the private labels as groups, L-G its predicted groups.
     """
 
     ids, stack, position, sizes = _stack(fragment_ids, masks)
-    by_label: dict[str, list[str]] = {}
-    for fragment_id in ids:
-        label = labels[fragment_id]
-        if errors.in_scope_instance(label):
-            by_label.setdefault(str(label), []).append(fragment_id)
+    seen = [str(f) for members in groups.values() for f in members]
+    _require(len(set(seen)) == len(seen) and set(seen) <= set(ids), "groups_overlap_or_name_unknown_fragments")
     drops: dict[str, dict[str, Any]] = {}
     joins = []
-    for label in sorted(by_label):
-        members = sorted(by_label[label], key=lambda f: (-sizes[f], f))
+    for label in sorted(groups):
+        members = sorted((str(f) for f in groups[label]), key=lambda f: (-sizes[f], f))
         if len(members) < 2:
             continue
         kept = [members[0]]
@@ -152,12 +152,27 @@ def truth_plan(fragment_ids: Sequence[str], masks: Any, labels: Mapping[str, str
             if container is None:
                 kept.append(fragment_id)
                 continue
-            drops[fragment_id] = {"fragment": fragment_id, "into": container[0], "why": "nested_same_label",
+            drops[fragment_id] = {"fragment": fragment_id, "into": container[0], "why": why,
                                   "label": label, "containment": container[1] / sizes[fragment_id],
                                   "ratio": sizes[fragment_id] / sizes[container[0]], "cosine": None}
         if len(kept) >= 2:
             joins.append({"label": label, "members": kept, "pixels": [sizes[f] for f in kept]})
     return {"drops": [drops[f] for f in ids if f in drops], "joins": joins}
+
+
+def truth_plan(fragment_ids: Sequence[str], masks: Any, labels: Mapping[str, str | None]) -> dict[str, Any]:
+    """O-G on one frame.  ``labels``: fragment ID -> the evaluator's private label (None: unlabelled).
+
+    The groups are the in-scope labels with their masks (``group_plan``); masks with a structural label or no label
+    are untouched.
+    """
+
+    by_label: dict[str, list[str]] = {}
+    for fragment_id in fragment_ids:
+        label = labels[str(fragment_id)]
+        if errors.in_scope_instance(label):
+            by_label.setdefault(str(label), []).append(str(fragment_id))
+    return group_plan(fragment_ids, masks, by_label)
 
 
 def check_plan(plan: Mapping[str, Any], fragment_ids: Sequence[str]) -> None:
@@ -278,4 +293,4 @@ def plan_counts(plan: Mapping[str, Any], sources: Mapping[str, Any]) -> dict[str
 
 
 __all__ = ["ARMS", "NESTED_MIN_CONTAINMENT", "P2GroupingError", "RULE_MIN_COSINE", "RULE_MIN_RATIO", "SCHEMA_VERSION",
-           "check_plan", "cosine", "grouped_frame", "joined_descriptor", "plan_counts", "rule_plan", "truth_plan"]
+           "check_plan", "cosine", "group_plan", "grouped_frame", "joined_descriptor", "plan_counts", "rule_plan", "truth_plan"]
