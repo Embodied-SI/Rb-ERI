@@ -5643,3 +5643,28 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   underestimate are recorded in the run's LOG entry.
 - **Effects.** No code, registered value or reading changes. Part B starts later, after part A, the P2-04-0 rerun
   and the P2-03c M1 run have exited; M1 runs on at most 12 workers beside part A.
+
+### Rulings on 2026-12-16: SAM 2.1 rescue for paper two (approved by the user)
+
+- **Direction.** The user: SAM 2.1 is the primary front end of paper two and the instance front end a ceiling only.
+  Diagnose from the mask stage, with failure cases and matched correct cases, and report each rule's trade-off.
+  Proposal `docs/reviews/2026-12-16_p2_sam2_rescue_proposal.md`; the SAM 2.1 work of P2-03 and P2-04 moved to the
+  branch `claude/sam2-rescue-7661b8`.
+- **ST** ("放行 ST"): the stage trace runs in the exploratory form; its counts are diagnostics, since the code was
+  not reviewed before the run (LOG-340).
+- **Truth level** ("真值口径按 (c)，两口径并报"): SAM 2.1 results are reported at the private level (drawers and doors
+  separate) and at the base level (parts merged into their furniture). The metric is decided together with R3-b
+  (`part_of`).
+- **SF-L** ("SF-L 接受阴性（A）"): the negative result of the learned same-frame head stands; no revision.
+- **GR** ("登记 GR", "放行 GR 试跑", "放行 GR 全量"): registered in
+  `docs/reviews/2026-12-16_p2_sam2_gr_registration.md`, run in full (LOG-340).
+- **L-G** ("登记学习式分组", "放行 L-G 试跑", "放行配对表训练检查"): registered in
+  `docs/reviews/2026-12-16_p2_sam2_lg_registration.md`; pairs, training and the pre-run check ran (LOG-341).
+- **L-G after the failed pre-run check** ("闭环当诊断跑"). The imitation check failed (seed 7 precision 0.357
+  against 0.90). The options were: (A) accept the failure and close L-G; (B) keep the failure on record and run the
+  closed loop as a labelled diagnostic; (C) register a revised limit first. The user chose (B). The registered
+  reads stay withheld, and `p2_lg.py report --diagnostic` (`5ce056b`) exports the comparisons apart and labelled.
+  A favourable diagnostic is not evidence of a pass; a claim needs confirmation on houses outside P2-dev under
+  limits fixed before that run.
+- **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes. LOG
+  numbers 340 (GR, ST) and 341 (L-G) were assigned by the coordinating session.

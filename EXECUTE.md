@@ -10,6 +10,10 @@
 
 ## 当前看板
 
+**2026-12-16: learned grouping L-G on SAM 2.1, diagnostic (LOG-341)** — the pre-run imitation check failed (precision 0.357 against 0.90) and the registered reads are withheld; run as a diagnostic by ruling, L-G − frozen +0.124 IDF1 (87 % of the O-G ceiling), L-G − R-G +0.058 IDF1 and +0.008 node F1, at the cost of about 320 objects absorbed into others' groups. Confirmation outside P2-dev needed before any claim.
+
+**2026-12-16: SAM 2.1 rescue, ST and GR (LOG-340)** — the source of SAM 2.1 duplicates is the mask stage; grouping by private labels (O-G) gains +0.142 IDF1 and +0.115 node F1 over frozen on P2-dev, the public nested rule R-G +0.067 / +0.062 (46.8 % of the ceiling, `short`).
+
 **2026-12-09: D-224-REV done on validation (LOG-337)** — part A (946 of 946 replays, C1 identical, 442.7 CPU-h past the 400 figure by ruling): with simulator masks 35 of Rb-ERI's 48 kept re-observations reactivate a retracted entity, AssocOnly's 26 bind active ones; the largest loss for both learned arms is a recalled carrier labelled by the teacher yet not chosen (127 of 187 failed events for Rb-ERI); with SAM 2.1 about 45 % of events have no carrier before the move and no single stage explains the shortfall. Part B (86 of 86, C3 identical): a memory step costs a median 232 ms (instance) and 275 ms (SAM 2.1) per frame on one core, growing with stored entities.
 
 **2026-12-09: P2-04-0 rerun after the `on` fix (LOG-336)** — composition reproduces LOG-333 exactly (compose − fold −0.032 IDF1, −0.011 node F1; Stage B not proposed; H-C by node F1). `on` now has truth (2,641 scored edges, 1,343 observable; budget line 2,000 not met, reported) and passes the edge bound on both front ends: O-E − `derived.top` +0.547 on instance (lower bound +0.525), +0.536 on SAM 2.1 (+0.515). P2-04-1 waits for a ruling.
@@ -7401,3 +7405,141 @@ cost. No registered number, configuration or claim changes.
 
 **Status.** Run as registered (part A past its CPU-h figure by the user's ruling of 2026-12-09). Nothing under T1
 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-340: SAM 2.1 rescue: stage trace (ST) and grouping before association (GR) on P2-dev (2026-12-16)
+
+**Context.** The user ruled on 2026-12-16 that SAM 2.1 is the primary front end of paper two and the instance front
+end only a ceiling, and asked for a diagnosis from the mask stage with failure and matched correct cases and the
+trade-off of every rule. Proposal: `docs/reviews/2026-12-16_p2_sam2_rescue_proposal.md`. Branch
+`claude/sam2-rescue-7661b8`; host westc, one thread per process, nice 19; frozen memory `dea8c20`
+(`/root/p2-frozen-dea8c20`), memory seed 7, admission ≥196 px, the 58 SAM 2.1 P2-dev houses (65,634 frames).
+
+**ST (exploratory, code unreviewed when it ran; diagnostics only).** Reading `docs/reviews/2026-12-16_p2_sam2_st_reading.md`;
+exports `results/p2_st_trace_sam2_private_0794627.json` (sha256 `39a6821d…`) and
+`results/p2_st_trace_sam2_base_0794627.json` (`9af88904…`); 6.4 and 3.7 CPU-h, all 58 jobs of both levels with 0
+digest and 0 label mismatches. Each in-scope object-frame is classed at the mask stage (`own`, `pieces`, `partial`,
+`absorbed`, `none`) and at the record stage (`one`, `several`, none with a reason), at the private level (the
+evaluator's truth, drawers and doors separate) and at the base level (parts merged into their furniture).
+
+- At the base level 43.4 % of object-frames lack a clean mask and 45.3 % of the clean ones lack a clean record; the
+  record-stage duplicates are born on `pieces` frames and persist, so the source is the mask stage.
+- Nested pairs (42 % of same-object mask pairs) are separable by a public rule (containment, pixel ratio,
+  descriptor cosine); touching, overlapping and apart pieces are not, with these features.
+- The SF-L head (record pairs) was not recounted on mask pairs; its own export stands.
+
+**Rulings** (user, 2026-12-16; DECISIONS): both truth levels are reported ("真值口径按 (c)，两口径并报"); the SF-L
+negative is accepted ("SF-L 接受阴性（A）"); GR registered (`docs/reviews/2026-12-16_p2_sam2_gr_registration.md`),
+trial and full run released.
+
+**GR full run** (2026-12-16 04:18 to 10:58 CST, code `40a5866`, 8 workers; every job and step exited 0, no OOM kill,
+anon peak 4.4 GiB). Export `results/p2_gr_sam2_40a5866.json` (sha256 `148a7efd07a30fa4…`). Arms: frozen (the
+released observe jobs), O-G (grouping by private labels, the ceiling), R-G (drop a nested mask when the pixel ratio is
+≥0.5 or the ReID cosine ≥0.8). All five mechanism checks passed (C1 0 differing frames in 116 cache jobs, C2 control
+identical, C3 0 of 17,829 O-G joins refused, C4 0 same-object pairs left in O-G, C5 58 runs per arm).
+
+| Metric (58 houses unless noted) | frozen | O-G − frozen (bound) | R-G − frozen (bound) |
+|---|---|---|---|
+| IDF1 | 0.741 | +0.142 (+0.128) | +0.067 (+0.056) |
+| node F1 | 0.515 | +0.115 (+0.104) | +0.062 (+0.054) |
+| B³ recall | 0.775 | +0.152 (+0.136) | +0.032 (+0.023) |
+| records per instance (lower is better) | 2.57 | +0.95 (+0.88) | +0.46 (+0.42) |
+| identity continuity (37) | 0.099 | +0.019 (−0.053) | +0.028 (−0.049) |
+
+Bounds are one-sided 95 % paired house bootstrap lower bounds (10,000 draws, seed 20261205). Falsifier: GR does
+not close (O-G − frozen +0.142 IDF1 against the limit +0.035, node F1 above 0). Reading of the rule: R-G reaches
+46.8 % of O-G's IDF1 gain, `short` against the registered 50 %. Trade-off (private-level traces): R-G turns 21,140
+`pieces` object-frames into 19,046 `own` at the cost of 1,777 more `absorbed`, about one lost per twelve repaired;
+the pieces it leaves are touching, overlapping or apart, which removal cannot repair.
+
+**Outcome.** On SAM 2.1 P2-dev the mask-grouping ceiling is large (+0.142 IDF1), and the public nested rule closes
+under half of it. This motivated the learned grouping L-G (LOG-341).
+
+**Status.** ST is a diagnostic (unreviewed code); GR ran as registered. Nothing under T1 `test/*` or T2
+`s3-05-run/*` was read.
+
+### LOG-341: learned grouping L-G on SAM 2.1: pre-run check failed, closed loop run as a diagnostic (2026-12-16)
+
+**Registration.** `docs/reviews/2026-12-16_p2_sam2_lg_registration.md` (`da7af87`; Section 12 for this run). The
+head scores pairs of masks of one frame on 20 public fields and imitates O-G (target: same in-scope private label).
+It was trained on ruling 104-1 training houses (85) and selected on their selection houses (47), without P2-dev and
+P2-dev2. Average linkage at mean probability 0.5 forms groups, which then go through O-G's plan. Recipe P2-03b, five
+head seeds, seed 7 in the closed loop.
+
+**Pre-run steps** (westc, `da7af87`, released by the user: "放行 L-G 试跑", then "放行配对表训练检查"):
+
+| Step | Wall | Exit | Peak memory | Output |
+|---|---|---|---|---|
+| trial pairs (2 houses) | 5 min | 0 | 551 MiB RSS per job | 74,159 pairs, 1,524 positive |
+| pairs (132 houses, 10 workers) | 24 min | 0 | about 2.4 GiB anon | 1,659,228 pairs, 40,085 positive |
+| train (5 seeds) | 8 min | 0 | 8 GiB anon | best epochs 0 to 6 of 20 |
+| check | 117 s | 3 | | coverage passed, imitation failed |
+
+Coverage passed: 25,713 training positives in 85 houses; the smallest relation has 1,840. Imitation failed:
+seed 7 grouped-pair precision 0.357 and recall 0.763 against the limit 0.90 (seeds 0.33 to 0.41 and 0.76 to 0.81).
+A read-only diagnosis on 20 houses found a head that ranks well. Its selection AUC is 0.98, against 0.97 for a
+logistic regression and 0.984 for boosted trees. Its precision is bounded by the 2 % base rate: 0.71 at probability
+0.99. High-probability false pairs match true ones on every public field. On the same sample R-G's rule has pair
+precision 0.22 and recall 0.45; the head at the same number of flagged pairs has 0.38 and 0.79. The limit 0.90 had
+not been calibrated against R-G.
+
+**Ruling** (user, 2026-12-16, "闭环当诊断跑"; DECISIONS): the failure stays on record and the registered reads stay
+withheld. The closed loop runs anyway and its comparisons are exported as a labelled diagnostic
+(`p2_lg.py report --diagnostic`, `5ce056b`).
+
+**Closed loop** (2026-12-16 17:49 to 21:25 CST, code `da7af87`, report at `d27b7e6`, 8 workers; every step exited
+0, no OOM kill, free space 48 GiB at the end):
+
+| Step | Wall | Anon peak |
+|---|---|---|
+| cache (58) | 17:49 to 19:10 | 3.4 GiB |
+| run (58) | 19:15 to 20:28 | 4.7 GiB |
+| trace, private level (58) | 20:33 to 20:54 | 3.1 GiB |
+| trace, base level (58) | 20:57 to 21:25 | 6.2 GiB |
+
+Export `results/p2_lg_sam2_d27b7e6.json` (sha256 `7448c4f5edf12df7…`). Mechanism checks: `pre_run` failed;
+`same_head`, `cache_checks` (58 of 58), `joins_failed_share` (0 of 55,057) and `runs_complete` (58 × 4) passed;
+`effects` is null and `diagnostic_effects` carries the label. The report exited 3. Cache counts: 4,253,296 pairs
+scored, 102,536 groups, 69,326 nested masks dropped and 129,279 joined into 55,057, masks 705,118 to 561,570,
+50,780 frames changed.
+
+**Diagnostic reads** (not registered reads; 58 houses unless noted; bounds as in LOG-340; for records per instance a
+positive advantage means fewer):
+
+| Metric | frozen | L-G | L-G − frozen (bound) | L-G − R-G (bound) |
+|---|---|---|---|---|
+| IDF1 | 0.741 | 0.865 | +0.124 (+0.111) | +0.058 (+0.048) |
+| node F1 | 0.515 | 0.585 | +0.070 (+0.059) | +0.008 (−0.001) |
+| B³ precision | 0.760 | 0.868 | +0.108 (+0.092) | +0.012 (+0.003) |
+| B³ recall | 0.775 | 0.888 | +0.112 (+0.101) | +0.081 (+0.072) |
+| records per instance | 2.57 | 1.79 | +0.78 (+0.72) | +0.31 (+0.28) |
+| false-retract rate (53) | 0.630 | 0.640 | −0.010 (−0.051) | +0.030 (−0.013) |
+| identity continuity (34) | 0.093 | 0.108 | +0.015 (−0.059) | −0.030 (−0.113) |
+| retrieval success (33) | 0.134 | 0.217 | +0.083 (+0.010) | +0.017 (−0.081) |
+
+The registered falsifier would not close L-G: L-G − R-G is +0.058 IDF1 and L-G − frozen is +0.070 node F1. The
+reading would be `usable`: 87.3 % of O-G's +0.142 IDF1 gain, and node F1 +0.008 above R-G. Per house, L-G is above
+R-G on IDF1 in 54 of 58 and below frozen in 3 (at most −0.025).
+
+**Cost of the grouping (traces).** At the base level `pieces` falls from 43,567 object-frames (frozen) to 5,122
+(O-G 3,381), and `own` rises from 56.6 % to 67.0 % (R-G 66.4 %, O-G 73.6 %). `absorbed` rises from 1,571 to 14,765
+(R-G 2,220, O-G 1,573): about one object-frame absorbed into another object's group per three repaired, against
+one per twelve for R-G. In memory 3,454 instances get a record, against 3,774 for frozen and O-G and 3,674 for R-G.
+The wrong joins cost about 320 objects their own record, which is why node F1 gains little over R-G while IDF1 and
+B³ recall gain much more. Record classes after the frame, private level: `several` 18.6 % (frozen 36.5 %, R-G
+33.4 %, O-G 10.7 %).
+
+**Reading (hypotheses).**
+
+1. A learned pair head that fails the imitation limit still closes most of the mask-grouping ceiling on P2-dev in
+   closed loop. The open-loop limit 0.90 did not predict closed-loop value: pair precision weighs every wrong pair
+   equally, while the memory loses mainly on wrong joins of distinct objects.
+2. The gain is recall-side (pieces joined); the cost is absorbed objects, three to four times R-G's rate. A head or
+   linkage tuned for fewer cross-object joins is the obvious next lever and would trade some of the IDF1 gain.
+3. P2-dev favours R-G, whose thresholds were chosen on these houses, while the head never saw them. The comparison
+   is nevertheless a development reading: one head seed, one memory seed, a failed pre-run check.
+
+**Outcome.** Diagnostic only; not evidence of a registered pass. A claim needs a confirmation on houses outside
+P2-dev (for example P2-dev2) under limits fixed before that run, and a ruling on how to treat the absorbed objects.
+
+**Status.** Nothing under T1 `test/*` or T2 `s3-05-run/*` was read. The L-G code (`3aa1e9a`, `3f15023`, `5ce056b`)
+awaits the user's review (D-059).
