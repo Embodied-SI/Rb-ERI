@@ -7553,7 +7553,7 @@ down. The user asked for the absorbed objects ("看一下被吞物品吧"), then
 its release ("放行 L-G-c").
 
 **Absorbed-object analysis** (read-only; `ops/p2/p2_lg_absorbed.py` at `1e82ef4`; export
-`results/p2_lg_absorbed_sam2_1e82ef4.json`, sha256 `1aa22ea15c6363aa…`; P2-dev, base level, L-G against frozen per
+`results/p2_lg_absorbed_sam2_1e82ef4.json`, sha256 `95c8cf6ca70b3575…` with LF line endings; P2-dev, base level, L-G against frozen per
 object-frame; a decision is right when both masks carry the same private label):
 
 - 13,194 object-frames are newly absorbed (11,996 of them `own` in frozen) and 34,646 go from `pieces` to `own`.
