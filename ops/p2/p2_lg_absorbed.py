@@ -256,9 +256,9 @@ def cmd_objects(args: argparse.Namespace) -> int:
     }
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "objects.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
-    (out / "events.json").write_text(json.dumps(events), encoding="utf-8")
-    (out / "lost.json").write_text(json.dumps(lost, indent=0), encoding="utf-8")
+    (out / "objects.json").write_text(json.dumps(summary, indent=1), encoding="utf-8", newline="\n")
+    (out / "events.json").write_text(json.dumps(events), encoding="utf-8", newline="\n")
+    (out / "lost.json").write_text(json.dumps(lost, indent=0), encoding="utf-8", newline="\n")
     print(json.dumps({k: summary[k] for k in ("newly_absorbed", "repaired_pieces_to_own", "mechanism",
                                               "lost_objects", "decisions")}, indent=1))
     return 0
@@ -306,7 +306,7 @@ def cmd_cases(args: argparse.Namespace) -> int:
                     break
             cases.append({"category": category, "population": len(pool), "failure": failure, "match": match,
                           "match_level": level})
-    Path(args.out).write_text(json.dumps(cases, indent=1), encoding="utf-8")
+    Path(args.out).write_text(json.dumps(cases, indent=1), encoding="utf-8", newline="\n")
     print(len(cases), "cases;", dict(collections.Counter(c["match_level"] for c in cases)))
     return 0
 
@@ -542,7 +542,7 @@ def cmd_sweep(args: argparse.Namespace) -> int:
                   f" multi swallowed {objects['multi_swallowed']}", flush=True)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "sweep.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+    (out / "sweep.json").write_text(json.dumps(result, indent=1), encoding="utf-8", newline="\n")
     return 0
 
 
@@ -558,7 +558,7 @@ def cmd_export(args: argparse.Namespace) -> int:
         path = getattr(args, name)
         if path:
             payload[name] = json.loads(Path(path).read_text(encoding="utf-8"))
-    Path(args.export).write_text(json.dumps(payload, indent=1), encoding="utf-8")
+    Path(args.export).write_text(json.dumps(payload, indent=1), encoding="utf-8", newline="\n")
     print("[absorbed] wrote", args.export)
     return 0
 
