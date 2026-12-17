@@ -5706,6 +5706,10 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   registration states this and uses those released frozen runs as its control.
 - **Not decided.** The release of any step; the deletions the disk plan needs (the three P2-dev arm caches, 40 GiB,
   before the caches of P2-dev2 can be written); whether the seed step runs. The code is not reviewed (D-059).
+- **Later the same day.** "删除三个 P2-dev 缓存": `/root/autodl-tmp/p2-sam2-gr/cache/R-G`, `O-G` and `L-G` (58
+  houses each, 41,004 MiB of frame caches) were resolved read-only, then removed. The runs, traces, grouping plans
+  and exports of the four P2-dev arms are intact; free disk 47 to 87 GiB. The deletions before the seed step stay
+  undecided.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
   names them; specs of P2-dev jobs are unchanged.

@@ -196,15 +196,17 @@ westc has 32 cores and a 60 GiB memory cap; 8 workers peaked at 13.3 GiB anon. A
 2026-12-17, and the L-G-c steps took about twice their unloaded time. The worker count is the slot granted at
 release.
 
-Disk. 46.8 GiB are free on `/root/autodl-tmp` (after the L-G-c cache was deleted on the user's word,
-2026-12-17); the entry points stop starting jobs below 30 GiB. The three P2-dev2 caches need about 44 GiB
-(P2-dev: R-G 13.1, O-G 13.9, L-G 13.0 GiB), each seed cache about 14 GiB more. The steps therefore cannot start
-as the disk stands. The plan, each deletion needing the user's explicit word:
+Disk. The entry points stop starting jobs below 30 GiB free on `/root/autodl-tmp`. The three P2-dev2 caches need
+about 44 GiB (P2-dev: R-G 13.1, O-G 13.9, L-G 13.0 GiB), each seed cache about 14 GiB more. At registration 46.8
+GiB were free (after the L-G-c cache was deleted on the user's word), so the steps could not start. The plan,
+each deletion needing the user's explicit word:
 
-1. before step 3: remove the three P2-dev arm caches `p2-sam2-gr/cache/{R-G,O-G,L-G}` (40.0 GiB). Their runs,
-   traces, grouping plans and exports stay; a cache is rebuilt in 1.5 to 3 h. Free after step 3: about 43 GiB.
+1. before step 3: remove the three P2-dev arm caches `p2-sam2-gr/cache/{R-G,O-G,L-G}`. **Done 2026-12-17** on the
+   user's word ("删除三个 P2-dev 缓存"): 41,004 MiB of frame caches, resolved read-only first; the runs, traces,
+   grouping plans and exports of all four P2-dev arms are intact (58 houses each). 87 GiB are free; about 43 GiB
+   will remain after step 3. A P2-dev cache is rebuilt in 1.5 to 3 h if needed.
 2. before step 7: remove the P2-dev2 caches of R-G and O-G once the report of step 6 is accepted; each seed's
-   cache is removed after its 59 run receipts verify.
+   cache is removed after its 59 run receipts verify. Not decided.
 
 ## 10. Limits
 
