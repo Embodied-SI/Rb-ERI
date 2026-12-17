@@ -5677,3 +5677,15 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   and no test path is read. The draft's Figure 10 and its model-performance paragraph take their numbers from the
   export; the conclusion no longer lists the timing as a limit.
 - **Code review.** The user, 2026-12-17: 「代码评审通过」 (for `bf46293`, timed jobs, and `e036ea8`, report; D-059).
+- **Overlap re-timing.** Paper two's L-G-c run (2026-12-16 19:50:56 to 2026-12-17 03:24:42 UTC) and three
+  shorter S2 operations shared the host during the pass. A regression of log CPU time per frame on log frames,
+  method and front end gave a coefficient of +0.400 (standard error 0.026) for jobs that overlapped L-G-c, so per
+  frame CPU time was about 1.49 times higher in those jobs. The user, 2026-12-17: 「重叠任务重新计时」 (re-time the jobs that overlapped).
+  The first pass ended at 16:23 CST with 756 of 756 jobs succeeded. Every job whose start-to-finish span
+  intersects one of four UTC windows was moved aside: the L-G run beside the trial, 2026-12-16 13:00-13:43; L-G-c;
+  disk deletions, 2026-12-17 04:30-04:50 and 05:05-05:11. That is 187 jobs, 336,166 frames and 158.4 CPU-h, 9 to 12
+  per method and front end. The S2 coordination confirmed that nothing else ran on the host after 05:11 UTC.
+  The move renames each job directory to `<episode>.overlap-1` and `run.json` to `run.first-1.json`, and lists the
+  jobs in `overlap_aside.json`; nothing is deleted. The 187 jobs run again on 16 workers from 16:33 CST, with the
+  other 587 kept. The reading uses only jobs that ran without overlap. The pass exceeds the trial's upper bound
+  of 291.7 CPU-h.
