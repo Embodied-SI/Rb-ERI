@@ -23,7 +23,9 @@ Order of work:
    checks) and ``receipt.json``.  A failed check fails the job; its outputs are kept.
 
 GR (spec ``"observe_phase": "p2_gr"``, set by ``p2_gr.py trace``): the run read is a grouped run, whose spec carries
-that phase and whose audit arguments name the grouped cache; every step and check is the same.
+that phase and whose audit arguments name the grouped cache; every step and check is the same.  On P2-dev2 the spec
+also carries ``"observe_split": "p2_dev2"``, and the frozen arm reads the released job of phase ``p2_03c_2``
+(``p2_02f_job.observe_of``).
 
 Base level (spec ``"level": "base"``; see ``p2_st_trace``): part instances are merged into their base, the labels are
 recomputed on the merged instances, and the ledger runs on them.  The label and analysis checks of the private level
@@ -95,9 +97,7 @@ def trace_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
     from vsmt import lean_evaluation as ev
 
     started = time.time()
-    if spec.get("observe_phase"):  # GR: the run read is a grouped run of ``p2_gr.py run``, not the P2-02i observe job
-        f_job.DEV_OBSERVE = {**f_job.DEV_OBSERVE, "phase": str(spec["observe_phase"])}
-    inputs = f_job.released_dev_inputs(common, spec)
+    inputs = f_job.released_dev_inputs(common, spec)  # the run named by the spec (``p2_02f_job.observe_of``)
     run = inputs["runs"]["frozen"]
     history = run["history"]
     level = str(spec.get("level", "private"))

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """GR (grouping before association): the grouped caches, the frozen memory on them, the stage trace and the report,
-on the 58 SAM 2.1 P2-dev houses (memory seed 7).
+on the 58 SAM 2.1 P2-dev houses (memory seed 7), and the first three steps on the 59 P2-dev2 houses (``--set p2_dev2``).
 
 Registered in ``docs/reviews/2026-12-16_p2_sam2_gr_registration.md`` (user release of 2026-12-16).  Nothing here
 trains, tunes or reads the validation or test sets.  The memory, its heads and its evaluator are the frozen
@@ -17,6 +17,12 @@ Steps, in order; each refuses to start until the one before it is done for the h
            the grouped run.
   report   the mechanism checks; when they pass, the registered reads, the falsifier and the reading of the rule
            (``p2_gr_report``); the class tallies of the traces.  Writes one export.
+
+P2-dev2 (``--set p2_dev2``; docs/reviews/2026-12-17_p2_sam2_lg_confirmation.md): the same steps on the 59 SAM 2.1
+houses of ``p2_lg.house_lists()["p2_dev2"]``, under an output root of their own.  The control is the observe job
+P2-03c-2 released for each house (``<p2-03b out>/jobs/p2_03c_2/sam2/p2_dev2/<episode>/s7/observe``).  ``trace --arm
+frozen`` traces those released runs, so the confirmation has the frozen classes without an ST run.  The report of
+that reading is ``p2_lg.py report-confirm``; ``report`` here stays GR's, on P2-dev.
 
 Output layout under ``--out`` (outside Git)::
 
@@ -56,10 +62,16 @@ import p2_02_replay as replay  # noqa: E402
 import p2_02f  # noqa: E402
 
 SCHEMA_VERSION = "p2-gr-v1"
-ARMS = ("O-G", "R-G", "L-G", "L-G-c")  # L-G, L-G-c: docs/reviews/2026-12-16_p2_sam2_lg_registration.md
-LEARNED_ARMS = ("L-G", "L-G-c")  # the arms whose cache step reads the pair head (--head)
+SEED_ARMS = {"L-G-s19": 19, "L-G-s31": 31, "L-G-s43": 43, "L-G-s59": 59}  # L-G with the head of another seed
+ARMS = ("O-G", "R-G", "L-G", "L-G-c", *SEED_ARMS)  # L-G, L-G-c: docs/reviews/2026-12-16_p2_sam2_lg_registration.md
+LEARNED_ARMS = ("L-G", "L-G-c", *SEED_ARMS)  # the arms whose cache step reads the pair head (--head)
+HEAD_SEED = 7  # the head L-G and L-G-c read
 REPORT_ARMS = ("O-G", "R-G")  # the GR report; L-G has its own (ops/p2/p2_lg.py report)
 CONTROL = "control"
+FROZEN = "frozen"  # trace step only: the released observe runs themselves
+#: set -> the phase of its released observe jobs and its usable SAM 2.1 houses
+SETS = {"p2_dev": {"phase": p2_02f.DEV_PHASE, "houses": p2_02f.DEV_EPISODES},
+        "p2_dev2": {"phase": "p2_03c_2", "houses": 59}}
 PHASE = "p2_gr"
 CACHE_JOB = HERE.parent / "p2_gr_cache_job.py"
 RUN_JOB = HERE.parent / "p2_03b_job.py"
@@ -113,17 +125,61 @@ def replay_spec(observe: Mapping[str, Any], *, arm: str, cache_root: Path | None
     return spec
 
 
-def jobs_of(args: argparse.Namespace, commit: str | None, step: str, arm: str) -> list[dict[str, Any]]:
-    """The jobs of one step and arm: one per usable SAM 2.1 P2-dev episode (those named by --episode when given)."""
+def set_of(args: argparse.Namespace) -> str:
+    name = str(getattr(args, "set", None) or "p2_dev")
+    if name not in SETS:
+        raise common.EntryRefusal(f"unknown set {name}; registered: {list(SETS)}")
+    return name
 
+
+def base_jobs(args: argparse.Namespace, commit: str | None) -> list[dict[str, Any]]:
+    """One job per usable SAM 2.1 episode of the set (``--set``), naming its released observe job.
+
+    P2-dev: ``p2_02f.dev_jobs``, unchanged.  P2-dev2: the houses of ``p2_lg.house_lists()["p2_dev2"]``; each job names
+    the phase and split of its released job for ``p2_02f_job.observe_of``.
+    """
+
+    name = set_of(args)
+    if name == "p2_dev":
+        return p2_02f.dev_jobs(args, commit)
+    import p2_03b as stage_b
+    import p2_lg
+
+    lists = p2_lg.house_lists()
+    episodes = {episode: lists["frames"][episode] for episode in lists[name]}
+    if len(episodes) != SETS[name]["houses"]:
+        raise common.EntryRefusal(f"{name} has {len(episodes)} usable SAM 2.1 episodes, not {SETS[name]['houses']}")
+    frozen = stage_b.load_protocol()["frozen"]
+    seed = stage_b.DEV_SEED
     out = Path(args.out)
     jobs = []
-    for base in p2_02f.dev_jobs(args, commit):
+    for episode, frames in sorted(p2_02f.selected(episodes, args, f"{name}/{p2_02f.FRONT_END}").items()):
+        observe = (Path(args.p2_03b_out) / "jobs" / SETS[name]["phase"] / p2_02f.FRONT_END / name / episode / f"s{seed}"
+                   / p2_02f.DEV_ARM)
+        jobs.append({
+            "job_id": f"{name}/{p2_02f.FRONT_END}/{episode}/s{seed}/base", "reading": name, "set": name,
+            "front_end": p2_02f.FRONT_END, "episode_id": episode, "seed": int(seed), "variant": p2_02f.DEV_VARIANTS[0],
+            "variants": list(p2_02f.DEV_VARIANTS), "frames": int(frames), "released": {p2_02f.DEV_VARIANTS[0]: str(observe)},
+            "observe_phase": SETS[name]["phase"], "observe_split": name,
+            "out": str(out / "jobs" / name / p2_02f.FRONT_END / episode / f"s{seed}" / "base"),
+            "frozen_root": str(Path(args.frozen_root)) if getattr(args, "frozen_root", None) else None,
+            "frozen_commit": frozen["commit"], "mask_source": frozen["front_ends"][p2_02f.FRONT_END]["mask_source"],
+            "dedup_period": int(frozen["dedup_period_ticks"]), "our_commit": commit})
+    return jobs
+
+
+def jobs_of(args: argparse.Namespace, commit: str | None, step: str, arm: str) -> list[dict[str, Any]]:
+    """The jobs of one step and arm: one per usable SAM 2.1 episode of the set (those named by --episode when given)."""
+
+    out = Path(args.out)
+    name = set_of(args)
+    jobs = []
+    for base in base_jobs(args, commit):
         episode, seed = base["episode_id"], int(base["seed"])
         target = job_dir(out, arm, episode, seed, step)
         released = Path(base["released"]["frozen"])
         if step == "cache":
-            job = {**base, "job_id": f"p2_dev/sam2/{episode}/s{seed}/cache-{arm}", "gr_arm": arm, "out": str(target),
+            job = {**base, "job_id": f"{name}/sam2/{episode}/s{seed}/cache-{arm}", "gr_arm": arm, "out": str(target),
                    "cache": str(cache_dir(out, arm, episode)), "min_free_gib": float(args.min_free_gib)}
             if arm in LEARNED_ARMS and getattr(args, "head", None):  # the later steps list these jobs only for their state
                 job.update(lg_head(args))
@@ -135,11 +191,12 @@ def jobs_of(args: argparse.Namespace, commit: str | None, step: str, arm: str) -
             job["frames"] = int(base["frames"])
         else:
             level = str(getattr(args, "level", None) or "private")
-            name = "trace" if level == "private" else f"trace_{level}"
-            target = job_dir(out, arm, episode, seed, name)
-            job = {**base, "job_id": f"p2_dev/sam2/{episode}/s{seed}/{name}-{arm}", "out": str(target), "level": level,
-                   "released": {"frozen": str(job_dir(out, arm, episode, seed, "run"))}, "observe_phase": PHASE,
+            trace = "trace" if level == "private" else f"trace_{level}"
+            target = job_dir(out, arm, episode, seed, trace)
+            job = {**base, "job_id": f"{name}/sam2/{episode}/s{seed}/{trace}-{arm}", "out": str(target), "level": level,
                    "gr_arm": arm}
+            if arm != FROZEN:  # a grouped run of this entry point; the frozen arm keeps the released observe job
+                job.update({"released": {"frozen": str(job_dir(out, arm, episode, seed, "run"))}, "observe_phase": PHASE})
         jobs.append(job)
     return jobs
 
@@ -156,6 +213,19 @@ def lg_head(args: argparse.Namespace) -> dict[str, str]:
     return {"head": str(path), "head_sha256": common.file_sha256(path)}
 
 
+def head_seed_of(arm: str) -> int:
+    return SEED_ARMS.get(arm, HEAD_SEED)
+
+
+def refuse_other_seed(args: argparse.Namespace, arms: list[str]) -> None:
+    """``--head`` is one file: every learned arm of the call must read the seed that file holds."""
+
+    seed = common.load_json(Path(args.head).resolve()).get("seed")
+    wrong = [arm for arm in arms if arm in LEARNED_ARMS and head_seed_of(arm) != seed]
+    if wrong:
+        raise common.EntryRefusal(f"--head holds seed {seed}; {wrong} read seeds {[head_seed_of(a) for a in wrong]}")
+
+
 def not_done(jobs: list[dict[str, Any]]) -> dict[str, int]:
     states: dict[str, int] = {}
     for job in jobs:
@@ -165,8 +235,8 @@ def not_done(jobs: list[dict[str, Any]]) -> dict[str, int]:
     return states
 
 
-def arms_of(args: argparse.Namespace, *, control: bool = False) -> list[str]:
-    known = (*ARMS, CONTROL) if control else ARMS
+def arms_of(args: argparse.Namespace, *, control: bool = False, frozen: bool = False) -> list[str]:
+    known = (*ARMS, *((CONTROL,) if control else ()), *((FROZEN,) if frozen else ()))
     arms = list(dict.fromkeys(args.arm))
     unknown = [arm for arm in arms if arm not in known]
     if unknown:
@@ -182,21 +252,22 @@ def run_step(args: argparse.Namespace, step: str, script: Path) -> int:
     protocol = replay.load_protocol()  # P2-02's worker rule and frozen worktree
     state = common.code_state()
     replay.refuse_dirty(state, args)
-    arms = arms_of(args, control=step == "run")
+    arms = arms_of(args, control=step == "run", frozen=step == "trace")
     if CONTROL in arms and not args.episode:
         raise common.EntryRefusal("the control replay needs --episode (the trial houses)")
     if step == "cache" and any(arm in LEARNED_ARMS for arm in arms):
         lg_head(args)  # refuses without a readable --head
+        refuse_other_seed(args, arms)
     out = Path(args.out)
     frozen_head = replay.preflight(protocol, argparse.Namespace(data_root=args.p2_03b_out, out=args.out,
                                                                 frozen_root=args.frozen_root, t2_dest=None))
     jobs: list[dict[str, Any]] = []
     for arm in arms:
         mine = jobs_of(args, state["commit"], step, arm)
-        if step == "cache" or arm == CONTROL:
-            pending = p2_02f.released_states(jobs_of(args, state["commit"], "cache", ARMS[0]))
+        if step == "cache" or arm in (CONTROL, FROZEN):
+            pending = p2_02f.released_states(base_jobs(args, state["commit"]))
             if pending:
-                raise common.EntryRefusal(f"P2-03b observe jobs are not done: { {k: len(v) for k, v in pending.items()} }")
+                raise common.EntryRefusal(f"released observe jobs are not done: { {k: len(v) for k, v in pending.items()} }")
         else:
             before = jobs_of(args, state["commit"], STEPS[STEPS.index(step) - 1], arm)
             waiting = not_done(before)
@@ -221,7 +292,8 @@ def run_step(args: argparse.Namespace, step: str, script: Path) -> int:
                                  jobs=len(jobs))
     workers = max(1, min(int(sizing["workers"]), int(args.workers)))
     log: dict[str, Any] = {
-        "schema_version": SCHEMA_VERSION, "step": f"GR {step}", "arms": arms, "code": state, "frozen_code": frozen_head,
+        "schema_version": SCHEMA_VERSION, "step": f"GR {step}", "set": set_of(args), "arms": arms, "code": state,
+        "frozen_code": frozen_head,
         "started_utc": common.utc_now(), "episodes_requested": list(args.episode or []), "jobs": len(jobs),
         "frames": sum(int(j["frames"]) for j in jobs), "sizing": sizing, "workers_cap": int(args.workers), "workers": workers,
         "per_worker_basis": "--per-worker-gib; a job holds one frame, the heads and its rows (each receipt records its "
@@ -235,7 +307,8 @@ def run_step(args: argparse.Namespace, step: str, script: Path) -> int:
                 "states": {name: sum(1 for v in states.values() if v == name) for name in sorted(set(states.values()))},
                 "check_failures": failed_checks})
     level = f"_{args.level}" if step == "trace" else ""
-    name = f"log_{step}{level}_{'_'.join(arms)}" + ("_partial" if args.episode else "") + ".json"
+    other_set = "" if set_of(args) == "p2_dev" else f"_{set_of(args)}"
+    name = f"log_{step}{level}_{'_'.join(arms)}{other_set}" + ("_partial" if args.episode else "") + ".json"
     common.write_json(out / name, log)
     say(f"{step} complete: {log['complete']} {log['states']}; mechanism-check failures {len(failed_checks)}")
     if failed_checks:
@@ -393,10 +466,15 @@ def main(argv: list[str] | None = None) -> int:
                              ("trace", cmd_trace, "the stage trace of the grouped runs")):
         p = sub.add_parser(step, help=text)
         p.add_argument("--arm", action="append", required=True,
-                       help="O-G, R-G, L-G or L-G-c (repeatable)" + ("; control replays the source cache" if step == "run" else ""))
+                       help="O-G, R-G, L-G, L-G-c or L-G-s<seed> (repeatable)"
+                            + ("; control replays the source cache" if step == "run" else "")
+                            + ("; frozen traces the released observe runs" if step == "trace" else ""))
         if step == "cache":
-            p.add_argument("--head", default=None, help="L-G, L-G-c: the pair head payload of p2_lg.py train (seed 7)")
-        p.add_argument("--p2-03b-out", required=True, help="the P2-03b output root (its jobs/p2_02i/sam2/p2_dev/)")
+            p.add_argument("--head", default=None,
+                           help="learned arms: the pair head payload of p2_lg.py train (seed 7; the arm's seed for L-G-s<seed>)")
+        p.add_argument("--set", choices=tuple(SETS), default="p2_dev", help="the houses read (default: P2-dev)")
+        p.add_argument("--p2-03b-out", required=True,
+                       help="the P2-03b output root (its jobs/p2_02i/sam2/p2_dev/ or jobs/p2_03c_2/sam2/p2_dev2/)")
         p.add_argument("--out", required=True, help="GR output root (outside Git)")
         p.add_argument("--frozen-root", required=True, help="the clean dea8c20 worktree P2-03b used")
         p.add_argument("--workers", type=int, required=True, help="the cap on the pool (the granted slot)")

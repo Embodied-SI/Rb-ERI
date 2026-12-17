@@ -45,7 +45,8 @@ from vsmt import lean_teacher as lt
 
 SCHEMA_VERSION = "p2-gr-report-v1"
 ARMS = ("frozen", "O-G", "R-G")
-ROW_ARMS = (*ARMS, "L-G", "L-G-c")  # rows the L-G reports (p2_lg_report, p2_lgc_report) also read
+#: rows the L-G reports (p2_lg_report, p2_lgc_report, p2_lg_confirm) also read
+ROW_ARMS = (*ARMS, "L-G", "L-G-c", "L-G-s19", "L-G-s31", "L-G-s43", "L-G-s59")
 CONTROL = "frozen"
 SEED = 7
 HOUSES = 58

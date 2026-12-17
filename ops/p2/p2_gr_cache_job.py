@@ -7,8 +7,9 @@ Registered in ``docs/reviews/2026-12-16_p2_sam2_gr_registration.md``.  Started b
 
 Order of work:
 1. sys.path and the frozen worktree as in ``p2_02f_job`` (clean at the registered commit).
-2. The P2-03b ``p2-02i`` observe job of the episode, checked by ``p2_02f_job.released_dev_inputs``; it names the
-   source cache, the public episode and the ReID head.  The source cache is verified by the frozen node audit's
+2. The released observe job of the episode (P2-03b ``p2-02i`` on P2-dev; the job named by ``observe_phase`` and
+   ``observe_split`` on P2-dev2), checked by ``p2_02f_job.released_dev_inputs``; it names the source cache, the
+   public episode and the ReID head.  The source cache is verified by the frozen node audit's
    loader (every frame seal and the episode seal recomputed).
 3. Every frame in order: the sealed frame and its masks; the plan of the arm; the grouped frame; the frame and masks
    files written in the frozen builder's encoding under ``<cache>.partial``.
@@ -18,7 +19,8 @@ Order of work:
      (its sha256 pinned as ``head_sha256``) scores every pair (``p2_lg_pairs.frame_pairs``), the masks are
      grouped (``p2_lg_pairs.average_linkage``) and each group goes through O-G's plan (``group_plan``).
      It reads no label.  L-G-c (Section 13) is the same with the grouping threshold
-     ``p2_lg_pairs.calibrated_threshold`` of the head's ``pos_weight`` in place of 0.5.
+     ``p2_lg_pairs.calibrated_threshold`` of the head's ``pos_weight`` in place of 0.5.  ``L-G-s<seed>``
+     (``p2_gr_grouping.SEED_ARMS``) is L-G with the head of that seed; the head's seed is checked against the arm.
    - O-G reads each mask's private label from the observe job's history log (the labels ST recomputed from the
      instance image in all 58 houses).  A frame with a join also reads the public depth, intrinsics and causal pose.
 4. Checks (a failed check fails the job; the partial cache and the outputs are kept):
@@ -123,8 +125,12 @@ def group_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
         if common.file_sha256(head_path) != spec["head_sha256"]:
             raise common.EntryRefusal(f"{head_path} is not the head the spec pins ({spec['head_sha256'][:12]})")
         payload = common.load_json(head_path)
+        head_seed = gr.SEED_ARMS.get(arm, lg_head.SEED)
+        if int(payload["seed"]) != head_seed:
+            raise common.EntryRefusal(f"{head_path} is the head of seed {payload['seed']}; {arm} reads seed {head_seed}")
         scorer = lg_head.Scorer(payload)
-        threshold = lp.GROUP_MIN_PROBABILITY if arm == "L-G" else lp.calibrated_threshold(payload["pos_weight"])
+        threshold = (lp.calibrated_threshold(payload["pos_weight"]) if arm == gr.CALIBRATED_ARM
+                     else lp.GROUP_MIN_PROBABILITY)
     floor = int(float(spec.get("min_free_gib", 0.0)) * 2 ** 30)
     partial.mkdir(parents=True)
     counts: dict[str, int] = {"frames": 0, "frames_changed": 0, "fragments_before": 0, "fragments_after": 0, "drops": 0,
@@ -222,7 +228,7 @@ def group_episode(spec: Mapping[str, Any]) -> dict[str, Any]:
                "seed": int(spec["seed"]), "counts": counts, "checks": checks, "checks_passed": passed,
                "rule": {"nested_min_containment": gr.NESTED_MIN_CONTAINMENT, "min_ratio": gr.RULE_MIN_RATIO,
                         "min_cosine": gr.RULE_MIN_COSINE} if arm == "R-G" else None,
-               "head": {"path": spec["head"], "sha256": spec["head_sha256"],
+               "head": {"path": spec["head"], "sha256": spec["head_sha256"], "seed": int(payload["seed"]),
                         "group_min_probability": threshold, "pos_weight": payload["pos_weight"]}
                if arm in gr.LEARNED_ARMS else None,
                "source_cache": str(source), "source_episode_seal_sha256": source_seal["payload_sha256"],

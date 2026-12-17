@@ -34,7 +34,8 @@ class Threshold(unittest.TestCase):
         self.assertEqual(lp.average_linkage(ids, pairs, p, threshold=0.976), [["a", "b"]])
 
     def test_arms(self):
-        self.assertEqual(gr.LEARNED_ARMS, ("L-G", "L-G-c"))
+        self.assertEqual(gr.LEARNED_ARMS[:2], ("L-G", "L-G-c"))
+        self.assertEqual(gr.CALIBRATED_ARM, "L-G-c")
         self.assertEqual(p2_gr.LEARNED_ARMS, gr.LEARNED_ARMS)
         self.assertIn("L-G-c", p2_gr.ARMS)
         self.assertIn("L-G-c", gr_report.ROW_ARMS)

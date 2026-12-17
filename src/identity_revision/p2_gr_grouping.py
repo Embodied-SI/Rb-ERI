@@ -49,9 +49,13 @@ from identity_revision import p2_03b_candidates as cands
 from vsmt import lean_frontend_cache as fc
 
 SCHEMA_VERSION = "p2-gr-grouping-v1"
-ARMS = ("O-G", "R-G", "L-G", "L-G-c")  # L-G, L-G-c: docs/reviews/2026-12-16_p2_sam2_lg_registration.md
-#: the arms grouped by the learned pair head: L-G at 0.5, L-G-c at the calibrated threshold (Section 13)
-LEARNED_ARMS = ("L-G", "L-G-c")
+#: L-G with the pair head of another seed, for the variation read of the P2-dev2 confirmation
+#: (docs/reviews/2026-12-17_p2_sam2_lg_confirmation.md): arm -> head seed.  L-G and L-G-c read the head of seed 7.
+SEED_ARMS = {"L-G-s19": 19, "L-G-s31": 31, "L-G-s43": 43, "L-G-s59": 59}
+ARMS = ("O-G", "R-G", "L-G", "L-G-c", *SEED_ARMS)  # L-G, L-G-c: docs/reviews/2026-12-16_p2_sam2_lg_registration.md
+#: the arms grouped by the learned pair head: L-G-c at the calibrated threshold (Section 13), the others at 0.5
+LEARNED_ARMS = ("L-G", "L-G-c", *SEED_ARMS)
+CALIBRATED_ARM = "L-G-c"
 NESTED_MIN_CONTAINMENT = cands.NESTED_MIN_CONTAINMENT
 #: R-G: the smaller mask of a nested pair is removed at this pixel ratio (smaller / larger) or above ...
 RULE_MIN_RATIO = 0.5
@@ -294,5 +298,6 @@ def plan_counts(plan: Mapping[str, Any], sources: Mapping[str, Any]) -> dict[str
     return out
 
 
-__all__ = ["ARMS", "NESTED_MIN_CONTAINMENT", "P2GroupingError", "RULE_MIN_COSINE", "RULE_MIN_RATIO", "SCHEMA_VERSION",
+__all__ = ["ARMS", "CALIBRATED_ARM", "LEARNED_ARMS", "NESTED_MIN_CONTAINMENT", "P2GroupingError", "RULE_MIN_COSINE",
+           "RULE_MIN_RATIO", "SCHEMA_VERSION", "SEED_ARMS",
            "check_plan", "cosine", "group_plan", "grouped_frame", "joined_descriptor", "plan_counts", "rule_plan", "truth_plan"]
