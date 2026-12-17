@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-18: D-224-REV part C, cost of one memory step for all nine methods (LOG-342)**. 774 of 774 jobs succeeded and C3 is identical in all. The 187 jobs that overlapped other work were moved aside and re-timed. Rb-ERI and AssocOnly are the cheapest: with simulator masks the medians are 332 and 321 ms, with SAM 2.1 406 and 339 ms. The other retracting and rule-based methods keep 2.8 to 4.7 times as many records and take 1.4 to 2.9 times as long. Peak RSS is at most 1.6 GiB, of which 0.5 GiB is loaded at setup.
+
 **2026-12-09: D-224-REV done on validation (LOG-337)** — part A (946 of 946 replays, C1 identical, 442.7 CPU-h past the 400 figure by ruling): with simulator masks 35 of Rb-ERI's 48 kept re-observations reactivate a retracted entity, AssocOnly's 26 bind active ones; the largest loss for both learned arms is a recalled carrier labelled by the teacher yet not chosen (127 of 187 failed events for Rb-ERI); with SAM 2.1 about 45 % of events have no carrier before the move and no single stage explains the shortfall. Part B (86 of 86, C3 identical): a memory step costs a median 232 ms (instance) and 275 ms (SAM 2.1) per frame on one core, growing with stored entities.
 
 **2026-12-09: P2-04-0 rerun after the `on` fix (LOG-336)** — composition reproduces LOG-333 exactly (compose − fold −0.032 IDF1, −0.011 node F1; Stage B not proposed; H-C by node F1). `on` now has truth (2,641 scored edges, 1,343 observable; budget line 2,000 not met, reported) and passes the edge bound on both front ends: O-E − `derived.top` +0.547 on instance (lower bound +0.525), +0.536 on SAM 2.1 (+0.515). P2-04-1 waits for a ruling.
@@ -7401,3 +7403,62 @@ cost. No registered number, configuration or claim changes.
 
 **Status.** Run as registered (part A past its CPU-h figure by the user's ruling of 2026-12-09). Nothing under T1
 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-342: D-224-REV part C: one memory step of all nine methods on validation (2026-12-18; descriptive)
+
+**Run.** westc (cgroup 32 cores, 60 GiB, shared physical host), ruling of 2026-12-16 (DECISIONS, "D-224-REV part C"),
+timed jobs from `bf46293` in the detached worktree `/root/rev-runtime-code`, report from `e036ea8` (clean), frozen
+runner `dea8c20`. Export: `results/vsmt_lean_review_runtime_arms_e036ea8.json`. The nine main-table methods at their
+S3-04 configurations (learned methods at seed 7) replay the 43 validation episodes of both front ends: 774 jobs,
+45,826 frames per method and front end, 824,868 in all. Timed: process CPU time of `lean_runner.run_frame` per frame
+on one core (one BLAS thread); peak RSS is the job's `ru_maxrss`.
+
+- RTA-2 trial: 18 jobs, 2026-12-16 21:04 to 21:40 CST, 8 workers; C3 identical in all 18.
+- RTA-3 first pass: 756 jobs, 2026-12-16 21:43 to 2026-12-17 16:23 CST, 16 workers, all succeeded.
+- Overlap re-timing (the user, 2026-12-17: 「重叠任务重新计时」). Paper two's L-G-c run and three short S2
+  operations shared the container during the first pass. A regression of log CPU time per frame on log frames,
+  method, front end and the overlapped share of each job gave +0.400 (se 0.026), a factor of about 1.49, for
+  L-G-c. Every job whose run intersected one of the four windows in DECISIONS was moved aside: 187 jobs, 336,166
+  frames, 158.4 CPU-h. They are kept as `<episode>.overlap-1` and listed in `rev-runtime-arms/overlap_aside.json`;
+  nothing was deleted. They ran again 2026-12-17 16:33 to 2026-12-18 00:46 CST on 16 workers, with 187 of 187
+  succeeded and 130.0 CPU-h. The same job took a median 1.18 times as much CPU time beside the overlap as in the
+  re-run (10th to 90th percentile 0.97 to 1.39).
+- The reading uses only the 774 jobs that ran without overlap: 587 from the first pass (the trial's 18 included)
+  and the 187 re-run. With the same regression, re-run jobs are 1.09 times (se 0.017 in log) slower per frame than
+  first-pass jobs. Each method and front end has 9 to 12 of its 43 jobs in the re-run, so this shifts the
+  ratios between methods by under 1 %.
+- Load: the one-minute load had a median of 16.6 during the re-run (16.9 in the first pass). From 21:10 to 21:23 CST
+  on 2026-12-17 it reached 46.7. The 21 jobs running then were not slower than the other re-run jobs: their
+  CPU-time ratio to their set-aside twins is 1.36, against 1.14 for the rest. The peak is therefore read as I/O
+  wait, not as CPU contention. The S2 coordination confirmed that nothing else ran on the host after 13:11 CST.
+- C3: all 774 trajectory digests equal the S3-03 reference audit. CPU time in all: 274.7 CPU-h kept,
+  433.1 CPU-h with the set-aside jobs, past the trial's upper bound of 291.7 CPU-h.
+
+| Method | CPU ms per frame, median (p90), simulator masks | SAM 2.1 | ratio to Rb-ERI (sim. / SAM 2.1) | stored records per frame, median (sim. / SAM 2.1) | peak RSS MiB, max (sim. / SAM 2.1) |
+|---|---|---|---|---|---|
+| Rb-ERI | 332 (1304) | 406 (1348) | 1.00 / 1.00 | 129 / 212 | 935 / 898 |
+| AssocOnly | 321 (1209) | 339 (1101) | 0.97 / 0.83 | 127 / 209 | 884 / 812 |
+| NoVersion | 573 (2247) | 585 (1885) | 1.72 / 1.44 | 129 / 209 | 929 / 864 |
+| HandCost | 569 (1994) | 577 (1888) | 1.71 / 1.42 | 361 / 404 | 1108 / 1007 |
+| HeuristicLabel | 587 (2007) | 875 (2685) | 1.77 / 2.15 | 366 / 674 | 1137 / 1247 |
+| TAF | 617 (2290) | 767 (2533) | 1.86 / 1.89 | 436 / 574 | 1274 / 1247 |
+| LOW | 720 (2587) | 758 (2629) | 2.17 / 1.87 | 502 / 569 | 1346 / 1236 |
+| ELU-P | 730 (2445) | 1101 (3527) | 2.20 / 2.71 | 530 / 934 | 1253 / 1372 |
+| RAC | 728 (2661) | 1162 (4032) | 2.19 / 2.86 | 544 / 998 | 1353 / 1586 |
+
+**Reading.**
+- Rb-ERI and AssocOnly are the cheapest on both front ends. HandCost, HeuristicLabel, TAF, LOW, ELU-P and RAC
+  keep 2.8 to 4.7 times as many stored records per frame and take 1.4 to 2.9 times as long.
+- Within each method, CPU time rises with the stored records: the least-squares slope is 1.9 to 2.7 ms per record
+  for these six and 3.4 (SAM 2.1) to 5.9 (simulator masks) ms for Rb-ERI.
+- NoVersion keeps the records of Rb-ERI and uses its heads, yet takes 1.4 to 1.7 times as long. Its deletion pass
+  (`lean_arms.apply_no_version`) validates the whole memory twice and recomputes its digest every frame. That is
+  bookkeeping of the ablation's implementation, not a cost of the decision.
+- RSS after setup is 512 to 513 MiB for every method (code, weights and caches loaded). Peak RSS stays at or below
+  1,586 MiB, and every per-job median is 613 to 736 MiB.
+- Absolute times belong to this host at 16 concurrent jobs. They are not set beside part B's 232 and 275 ms
+  (LOG-337, 8 workers, through the plug-in); only the comparison within the pass is claimed.
+
+**Status.** Descriptive, validation only. No configuration, head, rule or claim changes, and nothing under T1
+`test/*` or T2 `s3-05-run/*` was read. The draft's Figure 10 and its model-performance paragraph take their numbers
+from this export.
