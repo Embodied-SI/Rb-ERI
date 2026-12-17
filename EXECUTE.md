@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-17: L-G-c on SAM 2.1, negative (LOG-343)** — L-G at the calibrated threshold 0.976 removes 76 % of the absorbed object-frames (14,765 to 3,582) and loses to L-G at 0.5: −0.027 node F1 and −0.061 IDF1, level with R-G. Unjoined pieces leave duplicate records that persist, while an absorbed frame costs that frame. By the registered rule L-G stays the arm for the P2-dev2 confirmation (not registered, not started).
+
 **2026-12-16: learned grouping L-G on SAM 2.1, diagnostic (LOG-341)** — the pre-run imitation check failed (precision 0.357 against 0.90) and the registered reads are withheld; run as a diagnostic by ruling, L-G − frozen +0.124 IDF1 (87 % of the O-G ceiling), L-G − R-G +0.058 IDF1 and +0.008 node F1, at the cost of about 320 objects absorbed into others' groups. Confirmation outside P2-dev needed before any claim.
 
 **2026-12-16: SAM 2.1 rescue, ST and GR (LOG-340)** — the source of SAM 2.1 duplicates is the mask stage; grouping by private labels (O-G) gains +0.142 IDF1 and +0.115 node F1 over frozen on P2-dev, the public nested rule R-G +0.067 / +0.062 (46.8 % of the ceiling, `short`).
@@ -7543,3 +7545,134 @@ P2-dev (for example P2-dev2) under limits fixed before that run, and a ruling on
 
 **Status.** Nothing under T1 `test/*` or T2 `s3-05-run/*` was read. The L-G code (`3aa1e9a`, `3f15023`, `5ce056b`)
 awaits the user's review (D-059).
+
+### LOG-343: L-G-c on SAM 2.1: the calibrated threshold loses to L-G; the over-grouping hypothesis closes (2026-12-17)
+
+**Why.** LOG-341 left L-G with 14,765 absorbed object-frames and the hypothesis that its wrong joins hold node F1
+down. The user asked for the absorbed objects ("看一下被吞物品吧"), then for a registration ("登记校准门槛 L-G") and
+its release ("放行 L-G-c").
+
+**Absorbed-object analysis** (read-only; `ops/p2/p2_lg_absorbed.py` at `1e82ef4`; export
+`results/p2_lg_absorbed_sam2_1e82ef4.json`, sha256 `1aa22ea15c6363aa…`; P2-dev, base level, L-G against frozen per
+object-frame; a decision is right when both masks carry the same private label):
+
+- 13,194 object-frames are newly absorbed (11,996 of them `own` in frozen) and 34,646 go from `pieces` to `own`.
+  90 % of the absorbed are under 1,000 px.
+- Absorbed through a join 10,313, a nested drop 2,085, both 796. First decision on the object's masks: join of
+  masks apart 5,431, touching 3,662, overlapping 1,618; nested drop 2,483.
+- Wrong decisions: nested drops 3,790 of 69,326 (5.5 %); joins 25,043 of 74,222 (34 %), of which apart 11,470 of
+  37,559, touching 9,690 of 25,233, overlapping 3,883 of 11,430.
+- Largest type pairs (absorbed into absorber): Chair into Chair 997, Painting into Painting 992, Pillow into Bed
+  770, Painting into wall 705, TVStand into Television 588, Television into TVStand 520.
+- Pixel ratio and ReID cosine do not separate right from wrong joins: the wrong share stays between 20 % and 62 %
+  in every cell of a 3 × 3 grid.
+- 292 objects have a record in frozen at some tick and never in L-G; 169 of them are absorbed in at least half of
+  their frames.
+- Calibration. Binary cross-entropy with positive weight w is minimised at σ(logit) = wq / (wq + 1 − q) for a true
+  probability q, so a score of 0.5 means q = 1 / (1 + w) = 0.024 at w = 40.7, and q = 0.5 is the score
+  w / (1 + w) = 0.976. On the 586,277 selection pairs the positive share is 9.3 % for scores in [0.5, 0.7), 38.2 %
+  in [0.95, 0.976), 48.8 % in [0.976, 0.99) and 91.1 % from 0.999. The registration of L-G fixed 0.5 without this
+  correction.
+- Open-loop sweep on the 47 selection houses (6,190 objects with several masks, 86,864 with one). Objects with all
+  masks in one group, against single-mask objects grouped into another object: 5,043 and 12,312 at 0.5; 3,507 and
+  3,024 at the calibrated threshold; 2,868 and 4,896 with nested pairs only at 0.5; 4,069 and 4,996 without apart
+  pairs at 0.9. Raising the threshold dominates the relation filters on these counts.
+
+Example cards of six categories were shown to the user; they are not stored in the repository.
+
+**Registration.** Section 13 of `docs/reviews/2026-12-16_p2_sam2_lg_registration.md` (`caa7fec`; code `9286a5d`,
+`5b85b01`). L-G-c is L-G with the same head (seed 7, sha256 `2ce915f2d8e1…`) and the linkage threshold
+w / (1 + w) = 0.9760352523088193. Fixed before the run: L-G-c is carried to the P2-dev2 confirmation when L-G-c −
+L-G is above 0 on node F1 and at least −0.01 on IDF1, otherwise L-G; the over-grouping hypothesis closes when
+L-G-c − L-G on node F1 is not above 0. Expected: fewer absorbed, more pieces, IDF1 between R-G and L-G.
+
+**Run** (westc, `caa7fec`, 2026-12-17 03:50 to 11:24 CST, 8 workers, one thread each, nice 19; every step exited
+0, no OOM kill, free space 33 GiB throughout; the host also ran another session's jobs, and the anon figures are
+for the whole container):
+
+| Step | Wall (CST) | Exit | Anon peak |
+|---|---|---|---|
+| `check-c` (47 selection houses) | 55 s | 0 | |
+| cache (58) | 03:50 to 06:38 | 0 | 12.3 GiB |
+| run (58) | 06:39 to 09:47 | 0 | 13.3 GiB |
+| trace, private level (58) | 09:49 to 10:34 | 0 | 10.0 GiB |
+| trace, base level (58) | 10:36 to 11:20 | 0 | 9.7 GiB |
+| `report-c` | 11:24, 41 s | 0 | |
+
+A first `check-c` call returned 127 from its shell wrapper (`/usr/bin/time` is not installed on westc) before the
+check started; the check itself ran once. Pre-run check passed: grouped-pair precision 0.640 at the calibrated
+threshold (limit 0.5; 0.357 at 0.5), recall 0.419 (0.763 at 0.5); by relation the recall is 0.714 nested, 0.533
+overlapping, 0.454 touching and 0.015 apart. Export `results/p2_lgc_sam2_caa7fec.json` (sha256
+`6b89e391b6fedfaf…`). Mechanism checks all passed: `pre_run`, `threshold` (one value, 0.9760352523088193, in 58
+jobs), `same_head`, `cache_checks` (58 of 58), `joins_failed_share` (0 of 17,386), `runs_complete` (58 × 5). Cache
+counts: 51,787 groups (L-G 102,536), 39,392 nested masks dropped (69,326), 35,350 joined into 17,386 (129,279 into
+55,057), masks 705,118 to 647,762 (561,570), 34,475 frames changed (50,780).
+
+**Registered reads** (58 houses unless noted; one-sided 95 % paired house bootstrap lower bounds, 10,000 draws,
+seed 20261205; for records per instance and the false-retract rate a positive advantage means fewer):
+
+| Metric | L-G | L-G-c | L-G-c − L-G (bound) | L-G-c − R-G (bound) | L-G-c − frozen (bound) |
+|---|---|---|---|---|---|
+| IDF1 | 0.865 | 0.804 | −0.061 (−0.070) | −0.003 (−0.013) | +0.063 (+0.052) |
+| node F1 | 0.585 | 0.558 | −0.027 (−0.037) | −0.019 (−0.026) | +0.044 (+0.035) |
+| B³ precision | 0.868 | 0.826 | −0.042 (−0.052) | −0.030 (−0.039) | +0.066 (+0.054) |
+| B³ recall | 0.888 | 0.821 | −0.067 (−0.074) | +0.014 (+0.007) | +0.046 (+0.037) |
+| records per instance | 1.79 | 2.15 | −0.36 (−0.41) | −0.05 (−0.08) | +0.41 (+0.37) |
+| false-retract rate (53) | | | −0.024 (−0.059) | +0.006 (−0.028) | −0.034 (−0.065) |
+| identity continuity (34) | | | −0.048 (−0.112) | −0.078 (−0.142) | −0.033 (−0.092) |
+| retrieval success (33) | | | −0.082 (−0.176) | −0.066 (−0.141) | +0.001 (−0.034) |
+
+**Decision by the registered rule.** L-G-c − L-G is −0.027 on node F1 and −0.061 on IDF1: L-G stays the arm
+carried to the P2-dev2 confirmation, and the over-grouping hypothesis closes. L-G-c keeps 44.5 % of O-G's IDF1 gain
+(L-G 87.3 %) and 37.9 % of its node F1 gain. Per house L-G-c is above L-G on IDF1 in 3 of 58 and on node F1 in 17;
+above R-G on IDF1 in 30 and on node F1 in 15. Of the expectation, fewer absorbed and more pieces held; IDF1 landed
+at R-G's level and not between R-G and L-G.
+
+**Traces, base level** (217,432 object-frames per arm; frozen, R-G and O-G from `results/p2_gr_sam2_40a5866.json`):
+
+| | frozen | R-G | L-G-c | L-G | O-G |
+|---|---|---|---|---|---|
+| `absorbed` | 1,571 | 2,220 | 3,582 | 14,765 | 1,573 |
+| `pieces` | 43,567 | 20,993 | 18,746 | 5,122 | 3,381 |
+| `own` | 123,084 | 144,448 | 144,789 | 145,735 | 159,993 |
+| record class `several` | 98,643 | 90,157 | 80,688 | 52,129 | 35,002 |
+| of which the mask class is `own` | 44,716 | 51,551 | 46,627 | 33,533 | 23,175 |
+| instances in memory | 3,774 | 3,674 | 3,693 | 3,454 | 3,774 |
+| extra lineages | 6,004 | 4,179 | 4,394 | 2,854 | 2,513 |
+| conflated records | 1,969 | 1,523 | 1,677 | 1,351 | 1,210 |
+
+At the private level L-G-c has 37,032 `absorbed` and 17,215 `pieces` object-frames of 249,905 (L-G 49,469 and
+4,488) and 29.4 % in record class `several` (L-G 18.6 %). The absorbed-object analysis on L-G-c against frozen:
+2,011 newly absorbed (L-G 13,194), 23,608 repaired (34,646), nested drops wrong 1,302 of 39,392 (3.3 %), joins wrong
+2,912 of 17,964 (16 %), 91 objects never held (292).
+
+**Reading (hypotheses).**
+
+1. The hypothesis of LOG-341, that wrong joins hold L-G's node F1 down, is rejected on P2-dev. The calibrated
+   threshold removes 76 % of the absorbed object-frames and returns 239 instances to memory, and node F1 and IDF1
+   both fall.
+2. The two mask errors differ in how long they last. `own` is the same in both arms (67.0 % and 66.6 %): 11,183
+   fewer absorbed object-frames are exchanged for 13,624 more in `pieces`. The record class `several` rises by
+   28,559, and 13,094 of that rise are object-frames whose mask is `own`: a piece left unjoined gives birth to a
+   record that stays when the object is later seen whole. An absorbed frame costs that frame; 7,177 of L-G's
+   14,765 absorbed object-frames still have exactly one record.
+3. Wrong joins are not the main source of conflation in memory: with fewer of them, conflated records rise from
+   1,351 to 1,677 and the minority evidence share from 0.099 to 0.131.
+4. At even odds the learned head is worth what the nested rule is worth (IDF1 −0.003 and node F1 −0.019 against
+   R-G; 18,746 against 20,993 `pieces`). L-G's advantage over R-G comes from joins the head rates between 2.4 % and
+   50 %. The threshold 0.5 on the weighted score sits there because of the recipe's positive weight, not by design.
+5. The open-loop readings rank the two thresholds against the closed loop: pair precision (0.357 and 0.640) and
+   the sweep's object counts both favour the calibrated threshold. They weigh a missed join and a wrong join
+   alike, which the memory does not.
+
+Limits: P2-dev is a development set and L-G's results on it were known; one head seed and one memory seed; two
+thresholds only, so nothing is known between 0.5 and 0.976 or below 0.5; node F1 and IDF1 both count duplicate
+records, and a reading that weighs small absorbed objects more would price the two errors differently.
+
+**Outcome.** L-G-c is a negative result and is closed. L-G at 0.5 is the arm for the P2-dev2 confirmation, which is
+not registered and has not started. The absorbed objects stand as L-G's reported cost (about 320 instances without
+a record on P2-dev).
+
+**Status.** Nothing under T1 `test/*` or T2 `s3-05-run/*` was read; P2-dev2 stays unread. The L-G and L-G-c code
+(`3aa1e9a`, `3f15023`, `5ce056b`, `9286a5d`, `5b85b01`) and the analysis script (`1e82ef4`) await the user's
+review (D-059). The L-G-c cache (14 GiB under `/root/autodl-tmp/p2-sam2-gr/cache/L-G-c`) is kept.

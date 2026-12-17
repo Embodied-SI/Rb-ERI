@@ -1,0 +1,3528 @@
+{
+ "what": "absorbed-object analysis of the learned grouping (exploratory, read-only)",
+ "script": "ops/p2/p2_lg_absorbed.py",
+ "script_sha256": "4d37d5fa1f9f035e940f9458b0177c8b621ca2aaa0952dc8c39999cb18bae60c",
+ "objects": {
+  "L-G": {
+   "arm_jobs": "L-G",
+   "houses": 58,
+   "newly_absorbed": 13194,
+   "newly_absorbed_by_prior_class": {
+    "own": 11996,
+    "pieces": 1157,
+    "partial": 41
+   },
+   "repaired_pieces_to_own": 34646,
+   "repaired_by_kind": {
+    "touching": 5565,
+    "part_in_whole": 11763,
+    "overlapping": 2601,
+    "near_duplicate": 13146,
+    "apart": 1571
+   },
+   "other_changes": [
+    [
+     [
+      "pieces",
+      "partial"
+     ],
+     2536
+    ],
+    [
+     [
+      "partial",
+      "none"
+     ],
+     858
+    ],
+    [
+     [
+      "pieces",
+      "none"
+     ],
+     106
+    ],
+    [
+     [
+      "partial",
+      "own"
+     ],
+     1
+    ]
+   ],
+   "mechanism": {
+    "join": 10313,
+    "drop+join": 796,
+    "drop": 2085
+   },
+   "mechanism_by_relation": [
+    [
+     [
+      "join",
+      "apart"
+     ],
+     5431
+    ],
+    [
+     [
+      "join",
+      "touching"
+     ],
+     3662
+    ],
+    [
+     [
+      "drop",
+      "nested"
+     ],
+     2483
+    ],
+    [
+     [
+      "join",
+      "overlapping"
+     ],
+     1618
+    ]
+   ],
+   "absorbed_type": [
+    [
+     "Painting",
+     1916
+    ],
+    [
+     "Chair",
+     1400
+    ],
+    [
+     "Pillow",
+     1343
+    ],
+    [
+     "Television",
+     780
+    ],
+    [
+     "TVStand",
+     674
+    ],
+    [
+     "Laptop",
+     588
+    ],
+    [
+     "Book",
+     559
+    ],
+    [
+     "Bowl",
+     397
+    ],
+    [
+     "GarbageCan",
+     349
+    ],
+    [
+     "DiningTable",
+     282
+    ],
+    [
+     "Vase",
+     274
+    ],
+    [
+     "Dresser",
+     267
+    ],
+    [
+     "Box",
+     266
+    ],
+    [
+     "Statue",
+     240
+    ],
+    [
+     "CounterTop",
+     236
+    ],
+    [
+     "Plate",
+     230
+    ],
+    [
+     "Fridge",
+     224
+    ],
+    [
+     "AlarmClock",
+     193
+    ],
+    [
+     "Sofa",
+     189
+    ],
+    [
+     "Bed",
+     188
+    ],
+    [
+     "SideTable",
+     153
+    ],
+    [
+     "Toaster",
+     142
+    ],
+    [
+     "DeskLamp",
+     142
+    ],
+    [
+     "ArmChair",
+     100
+    ],
+    [
+     "Newspaper",
+     97
+    ]
+   ],
+   "absorber_type": [
+    [
+     "wall",
+     1693
+    ],
+    [
+     "Chair",
+     1302
+    ],
+    [
+     "Bed",
+     1235
+    ],
+    [
+     "DiningTable",
+     1203
+    ],
+    [
+     "Painting",
+     1022
+    ],
+    [
+     "Television",
+     792
+    ],
+    [
+     "room",
+     612
+    ],
+    [
+     "TVStand",
+     609
+    ],
+    [
+     "Sofa",
+     427
+    ],
+    [
+     "Dresser",
+     425
+    ],
+    [
+     "Pillow",
+     386
+    ],
+    [
+     "CounterTop",
+     366
+    ],
+    [
+     "SideTable",
+     242
+    ],
+    [
+     "door",
+     215
+    ],
+    [
+     "Book",
+     206
+    ],
+    [
+     "Laptop",
+     170
+    ],
+    [
+     "Fridge",
+     162
+    ],
+    [
+     "ArmChair",
+     146
+    ],
+    [
+     "Toilet",
+     138
+    ],
+    [
+     "Desk",
+     119
+    ],
+    [
+     "Statue",
+     111
+    ],
+    [
+     null,
+     102
+    ],
+    [
+     "GarbageCan",
+     101
+    ],
+    [
+     "Sink",
+     97
+    ],
+    [
+     "Toaster",
+     96
+    ]
+   ],
+   "type_pairs": [
+    [
+     [
+      "Chair",
+      "Chair"
+     ],
+     997
+    ],
+    [
+     [
+      "Painting",
+      "Painting"
+     ],
+     992
+    ],
+    [
+     [
+      "Pillow",
+      "Bed"
+     ],
+     770
+    ],
+    [
+     [
+      "Painting",
+      "wall"
+     ],
+     705
+    ],
+    [
+     [
+      "TVStand",
+      "Television"
+     ],
+     588
+    ],
+    [
+     [
+      "Television",
+      "TVStand"
+     ],
+     520
+    ],
+    [
+     [
+      "Pillow",
+      "Sofa"
+     ],
+     234
+    ],
+    [
+     [
+      "Chair",
+      "DiningTable"
+     ],
+     232
+    ],
+    [
+     [
+      "Pillow",
+      "Pillow"
+     ],
+     209
+    ],
+    [
+     [
+      "Laptop",
+      "DiningTable"
+     ],
+     193
+    ],
+    [
+     [
+      "Book",
+      "DiningTable"
+     ],
+     174
+    ],
+    [
+     [
+      "GarbageCan",
+      "wall"
+     ],
+     148
+    ],
+    [
+     [
+      "Television",
+      "wall"
+     ],
+     141
+    ],
+    [
+     [
+      "CounterTop",
+      "Fridge"
+     ],
+     136
+    ],
+    [
+     [
+      "Sofa",
+      "room"
+     ],
+     131
+    ],
+    [
+     [
+      "DiningTable",
+      "Chair"
+     ],
+     115
+    ],
+    [
+     [
+      "Laptop",
+      "Bed"
+     ],
+     108
+    ],
+    [
+     [
+      "Bowl",
+      "DiningTable"
+     ],
+     107
+    ],
+    [
+     [
+      "Plate",
+      "DiningTable"
+     ],
+     96
+    ],
+    [
+     [
+      "Fridge",
+      "CounterTop"
+     ],
+     91
+    ],
+    [
+     [
+      "Bed",
+      "room"
+     ],
+     83
+    ],
+    [
+     [
+      "Painting",
+      "door"
+     ],
+     82
+    ],
+    [
+     [
+      "Dresser",
+      "wall"
+     ],
+     80
+    ],
+    [
+     [
+      "Fridge",
+      "wall"
+     ],
+     77
+    ],
+    [
+     [
+      "Painting",
+      "Television"
+     ],
+     76
+    ],
+    [
+     [
+      "Box",
+      "DiningTable"
+     ],
+     73
+    ],
+    [
+     [
+      "Toaster",
+      "CounterTop"
+     ],
+     67
+    ],
+    [
+     [
+      "DiningTable",
+      "room"
+     ],
+     67
+    ],
+    [
+     [
+      "Safe",
+      "Dresser"
+     ],
+     67
+    ],
+    [
+     [
+      "TeddyBear",
+      "Bed"
+     ],
+     63
+    ],
+    [
+     [
+      "Book",
+      "Dresser"
+     ],
+     63
+    ],
+    [
+     [
+      "CoffeeMachine",
+      "CounterTop"
+     ],
+     62
+    ],
+    [
+     [
+      "AlarmClock",
+      "Dresser"
+     ],
+     60
+    ],
+    [
+     [
+      "Dresser",
+      "Bed"
+     ],
+     58
+    ],
+    [
+     [
+      "Laptop",
+      "Pillow"
+     ],
+     56
+    ],
+    [
+     [
+      "Box",
+      "ArmChair"
+     ],
+     54
+    ],
+    [
+     [
+      "GarbageCan",
+      "Toilet"
+     ],
+     53
+    ],
+    [
+     [
+      "Ottoman",
+      "Sofa"
+     ],
+     53
+    ],
+    [
+     [
+      "SideTable",
+      "Dresser"
+     ],
+     53
+    ],
+    [
+     [
+      "Bowl",
+      "Chair"
+     ],
+     52
+    ]
+   ],
+   "absorbed_size": {
+    "<1k": 11837,
+    "1k-5k": 1350,
+    "5k-20k": 7
+   },
+   "repairs_by_decisions": [
+    [
+     "drop:nested",
+     22655
+    ],
+    [
+     "join:touching",
+     4769
+    ],
+    [
+     "join:overlapping",
+     1965
+    ],
+    [
+     "join:apart",
+     1595
+    ],
+    [
+     "drop:nested+join:touching",
+     1026
+    ],
+    [
+     "join:apart+join:touching",
+     769
+    ],
+    [
+     "drop:nested+join:overlapping",
+     661
+    ],
+    [
+     "join:overlapping+join:touching",
+     243
+    ],
+    [
+     "drop:nested+join:apart",
+     234
+    ],
+    [
+     "drop:nested+join:apart+join:touching",
+     219
+    ],
+    [
+     "none",
+     201
+    ],
+    [
+     "join:apart+join:overlapping",
+     107
+    ],
+    [
+     "drop:nested+join:apart+join:overlapping",
+     75
+    ],
+    [
+     "drop:nested+join:overlapping+join:touching",
+     72
+    ],
+    [
+     "join:apart+join:overlapping+join:touching",
+     30
+    ],
+    [
+     "drop:nested+join:apart+join:overlapping+join:touching",
+     25
+    ]
+   ],
+   "decisions": [
+    {
+     "key": [
+      "drop",
+      "nested"
+     ],
+     "right": 65536,
+     "wrong": 3790
+    },
+    {
+     "key": [
+      "join",
+      "apart"
+     ],
+     "right": 26089,
+     "wrong": 11470
+    },
+    {
+     "key": [
+      "join",
+      "overlapping"
+     ],
+     "right": 7547,
+     "wrong": 3883
+    },
+    {
+     "key": [
+      "join",
+      "touching"
+     ],
+     "right": 15543,
+     "wrong": 9690
+    }
+   ],
+   "decision_bins": [
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r0.2-0.5",
+      "c0.7-0.8"
+     ],
+     "right": 373,
+     "wrong": 261
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r0.2-0.5",
+      "c<0.7"
+     ],
+     "right": 38,
+     "wrong": 99
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r0.2-0.5",
+      "c>=0.8"
+     ],
+     "right": 10571,
+     "wrong": 1071
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r<0.2",
+      "c0.7-0.8"
+     ],
+     "right": 2450,
+     "wrong": 673
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r<0.2",
+      "c<0.7"
+     ],
+     "right": 756,
+     "wrong": 950
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r<0.2",
+      "c>=0.8"
+     ],
+     "right": 13104,
+     "wrong": 666
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r>=0.5",
+      "c>=0.8"
+     ],
+     "right": 38244,
+     "wrong": 70
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r0.2-0.5",
+      "c0.7-0.8"
+     ],
+     "right": 702,
+     "wrong": 331
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r0.2-0.5",
+      "c<0.7"
+     ],
+     "right": 404,
+     "wrong": 533
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r0.2-0.5",
+      "c>=0.8"
+     ],
+     "right": 1172,
+     "wrong": 408
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r<0.2",
+      "c0.7-0.8"
+     ],
+     "right": 940,
+     "wrong": 254
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r<0.2",
+      "c<0.7"
+     ],
+     "right": 624,
+     "wrong": 903
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r<0.2",
+      "c>=0.8"
+     ],
+     "right": 715,
+     "wrong": 185
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r>=0.5",
+      "c0.7-0.8"
+     ],
+     "right": 650,
+     "wrong": 319
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r>=0.5",
+      "c<0.7"
+     ],
+     "right": 271,
+     "wrong": 423
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r>=0.5",
+      "c>=0.8"
+     ],
+     "right": 2069,
+     "wrong": 527
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r0.2-0.5",
+      "c0.7-0.8"
+     ],
+     "right": 1903,
+     "wrong": 949
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r0.2-0.5",
+      "c<0.7"
+     ],
+     "right": 1216,
+     "wrong": 1825
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r0.2-0.5",
+      "c>=0.8"
+     ],
+     "right": 1807,
+     "wrong": 731
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r<0.2",
+      "c0.7-0.8"
+     ],
+     "right": 1247,
+     "wrong": 542
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r<0.2",
+      "c<0.7"
+     ],
+     "right": 1086,
+     "wrong": 1195
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r<0.2",
+      "c>=0.8"
+     ],
+     "right": 596,
+     "wrong": 261
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r>=0.5",
+      "c0.7-0.8"
+     ],
+     "right": 2062,
+     "wrong": 1166
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r>=0.5",
+      "c<0.7"
+     ],
+     "right": 1160,
+     "wrong": 1924
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r>=0.5",
+      "c>=0.8"
+     ],
+     "right": 4466,
+     "wrong": 1097
+    }
+   ],
+   "lost_objects": 292,
+   "lost_types": [
+    [
+     "Bowl",
+     21
+    ],
+    [
+     "Chair",
+     20
+    ],
+    [
+     "Book",
+     20
+    ],
+    [
+     "Pillow",
+     18
+    ],
+    [
+     "CellPhone",
+     16
+    ],
+    [
+     "Painting",
+     15
+    ],
+    [
+     "Plate",
+     12
+    ],
+    [
+     "Vase",
+     11
+    ],
+    [
+     "SoapBottle",
+     11
+    ],
+    [
+     "Mug",
+     9
+    ],
+    [
+     "Statue",
+     9
+    ],
+    [
+     "Cup",
+     8
+    ],
+    [
+     "ToiletPaper",
+     8
+    ],
+    [
+     "SprayBottle",
+     8
+    ],
+    [
+     "RemoteControl",
+     8
+    ],
+    [
+     "Faucet",
+     7
+    ],
+    [
+     "Laptop",
+     7
+    ],
+    [
+     "PaperTowelRoll",
+     5
+    ],
+    [
+     "HousePlant",
+     5
+    ],
+    [
+     "GarbageCan",
+     4
+    ],
+    [
+     "AlarmClock",
+     4
+    ],
+    [
+     "Toilet",
+     4
+    ],
+    [
+     "Tomato",
+     4
+    ],
+    [
+     "TissueBox",
+     4
+    ],
+    [
+     "Box",
+     3
+    ],
+    [
+     "TVStand",
+     3
+    ],
+    [
+     "Newspaper",
+     3
+    ],
+    [
+     "Ladle",
+     3
+    ],
+    [
+     "DeskLamp",
+     3
+    ],
+    [
+     "Bread",
+     3
+    ]
+   ],
+   "lost_absorbed_in_half_their_frames": 169
+  },
+  "L-G-c": {
+   "arm_jobs": "L-G-c",
+   "houses": 58,
+   "newly_absorbed": 2011,
+   "newly_absorbed_by_prior_class": {
+    "own": 1904,
+    "pieces": 97,
+    "partial": 10
+   },
+   "repaired_pieces_to_own": 23608,
+   "repaired_by_kind": {
+    "touching": 2922,
+    "part_in_whole": 8867,
+    "overlapping": 1600,
+    "near_duplicate": 10096,
+    "apart": 123
+   },
+   "other_changes": [
+    [
+     [
+      "pieces",
+      "partial"
+     ],
+     1111
+    ],
+    [
+     [
+      "partial",
+      "none"
+     ],
+     67
+    ],
+    [
+     [
+      "pieces",
+      "none"
+     ],
+     5
+    ],
+    [
+     [
+      "partial",
+      "own"
+     ],
+     1
+    ]
+   ],
+   "mechanism": {
+    "join": 1120,
+    "drop": 840,
+    "drop+join": 51
+   },
+   "mechanism_by_relation": [
+    [
+     [
+      "drop",
+      "nested"
+     ],
+     870
+    ],
+    [
+     [
+      "join",
+      "touching"
+     ],
+     668
+    ],
+    [
+     [
+      "join",
+      "overlapping"
+     ],
+     431
+    ],
+    [
+     [
+      "join",
+      "apart"
+     ],
+     42
+    ]
+   ],
+   "absorbed_type": [
+    [
+     "Pillow",
+     299
+    ],
+    [
+     "Television",
+     212
+    ],
+    [
+     "Laptop",
+     143
+    ],
+    [
+     "Painting",
+     133
+    ],
+    [
+     "TVStand",
+     132
+    ],
+    [
+     "Book",
+     103
+    ],
+    [
+     "Bowl",
+     83
+    ],
+    [
+     "Box",
+     75
+    ],
+    [
+     "Chair",
+     69
+    ],
+    [
+     "GarbageCan",
+     63
+    ],
+    [
+     "Plate",
+     55
+    ],
+    [
+     "Statue",
+     46
+    ],
+    [
+     "CounterTop",
+     41
+    ],
+    [
+     "Safe",
+     37
+    ],
+    [
+     "BaseballBat",
+     36
+    ],
+    [
+     "Fridge",
+     34
+    ],
+    [
+     "DiningTable",
+     31
+    ],
+    [
+     "Vase",
+     31
+    ],
+    [
+     "Sofa",
+     27
+    ],
+    [
+     "Dresser",
+     25
+    ],
+    [
+     "AlarmClock",
+     23
+    ],
+    [
+     "DeskLamp",
+     23
+    ],
+    [
+     "Bottle",
+     22
+    ],
+    [
+     "Newspaper",
+     20
+    ],
+    [
+     "SideTable",
+     19
+    ]
+   ],
+   "absorber_type": [
+    [
+     "wall",
+     251
+    ],
+    [
+     "DiningTable",
+     242
+    ],
+    [
+     "Bed",
+     190
+    ],
+    [
+     "TVStand",
+     173
+    ],
+    [
+     "Pillow",
+     144
+    ],
+    [
+     "Television",
+     141
+    ],
+    [
+     "SideTable",
+     106
+    ],
+    [
+     "room",
+     91
+    ],
+    [
+     "Dresser",
+     84
+    ],
+    [
+     "Chair",
+     61
+    ],
+    [
+     null,
+     56
+    ],
+    [
+     "Sofa",
+     47
+    ],
+    [
+     "Painting",
+     39
+    ],
+    [
+     "Laptop",
+     36
+    ],
+    [
+     "Fridge",
+     32
+    ],
+    [
+     "Book",
+     31
+    ],
+    [
+     "CounterTop",
+     31
+    ],
+    [
+     "ArmChair",
+     31
+    ],
+    [
+     "DogBed",
+     21
+    ],
+    [
+     "Desk",
+     21
+    ],
+    [
+     "Toaster",
+     18
+    ],
+    [
+     "Vase",
+     12
+    ],
+    [
+     "Toilet",
+     12
+    ],
+    [
+     "Statue",
+     12
+    ],
+    [
+     "door",
+     11
+    ]
+   ],
+   "type_pairs": [
+    [
+     [
+      "Television",
+      "TVStand"
+     ],
+     158
+    ],
+    [
+     [
+      "Pillow",
+      "Bed"
+     ],
+     120
+    ],
+    [
+     [
+      "TVStand",
+      "Television"
+     ],
+     119
+    ],
+    [
+     [
+      "Pillow",
+      "Pillow"
+     ],
+     118
+    ],
+    [
+     [
+      "Painting",
+      "wall"
+     ],
+     84
+    ],
+    [
+     [
+      "Laptop",
+      "DiningTable"
+     ],
+     69
+    ],
+    [
+     [
+      "Book",
+      "DiningTable"
+     ],
+     46
+    ],
+    [
+     [
+      "GarbageCan",
+      "wall"
+     ],
+     44
+    ],
+    [
+     [
+      "Painting",
+      "Painting"
+     ],
+     38
+    ],
+    [
+     [
+      "Safe",
+      "Dresser"
+     ],
+     37
+    ],
+    [
+     [
+      "Pillow",
+      "Sofa"
+     ],
+     36
+    ],
+    [
+     [
+      "Television",
+      null
+     ],
+     32
+    ],
+    [
+     [
+      "CounterTop",
+      "Fridge"
+     ],
+     32
+    ],
+    [
+     [
+      "Chair",
+      "Chair"
+     ],
+     28
+    ],
+    [
+     [
+      "Bowl",
+      "DiningTable"
+     ],
+     27
+    ],
+    [
+     [
+      "Plate",
+      "DiningTable"
+     ],
+     25
+    ],
+    [
+     [
+      "Sofa",
+      "room"
+     ],
+     22
+    ],
+    [
+     [
+      "Laptop",
+      "Pillow"
+     ],
+     21
+    ],
+    [
+     [
+      "Box",
+      "ArmChair"
+     ],
+     21
+    ],
+    [
+     [
+      "Box",
+      "DiningTable"
+     ],
+     20
+    ],
+    [
+     [
+      "Television",
+      "wall"
+     ],
+     20
+    ],
+    [
+     [
+      "Statue",
+      "SideTable"
+     ],
+     19
+    ],
+    [
+     [
+      "Fridge",
+      "wall"
+     ],
+     18
+    ],
+    [
+     [
+      "TeddyBear",
+      "Bed"
+     ],
+     18
+    ],
+    [
+     [
+      "DeskLamp",
+      "wall"
+     ],
+     17
+    ],
+    [
+     [
+      "Box",
+      "Bed"
+     ],
+     15
+    ],
+    [
+     [
+      "Chair",
+      "DiningTable"
+     ],
+     14
+    ],
+    [
+     [
+      "Statue",
+      "Laptop"
+     ],
+     14
+    ],
+    [
+     [
+      "Laptop",
+      "Bed"
+     ],
+     13
+    ],
+    [
+     [
+      "Newspaper",
+      "SideTable"
+     ],
+     13
+    ],
+    [
+     [
+      "BaseballBat",
+      "Bed"
+     ],
+     13
+    ],
+    [
+     [
+      "Plate",
+      "SideTable"
+     ],
+     13
+    ],
+    [
+     [
+      "Dresser",
+      "wall"
+     ],
+     12
+    ],
+    [
+     [
+      "Fridge",
+      "CounterTop"
+     ],
+     12
+    ],
+    [
+     [
+      "Book",
+      "SideTable"
+     ],
+     12
+    ],
+    [
+     [
+      "Laptop",
+      "DogBed"
+     ],
+     12
+    ],
+    [
+     [
+      "Laptop",
+      "Television"
+     ],
+     12
+    ],
+    [
+     [
+      "Pillow",
+      "SideTable"
+     ],
+     12
+    ],
+    [
+     [
+      "DiningTable",
+      "wall"
+     ],
+     11
+    ],
+    [
+     [
+      "AlarmClock",
+      "Dresser"
+     ],
+     10
+    ]
+   ],
+   "absorbed_size": {
+    "1k-5k": 203,
+    "<1k": 1808
+   },
+   "repairs_by_decisions": [
+    [
+     "drop:nested",
+     18361
+    ],
+    [
+     "join:touching",
+     2871
+    ],
+    [
+     "join:overlapping",
+     1510
+    ],
+    [
+     "drop:nested+join:touching",
+     327
+    ],
+    [
+     "drop:nested+join:overlapping",
+     252
+    ],
+    [
+     "none",
+     99
+    ],
+    [
+     "join:apart",
+     91
+    ],
+    [
+     "join:overlapping+join:touching",
+     48
+    ],
+    [
+     "join:apart+join:touching",
+     34
+    ],
+    [
+     "join:apart+join:overlapping",
+     7
+    ],
+    [
+     "drop:nested+join:apart+join:touching",
+     4
+    ],
+    [
+     "drop:nested+join:overlapping+join:touching",
+     2
+    ],
+    [
+     "drop:nested+join:apart",
+     1
+    ],
+    [
+     "drop:nested+join:apart+join:overlapping",
+     1
+    ]
+   ],
+   "decisions": [
+    {
+     "key": [
+      "drop",
+      "nested"
+     ],
+     "right": 38090,
+     "wrong": 1302
+    },
+    {
+     "key": [
+      "join",
+      "apart"
+     ],
+     "right": 459,
+     "wrong": 99
+    },
+    {
+     "key": [
+      "join",
+      "overlapping"
+     ],
+     "right": 4784,
+     "wrong": 963
+    },
+    {
+     "key": [
+      "join",
+      "touching"
+     ],
+     "right": 9809,
+     "wrong": 1850
+    }
+   ],
+   "decision_bins": [
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r0.2-0.5",
+      "c0.7-0.8"
+     ],
+     "right": 284,
+     "wrong": 126
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r0.2-0.5",
+      "c<0.7"
+     ],
+     "right": 23,
+     "wrong": 17
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r0.2-0.5",
+      "c>=0.8"
+     ],
+     "right": 9237,
+     "wrong": 607
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r<0.2",
+      "c0.7-0.8"
+     ],
+     "right": 727,
+     "wrong": 221
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r<0.2",
+      "c<0.7"
+     ],
+     "right": 124,
+     "wrong": 69
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r<0.2",
+      "c>=0.8"
+     ],
+     "right": 5649,
+     "wrong": 229
+    },
+    {
+     "key": [
+      "drop",
+      "nested",
+      "r>=0.5",
+      "c>=0.8"
+     ],
+     "right": 22046,
+     "wrong": 33
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r0.2-0.5",
+      "c0.7-0.8"
+     ],
+     "right": 461,
+     "wrong": 114
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r0.2-0.5",
+      "c<0.7"
+     ],
+     "right": 170,
+     "wrong": 103
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r0.2-0.5",
+      "c>=0.8"
+     ],
+     "right": 1116,
+     "wrong": 158
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r<0.2",
+      "c0.7-0.8"
+     ],
+     "right": 354,
+     "wrong": 82
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r<0.2",
+      "c<0.7"
+     ],
+     "right": 147,
+     "wrong": 60
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r<0.2",
+      "c>=0.8"
+     ],
+     "right": 436,
+     "wrong": 57
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r>=0.5",
+      "c0.7-0.8"
+     ],
+     "right": 507,
+     "wrong": 131
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r>=0.5",
+      "c<0.7"
+     ],
+     "right": 109,
+     "wrong": 56
+    },
+    {
+     "key": [
+      "join",
+      "overlapping",
+      "r>=0.5",
+      "c>=0.8"
+     ],
+     "right": 1484,
+     "wrong": 202
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r0.2-0.5",
+      "c0.7-0.8"
+     ],
+     "right": 1116,
+     "wrong": 199
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r0.2-0.5",
+      "c<0.7"
+     ],
+     "right": 183,
+     "wrong": 62
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r0.2-0.5",
+      "c>=0.8"
+     ],
+     "right": 1588,
+     "wrong": 340
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r<0.2",
+      "c0.7-0.8"
+     ],
+     "right": 419,
+     "wrong": 50
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r<0.2",
+      "c<0.7"
+     ],
+     "right": 52,
+     "wrong": 22
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r<0.2",
+      "c>=0.8"
+     ],
+     "right": 328,
+     "wrong": 30
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r>=0.5",
+      "c0.7-0.8"
+     ],
+     "right": 1569,
+     "wrong": 370
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r>=0.5",
+      "c<0.7"
+     ],
+     "right": 221,
+     "wrong": 106
+    },
+    {
+     "key": [
+      "join",
+      "touching",
+      "r>=0.5",
+      "c>=0.8"
+     ],
+     "right": 4333,
+     "wrong": 671
+    }
+   ],
+   "lost_objects": 91,
+   "lost_types": [
+    [
+     "Chair",
+     10
+    ],
+    [
+     "Painting",
+     8
+    ],
+    [
+     "Bowl",
+     7
+    ],
+    [
+     "Book",
+     7
+    ],
+    [
+     "CellPhone",
+     5
+    ],
+    [
+     "Pillow",
+     4
+    ],
+    [
+     "GarbageCan",
+     4
+    ],
+    [
+     "Plate",
+     4
+    ],
+    [
+     "SprayBottle",
+     3
+    ],
+    [
+     "Mug",
+     3
+    ],
+    [
+     "ToiletPaper",
+     3
+    ],
+    [
+     "Ladle",
+     2
+    ],
+    [
+     "PaperTowelRoll",
+     2
+    ],
+    [
+     "Lettuce",
+     2
+    ],
+    [
+     "SoapBottle",
+     2
+    ],
+    [
+     "Vase",
+     2
+    ],
+    [
+     "Laptop",
+     2
+    ],
+    [
+     "BasketBall",
+     2
+    ],
+    [
+     "BaseballBat",
+     1
+    ],
+    [
+     "TVStand",
+     1
+    ],
+    [
+     "Plunger",
+     1
+    ],
+    [
+     "Cloth",
+     1
+    ],
+    [
+     "WineBottle",
+     1
+    ],
+    [
+     "DeskLamp",
+     1
+    ],
+    [
+     "PepperShaker",
+     1
+    ],
+    [
+     "DishSponge",
+     1
+    ],
+    [
+     "Tomato",
+     1
+    ],
+    [
+     "Newspaper",
+     1
+    ],
+    [
+     "Pot",
+     1
+    ],
+    [
+     "SaltShaker",
+     1
+    ]
+   ],
+   "lost_absorbed_in_half_their_frames": 13
+  }
+ },
+ "sweep": {
+  "all@0.5": {
+   "threshold": 0.5,
+   "banned_relations": [],
+   "decisions": {
+    "apart:right": 892,
+    "apart:wrong": 4754,
+    "nested:right": 4401,
+    "nested:wrong": 4958,
+    "overlapping:right": 552,
+    "overlapping:wrong": 1112,
+    "touching:right": 1765,
+    "touching:wrong": 2232
+   },
+   "objects": {
+    "single": 86864,
+    "single_swallowed": 12312,
+    "multi": 6190,
+    "multi_repaired": 5043,
+    "multi_swallowed": 275
+   }
+  },
+  "all@0.6": {
+   "threshold": 0.6,
+   "banned_relations": [],
+   "decisions": {
+    "apart:right": 721,
+    "apart:wrong": 3156,
+    "nested:right": 4383,
+    "nested:wrong": 4560,
+    "overlapping:right": 549,
+    "overlapping:wrong": 1070,
+    "touching:right": 1757,
+    "touching:wrong": 2037
+   },
+   "objects": {
+    "single": 86864,
+    "single_swallowed": 10279,
+    "multi": 6190,
+    "multi_repaired": 4929,
+    "multi_swallowed": 179
+   }
+  },
+  "all@0.7": {
+   "threshold": 0.7,
+   "banned_relations": [],
+   "decisions": {
+    "apart:right": 536,
+    "apart:wrong": 1987,
+    "nested:right": 4337,
+    "nested:wrong": 4207,
+    "overlapping:right": 548,
+    "overlapping:wrong": 987,
+    "touching:right": 1699,
+    "touching:wrong": 1808
+   },
+   "objects": {
+    "single": 86864,
+    "single_swallowed": 8550,
+    "multi": 6190,
+    "multi_repaired": 4741,
+    "multi_swallowed": 133
+   }
+  },
+  "all@0.8": {
+   "threshold": 0.8,
+   "banned_relations": [],
+   "decisions": {
+    "apart:right": 377,
+    "apart:wrong": 992,
+    "nested:right": 4242,
+    "nested:wrong": 3867,
+    "overlapping:right": 555,
+    "overlapping:wrong": 800,
+    "touching:right": 1619,
+    "touching:wrong": 1578
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 4526,
+    "single_swallowed": 6903,
+    "multi_swallowed": 85
+   }
+  },
+  "all@0.9": {
+   "threshold": 0.9,
+   "banned_relations": [],
+   "decisions": {
+    "apart:right": 222,
+    "apart:wrong": 324,
+    "nested:right": 4102,
+    "nested:wrong": 3326,
+    "overlapping:right": 513,
+    "overlapping:wrong": 611,
+    "touching:right": 1537,
+    "touching:wrong": 1281
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 4227,
+    "single_swallowed": 5290,
+    "multi_swallowed": 50
+   }
+  },
+  "all@0.95": {
+   "threshold": 0.95,
+   "banned_relations": [],
+   "decisions": {
+    "apart:right": 97,
+    "apart:wrong": 86,
+    "nested:right": 3924,
+    "nested:wrong": 2743,
+    "overlapping:right": 482,
+    "overlapping:wrong": 502,
+    "touching:right": 1410,
+    "touching:wrong": 1016
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 3938,
+    "single_swallowed": 4154,
+    "multi_swallowed": 31
+   }
+  },
+  "all@0.98": {
+   "threshold": 0.98,
+   "banned_relations": [],
+   "decisions": {
+    "apart:right": 37,
+    "apart:wrong": 15,
+    "nested:right": 3442,
+    "nested:wrong": 1952,
+    "overlapping:right": 421,
+    "overlapping:wrong": 348,
+    "touching:right": 1137,
+    "touching:wrong": 564
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 3352,
+    "single_swallowed": 2743,
+    "multi_swallowed": 16
+   }
+  },
+  "all@0.99": {
+   "threshold": 0.99,
+   "banned_relations": [],
+   "decisions": {
+    "apart:right": 8,
+    "apart:wrong": 3,
+    "nested:right": 2796,
+    "nested:wrong": 1223,
+    "overlapping:right": 335,
+    "overlapping:wrong": 207,
+    "touching:right": 843,
+    "touching:wrong": 282
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 2673,
+    "single_swallowed": 1639,
+    "multi_swallowed": 6
+   }
+  },
+  "all@calibrated": {
+   "threshold": 0.9760352523088193,
+   "banned_relations": [],
+   "decisions": {
+    "apart:right": 53,
+    "apart:wrong": 18,
+    "nested:right": 3579,
+    "nested:wrong": 2099,
+    "overlapping:right": 439,
+    "overlapping:wrong": 387,
+    "touching:right": 1197,
+    "touching:wrong": 658
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 3507,
+    "single_swallowed": 3024,
+    "multi_swallowed": 17
+   }
+  },
+  "no_apart@0.5": {
+   "threshold": 0.5,
+   "banned_relations": [
+    "apart"
+   ],
+   "decisions": {
+    "apart:right": 20,
+    "apart:wrong": 19,
+    "nested:right": 4362,
+    "nested:wrong": 4869,
+    "overlapping:right": 563,
+    "overlapping:wrong": 1030,
+    "touching:right": 1776,
+    "touching:wrong": 2218
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 4459,
+    "single_swallowed": 7771,
+    "multi_swallowed": 90
+   }
+  },
+  "no_apart@0.6": {
+   "threshold": 0.6,
+   "banned_relations": [
+    "apart"
+   ],
+   "decisions": {
+    "apart:right": 15,
+    "apart:wrong": 14,
+    "nested:right": 4336,
+    "nested:wrong": 4513,
+    "overlapping:right": 557,
+    "overlapping:wrong": 978,
+    "touching:right": 1720,
+    "touching:wrong": 2020
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 4405,
+    "single_swallowed": 7187,
+    "multi_swallowed": 78
+   }
+  },
+  "no_apart@0.7": {
+   "threshold": 0.7,
+   "banned_relations": [
+    "apart"
+   ],
+   "decisions": {
+    "apart:right": 9,
+    "apart:wrong": 7,
+    "nested:right": 4273,
+    "nested:wrong": 4212,
+    "overlapping:right": 543,
+    "overlapping:wrong": 888,
+    "touching:right": 1687,
+    "touching:wrong": 1795
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 4315,
+    "single_swallowed": 6601,
+    "multi_swallowed": 67
+   }
+  },
+  "no_apart@0.8": {
+   "threshold": 0.8,
+   "banned_relations": [
+    "apart"
+   ],
+   "decisions": {
+    "apart:wrong": 1,
+    "nested:right": 4202,
+    "nested:wrong": 3867,
+    "overlapping:right": 533,
+    "overlapping:wrong": 766,
+    "touching:right": 1628,
+    "touching:wrong": 1582
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 4219,
+    "single_swallowed": 5951,
+    "multi_swallowed": 53
+   }
+  },
+  "no_apart@0.9": {
+   "threshold": 0.9,
+   "banned_relations": [
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 4100,
+    "nested:wrong": 3322,
+    "overlapping:right": 507,
+    "overlapping:wrong": 618,
+    "touching:right": 1533,
+    "touching:wrong": 1289
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 4069,
+    "single_swallowed": 4996,
+    "multi_swallowed": 42
+   }
+  },
+  "no_apart@0.95": {
+   "threshold": 0.95,
+   "banned_relations": [
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3922,
+    "nested:wrong": 2739,
+    "overlapping:right": 477,
+    "overlapping:wrong": 507,
+    "touching:right": 1405,
+    "touching:wrong": 1019
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 3861,
+    "single_swallowed": 4076,
+    "multi_swallowed": 30
+   }
+  },
+  "no_apart@0.98": {
+   "threshold": 0.98,
+   "banned_relations": [
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3438,
+    "nested:wrong": 1950,
+    "overlapping:right": 419,
+    "overlapping:wrong": 349,
+    "touching:right": 1138,
+    "touching:wrong": 564
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 3323,
+    "single_swallowed": 2730,
+    "multi_swallowed": 16
+   }
+  },
+  "no_apart@0.99": {
+   "threshold": 0.99,
+   "banned_relations": [
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 2797,
+    "nested:wrong": 1223,
+    "overlapping:right": 334,
+    "overlapping:wrong": 207,
+    "touching:right": 842,
+    "touching:wrong": 282
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 2666,
+    "single_swallowed": 1637,
+    "multi_swallowed": 6
+   }
+  },
+  "no_apart@calibrated": {
+   "threshold": 0.9760352523088193,
+   "banned_relations": [
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3580,
+    "nested:wrong": 2097,
+    "overlapping:right": 434,
+    "overlapping:wrong": 388,
+    "touching:right": 1198,
+    "touching:wrong": 659
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "multi_repaired": 3470,
+    "single_swallowed": 3007,
+    "multi_swallowed": 17
+   }
+  },
+  "no_apart_touching@0.5": {
+   "threshold": 0.5,
+   "banned_relations": [
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "apart:wrong": 4,
+    "nested:right": 4191,
+    "nested:wrong": 4913,
+    "overlapping:right": 626,
+    "overlapping:wrong": 1076,
+    "touching:right": 2
+   },
+   "objects": {
+    "single": 86864,
+    "single_swallowed": 5852,
+    "multi": 6190,
+    "multi_repaired": 3251,
+    "multi_swallowed": 38
+   }
+  },
+  "no_apart_touching@0.6": {
+   "threshold": 0.6,
+   "banned_relations": [
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "apart:wrong": 3,
+    "nested:right": 4161,
+    "nested:wrong": 4549,
+    "overlapping:right": 615,
+    "overlapping:wrong": 1018,
+    "touching:right": 2
+   },
+   "objects": {
+    "single": 86864,
+    "single_swallowed": 5440,
+    "multi": 6190,
+    "multi_repaired": 3227,
+    "multi_swallowed": 35
+   }
+  },
+  "no_apart_touching@0.7": {
+   "threshold": 0.7,
+   "banned_relations": [
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "apart:wrong": 1,
+    "nested:right": 4107,
+    "nested:wrong": 4237,
+    "overlapping:right": 606,
+    "overlapping:wrong": 922,
+    "touching:right": 1
+   },
+   "objects": {
+    "single": 86864,
+    "single_swallowed": 5038,
+    "multi": 6190,
+    "multi_repaired": 3180,
+    "multi_swallowed": 31
+   }
+  },
+  "no_apart_touching@0.8": {
+   "threshold": 0.8,
+   "banned_relations": [
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 4038,
+    "nested:wrong": 3868,
+    "overlapping:right": 586,
+    "overlapping:wrong": 805
+   },
+   "objects": {
+    "single": 86864,
+    "single_swallowed": 4557,
+    "multi": 6190,
+    "multi_repaired": 3128,
+    "multi_swallowed": 29
+   }
+  },
+  "no_apart_touching@0.9": {
+   "threshold": 0.9,
+   "banned_relations": [
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3951,
+    "nested:wrong": 3327,
+    "overlapping:right": 553,
+    "overlapping:wrong": 638
+   },
+   "objects": {
+    "single": 86864,
+    "single_swallowed": 3869,
+    "multi": 6190,
+    "multi_repaired": 3046,
+    "multi_swallowed": 22
+   }
+  },
+  "no_apart_touching@0.95": {
+   "threshold": 0.95,
+   "banned_relations": [
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3783,
+    "nested:wrong": 2742,
+    "overlapping:right": 520,
+    "overlapping:wrong": 518
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 3178,
+    "multi_repaired": 2923,
+    "multi_swallowed": 17
+   }
+  },
+  "no_apart_touching@0.98": {
+   "threshold": 0.98,
+   "banned_relations": [
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3307,
+    "nested:wrong": 1949,
+    "overlapping:right": 454,
+    "overlapping:wrong": 355
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 2242,
+    "multi_repaired": 2576,
+    "multi_swallowed": 12
+   }
+  },
+  "no_apart_touching@0.99": {
+   "threshold": 0.99,
+   "banned_relations": [
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 2707,
+    "nested:wrong": 1226,
+    "overlapping:right": 365,
+    "overlapping:wrong": 211
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 1402,
+    "multi_repaired": 2141,
+    "multi_swallowed": 5
+   }
+  },
+  "no_apart_touching@calibrated": {
+   "threshold": 0.9760352523088193,
+   "banned_relations": [
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3444,
+    "nested:wrong": 2099,
+    "overlapping:right": 468,
+    "overlapping:wrong": 391
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 2428,
+    "multi_repaired": 2674,
+    "multi_swallowed": 12
+   }
+  },
+  "nested_only@0.5": {
+   "threshold": 0.5,
+   "banned_relations": [
+    "overlapping",
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 4212,
+    "nested:wrong": 4974
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 4896,
+    "multi_repaired": 2868,
+    "multi_swallowed": 25
+   }
+  },
+  "nested_only@0.6": {
+   "threshold": 0.6,
+   "banned_relations": [
+    "overlapping",
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 4181,
+    "nested:wrong": 4612
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 4541,
+    "multi_repaired": 2853,
+    "multi_swallowed": 23
+   }
+  },
+  "nested_only@0.7": {
+   "threshold": 0.7,
+   "banned_relations": [
+    "overlapping",
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 4130,
+    "nested:wrong": 4301
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 4233,
+    "multi_repaired": 2817,
+    "multi_swallowed": 22
+   }
+  },
+  "nested_only@0.8": {
+   "threshold": 0.8,
+   "banned_relations": [
+    "overlapping",
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 4062,
+    "nested:wrong": 3930
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 3862,
+    "multi_repaired": 2775,
+    "multi_swallowed": 22
+   }
+  },
+  "nested_only@0.9": {
+   "threshold": 0.9,
+   "banned_relations": [
+    "overlapping",
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3966,
+    "nested:wrong": 3388
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 3332,
+    "multi_repaired": 2713,
+    "multi_swallowed": 17
+   }
+  },
+  "nested_only@0.95": {
+   "threshold": 0.95,
+   "banned_relations": [
+    "overlapping",
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3803,
+    "nested:wrong": 2800
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 2753,
+    "multi_repaired": 2613,
+    "multi_swallowed": 13
+   }
+  },
+  "nested_only@0.98": {
+   "threshold": 0.98,
+   "banned_relations": [
+    "overlapping",
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3311,
+    "nested:wrong": 1990
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 1955,
+    "multi_repaired": 2302,
+    "multi_swallowed": 9
+   }
+  },
+  "nested_only@0.99": {
+   "threshold": 0.99,
+   "banned_relations": [
+    "overlapping",
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 2687,
+    "nested:wrong": 1248
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 1229,
+    "multi_repaired": 1909,
+    "multi_swallowed": 3
+   }
+  },
+  "nested_only@calibrated": {
+   "threshold": 0.9760352523088193,
+   "banned_relations": [
+    "overlapping",
+    "touching",
+    "apart"
+   ],
+   "decisions": {
+    "nested:right": 3454,
+    "nested:wrong": 2149
+   },
+   "objects": {
+    "single": 86864,
+    "multi": 6190,
+    "single_swallowed": 2114,
+    "multi_repaired": 2396,
+    "multi_swallowed": 9
+   }
+  }
+ },
+ "cases": [
+  {
+   "category": "chair_chair_apart",
+   "population": 880,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-00118",
+    "tick": 694,
+    "key": "Chair|2|2|6",
+    "type": "Chair",
+    "px": 821,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0013",
+    "other": "fragment:0002",
+    "other_label": "Chair|2|2|1",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null,
+    "absorber_label": "Chair|2|2|1",
+    "record_before": "none_drift",
+    "record_after": "one"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-00118",
+    "tick": 125,
+    "key": "Chair|2|2|5",
+    "type": "Chair",
+    "px": 3365,
+    "mask": "fragment:0000",
+    "other": "fragment:0014",
+    "how": "join",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null
+   },
+   "match_level": "same decision, relation and type, same house"
+  },
+  {
+   "category": "chair_chair_apart",
+   "population": 880,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-06806",
+    "tick": 463,
+    "key": "Chair|4|0|5",
+    "type": "Chair",
+    "px": 270,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0015",
+    "other": "fragment:0009",
+    "other_label": "Chair|4|0|1",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null,
+    "absorber_label": "Chair|4|0|1",
+    "record_before": "one",
+    "record_after": "none_drift"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-06806",
+    "tick": 2221,
+    "key": "Chair|8|2|1",
+    "type": "Chair",
+    "px": 803,
+    "mask": "fragment:0004",
+    "other": "fragment:0006",
+    "how": "join",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null
+   },
+   "match_level": "same decision, relation and type, same house"
+  },
+  {
+   "category": "chair_chair_apart",
+   "population": 880,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-05044",
+    "tick": 244,
+    "key": "Chair|6|2|3",
+    "type": "Chair",
+    "px": 353,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0003",
+    "other": "fragment:0002",
+    "other_label": "Chair|6|2|2",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null,
+    "absorber_label": "Chair|6|2|2",
+    "record_before": "one",
+    "record_after": "none_never_unseen"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-02500",
+    "tick": 328,
+    "key": "Chair|6|1|2",
+    "type": "Chair",
+    "px": 813,
+    "mask": "fragment:0000",
+    "other": "fragment:0003",
+    "how": "join",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null
+   },
+   "match_level": "same decision, relation and type, other house"
+  },
+  {
+   "category": "painting_painting_apart",
+   "population": 730,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-04521",
+    "tick": 735,
+    "key": "Painting|4|5",
+    "type": "Painting",
+    "px": 1271,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0006",
+    "other": "fragment:0007",
+    "other_label": "Painting|4|6",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null,
+    "absorber_label": "Painting|4|6",
+    "record_before": "several",
+    "record_after": "one"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-04521",
+    "tick": 319,
+    "key": "Painting|7|5",
+    "type": "Painting",
+    "px": 3644,
+    "mask": "fragment:0001",
+    "other": "fragment:0000",
+    "how": "join",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null
+   },
+   "match_level": "same decision, relation and type, same house"
+  },
+  {
+   "category": "painting_painting_apart",
+   "population": 730,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-00536",
+    "tick": 628,
+    "key": "Painting|4|4",
+    "type": "Painting",
+    "px": 622,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0011",
+    "other": "fragment:0003",
+    "other_label": "Painting|4|6",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null,
+    "absorber_label": null,
+    "record_before": "one",
+    "record_after": "one"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-05231",
+    "tick": 1786,
+    "key": "Painting|2|6",
+    "type": "Painting",
+    "px": 2401,
+    "mask": "fragment:0006",
+    "other": "fragment:0007",
+    "how": "join",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null
+   },
+   "match_level": "same decision, relation and type, other house"
+  },
+  {
+   "category": "painting_painting_apart",
+   "population": 730,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-00624",
+    "tick": 908,
+    "key": "Painting|4|7",
+    "type": "Painting",
+    "px": 588,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0004",
+    "other": "fragment:0010",
+    "other_label": "Painting|4|8",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null,
+    "absorber_label": "Painting|4|8",
+    "record_before": "one",
+    "record_after": "none_never_held"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-00624",
+    "tick": 833,
+    "key": "Painting|5|3",
+    "type": "Painting",
+    "px": 5033,
+    "mask": "fragment:0003",
+    "other": "fragment:0005",
+    "how": "join",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null
+   },
+   "match_level": "same decision, relation and type, same house"
+  },
+  {
+   "category": "pillow_bed_touching",
+   "population": 454,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-01698",
+    "tick": 134,
+    "key": "Pillow|6|0|2",
+    "type": "Pillow",
+    "px": 202,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0006",
+    "other": "fragment:0003",
+    "other_label": "Bed|6|0|0",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.9762,
+    "cosine": 0.7875,
+    "absorber_label": "Bed|6|0|0",
+    "record_before": "one",
+    "record_after": "none_never_unseen"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-01698",
+    "tick": 737,
+    "key": "Bed|4|0",
+    "type": "Bed",
+    "px": 2935,
+    "mask": "fragment:0004",
+    "other": "fragment:0010",
+    "how": "join",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.1534,
+    "cosine": 0.7356
+   },
+   "match_level": "same decision and relation, absorber's type, same house"
+  },
+  {
+   "category": "pillow_bed_touching",
+   "population": 454,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-06797",
+    "tick": 688,
+    "key": "Pillow|6|0|1",
+    "type": "Pillow",
+    "px": 300,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0003",
+    "other": "fragment:0006",
+    "other_label": "Bed|6|0|0",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.4561,
+    "cosine": 0.7995,
+    "absorber_label": "Bed|6|0|0",
+    "record_before": "one",
+    "record_after": "none_drift"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-06797",
+    "tick": 371,
+    "key": "Bed|6|0|0",
+    "type": "Bed",
+    "px": 4007,
+    "mask": "fragment:0015",
+    "other": "fragment:0003",
+    "how": "join",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.2969,
+    "cosine": 0.6222
+   },
+   "match_level": "same decision and relation, absorber's type, same house"
+  },
+  {
+   "category": "pillow_bed_touching",
+   "population": 454,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-07306",
+    "tick": 533,
+    "key": "Pillow|surface|8|94",
+    "type": "Pillow",
+    "px": 227,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0003",
+    "other": "fragment:0014",
+    "other_label": "Bed|8|0",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.1637,
+    "cosine": 0.6812,
+    "absorber_label": "Bed|8|0",
+    "record_before": "none_drift",
+    "record_after": "none_fold"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-07306",
+    "tick": 1310,
+    "key": "Bed|10|0|0",
+    "type": "Bed",
+    "px": 2366,
+    "mask": "fragment:0012",
+    "other": "fragment:0016",
+    "how": "join",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.5055,
+    "cosine": 0.7591
+   },
+   "match_level": "same decision and relation, absorber's type, same house"
+  },
+  {
+   "category": "painting_wall_touching",
+   "population": 500,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-06346",
+    "tick": 299,
+    "key": "Painting|7|7",
+    "type": "Painting",
+    "px": 328,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0004",
+    "other": "fragment:0000",
+    "other_label": "wall|7|5.28|8.79|5.28|10.55",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.174,
+    "cosine": 0.6488,
+    "absorber_label": "wall|7|5.28|8.79|5.28|10.55",
+    "record_before": "one",
+    "record_after": "one"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-06346",
+    "tick": 110,
+    "key": "Painting|5|6",
+    "type": "Painting",
+    "px": 485,
+    "mask": "fragment:0000",
+    "other": "fragment:0005",
+    "how": "join",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.9578,
+    "cosine": 0.8129
+   },
+   "match_level": "same decision, relation and type, same house"
+  },
+  {
+   "category": "painting_wall_touching",
+   "population": 500,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-06806",
+    "tick": 1796,
+    "key": "Painting|4|7",
+    "type": "Painting",
+    "px": 346,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0007",
+    "other": "fragment:0000",
+    "other_label": "wall|4|0.00|3.64|0.00|12.73",
+    "relation": "overlapping",
+    "containment": 0.0034,
+    "ratio": 0.3208,
+    "cosine": 0.5915,
+    "absorber_label": "wall|4|0.00|3.64|0.00|12.73",
+    "record_before": "one",
+    "record_after": "one"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-06806",
+    "tick": 389,
+    "key": "Painting|7|7",
+    "type": "Painting",
+    "px": 2284,
+    "mask": "fragment:0011",
+    "other": "fragment:0005",
+    "how": "join",
+    "relation": "overlapping",
+    "containment": 0.0089,
+    "ratio": 0.4692,
+    "cosine": 0.8899
+   },
+   "match_level": "same decision, relation and type, same house"
+  },
+  {
+   "category": "painting_wall_touching",
+   "population": 500,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-09879",
+    "tick": 125,
+    "key": "Painting|5|5",
+    "type": "Painting",
+    "px": 209,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0003",
+    "other": "fragment:0002",
+    "other_label": "wall|5|0.00|1.84|0.00|3.68",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.0625,
+    "cosine": 0.5971,
+    "absorber_label": "wall|5|0.00|1.84|0.00|3.68",
+    "record_before": "one",
+    "record_after": "none_never_unseen"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-09879",
+    "tick": 23,
+    "key": "Painting|6|2",
+    "type": "Painting",
+    "px": 3332,
+    "mask": "fragment:0001",
+    "other": "fragment:0002",
+    "how": "join",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.3047,
+    "cosine": 0.6416
+   },
+   "match_level": "same decision, relation and type, same house"
+  },
+  {
+   "category": "tvstand_tv_apart",
+   "population": 519,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-07605",
+    "tick": 1681,
+    "key": "TVStand|8|4|0",
+    "type": "TVStand",
+    "px": 2142,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0006",
+    "other": "fragment:0002",
+    "other_label": "Television|8|4|1",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.9614,
+    "cosine": 0.684,
+    "absorber_label": "Television|8|4|1",
+    "record_before": "one",
+    "record_after": "one"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-07605",
+    "tick": 255,
+    "key": "TVStand|4|2|0",
+    "type": "TVStand",
+    "px": 3162,
+    "mask": "fragment:0010",
+    "other": "fragment:0000",
+    "how": "join",
+    "relation": "touching",
+    "containment": 0.0,
+    "ratio": 0.5936,
+    "cosine": 0.819
+   },
+   "match_level": "same decision, relation and type, same house"
+  },
+  {
+   "category": "tvstand_tv_apart",
+   "population": 519,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-00968",
+    "tick": 819,
+    "key": "TVStand|7|0|0",
+    "type": "TVStand",
+    "px": 841,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0008",
+    "other": "fragment:0011",
+    "other_label": "Television|7|0|2",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null,
+    "absorber_label": "Television|7|0|2",
+    "record_before": "one",
+    "record_after": "one"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-02038",
+    "tick": 172,
+    "key": "TVStand|7|1|0",
+    "type": "TVStand",
+    "px": 2741,
+    "mask": "fragment:0000",
+    "other": "fragment:0001",
+    "how": "join",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null
+   },
+   "match_level": "same decision, relation and type, other house"
+  },
+  {
+   "category": "tvstand_tv_apart",
+   "population": 519,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-05231",
+    "tick": 895,
+    "key": "TVStand|3|0|0",
+    "type": "TVStand",
+    "px": 494,
+    "prior": "own",
+    "how": "join",
+    "mask": "fragment:0005",
+    "other": "fragment:0001",
+    "other_label": "Television|3|0|2",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null,
+    "absorber_label": "Television|3|0|2",
+    "record_before": "none_drift",
+    "record_after": "none_never_held"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-06672",
+    "tick": 1071,
+    "key": "TVStand|4|0|0",
+    "type": "TVStand",
+    "px": 3378,
+    "mask": "fragment:0000",
+    "other": "fragment:0006",
+    "how": "join",
+    "relation": "apart",
+    "containment": null,
+    "ratio": null,
+    "cosine": null
+   },
+   "match_level": "same decision, relation and type, other house"
+  },
+  {
+   "category": "small_on_table_nested",
+   "population": 549,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-00749",
+    "tick": 1307,
+    "key": "Laptop|surface|4|11",
+    "type": "Laptop",
+    "px": 670,
+    "prior": "own",
+    "how": "drop",
+    "mask": "fragment:0002",
+    "other": "fragment:0001",
+    "other_label": "DiningTable|4|1|0",
+    "relation": "nested",
+    "containment": 1.0,
+    "ratio": 0.1186,
+    "cosine": 0.6955,
+    "absorber_label": "DiningTable|4|1|0",
+    "record_before": "one",
+    "record_after": "several"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-00749",
+    "tick": 293,
+    "key": "Laptop|surface|4|11",
+    "type": "Laptop",
+    "px": 670,
+    "mask": "fragment:0002",
+    "other": "fragment:0000",
+    "how": "drop",
+    "relation": "nested",
+    "containment": 1.0,
+    "ratio": 0.7986,
+    "cosine": 0.995
+   },
+   "match_level": "same decision, relation and type, same house"
+  },
+  {
+   "category": "small_on_table_nested",
+   "population": 549,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-07592",
+    "tick": 1419,
+    "key": "Bowl|surface|9|51",
+    "type": "Bowl",
+    "px": 221,
+    "prior": "own",
+    "how": "drop",
+    "mask": "fragment:0009",
+    "other": "fragment:0008",
+    "other_label": "DiningTable|9|1",
+    "relation": "nested",
+    "containment": 1.0,
+    "ratio": 0.0757,
+    "cosine": 0.8228,
+    "absorber_label": "DiningTable|9|1",
+    "record_before": "one",
+    "record_after": "none_never_unseen"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-02151",
+    "tick": 37,
+    "key": "Bowl|surface|9|46",
+    "type": "Bowl",
+    "px": 279,
+    "mask": "fragment:0007",
+    "other": "fragment:0001",
+    "how": "drop",
+    "relation": "nested",
+    "containment": 1.0,
+    "ratio": 0.9859,
+    "cosine": 1.0
+   },
+   "match_level": "same decision, relation and type, other house"
+  },
+  {
+   "category": "small_on_table_nested",
+   "population": 549,
+   "failure": {
+    "ep": "procthor10k-0.1.2-train-07236",
+    "tick": 1156,
+    "key": "Vase|surface|2|10",
+    "type": "Vase",
+    "px": 1031,
+    "prior": "own",
+    "how": "drop",
+    "mask": "fragment:0003",
+    "other": "fragment:0001",
+    "other_label": "DiningTable|2|2|0",
+    "relation": "nested",
+    "containment": 1.0,
+    "ratio": 0.113,
+    "cosine": 0.6599,
+    "absorber_label": "DiningTable|2|2|0",
+    "record_before": "one",
+    "record_after": "none_drift"
+   },
+   "match": {
+    "ep": "procthor10k-0.1.2-train-07236",
+    "tick": 891,
+    "key": "Vase|surface|2|10",
+    "type": "Vase",
+    "px": 327,
+    "mask": "fragment:0003",
+    "other": "fragment:0000",
+    "how": "drop",
+    "relation": "nested",
+    "containment": 1.0,
+    "ratio": 0.9849,
+    "cosine": 1.0
+   },
+   "match_level": "same decision, relation and type, same house"
+  }
+ ]
+}

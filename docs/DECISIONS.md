@@ -5668,3 +5668,21 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   limits fixed before that run.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes. LOG
   numbers 340 (GR, ST) and 341 (L-G) were assigned by the coordinating session.
+
+### Rulings on 2026-12-17: L-G-c, the calibrated-threshold learned grouping (approved by the user)
+
+- **Why.** L-G's closed loop (LOG-341) absorbed 14,765 object-frames into other objects' groups. The user asked for
+  an analysis of them ("看一下被吞物品吧"). It found that the positive weight 40.7 of the head's loss makes a score
+  of 0.5 mean a true probability of 2.4 %, a correction the L-G registration had missed.
+- **Options presented.** (A) register L-G at the calibrated threshold w / (1 + w) = 0.976, same head, and run the
+  closed loop on P2-dev beside the 0.5 version; (B) keep 0.5 and register the P2-dev2 confirmation directly.
+  Filters by relation were measured on the selection houses and not proposed: raising the threshold dominated them.
+- **Rulings.** "登记校准门槛 L-G": (A), registered as L-G-c in Section 13 of
+  `docs/reviews/2026-12-16_p2_sam2_lg_registration.md` (`caa7fec`). "放行 L-G-c": the pre-run check and the closed
+  loop on P2-dev are released; the coordinating session granted the westc slot (8 workers, pause below 30 GiB free
+  or above 40 GiB anon, no retry after a non-zero exit).
+- **Result (LOG-343).** L-G-c − L-G is −0.027 node F1 and −0.061 IDF1. By the registered rule L-G stays the arm
+  for the P2-dev2 confirmation and the over-grouping hypothesis closes. L-G-c is a negative result.
+- **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
+  P2-dev2 stays unread; its confirmation is not registered. LOG number 343 was assigned by the coordinating
+  session.
