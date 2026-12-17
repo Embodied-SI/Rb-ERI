@@ -5686,3 +5686,26 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   P2-dev2 stays unread; its confirmation is not registered. LOG number 343 was assigned by the coordinating
   session.
+
+### Rulings on 2026-12-17: the P2-dev2 confirmation of L-G is registered; the L-G-c cache is deleted (user)
+
+- **Why.** LOG-343 left L-G at threshold 0.5 as the arm for a confirmation outside P2-dev. Its P2-dev result is a
+  diagnostic read on the houses where R-G's thresholds, GR and the choice between L-G and L-G-c were made.
+- **Options presented.** (A) register the confirmation of L-G on P2-dev2, with limits fixed before the run and the
+  absorbed objects reported as a cost column; (B) not now, L-G stays a diagnostic on P2-dev. Separately: delete or
+  keep the L-G-c frame cache on westc (14 GiB; its runs, traces, plans and export stay).
+- **Rulings.** "登记 P2-dev2 确认": (A), registered in `docs/reviews/2026-12-17_p2_sam2_lg_confirmation.md`. L-G is
+  unchanged (head of seed 7 pinned by digest, threshold 0.5). Gate: the one-sided 95 % lower bounds of L-G minus
+  R-G on IDF1, of L-G minus frozen on node F1, and of L-G's IDF1 gain minus half of O-G's must all be above 0. Node
+  F1 against R-G is a reading with a margin of -0.01, outside the gate. A variation read over the four other head
+  seeds is registered as a step with its own release. "删除 L-G-c 缓存": `/root/autodl-tmp/p2-sam2-gr/cache/L-G-c`
+  (58 houses, 14,261 MiB of frame caches) was resolved read-only, then removed; `jobs/L-G-c` and the export are
+  intact; free disk 33 to 47 GiB.
+- **Correction.** LOG-343 and the entry above say P2-dev2 "stays unread". That holds for the grouping track only:
+  P2-03c-2 ran the frozen memory and its teachers on P2-dev2 for the C-CR gate (2026-12-09 and 12-10). The
+  registration states this and uses those released frozen runs as its control.
+- **Not decided.** The release of any step; the deletions the disk plan needs (the three P2-dev arm caches, 40 GiB,
+  before the caches of P2-dev2 can be written); whether the seed step runs. The code is not reviewed (D-059).
+- **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
+  `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
+  names them; specs of P2-dev jobs are unchanged.
