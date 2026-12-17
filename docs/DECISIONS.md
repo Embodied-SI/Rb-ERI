@@ -5710,6 +5710,10 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   houses each, 41,004 MiB of frame caches) were resolved read-only, then removed. The runs, traces, grouping plans
   and exports of the four P2-dev arms are intact; free disk 47 to 87 GiB. The deletions before the seed step stay
   undecided.
+- **2026-12-18.** "P2-dev2 代码评审通过": the user's review of `8e7b4b8` under D-059 is passed. "放行 P2-dev2 试跑":
+  step 1 of the registration is released (the control replay and the three caches of
+  `procthor10k-0.1.2-train-08490`); it stops for a report. Steps 2 to 7 are not released. westc serves paper one
+  first (user, 2026-12-17), so the trial starts only in a slot granted by the coordinating session.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
   names them; specs of P2-dev jobs are unchanged.
