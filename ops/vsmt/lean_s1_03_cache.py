@@ -745,6 +745,25 @@ def anonymous(mask: np.ndarray, ordinal: int) -> AnonymousMask:
     )
 
 
+def depth_supported(mask: np.ndarray, depth_m: np.ndarray, geometry: PublicGeometryConfig) -> bool:
+    """True when the frozen back-projection accepts this mask: valid depth (finite, inside the frozen range) on at
+    least ``geometry.required_valid_depth_points(pixels)`` of its pixels.  Same arithmetic as the test in
+    ``backproject_public_entity_geometry``; a mask that fails it is the one that stops ``build_fragment`` with
+    ``fragment_depth_support_insufficient``."""
+
+    valid = mask & np.isfinite(depth_m) & (depth_m >= geometry.minimum_depth_m) & (depth_m <= geometry.maximum_depth_m)
+    return int(valid.sum()) >= geometry.required_valid_depth_points(int(mask.sum()))
+
+
+def supported_masks(admitted: list[AnonymousMask], depth_m: np.ndarray, geometry: PublicGeometryConfig) -> list[AnonymousMask]:
+    """S3-07 amendment (ruling of 2026-12-18, option A): the admitted masks the frozen back-projection accepts, in
+    admission order.  Input: one frame's admitted masks and its public depth.  Output: the same list without the masks
+    that have too little valid depth; e.g. a 491-pixel mask on a mesh hole with 8 valid depth pixels (123 needed) is
+    left out and the other masks of the frame keep their order.  Used only with ``--drop-unsupported-fragments``."""
+
+    return [mask for mask in admitted if depth_supported(mask.as_array(), depth_m, geometry)]
+
+
 def build_episode(task: dict[str, Any]) -> dict[str, Any]:
     started = time.time()
     episode_id = task["episode_id"]
@@ -762,6 +781,8 @@ def build_episode(task: dict[str, Any]) -> dict[str, Any]:
     disk_floor = int(task.get("disk_floor_bytes") or 0)
     models: FrozenModels | None = None
     frames_done = 0
+    drop_unsupported = bool(task.get("drop_unsupported"))
+    dropped = {"fragments": 0, "frames": 0, "frames_left_without_fragments": 0, "first_frame": None}
     try:
         out_dir.mkdir(parents=True, exist_ok=True)
         frontend = frozen_frontend()
@@ -808,6 +829,17 @@ def build_episode(task: dict[str, Any]) -> dict[str, Any]:
             seconds["dino"] += time.time() - mark
             mark = time.time()
             admitted = fc.admit_proposals([anonymous(mask, ordinal) for ordinal, mask in enumerate(raw)])
+            if drop_unsupported:
+                # S3-07 amendment: a mask without enough valid depth is left out of the frame and counted; the
+                # frame's other masks, its surfaces and its volumes are built as before
+                kept = supported_masks(admitted, frame["depth"], geometry)
+                if len(kept) < len(admitted):
+                    dropped["fragments"] += len(admitted) - len(kept)
+                    dropped["frames"] += 1
+                    dropped["frames_left_without_fragments"] += int(not kept)
+                    if dropped["first_frame"] is None:
+                        dropped["first_frame"] = index
+                admitted = kept
             pose = causal_pose(record, code_commit=task["episode_code_commit"], policy=pose_policy)
             # the two public volumes and the surfaces come from the bound D-223 materialisers on the
             # same public depth; rho_free needs no separate gate (ruling 42), and the place
@@ -874,6 +906,8 @@ def build_episode(task: dict[str, Any]) -> dict[str, Any]:
                         "frames_with_fragments": frames_with_fragments,
                         "fragments_per_frame_histogram": dict(sorted(histogram.items(), key=lambda kv: int(kv[0]))),
                         "episode_seal_sha256": sealed["payload_sha256"]})
+        if drop_unsupported:
+            receipt["unsupported_fragments_dropped"] = dropped
     except InfrastructureAbort as abort:
         receipt.update({"status": "aborted", "reason": abort.reason, "detail": abort.detail[:400]})
     except (CacheFailure, fc.LeanFrontendCacheError) as failure:
@@ -1073,6 +1107,10 @@ def main() -> int:
                         help="ruling 72, required for a cache run: simulator_instance_masks (main table; masks from the "
                              "private instance image, mask geometry only, SAM not loaded) or sam2 (robustness appendix; "
                              "the frozen generator, or --masks-from)")
+    parser.add_argument("--drop-unsupported-fragments", action="store_true",
+                        help="S3-07 amendment (ruling of 2026-12-18): an admitted SAM 2.1 mask with too little valid depth is "
+                             "left out of its frame and counted instead of failing the episode; 3RScan episodes only, never "
+                             "a ProcTHOR stage cache")
     args = parser.parse_args()
     trial = args.trial_frame_limit is not None
     try:
@@ -1110,6 +1148,10 @@ def main() -> int:
         return 2
     if args.masks_from and args.mask_source != fc.MASK_SOURCE_SAM2:
         print("--masks-from reads recovered SAM2 masks and needs --mask-source sam2; refusing")
+        return 2
+    if args.drop_unsupported_fragments and (args.mask_source != fc.MASK_SOURCE_SAM2 or args.masks_from or trial):
+        print("--drop-unsupported-fragments is the S3-07 SAM 2.1 amendment: it needs --mask-source sam2 and a stage run "
+              "without --masks-from; refusing")
         return 2
     pose_policy = contract["public_pose_correction"]
     masks_from = Path(args.masks_from).resolve() if args.masks_from else None
@@ -1164,6 +1206,9 @@ def main() -> int:
     if not episodes:
         print("no succeeded episodes under the given roots; refusing")
         return 2
+    if args.drop_unsupported_fragments and any(not d.name.startswith("3rscan-") for d in episodes):
+        print("--drop-unsupported-fragments is registered for 3RScan episodes only; refusing")
+        return 2
     episodes = dispatch_order(episodes, frame_counts, largest_first=args.largest_first)
     if trial and args.trial_episodes is not None:
         episodes = episodes[:max(1, args.trial_episodes)]
@@ -1194,6 +1239,7 @@ def main() -> int:
         "episode_code_commit": episode_commits[directory.name], "pose_policy": pose_policy,
         "masks_from": (str(masks_from) if masks_from is not None else None),
         "mask_source": args.mask_source,
+        "drop_unsupported": args.drop_unsupported_fragments,
     } for directory in episodes]
     pose_correction = {
         "decision_id": pose_policy["decision_id"], "rule": pose_policy["rule"],
@@ -1220,6 +1266,8 @@ def main() -> int:
             "episodes_skipped_no_recovered_masks": skipped_no_recovered_masks,
             "pose_correction": pose_correction,
             "trial_frame_limit": args.trial_frame_limit, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    if args.drop_unsupported_fragments:
+        plan["drop_unsupported_fragments"] = True
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     plan_name = ("trial_plan" if trial else "plan") + (f".resume-{stamp}" if resumed else "") + ".json"
     (out_root / plan_name).write_text(json.dumps(plan, indent=1))
@@ -1267,6 +1315,13 @@ def main() -> int:
         "pose_correction": pose_correction,
         "episodes_pose_corrected": sorted(r["episode_id"] for r in results if r.get("pose_correction_applied")),
     })
+    if args.drop_unsupported_fragments:
+        rows = [r["unsupported_fragments_dropped"] for r in results if r.get("unsupported_fragments_dropped")]
+        receipt["unsupported_fragments_dropped"] = {
+            "rule": "S3-07 amendment, ruling of 2026-12-18: dropped and counted, the episode continues",
+            "fragments": sum(r["fragments"] for r in rows), "frames": sum(r["frames"] for r in rows),
+            "frames_left_without_fragments": sum(r["frames_left_without_fragments"] for r in rows),
+            "episodes_with_a_dropped_fragment": sum(int(r["fragments"] > 0) for r in rows)}
     if trial:
         name = "trial_receipt.json"
     elif receipt["complete"]:
