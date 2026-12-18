@@ -5988,3 +5988,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   LearnedAssoc-HandExist at seed 7) and `3003c67` (the rule sources, the scope `rules` and its reading; D-059).
   The remaining cell of part D may run in the westc slot the S2 coordination granted (86 jobs, up to 20 workers);
   part E runs `plan`, `trial` and, after a passed trial, its 172 jobs in a slot of its own.
+- **Trial of part E at `2c14f6d`.** westc, 2026-12-19 04:57:13 to 05:52:45 CST, exit 0, four workers beside the
+  remaining cell of part D (20 workers) and step 7 of P2-dev2; SAM 2.1, episode `procthor10k-0.1.2-train-03949`,
+  seed 7; `trial.json` sha256 beginning `4ce1b8c8a211`, `passed: true`. check-elup and check-rac passed: with both
+  sources of the arm and its name written in, the run differs from the arm's S3-03 audit in `arm` and `config`
+  only, so the routed existence decision, match update and state are the arm's own. The two open cells ran
+  (1,027 and 1,033 CPU-s, 2.93 and 2.95 times part A's Rb-ERI job; peak RSS 758 and 757 MiB). Predicted cost of
+  the 172 jobs: 234 CPU-h, above the 80 to 120 estimated at registration; the ratio was measured with about 45
+  processes on 32 cores, and the prediction is not a limit. The 172 jobs start when the S2 coordination releases
+  the host (after the remaining cell of part D and step 7 of P2-dev2), with up to 28 workers.
