@@ -5689,3 +5689,67 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   jobs in `overlap_aside.json`; nothing is deleted. The 187 jobs run again on 16 workers from 16:33 CST, with the
   other 587 kept. The reading uses only jobs that ran without overlap. The pass exceeds the trial's upper bound
   of 291.7 CPU-h.
+
+### Ruling on 2026-12-18: D-224-REV part D pairs learned retraction with hand-written association (pilot approved by the user)
+
+- **Why.** An outside review of the SCI draft (a GPT reading the user brought on 2026-12-18) names as the missing
+  ablation the pair the draft's conclusion already lists as a limit: "no method pairs learned retraction with
+  HandCost's cosine association". Rb-ERI and HandCost differ in two cost sources at once, the association and birth
+  costs and the existence decision, so the 2 x 2 of sources has two cells that were never run. The records support
+  the review's hypothesis that the learned association head, not the retraction, loses the identities: on test with
+  SAM 2.1 HandCost has an identity continuity of 0.207 against 0.063 for Rb-ERI; on validation (LOG-337) Rb-ERI
+  chose another entity in 9.2 (instance) and 5.0 (SAM 2.1) events per run against 2 and 1 for HandCost, and about
+  two thirds of its lost identities were recalled and labelled but not chosen. Two confounds keep this from being a
+  conclusion: HandCost retracts almost everything (in-scope false-retract rate 0.96 with SAM 2.1) and keeps three
+  to five times the records, and its retraction rule differs too.
+- **Ruling.** The user, 2026-12-18: 「两项都按推荐」, on the recommendation to (1) register a single-seed pilot of
+  the cell "cosine association with learned existence" on validation as a new part of D-224-REV, with the code
+  reviewed before the run, and (2) diagnose read-only why 107 of 110 3RScan episodes fail with SAM 2.1 before any
+  change to that column. This replaces, for the hybrid, the choice of 2026-12-07 to list it as a limitation
+  without a run.
+- **Protocol of the pilot** (`configs/vsmt/lean_review_hybrid.json`, `ops/vsmt/review_hybrid.py`).
+  1. Cells. The frozen runner of `dea8c20` takes the association and birth logits from
+     `lean_runner._association_logits` and the existence decisions from `lean_runner._existence`. A hybrid run is
+     the frozen node audit of Rb-ERI (arm key `VSMT-lean`, full mode) in a process where one of the two answers as
+     it does for HandCost: `hand_cost_association_logits` (cosine per recalled pair, birth logit `theta_b`) or
+     `hand_cost_existence` (free-space coverage against `rho_h`). No file of the frozen worktree changes. Front
+     end, recall, heads, vocabulary, solver, executor, deduplication, dormancy, teacher and evaluator are Rb-ERI's.
+  2. Values, all from the S3-04 selection, none chosen here: `tau_r` 0.8 (instance) and 0.25 (SAM 2.1) from Rb-ERI;
+     `theta_b` 0.7 and 0.6, `rho_h` 0.9 and 0.8 from HandCost. No head is trained.
+  3. Pilot: the cell CosAssoc-LearnedExist, seed 7, the 43 validation episodes, both front ends, 86 jobs. The other
+     open cell (LearnedAssoc-HandExist) and the other four seeds are registered as the full run and are not
+     approved.
+  4. Checks on the trial episode (SAM 2.1, the median episode of part A, seed 7), fixed before the run. C4a: the
+     wrapper without a swap equals the S3-03 audit of Rb-ERI under the frozen `compare`. C4b: the wrapper with both
+     swaps gives the report of HandCost (the fields `report`, `report_node_prf1`, `report_node_prf1_iou`, `frames`
+     and `final_entities_by_state` do not differ; the arm name, the configuration and the per-frame seal chain may).
+     A failed check stops the pilot. The trial's third job is the pilot cell; its CPU time against part A's Rb-ERI
+     job of the same episode scales part A's measured seconds into the predicted CPU-hours.
+  5. Reading, per front end, beside Rb-ERI at seed 7 and HandCost on the same episodes (their S3-03 reports and
+     part A path records): node F1, missing residual rate, false-retract rates, identity continuity (pooled over
+     each run's own events, not the common event set of ruling 102), retrieval success, contamination AUC, stored
+     records and the v7 path categories; per-house differences of node F1, missing residual rate and contamination
+     AUC with a two-sided 90% bootstrap over houses (10,000 draws, seed 20261218); and each moved object's first
+     labelled re-observation paired between the hybrid and each reference run (kept by both, by one, by neither).
+  6. Falsifier, fixed before the run. The hypothesis is not supported on a front end when, among the events both
+     runs judge, the hybrid keeps no more than Rb-ERI (hybrid-only kept <= Rb-ERI-only kept). A house-mean node F1
+     below the lowest of the five Rb-ERI seeds is reported as a node cost. The pilot has no pass rule and selects
+     nothing; the user rules on the full run from its reading.
+- **Limits stated before the run.** The test set was read once in S3-05, so the pilot is post hoc and validation
+  only; it changes no configuration, head, gate or claim of record. A validation run holds about 50 moved-object
+  events per front end, 22 of them without a carrier with SAM 2.1, so identity continuity is read on paired events
+  and can only show a direction; node F1 and the false-retract rate are per-frame quantities and better powered.
+  The existence head was trained on Rb-ERI's own rollouts and meets other states under cosine association; a weak
+  hybrid can therefore mean a head out of its training distribution, and retraining it is a separate step that is
+  not approved. A confirmation on test houses would need a second unsealing and is not proposed.
+- **Execution rules.** The run waits for the user's code review (D-059). It runs on westc after the P2-dev2 jobs
+  have exited, in a slot agreed with the S2 coordination, from the session that registered it: `plan`, `trial`,
+  then `pilot` only after a passed trial, each reported; worker count from the frozen rule of part A. Engineering
+  failures are fixed and resumed without asking; any change to a registered value waits for the user.
+- **3RScan, item (2).** Read-only findings of 2026-12-18: all 107 failed SAM 2.1 episodes carry the one reason
+  `fragment_depth_support_insufficient` (`results/vsmt_lean_s3_07_inputs_aa94373.json`); the frozen front end
+  raises when a fragment of at least 196 px lacks valid depth, which fails the whole episode, and SAM 2.1 masks
+  cover the holes of the mesh-rendered depth (ruling 111 amendment 3 chose to report 3 of 110). The count of such
+  fragments per episode is not known. Host state: the GPU host of that pass (G3) has been released; the GPU host
+  westb 25159 holds neither the 3RScan episodes nor a SAM 2.1 installation. The diagnosis has not started; a
+  change to the depth rule or a rerun of the column remains a separate ruling.

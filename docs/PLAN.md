@@ -627,6 +627,8 @@ Either cap changes `feasible_set_size` from "how many feasible interventions thi
 
 **S4 progress addendum 9 (2026-12-16, appended; D-224-REV part C)**: parts A and B are done (LOG-337). For the supervisor's model-performance figure, part C times the memory step of all nine methods on the 43 validation episodes of both front ends (`ops/vsmt/review_runtime_arms.py`, `bf46293` and `e036ea8`, code review pending; DECISIONS ruling of 2026-12-16). Running on westc since 21:43 CST on 16 workers; trial 18 of 18 with C3 identical. Next: report, LOG-342, Figure 10 of the SCI draft. Its times are compared only within the pass, not with part B.
 
+**S4 progress addendum 10 (2026-12-18, appended; D-224-REV part D)**: part C is done (LOG-342). An outside review of the SCI draft asks for the ablation that pairs learned retraction with HandCost's cosine association. The user approved a validation-only pilot of that cell (seed 7, 43 episodes, both front ends, 86 jobs; frozen heads and S3-04 values, nothing trained or selected) and a read-only diagnosis of the 107 SAM 2.1 episodes that fail on 3RScan (DECISIONS ruling of 2026-12-18). Implemented in `ops/vsmt/review_hybrid.py` with `configs/vsmt/lean_review_hybrid.json`; the run waits for the user's code review and a westc slot after P2-dev2. The full run (both open cells, five seeds) is registered and not approved. The 3RScan diagnosis has not started: the GPU host of that pass was released and the remaining GPU host holds neither the episodes nor SAM 2.1.
+
 ## 8. Timeline and recent actions
 
 | Stage | Estimate | Main uncertainties |
