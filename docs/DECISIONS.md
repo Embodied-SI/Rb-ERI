@@ -5912,3 +5912,29 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Execution.** westc, in a slot from the S2 coordination, into the output root of the pilot (`rev-hybrid-r1`):
   `plan --scope full`, then `pilot --scope full` in the background; the pilot's `plan.json` is copied aside first.
   Failed jobs are not retried without a diagnosis. Reported when it exits.
+
+### Ruling on 2026-12-19: D-224-REV part D, single seed after all; the full run stopped (approved by the user)
+
+- **Ruling.** The user, 2026-12-19, quoting option A of the reply to LOG-346 (the other open cell at seed 7 only):
+  「算了，还是之前的吧，不然太久了，都是单种子吧」. This replaces the ruling for the full run above. The pilot
+  scope becomes both open cells at seed 7: CosAssoc-LearnedExist, done (LOG-346), and LearnedAssoc-HandExist, 86
+  jobs. The full run returns to registered and not approved.
+- **The full run that had started.** westc, `b7bc474`, 20 workers in the slot of the S2 coordination,
+  2026-12-19 04:13:46 to 04:30:58 CST, stopped by hand (parent and children of this run only; `full.exit` 143).
+  No job had finished: 774 were to run, largest first, and the 20 in flight left directories without a receipt
+  (2 of them LearnedAssoc-HandExist at seed 7, which the next pool sets aside and runs again; the 18 of other
+  seeds stay as they are and are read by nothing). About 5.7 worker-hours were spent. Container anon peak 14.2
+  GiB, step 7 of P2-dev2 included.
+- **Reading.** The rules fixed on 2026-12-19 for the full run apply with one seed: runs paired by seed, the
+  hypothesis read inside each existence source (CosAssoc-LearnedExist against Rb-ERI, HandCost against
+  LearnedAssoc-HandExist), the node F1 difference of LearnedAssoc-HandExist from Rb-ERI at seed 7, and the
+  contrasts of the four cells per house. No pass rule; nothing is selected.
+- **Code.** `configs/vsmt/lean_review_hybrid.json`: `pilot.cells` gains LearnedAssoc-HandExist; the swap, the job
+  lists and the checks keep the bytes reviewed at `b7bc474`, and the passed trial of that commit stands. The
+  change waits for the user's code review (D-059). The user, 2026-12-19: 「f4a796e 评审通过」, for the seed-paired
+  reading and the four-cell contrasts of `f4a796e`.
+- **Other rules.** The user, same message: 「ELU-P 按 A」, on the options for crossing the learned association
+  with the retraction rules of ELU-P and RAC (A: register it and run seed 7 first; B: five seeds; C: not at all).
+  Its registration is a separate entry and its code a separate commit under review.
+- **Budget (estimate, actual usage is recorded).** 86 jobs, 40 to 60 CPU-h; the cell is not measured. Slot from
+  the S2 coordination.
