@@ -637,6 +637,8 @@ Either cap changes `feasible_set_size` from "how many feasible interventions thi
 
 **S4 progress addendum 14 (2026-12-19, appended; D-224-REV part D)**: the amended C4b passed the user's code review (`b7bc474`); `plan` and `trial` passed on westc (C4a and amended C4b), and the user released the pilot on a passed trial. The pilot ran 2026-12-18 21:04 to 2026-12-19 01:25 CST, 86 of 86 jobs succeeded, 50.9 CPU-h (LOG-346, `results/vsmt_lean_review_hybrid_b7bc474.json`). Reading: the hybrid has HandCost's node F1 and keeps exactly HandCost's identities; the registered hypothesis is not contradicted, on margins of 2 and 1 events; the learned existence head cuts the retractions under cosine association without changing node F1 or identity. Next: the user's ruling on the full run or on the remaining open cell; nothing runs before it.
 
+**S4 progress addendum 15 (2026-12-19, appended; D-224-REV part D)**: the user approved the registered full run after the pilot reading (DECISIONS ruling of 2026-12-19): both open cells at five seeds, 774 jobs beside the 86 of the pilot. Running on westc since 04:13 CST from the reviewed `b7bc474` on 20 workers (slot from the S2 coordination), into the pilot's output root; about 400 to 500 CPU-h predicted. The report step for five seeds (`f4a796e`: runs paired by seed, the four cells contrasted) reproduces the pilot export without a difference and waits for the user's code review. Next: report after the run exits and the review, LOG-348.
+
 ## 8. Timeline and recent actions
 
 | Stage | Estimate | Main uncertainties |
