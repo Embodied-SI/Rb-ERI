@@ -5854,3 +5854,7 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   `tests/test_vsmt_review_hybrid.py`) waits for the user's code review (D-059). After it: a new westc slot from the
   S2 coordination, a worktree at the new commit, and `plan` and `trial` into a new output root; the output root of
   the failed trial keeps its files. The trial is reported, and `pilot` starts only on the user's release.
+- **Code review.** The user, 2026-12-18: 「代码评审通过」 (for `b7bc474`, the `written_arm` of check C4b, its
+  configuration and tests; D-059). `plan` and `trial` may rerun on westc into the output root `rev-hybrid-r1`, in
+  parallel with step 7 of P2-dev2 (S2 coordination: 16 workers for part D, one thread each, stop at 52 GiB of
+  container anon memory, disk floor 30 GiB). The pilot still waits for the user's release after the trial report.
