@@ -635,6 +635,8 @@ Either cap changes `feasible_set_size` from "how many feasible interventions thi
 
 **S4 progress addendum 13 (2026-12-18, appended; D-224-REV part D)**: `plan` and `trial` of the hybrid audit ran on westc at `bab62a5`. C4a passed. C4b failed because the frozen code writes the arm name into the entity ids; with HandCost's name written in, the check-both run equals HandCost's audit byte for byte (one-episode diagnostic). The user approved amending C4b to that form (DECISIONS ruling of 2026-12-18). The change is implemented and waits for the user's code review; then `plan` and `trial` rerun into a new output root, and the pilot (86 jobs, about 64 CPU-h predicted) waits for the user's release after the trial report.
 
+**S4 progress addendum 14 (2026-12-19, appended; D-224-REV part D)**: the amended C4b passed the user's code review (`b7bc474`); `plan` and `trial` passed on westc (C4a and amended C4b), and the user released the pilot on a passed trial. The pilot ran 2026-12-18 21:04 to 2026-12-19 01:25 CST, 86 of 86 jobs succeeded, 50.9 CPU-h (LOG-346, `results/vsmt_lean_review_hybrid_b7bc474.json`). Reading: the hybrid has HandCost's node F1 and keeps exactly HandCost's identities; the registered hypothesis is not contradicted, on margins of 2 and 1 events; the learned existence head cuts the retractions under cosine association without changing node F1 or identity. Next: the user's ruling on the full run or on the remaining open cell; nothing runs before it.
+
 ## 8. Timeline and recent actions
 
 | Stage | Estimate | Main uncertainties |

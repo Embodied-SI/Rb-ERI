@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-19: D-224-REV part D, cosine association with the learned existence head (LOG-346)**. Validation-only pilot at seed 7, 86 of 86 jobs succeeded, checks C4a and amended C4b passed. The hybrid keeps exactly the moved-object identities HandCost keeps (13 of 50 with simulator masks, 6 of 49 with SAM 2.1) and has HandCost's node F1 (0.631 and 0.436); against Rb-ERI it loses 0.226 and 0.087 node F1 and keeps 6 against 4 and 3 against 2 identities among the events both judge. The registered hypothesis is not contradicted, on counts that show a direction only. The learned head cuts HandCost's retractions from 5,265 to 184 and from 9,564 to 1,216 without changing node F1 or identity. No claim, configuration or gate changes; the full run is not approved.
+
 **2026-12-18: S3-07 SAM 2.1 column, why 107 of 110 3RScan episodes fail (LOG-344)**. Read-only diagnosis on 13 episodes (10 failed, 3 complete; 5,694 frames). The only failure is the frozen rule that one fragment without enough valid depth fails the episode: 4.49 % of frames and 1.89 % of fragments in the failed episodes, none in the complete ones; the short fragments sit on depth holes (median valid share 0.017). Both controls pass. All 13 would complete if such fragments were dropped. No protocol or claim changes; an S3-07 front-end amendment is the user's ruling.
 
 **2026-12-18: D-224-REV part C, cost of one memory step for all nine methods (LOG-342)**. 774 of 774 jobs succeeded and C3 is identical in all. The 187 jobs that overlapped other work were moved aside and re-timed. Rb-ERI and AssocOnly are the cheapest: with simulator masks the medians are 332 and 321 ms, with SAM 2.1 406 and 339 ms. The other retracting and rule-based methods keep 2.8 to 4.7 times as many records and take 1.4 to 2.9 times as long. Peak RSS is at most 1.6 GiB, of which 0.5 GiB is loaded at setup.
@@ -7517,3 +7519,97 @@ mask stage of all 110 episodes (61,406 frames) takes about 18.5 hours.
 **Status.** Descriptive, read-only. The frozen front end, the S3-07 protocol and the paper's statement that the
 SAM 2.1 column is not computable are unchanged. Whether to register a front-end amendment for S3-07 and run the
 column is the user's ruling.
+
+### LOG-346: D-224-REV part D: cosine association with the learned existence head on validation (2026-12-19; descriptive pilot)
+
+**Question.** Rb-ERI and HandCost differ in two cost sources at once: the association and birth costs, and the
+existence decision. The hypothesis registered on 2026-12-18 (DECISIONS, "D-224-REV part D") is that the learned
+association head, not the retraction, loses the identities Rb-ERI loses against HandCost. The pilot runs the open
+cell CosAssoc-LearnedExist: the frozen Rb-ERI of `dea8c20` with HandCost's cosine association and constant birth
+score, and its own learned existence head. Values from the S3-04 selection: `tau_r` 0.8 and 0.25, `theta_b` 0.7 and
+0.6 (simulator masks, SAM 2.1). Nothing is trained or selected.
+
+**Run.** westc (cgroup 32 cores, 60 GiB), code `b7bc474` (clean worktree, reviewed by the user), frozen runner
+`dea8c20`, output root `/root/autodl-tmp/rev-hybrid-r1`. Export:
+`results/vsmt_lean_review_hybrid_b7bc474.json` (sha256 beginning `2e7a0b255030`).
+
+- Trial, 2026-12-18 20:49:48 to 21:03:24 CST: C4a passed (no swap, identical to the S3-03 audit of Rb-ERI); the
+  amended C4b passed (both swaps under HandCost's name, differing fields `arm` and `config` only).
+- Pilot, 2026-12-18 21:04:48 to 2026-12-19 01:25:31 CST, exit 0, 16 workers at nice 19 beside step 7 of P2-dev2:
+  85 jobs run and 1 kept from the trial, 86 of 86 succeeded, none retried. Seed 7, the 43 validation episodes,
+  both front ends.
+- Usage: 50.9 CPU-h of audit time (24.4 simulator masks, 26.6 SAM 2.1; predicted 92.8 from the trial episode);
+  peak RSS 1,290 MiB per job; container anon peak 16.35 GiB, step 7 included; 14 MB on disk.
+- Report, 2026-12-19 01:26 CST, exit 0. Reference runs: Rb-ERI at seed 7 and HandCost, their S3-03 reports and
+  part A path records on the same episodes.
+
+| | Rb-ERI, seed 7 | HandCost | CosAssoc-LearnedExist |
+|---|---|---|---|
+| **Simulator masks** | | | |
+| Node F1, house mean | 0.857 | 0.635 | 0.631 |
+| Identity continuity, kept of events | 10 of 50 | 13 of 50 | 13 of 50 |
+| Missing residual rate, pooled | 0.130 | 0.111 | 0.120 |
+| False-retract rate, pooled (judged retractions) | 0.391 (128) | 0.977 (5,265) | 0.500 (184) |
+| In-scope false-retract rate, pooled | 0.366 | 0.947 | 0.425 |
+| Contamination AUC, house mean | 0.302 | 0.311 | 0.302 |
+| Active entities / lifecycle versions, house mean | 62 / 455 | 74 / 1,253 | 74 / 1,213 |
+| **SAM 2.1** | | | |
+| Node F1, house mean | 0.523 | 0.442 | 0.436 |
+| Identity continuity, kept of events | 4 of 49 | 6 of 49 | 6 of 49 |
+| Missing residual rate, pooled | 0.046 | 0.083 | 0.120 |
+| False-retract rate, pooled (judged retractions) | 0.791 (1,146) | 0.976 (9,564) | 0.779 (1,216) |
+| In-scope false-retract rate, pooled | 0.653 | 0.932 | 0.638 |
+| Contamination AUC, house mean | 0.449 | 0.394 | 0.386 |
+| Active entities / lifecycle versions, house mean | 87 / 846 | 97 / 1,416 | 99 / 1,352 |
+
+Per-house differences of the hybrid, two-sided 90 % bootstrap over houses (10,000 draws, seed 20261218):
+
+| Hybrid minus | Node F1 (43 houses) | Missing residual rate (31 houses) | Contamination AUC (43 houses) |
+|---|---|---|---|
+| Rb-ERI, simulator masks | -0.226 [-0.238, -0.215] | -0.004 [-0.051, +0.042] | -0.001 [-0.012, +0.010] |
+| HandCost, simulator masks | -0.004 [-0.007, -0.001] | +0.048 [-0.026, +0.134] | -0.010 [-0.014, -0.006] |
+| Rb-ERI, SAM 2.1 | -0.087 [-0.096, -0.078] | +0.068 [+0.025, +0.120] | -0.063 [-0.072, -0.055] |
+| HandCost, SAM 2.1 | -0.006 [-0.009, -0.003] | +0.056 [+0.011, +0.118] | -0.008 [-0.012, -0.004] |
+
+First labelled re-observation of each moved object, paired by event:
+
+| Hybrid against | kept by both | hybrid only | other only | neither | judged in one run only | judged in neither |
+|---|---|---|---|---|---|---|
+| Rb-ERI, simulator masks | 6 | 6 | 4 | 27 | 6 | 1 |
+| HandCost, simulator masks | 13 | 0 | 0 | 32 | 0 | 5 |
+| Rb-ERI, SAM 2.1 | 2 | 3 | 2 | 15 | 16 | 11 |
+| HandCost, SAM 2.1 | 6 | 0 | 0 | 29 | 0 | 14 |
+
+**Reading.**
+- Registered falsifier. Among the events both runs judge, the hybrid keeps 6 that Rb-ERI loses against 4 the other
+  way with simulator masks, and 3 against 2 with SAM 2.1. The hypothesis is not contradicted on either front end.
+  The margins are 2 and 1 events (exact two-sided sign test p = 0.75 and 1.0, computed from these counts), so the pilot shows a direction and
+  no more.
+- Registered node cost. The hybrid's node F1 is below the lowest of the five Rb-ERI seeds on both front ends
+  (0.631 against 0.853; 0.436 against 0.523).
+- The existence rule does not move the identity outcome under cosine association. The hybrid and HandCost judge
+  the same events and keep the same ones, 13 and 6, with no event kept by one alone. Their path categories are
+  equal with simulator masks and differ in one event with SAM 2.1. Rb-ERI chose another entity in 9 and 5 events,
+  the hybrid in 2 and 2, HandCost in 2 and 1.
+- Node F1 follows the association source. With the learned existence head held fixed, replacing the learned
+  association and birth costs by cosine costs lowers node F1 by 0.226 and 0.087. With cosine costs held fixed,
+  replacing HandCost's coverage rule by the learned head changes it by -0.004 and -0.006. The arm name alone moved
+  node F1 by 0.0019 on the trial episode, so differences of this size from HandCost are not read as an effect of
+  the cost source (ruling of 2026-12-18).
+- What the learned head changes under cosine costs is the retraction volume: judged retractions fall from 5,265 to
+  184 and from 9,564 to 1,216, the false-retract rate from 0.977 to 0.500 and from 0.976 to 0.779. The stored
+  versions stay at HandCost's level (1,213 and 1,352 against 455 and 846 for Rb-ERI), so they come from the
+  records cosine association creates and not from HandCost's retractions.
+- With SAM 2.1 the hybrid leaves more residue than either reference (+0.068 against Rb-ERI, +0.056 against
+  HandCost, both intervals above zero). With simulator masks the intervals include zero.
+
+**Limits.** One seed, validation only, post hoc to the single test run of S3-05, no pass rule. A run holds 50 and
+49 moved-object events, of which 5 and 14 have no carrier in the hybrid; identity continuity is pooled over each
+run's own events, not the common event set of ruling 102. The existence head was trained on Rb-ERI's rollouts and
+meets other states here; the higher residue with SAM 2.1 can come from that, and the pilot cannot separate it from
+a property of the cell. The cell LearnedAssoc-HandExist was not run, so the 2 x 2 has three cells and no interaction
+can be read. The comparison with HandCost carries the effect of the arm name.
+
+**Status.** Descriptive. No configuration, head, gate or claim of record changes, and nothing under T1 `test/*` or
+T2 `s3-05-run/*` was read. The full run (both open cells, five seeds) is registered and not approved; the user
+rules on it from this reading.
