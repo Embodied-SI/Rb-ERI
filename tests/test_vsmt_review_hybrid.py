@@ -156,6 +156,50 @@ class ReadingTest(unittest.TestCase):
         self.assertEqual(sorted(block["node_f1_house_mean_by_seed"]["VSMT-lean"]), [7, 19])
         self.assertFalse(cell["falsifier"]["node_f1_below_lowest_method_seed"])
         self.assertEqual(cell["against"]["HandCost"]["events"]["events_in_one_run_only"], 2)
+        self.assertEqual(cell["falsifier"]["against"], "VSMT-lean")  # the run that shares the learned existence head
+        self.assertEqual((cell["falsifier"]["cosine_only_kept"], cell["falsifier"]["learned_only_kept"]), (1, 1))
+        self.assertEqual(sorted(cell["against"]["VSMT-lean"]["events_by_seed"]), [7])
+        self.assertNotIn("two_by_two", block)  # one open cell only
+
+    def test_five_seed_form_pairs_by_seed_and_contrasts_the_four_cells(self):
+        hybrid, _ = rh.load_configs()
+        kept, lost = {"judged": True, "category": "kept", "ordinal": 0}, {"judged": True, "category": "chose_birth", "ordinal": 0}
+
+        def rows(arm, seed, h1, h2, paired=None):
+            out = []
+            for house, (node, record) in (("h1", h1), ("h2", h2)):
+                row = {"front_end": "sam2", "arm": arm, "seed": seed, "episode_id": house,
+                       "report": report((node, 10, 10), 1, 1, 1), "records": [record]}
+                out.append(row if paired is None else {**row, "paired": paired})
+            return out
+
+        mine = (rows("CosAssoc-LearnedExist", 7, (4, kept), (4, kept)) + rows("CosAssoc-LearnedExist", 19, (2, kept), (4, lost))
+                + rows("LearnedAssoc-HandExist", 7, (6, lost), (6, kept)) + rows("LearnedAssoc-HandExist", 19, (6, kept), (4, lost)))
+        refs = (rows("VSMT-lean", 7, (8, lost), (6, kept), True) + rows("VSMT-lean", 19, (6, lost), (6, lost), True)
+                + rows("HandCost", None, (4, kept), (2, kept), True))
+        block = rh.hybrid_reading(mine, refs, hybrid, ["sam2"])["sam2"]
+        cosine, learned = block["cells"]["CosAssoc-LearnedExist"], block["cells"]["LearnedAssoc-HandExist"]
+        # seed 7 with seed 7 and seed 19 with seed 19: the hybrid alone keeps h1 in both seeds
+        events = cosine["against"]["VSMT-lean"]
+        self.assertEqual(events["events_by_seed"][7]["mine_only_kept"], 1)
+        self.assertEqual((events["events"]["mine_only_kept"], events["events"]["both_kept"], events["events"]["neither_kept"]), (2, 1, 1))
+        self.assertEqual(cosine["falsifier"], {"against": "VSMT-lean", "cosine_only_kept": 2, "learned_only_kept": 0,
+                                               "hypothesis_not_supported": False, "seeds_with_cosine_ahead": 2, "seeds": 2,
+                                               "node_f1_below_lowest_method_seed": True, "seeds_below_lowest_method_seed": 2})
+        # the cell with the coverage rule is read against HandCost, whose one run pairs with every seed
+        self.assertEqual(learned["falsifier"]["against"], "HandCost")
+        self.assertEqual((learned["falsifier"]["cosine_only_kept"], learned["falsifier"]["learned_only_kept"]), (2, 0))
+        self.assertEqual(learned["falsifier"]["seeds_below_lowest_method_seed"], 1)
+        houses = learned["against"]["HandCost"]["houses"]["node_f1"]
+        self.assertAlmostEqual(houses["mean_difference"], 0.25)  # h1 (0.2 + 0.2) / 2, h2 (0.4 + 0.2) / 2
+        self.assertEqual([round(v, 6) for v in houses["mean_difference_by_seed"]], [0.3, 0.2])
+        table = block["two_by_two"]
+        self.assertEqual(table["seeds"], [7, 19])
+        got = {name: round(value["node_f1"]["mean_difference"], 6) for name, value in table["contrasts"].items()}
+        self.assertEqual(got, {"association_at_learned_existence": 0.3, "association_at_hand_existence": 0.25,
+                               "existence_at_learned_association": 0.1, "existence_at_cosine_association": 0.05,
+                               "interaction": 0.05})
+        self.assertEqual(table["contrasts"]["interaction"]["node_f1"]["houses"], 2)
 
 
 if __name__ == "__main__":

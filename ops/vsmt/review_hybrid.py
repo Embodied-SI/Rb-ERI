@@ -22,7 +22,8 @@ Step IDs and subcommands (registered values: ``configs/vsmt/lean_review_hybrid.j
                   episode gives the predicted CPU-hours); exit 3 when a check fails
   HYB-3  pilot    the pilot jobs: the registered cell, seed and both front ends on the 43 validation episodes
   HYB-4  report   the reading into --export (results/vsmt_lean_review_hybrid_<commit>.json); refused unless every
-                  pilot job succeeded
+                  job of the scope succeeded.  Runs are paired by seed; with both open cells present the four cells
+                  are contrasted per house (ruling of 2026-12-19 on the full run)
 
 The arm name is itself an input of the frozen run: ``lean_runner.run_frame`` passes it to the executor as
 ``method_id``, which enters every transaction id and through it every new entity id, and writes it into each atom's
@@ -344,23 +345,35 @@ def arm_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     }
 
 
-def paired_houses(mine: Mapping[str, Mapping[str, Any]], other: Mapping[str, Mapping[str, Any]], metric: str,
-                  bootstrap: Mapping[str, Any]) -> dict[str, Any]:
-    """Mean of the per-house differences (mine - other) with a percentile bootstrap over houses."""
+def house_contrast(terms_by_seed: Sequence[Sequence[tuple[int, Mapping[str, Mapping[str, Any]]]]], metric: str,
+                   bootstrap: Mapping[str, Any]) -> dict[str, Any]:
+    """Mean over houses of a signed sum of runs, e.g. ``[(1, mine), (-1, other)]`` for a paired difference.
 
-    differences = []
-    for episode in sorted(set(mine) & set(other)):
-        a, b = house_value(mine[episode], metric), house_value(other[episode], metric)
-        if a is not None and b is not None:
-            differences.append(a - b)
+    ``terms_by_seed`` holds one such list per seed, each run as episode -> report.  A house's value is the mean over
+    the seeds in which every term has the metric; the percentile bootstrap resamples houses and leaves the seeds fixed.
+    """
+
+    per_house: dict[str, list[float]] = {}
+    seed_means = []
+    for terms in terms_by_seed:
+        one = {}
+        for episode in sorted(set.intersection(*(set(run) for _, run in terms))):
+            values = [house_value(run[episode], metric) for _, run in terms]
+            if all(v is not None for v in values):
+                one[episode] = sum(sign * v for (sign, _), v in zip(terms, values))
+        seed_means.append(_mean(list(one.values())))
+        for episode, value in one.items():
+            per_house.setdefault(episode, []).append(value)
+    differences = [sum(v) / len(v) for _, v in sorted(per_house.items())]
     if not differences:
-        return {"houses": 0, "mean_difference": None, "interval": None}
+        return {"houses": 0, "mean_difference": None, "interval": None, "mean_difference_by_seed": seed_means}
     rng = random.Random(int(bootstrap["seed"]))
     n, draws = len(differences), int(bootstrap["draws"])
     means = sorted(sum(differences[rng.randrange(n)] for _ in range(n)) / n for _ in range(draws))
     tail = (1.0 - float(bootstrap["two_sided_level"])) / 2.0
     return {"houses": n, "mean_difference": sum(differences) / n,
-            "interval": [means[int(tail * draws)], means[min(draws - 1, int((1.0 - tail) * draws))]]}
+            "interval": [means[int(tail * draws)], means[min(draws - 1, int((1.0 - tail) * draws))]],
+            "mean_difference_by_seed": seed_means}
 
 
 def paired_events(mine: Sequence[Mapping[str, Any]], other: Sequence[Mapping[str, Any]]) -> dict[str, int]:
@@ -382,38 +395,84 @@ def paired_events(mine: Sequence[Mapping[str, Any]], other: Sequence[Mapping[str
     return out
 
 
+def _reports(rows: Sequence[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
+    return {r["episode_id"]: r["report"] for r in rows}
+
+
 def hybrid_reading(hybrid_rows: Sequence[Mapping[str, Any]], reference: Sequence[Mapping[str, Any]],
                    hybrid: Mapping[str, Any], fronts: Sequence[str]) -> dict[str, Any]:
-    """Per front end: each hybrid cell beside the reference runs, paired by house and by event."""
+    """Per front end: each hybrid cell beside the reference runs, paired by seed, then by house and by event.
+
+    A cell's run at seed s is paired with the reference run of the same seed, or with the one run of an unseeded arm
+    (HandCost).  The hypothesis is read between the two runs that share an existence source and differ in association:
+    a cell with the learned existence head against Rb-ERI, a cell with the coverage rule against HandCost.
+    """
 
     spec = hybrid["reading"]
+    metrics, boot = spec["paired_house_metrics"], spec["bootstrap"]
     reading: dict[str, Any] = {}
     for front in fronts:
         mine_all = [r for r in hybrid_rows if r["front_end"] == front]
         refs = [r for r in reference if r["front_end"] == front]
+        paired = {arm: [r for r in refs if r["arm"] == arm and r["paired"]] for arm in spec["reference_arms"]}
         seed_arm = [r for r in refs if r["arm"] == spec["seed_range_arm"]]
         by_seed = {s: _mean([house_value(r["report"], "node_f1") for r in seed_arm if r["seed"] == s])
                    for s in sorted({r["seed"] for r in seed_arm})}
-        block: dict[str, Any] = {"reference": {arm: arm_summary([r for r in refs if r["arm"] == arm and r["paired"]])
-                                               for arm in spec["reference_arms"]},
+        lowest = min((v for v in by_seed.values() if v is not None), default=None)
+        block: dict[str, Any] = {"reference": {arm: arm_summary(rows) for arm, rows in paired.items()},
                                  "node_f1_house_mean_by_seed": {spec["seed_range_arm"]: by_seed}, "cells": {}}
+
+        def at(rows: Sequence[Mapping[str, Any]], seed: int) -> list[Mapping[str, Any]]:
+            return [r for r in rows if r["seed"] in (seed, None)]
+
         for cell in sorted({r["arm"] for r in mine_all}):
             mine = [r for r in mine_all if r["arm"] == cell]
+            seeds = sorted({r["seed"] for r in mine})
             summary = arm_summary(mine)
+            cell_by_seed = {s: _mean([house_value(r["report"], "node_f1") for r in at(mine, s)]) for s in seeds}
             against = {}
-            for arm in spec["reference_arms"]:
-                other = [r for r in refs if r["arm"] == arm and r["paired"]]
-                reports = ({r["episode_id"]: r["report"] for r in mine}, {r["episode_id"]: r["report"] for r in other})
-                against[arm] = {"houses": {m: paired_houses(*reports, m, spec["bootstrap"]) for m in spec["paired_house_metrics"]},
-                                "events": paired_events(mine, other)}
-            events = against[spec["seed_range_arm"]]["events"]
-            lowest = min((v for v in by_seed.values() if v is not None), default=None)
+            for arm, other in paired.items():
+                tables = {s: paired_events(at(mine, s), at(other, s)) for s in seeds}
+                against[arm] = {
+                    "houses": {m: house_contrast([[(1, _reports(at(mine, s))), (-1, _reports(at(other, s)))] for s in seeds],
+                                                 m, boot) for m in metrics},
+                    "events": {k: sum(t[k] for t in tables.values()) for k in next(iter(tables.values()))},
+                    "events_by_seed": tables}
+            source = hybrid["cells"][cell]
+            versus = hybrid["method_arm"] if source["existence"] == "learned" else hybrid["hand_arm"]
+            cosine, learned = (("mine_only_kept", "other_only_kept") if source["association"] == "hand"
+                               else ("other_only_kept", "mine_only_kept"))
+            events, tables = against[versus]["events"], against[versus]["events_by_seed"]
             block["cells"][cell] = {
-                "summary": summary, "against": against,
-                "falsifier": {"hybrid_only_kept": events["mine_only_kept"], "method_only_kept": events["other_only_kept"],
-                              "hypothesis_not_supported": events["mine_only_kept"] <= events["other_only_kept"],
+                "summary": summary, "node_f1_house_mean_by_seed": cell_by_seed, "against": against,
+                "falsifier": {"against": versus, "cosine_only_kept": events[cosine], "learned_only_kept": events[learned],
+                              "hypothesis_not_supported": events[cosine] <= events[learned],
+                              "seeds_with_cosine_ahead": sum(1 for t in tables.values() if t[cosine] > t[learned]),
+                              "seeds": len(tables),
                               "node_f1_below_lowest_method_seed": (None if lowest is None or summary["node_f1_house_mean"] is None
-                                                                   else summary["node_f1_house_mean"] < lowest)}}
+                                                                   else summary["node_f1_house_mean"] < lowest),
+                              "seeds_below_lowest_method_seed": (None if lowest is None else sum(
+                                  1 for v in cell_by_seed.values() if v is not None and v < lowest))}}
+        open_cells = {(c["association"], c["existence"]): name for name, c in hybrid["cells"].items()
+                      if c["reference_arm"] is None}
+        cos, hand = open_cells[("hand", "learned")], open_cells[("learned", "hand")]
+        if cos in block["cells"] and hand in block["cells"]:
+            # the four cells per house and seed; every contrast is learned source minus hand-written source
+            seeds = sorted({r["seed"] for r in mine_all if r["arm"] == cos} & {r["seed"] for r in mine_all if r["arm"] == hand})
+            runs = {name: {s: _reports(at(rows, s)) for s in seeds}
+                    for name, rows in (("method", paired[hybrid["method_arm"]]), ("hand", paired[hybrid["hand_arm"]]),
+                                       ("cos", [r for r in mine_all if r["arm"] == cos]),
+                                       ("lh", [r for r in mine_all if r["arm"] == hand]))}
+            contrasts = {"association_at_learned_existence": ((1, "method"), (-1, "cos")),
+                         "association_at_hand_existence": ((1, "lh"), (-1, "hand")),
+                         "existence_at_learned_association": ((1, "method"), (-1, "lh")),
+                         "existence_at_cosine_association": ((1, "cos"), (-1, "hand")),
+                         "interaction": ((1, "method"), (-1, "cos"), (-1, "lh"), (1, "hand"))}
+            block["two_by_two"] = {
+                "seeds": seeds, "cells": {"learned_learned": hybrid["method_arm"], "cosine_learned": cos,
+                                          "learned_hand": hand, "cosine_hand": hybrid["hand_arm"]},
+                "contrasts": {name: {m: house_contrast([[(sign, runs[run][s]) for sign, run in terms] for s in seeds], m, boot)
+                                     for m in metrics} for name, terms in contrasts.items()}}
         reading[front] = block
     return reading
 
