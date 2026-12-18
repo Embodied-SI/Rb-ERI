@@ -633,6 +633,8 @@ Either cap changes `feasible_set_size` from "how many feasible interventions thi
 
 **S4 progress addendum 12 (2026-12-18, appended; S3-07 amendment 4)**: the user approved rerunning the S3-07 SAM 2.1 column with fragments that lack depth support left out (DECISIONS ruling of 2026-12-18, amendment 4). Steps: AM-1 control run on the 3 complete episodes (seals equal the original pass), AM-2 cache of all 110 episodes on westb 25159, AM-3 audit of the 25 frozen runs. The cache option is implemented in `ops/vsmt/lean_s1_03_cache.py` and waits for the user's code review; the audit driver change is planned. Nothing has run.
 
+**S4 progress addendum 13 (2026-12-18, appended; D-224-REV part D)**: `plan` and `trial` of the hybrid audit ran on westc at `bab62a5`. C4a passed. C4b failed because the frozen code writes the arm name into the entity ids; with HandCost's name written in, the check-both run equals HandCost's audit byte for byte (one-episode diagnostic). The user approved amending C4b to that form (DECISIONS ruling of 2026-12-18). The change is implemented and waits for the user's code review; then `plan` and `trial` rerun into a new output root, and the pilot (86 jobs, about 64 CPU-h predicted) waits for the user's release after the trial report.
+
 ## 8. Timeline and recent actions
 
 | Stage | Estimate | Main uncertainties |

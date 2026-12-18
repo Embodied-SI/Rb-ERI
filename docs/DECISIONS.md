@@ -5812,3 +5812,45 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Execution rules.** Each step waits for the user's code review of its commit (D-059). AM-1 is reported before
   AM-2 starts, AM-2 before AM-3. Copying the episodes from B1 to the GPU host is preparation and may start now.
   No test data is read.
+
+### Ruling on 2026-12-18: D-224-REV part D, check C4b amended after the trial (approved by the user)
+
+- **What the trial showed** (code `bab62a5`, westc, 2026-12-18 18:03 to 18:12 CST, SAM 2.1, episode
+  `procthor10k-0.1.2-train-03949`, seed 7, 0.385 CPU-h; `trial.json` sha256 beginning `4b4076741b9b`, `passed: false`).
+  C4a passed: without a swap the frozen `compare` lists no differing field against the S3-03 audit of Rb-ERI.
+  C4b failed: with both swaps the run differs from the S3-03 audit of HandCost in `report`, `report_node_prf1`,
+  `report_node_prf1_iou`, `final_entities_by_state`, `decomposition_totals`, `final_memory_digest` and
+  `trajectory_sha256`. Node F1 0.4119 against 0.4138 (matched 28,511 against 28,638 of 52,849 truth nodes), 121
+  against 118 active entities at the end; dormant (195) and retracted (86) counts are equal. The pilot cell ran
+  (563.95 CPU-s, 1.61 times part A's Rb-ERI job); the predicted pilot cost is 64.2 CPU-h. The pilot did not start.
+- **Cause.** The arm name is an input of the frozen run. `lean_runner.run_frame` of `dea8c20` passes it to the
+  executor as `method_id`; `lean_memory.apply_program` builds each transaction id from the memory digest, the
+  method id, the tick and the frame digest, and each new entity id from the transaction id. The runner also writes
+  the name into the decision basis of every atom. A run under the name `VSMT-lean` therefore carries other entity
+  ids than a run of HandCost. A one-episode diagnostic run (a scratch script on westc, 18:15 to 18:22 CST, 0.11
+  CPU-h, output outside the registered root) repeated the check-both job with `HandCost` written in these two
+  places: the frozen `compare` then lists only `arm` and `config` as differing, with the same
+  `final_memory_digest` (beginning `5aa18e4c`), the same `trajectory_sha256` (beginning `f670f235`) and the same node F1. The two
+  swapped functions are thus the whole behavioural difference between Rb-ERI and HandCost on this episode, and
+  the failure belongs to the wording of C4b, which asked for equal reports across two arm names.
+- **Ruling.** The user, 2026-12-18: 「C4b 按 A 改」, on the options A (amend C4b to byte equality under HandCost's
+  name; the pilot cell keeps the name `VSMT-lean`; budget unchanged), B (A, and run the pilot cell under both names
+  to measure the effect of the name per house; about 128 CPU-h) and C (keep the code and accept a report that is
+  close; weaker, not recommended).
+- **Amended C4b.** The check-both job runs with HandCost as its `written_arm`: `HandCost` is written into
+  `method_id` and into the decision basis of its atoms, and nothing else changes. The check passes when the frozen
+  `compare` against the S3-03 metrics-only audit of HandCost lists no differing field outside `arm` and `config`.
+  This is stricter than the first wording, which compared five report fields and let the seal chain differ: the
+  final memory digest and the trajectory hash must now be equal. C4a, the cells, the values, the pilot, the reading
+  and the falsifier are unchanged. No other cell has a `written_arm`; the pilot cell runs under the name
+  `VSMT-lean`, as registered.
+- **Consequence for the reading, stated before the pilot.** With equal cost sources the name alone moved node F1
+  by 0.0019 on the trial episode (127 of 52,849 matched nodes). Where the ids enter a decision has not been
+  located; a tie broken by id order is the hypothesis. The pilot compares the hybrid, under the name `VSMT-lean`,
+  with Rb-ERI under the same name, so that comparison carries no name effect; the comparison with HandCost does.
+  A house-level node F1 difference from HandCost of this size is not read as an effect of the cost source. One
+  episode does not give the spread of the name effect over houses; option B would, and was not taken.
+- **Execution.** The change (`ops/vsmt/review_hybrid.py`, `configs/vsmt/lean_review_hybrid.json`,
+  `tests/test_vsmt_review_hybrid.py`) waits for the user's code review (D-059). After it: a new westc slot from the
+  S2 coordination, a worktree at the new commit, and `plan` and `trial` into a new output root; the output root of
+  the failed trial keeps its files. The trial is reported, and `pilot` starts only on the user's release.
