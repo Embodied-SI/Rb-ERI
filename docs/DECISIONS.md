@@ -5938,3 +5938,49 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   Its registration is a separate entry and its code a separate commit under review.
 - **Budget (estimate, actual usage is recorded).** 86 jobs, 40 to 60 CPU-h; the cell is not measured. Slot from
   the S2 coordination.
+
+### Ruling on 2026-12-19: D-224-REV part E crosses the learned association with the retraction rules of ELU-P and RAC (approved by the user)
+
+- **Question.** The user asked on 2026-12-19 what the 2 x 2 of part D says about the other methods of the main
+  table. In the frozen runner the nine methods differ in two functions only, the association and birth costs and
+  the existence decision (METHOD section 9). Rb-ERI differs from ELU-P and from RAC in both. On test with simulator
+  masks ELU-P leaves less residue than Rb-ERI (0.075 against 0.115) with 92 % of its in-scope retractions on
+  objects still in place and a node F1 of 0.660 (ruling 113). The records cannot say whether ELU-P's node F1 and
+  false retractions come from its gated cosine association or from its retraction rule, and so whether the learned
+  existence head does anything a published rule would not do under the same association.
+- **Ruling.** The user, 2026-12-19: 「ELU-P 按 A」, on the options A (register the two cells and run seed 7 first),
+  B (five seeds from the start) and C (not at all, listed as a limit).
+- **Mechanism.** Two cells: LearnedAssoc-ELUPExist and LearnedAssoc-RACExist. Each is the frozen Rb-ERI of
+  `dea8c20` (arm key `VSMT-lean`, seed 7, its association and birth heads, its vocabulary with REACTIVATE) whose
+  existence decision and match update are answered by the frozen dispatch of ELU-P or of RAC, with that arm's
+  per-entity state (log-odds; runs of negative renders) kept in the run's arm state, pruned and rolled back as
+  the frozen runner does for the arm itself. Parameters are the arm's S3-04 test configuration of each front end
+  (`rule_arms` in `configs/vsmt/lean_review_hybrid.json`, checked against the selection records); none is selected
+  or fitted here. Association held fixed, a difference from Rb-ERI at seed 7 comes from the retraction rule.
+- **Assumptions.** The rule's parameters were selected, and ELU-P's three scalars fitted, under the arm's own
+  gated cosine association; they are not selected again under the learned association, so a rule can be out of
+  tune here. Rb-ERI's association head was trained on rollouts with its own existence head. RAC as a method does
+  not reactivate retracted entities; the cell keeps Rb-ERI's vocabulary, so it is Rb-ERI with RAC's rule, not RAC
+  with a learned association. One seed, validation, post hoc to the test run of S3-05.
+- **Checks on the trial episode, fixed before the run.** check-elup and check-rac: with both sources of the arm
+  and its name as `written_arm`, the frozen `compare` against the arm's S3-03 metrics-only audit lists no
+  differing field outside `arm` and `config` (final memory digest and trajectory hash equal). A failed check
+  stops the run. The two open cells also run on the trial episode for the cost prediction.
+- **Reading, per front end, fixed before the run.** Each cell beside Rb-ERI at seed 7 (reports and part A path
+  records) and beside the rule arm's S3-03 reports: node F1, missing residual rate, false-retract rates, identity
+  continuity, retrieval success, contamination AUC, stored records; house differences with the two-sided 90 %
+  bootstrap of part D (10,000 draws, seed 20261218); moved-object events paired with Rb-ERI. Part A wrote no path
+  records for ELU-P and RAC, so the comparison with the rule arm itself is by reports only.
+- **What would speak against the learned existence head.** On a front end and for a rule, all four hold: the
+  cell's missing residual rate is not above Rb-ERI's and its node F1 not below (the 90 % interval of the house
+  difference does not lie wholly on that side of zero), it keeps no fewer identities among the events both runs
+  judge, and its pooled in-scope false-retract rate is not higher. Then the learned head is not shown to add
+  anything over that rule on that front end, and the paper says so. No pass rule; nothing is selected; no
+  configuration, gate or claim of record changes.
+- **Not run.** A gated or distance association with the learned existence head (close to the cell of the pilot);
+  TAF and LOW never retract, and the learned association without retraction is AssocOnly, in the main table.
+- **Budget (estimates, actual usage is recorded).** 172 jobs at seed 7, 80 to 120 CPU-h on westc; four trial jobs.
+  Its own output root. Five seeds are not approved; the user rules on them from the reading.
+- **Execution rules.** The code (`ops/vsmt/review_hybrid.py`, scope `rules`; the configuration; tests) waits for
+  the user's code review (D-059). Then a westc slot from the S2 coordination: `plan`, `trial`, and the run after
+  a passed trial, each reported.
