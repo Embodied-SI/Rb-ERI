@@ -5756,3 +5756,59 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Code review.** The user, 2026-12-18: 「代码评审通过」 (for `bab62a5`, the hybrid audit, its configuration and
   tests; D-059). The pilot may run in the westc slot agreed with the S2 coordination: `plan`, then `trial`, then
   `pilot` after a passed trial.
+
+### Ruling on 2026-12-18: S3-07 amendment 4, the SAM 2.1 column with unsupported fragments left out (approved by the user)
+
+- **Why.** LOG-344: the 107 failed SAM 2.1 episodes of S3-07 stop on one rule alone. A fragment whose mask lies on a
+  hole of the mesh-rendered depth has too little valid depth, and the frozen front end fails the whole episode.
+  In the 10 sampled failed episodes 1.89 % of fragments are such fragments; all 13 sampled episodes complete when
+  they are left out. An outside review of the SCI draft names the 3 of 110 episodes as a weakness.
+- **Earlier choice.** Amendment 3 of ruling 111 (2026-10-07) weighed this option as (c) and did not take it, because
+  it changes the front end. This ruling takes it for S3-07 only and reports the column as an amended front end.
+  The frozen contract `configs/vsmt/vm04_d223_f01_production_reader_v1.json`, everything under `src/` and every
+  ProcTHOR cache keep their bytes. On ProcTHOR the rule changes nothing: every S3-02 episode completed under the
+  failing rule, so no ProcTHOR fragment was ever short.
+- **Ruling.** The user, 2026-12-18: 「按 A 登记并重跑」, on the options put in the reply to LOG-344 (A: register the
+  amendment and rerun all 110 episodes; B: keep 3 of 110; C: lower the threshold, not recommended).
+- **Protocol (fixed before any amended frame is built).**
+  1. Rule. After the frozen admission (at least 196 px, at most 64 per frame, duplicates fail), a mask with valid
+     depth on fewer than max(32, ceil(0.25 x pixels)) of its pixels is left out of its frame and counted. The other
+     masks keep their order; surfaces, free space and visible volume are built as before. No threshold changes.
+     Code: `ops/vsmt/lean_s1_03_cache.py --drop-unsupported-fragments` (`supported_masks`); the option is refused
+     without `--mask-source sam2`, with `--masks-from`, in a trial, and for any episode that is not `3rscan-*`.
+  2. Scope. The SAM 2.1 column on the 110 converted episodes of `4e7a206`, public frames unchanged. The instance
+     column is not rerun and stands as reported (LOG-309, 108 episodes).
+  3. AM-1, control run before the full cache. The 3 episodes that completed in the original pass are rebuilt with
+     the option on the GPU host. C-A1: no fragment is dropped and the three episode seals equal those of the
+     original pass (`results/vsmt_lean_s3_07_handover_aa94373.json`). C-A1 also tests whether an RTX 4080 SUPER
+     reproduces the RTX 5090 pass bit for bit; ruling 111-7 asked for the S3-02 GPU model and its E2 check cannot
+     run here, because the S3-02 train episodes are not on this host. If C-A1 fails, the run stops and the
+     per-frame agreement with the original cache frames is reported; the user then rules.
+  4. AM-2, full cache: 110 episodes. C-A2: in every episode the original pass failed, the first frame with a
+     dropped fragment is the frame the original pass stopped on (`stops.json` of LOG-344), and the 10 episodes
+     sampled in LOG-344 drop the fragment counts measured there (1, 16, 6, 136, 7, 109, 6, 21, 41, 37). An episode
+     that fails for another frozen reason is recorded and not replaced.
+  5. AM-3, audit (its driver change is a separate commit, reviewed before it runs): the 25 SAM 2.1 runs of the
+     S3-04 freeze receipt (Rb-ERI, AssocOnly, NoVersion and HeuristicLabel at five seeds; HandCost, TAF, ELU-P,
+     RAC and LOW), unchanged, on every usable episode, through the `run`, `merge`, `stats` and `export` steps of
+     `ops/vsmt/s3_07_manifest.py`. Statistics as for the instance column: pooled by scene, differences with 90 %
+     intervals, no pass field.
+  6. Reporting. Descriptive, proxy truth, not in the gate. The table says: amended front end, amendment made after
+     the failure was seen; fragments dropped, frames affected, frames left without a fragment and usable episodes
+     are reported with it. The frozen-front-end result (3 of 110) stays in the paper. The reading is reported
+     whatever its sign, and nothing is selected, trained or tuned on 3RScan.
+- **What would speak against it.** C-A1 fails (the host does not reproduce the frozen pass). Many episodes still
+  fail for another reason (the LOG-344 sample was not representative). For the reading: an interval of Rb-ERI
+  against AssocOnly on residue or identity continuity that includes zero means the benefit of retraction is not
+  shown on real data with SAM 2.1, and the paper says so.
+- **Limits.** A dropped fragment keeps whatever lies under it out of the memory on that frame. The dropped masks
+  lie on regions the mesh does not cover, where the annotation has no object either, so the proxy truth cannot
+  score them. The column is post hoc and on one data set.
+- **Budget (estimates, actual usage is recorded).** AM-1 about 25 minutes. AM-2 about 19 to 24 hours on westb
+  25159 with 6 workers (LOG-344 measured 0.92 frames per second for masks without descriptors). AM-3 about 270
+  to 450 CPU-hours, from the 260 to 350 planned for the instance column; its host is fixed with the user before it
+  starts. Disk on westb 25159: about 16 GB episodes, 11 GB cache (175 kB per frame in the original pass) and at
+  most 29 GB for the S3-03 run root, against 93 GB free.
+- **Execution rules.** Each step waits for the user's code review of its commit (D-059). AM-1 is reported before
+  AM-2 starts, AM-2 before AM-3. Copying the episodes from B1 to the GPU host is preparation and may start now.
+  No test data is read.

@@ -631,6 +631,8 @@ Either cap changes `feasible_set_size` from "how many feasible interventions thi
 
 **S4 progress addendum 11 (2026-12-18, appended)**: the hybrid audit passed the user's code review (`bab62a5`); the pilot waits for the westc slot after P2-dev2. The 3RScan diagnosis is done (LOG-344): the 107 SAM 2.1 failures come from the frozen depth-support rule alone, on fragments that lie on depth holes; the S3-07 protocol is unchanged and an amendment that drops such fragments is put to the user.
 
+**S4 progress addendum 12 (2026-12-18, appended; S3-07 amendment 4)**: the user approved rerunning the S3-07 SAM 2.1 column with fragments that lack depth support left out (DECISIONS ruling of 2026-12-18, amendment 4). Steps: AM-1 control run on the 3 complete episodes (seals equal the original pass), AM-2 cache of all 110 episodes on westb 25159, AM-3 audit of the 25 frozen runs. The cache option is implemented in `ops/vsmt/lean_s1_03_cache.py` and waits for the user's code review; the audit driver change is planned. Nothing has run.
+
 ## 8. Timeline and recent actions
 
 | Stage | Estimate | Main uncertainties |
