@@ -5753,3 +5753,6 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   fragments per episode is not known. Host state: the GPU host of that pass (G3) has been released; the GPU host
   westb 25159 holds neither the 3RScan episodes nor a SAM 2.1 installation. The diagnosis has not started; a
   change to the depth rule or a rerun of the column remains a separate ruling.
+- **Code review.** The user, 2026-12-18: 「代码评审通过」 (for `bab62a5`, the hybrid audit, its configuration and
+  tests; D-059). The pilot may run in the westc slot agreed with the S2 coordination: `plan`, then `trial`, then
+  `pilot` after a passed trial.
