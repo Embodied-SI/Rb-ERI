@@ -5727,6 +5727,14 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   paper one's jobs on westc, and stops for a report. The sentence names no deletion, so no cache is removed
   without the user's explicit word: with 69 GiB free and the 30 GiB floor, two seed caches fit beside the three
   kept caches, and the third seed waits for a ruling on which cache may go.
+- **2026-12-18, the disk ruling for the second batch.** Options presented: (A) remove the frame caches of the first
+  two seed arms once their 59 run receipts verify; (B) remove the P2-dev2 caches of R-G and O-G; (C) remove
+  nothing and read three heads only, which leaves the registered `stable` reading undefined. Ruling: "删第一批两个
+  种子的缓存", (A). Targets: `/root/autodl-tmp/p2-sam2-lgconf/cache/L-G-s19` and `cache/L-G-s31` on westc, each
+  resolved read-only first and removed only after the 59 run receipts of its arm verify. The job directories
+  (receipts, grouping summaries, runs) and the caches of R-G, O-G and L-G are kept. The first batch (seeds 19
+  and 31) started at 20:47:42 CST in a slot granted by the coordinating session (16 workers, stop above 40 GiB
+  anon or below 30 GiB free).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
   names them; specs of P2-dev jobs are unchanged.
