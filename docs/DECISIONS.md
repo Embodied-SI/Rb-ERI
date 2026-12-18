@@ -5858,3 +5858,13 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   configuration and tests; D-059). `plan` and `trial` may rerun on westc into the output root `rev-hybrid-r1`, in
   parallel with step 7 of P2-dev2 (S2 coordination: 16 workers for part D, one thread each, stop at 52 GiB of
   container anon memory, disk floor 30 GiB). The pilot still waits for the user's release after the trial report.
+- **Trial at `b7bc474` and release of the pilot.** westc, 2026-12-18 20:49:48 to 21:03:24 CST, exit 0, three
+  workers beside step 7 of P2-dev2; `trial.json` sha256 beginning `4dad2ae91dd8`, `passed: true`. C4a passed (no
+  differing field against the S3-03 audit of Rb-ERI). The amended C4b passed: the check-both job under HandCost's
+  name differs from the S3-03 audit of HandCost in `arm` and `config` only. Audit CPU 0.560 CPU-h; peak RSS 804
+  MiB per job; container anon peak 8.0 GiB, step 7 included. The pilot cell took 815 CPU-s here against 564 in
+  the first trial, with the machine shared, so its ratio to part A rose from 1.61 to 2.33 and the predicted pilot
+  cost from 64.2 to 92.8 CPU-h; the prediction is not a limit and the actual usage is recorded. The user,
+  2026-12-18, while the trial ran: 「如果TRAIL结果可以就自动放心，然后你记录一下」. This is read as a release of
+  the pilot on a passed trial (「放心」 taken as 「放行」; the reading is the implementer's). The pilot starts at
+  `b7bc474` with 16 workers, as agreed with the S2 coordination.
