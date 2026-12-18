@@ -35,10 +35,12 @@ def report(node, residual, kept, events):
 class SwapTest(unittest.TestCase):
     def setUp(self):
         self.frozen = (lean_runner._association_logits, lean_runner._existence)
+        self.observe = lean_runner._observe_matches
         self.names = (lean_runner.lm.apply_program, lean_runner.compile_frame_program)
 
     def tearDown(self):
         lean_runner._association_logits, lean_runner._existence = self.frozen
+        lean_runner._observe_matches = self.observe
         lean_runner.lm.apply_program, lean_runner.compile_frame_program = self.names
 
     def test_association_swap_answers_with_the_hand_scores_for_the_method_arm_only(self):
@@ -61,6 +63,38 @@ class SwapTest(unittest.TestCase):
         rh.install_swaps(lean_runner, lean_arms, arm="VSMT-lean", association="learned", existence="learned", theta_b=None, rho_h=None)
         self.assertEqual((lean_runner._association_logits, lean_runner._existence), self.frozen)
         self.assertEqual((lean_runner.lm.apply_program, lean_runner.compile_frame_program), self.names)
+        self.assertIs(lean_runner._observe_matches, self.observe)
+
+    def test_rule_existence_keeps_the_rule_arm_state_through_both_calls(self):
+        elu_p = {"theta_a": 0.7, "d_a": 1.0, "free_space_weight": 2.0, "retract_threshold": 0.0, "initial_log_odds": 1.0,
+                 "persistence_log_decay_per_tick": 0.0, "match_gain": 0.5}
+        rh.install_swaps(lean_runner, lean_arms, arm="VSMT-lean", association="learned", existence="ELU-P", theta_b=None,
+                         rho_h=None, rule_config=elu_p)
+        decisions, state = lean_runner._existence("VSMT-lean", {"tau_r": 0.8}, ELIGIBLE, ORDER, {}, None)
+        self.assertEqual(decisions, {"e0": "RETRACT", "e1": "NOOP"})  # 1.0 - 2.0 * 0.95 < 0 <= 1.0 - 2.0 * 0.10
+        self.assertEqual((decisions, state), self.frozen[1]("ELU-P", elu_p, ELIGIBLE, ORDER, {}, None))
+        state = lean_runner._observe_matches("VSMT-lean", {"tau_r": 0.8}, state, ["e1"])
+        self.assertAlmostEqual(state["log_odds"]["e1"], 1.0 - 0.2 + 0.5)  # a match adds ELU-P's gain
+        self.assertEqual(lean_runner._observe_matches("TAF", {}, {"k": 1}, ["e0"]), {"k": 1})
+        self.assertIs(lean_runner._association_logits, self.frozen[0])  # the learned association stays in place
+
+    def test_rac_existence_counts_negative_renders_across_frames(self):
+        rac = {"theta_a": 0.7, "d_a": 1.0, "rho_rac": 0.7, "n_rac": 2}
+        rh.install_swaps(lean_runner, lean_arms, arm="VSMT-lean", association="learned", existence="RAC", theta_b=None,
+                         rho_h=None, rule_config=rac)
+        first, state = lean_runner._existence("VSMT-lean", {"tau_r": 0.8}, ELIGIBLE, ORDER, {}, None)
+        second, state = lean_runner._existence("VSMT-lean", {"tau_r": 0.8}, ELIGIBLE, ORDER, state, None)
+        self.assertEqual((first["e0"], second["e0"], second["e1"]), ("NOOP", "RETRACT", "NOOP"))
+        state = lean_runner._observe_matches("VSMT-lean", {"tau_r": 0.8}, {"negative_renders": {"e0": 1}}, ["e0"])
+        self.assertEqual(state, {"negative_renders": {"e0": 0}})  # a match clears the run
+
+    def test_rule_association_goes_to_the_frozen_dispatch_of_the_rule_arm(self):
+        lean_runner._association_logits = lambda name, config, stage_a, scorer: (name, config)
+        rac = {"theta_a": 0.7, "d_a": 1.0, "rho_rac": 0.7, "n_rac": 2}
+        rh.install_swaps(lean_runner, lean_arms, arm="VSMT-lean", association="RAC", existence="RAC", theta_b=None, rho_h=None,
+                         written_arm="RAC", rule_config=rac)
+        self.assertEqual(lean_runner._association_logits("VSMT-lean", {"tau_r": 0.8}, STAGE_A, None), ("RAC", rac))
+        self.assertEqual(lean_runner._association_logits("TAF", {"x": 1}, STAGE_A, None), ("TAF", {"x": 1}))
 
     def test_written_arm_reaches_the_executor_and_the_decision_basis_for_the_method_arm_only(self):
         seen = []
@@ -84,13 +118,22 @@ class RegistrationTest(unittest.TestCase):
 
     def test_cells_cover_the_two_by_two_and_values_come_from_the_selected_configurations(self):
         cells = {(c["association"], c["existence"]) for c in self.hybrid["cells"].values()}
-        self.assertEqual(cells, {(a, e) for a in rh.SOURCES for e in rh.SOURCES})
+        self.assertEqual({c for c in cells if not set(c) & set(rh.RULE_SOURCES)},
+                         {(a, e) for a in ("learned", "hand") for e in ("learned", "hand")})
+        self.assertEqual({c for c in cells if set(c) & set(rh.RULE_SOURCES)},
+                         {("ELU-P", "ELU-P"), ("RAC", "RAC"), ("learned", "ELU-P"), ("learned", "RAC")})
         self.assertEqual(rh.cell_values(self.hybrid, self.base, "instance"), {"tau_r": 0.8, "theta_b": 0.7, "rho_h": 0.9})
         self.assertEqual(rh.cell_values(self.hybrid, self.base, "sam2"), {"tau_r": 0.25, "theta_b": 0.6, "rho_h": 0.8})
         self.assertEqual(self.hybrid["pilot"]["cells"], ["CosAssoc-LearnedExist", "LearnedAssoc-HandExist"])
         self.assertEqual(self.hybrid["pilot"]["seeds"], [7])
         self.assertEqual({name: c["written_arm"] for name, c in self.hybrid["cells"].items() if c["written_arm"]},
-                         {"check-both": "HandCost"})
+                         {"check-both": "HandCost", "check-elup": "ELU-P", "check-rac": "RAC"})
+
+    def test_rule_arm_configurations_are_the_selected_ones(self):
+        rd = rh._rd()
+        self.assertEqual(rd.check_selection({**self.base, "paths": {"arms": self.hybrid["rule_arms"]}}), [])
+        self.assertEqual(sorted(self.hybrid["rule_arms"]["ELU-P"]["configs"]["sam2"]["config"]),
+                         sorted([*lean_arms.GRID_PARAMETERS["ELU-P"], *lean_arms.ELU_P_FITTED]))
 
     def test_trial_checks(self):
         self.assertTrue(rh.trial_check("check-none", [], self.hybrid))
@@ -100,6 +143,9 @@ class RegistrationTest(unittest.TestCase):
         self.assertFalse(rh.trial_check("check-both", ["arm", "config", "final_memory_digest", "report"], self.hybrid))
         self.assertFalse(rh.trial_check("check-both", None, self.hybrid))  # the compare did not run
         self.assertIsNone(rh.trial_check("CosAssoc-LearnedExist", None, self.hybrid))
+        self.assertTrue(rh.trial_check("check-elup", ["arm", "config"], self.hybrid))
+        self.assertFalse(rh.trial_check("check-rac", ["arm", "config", "trajectory_sha256"], self.hybrid))
+        self.assertIsNone(rh.trial_check("LearnedAssoc-RACExist", None, self.hybrid))
 
     def test_job_lists(self):
         roots = dict(data_root=Path("/d"), t2_dest=Path("/t2"), frozen_root=Path("/frozen"), part_a_out=Path("/a"), out=Path("/o"))
@@ -125,9 +171,31 @@ class RegistrationTest(unittest.TestCase):
         self.assertIn("VSMT-lean", references["check-none"])
         self.assertIn("HandCost", references["check-both"])
         self.assertEqual(references["CosAssoc-LearnedExist"], "")
-        rows = rh.reference_rows(self.hybrid, self.base, seeds=[7], t2_dest=Path("/t2"), part_a_out=Path("/a"))
+        rows = rh.reference_rows(self.hybrid, self.base, arms=list(self.hybrid["reading"]["reference_arms"]), seeds=[7],
+                                 t2_dest=Path("/t2"), part_a_out=Path("/a"))
         self.assertEqual(len(rows), 86 * (5 + 1))
         self.assertEqual(sum(1 for r in rows if r["paired"]), 86 * 2)
+
+    def test_rules_scope_job_lists(self):
+        roots = dict(data_root=Path("/d"), t2_dest=Path("/t2"), frozen_root=Path("/frozen"), part_a_out=Path("/a"), out=Path("/o"))
+        scope, trial = self.hybrid["rules"], self.hybrid["trial"]
+        jobs = rh.hybrid_jobs(self.hybrid, self.base, cells=scope["cells"], seeds=scope["seeds"], fronts=("instance", "sam2"),
+                              episode=None, **roots)
+        self.assertEqual(len(jobs), 2 * 86)
+        self.assertTrue(all(j["association"] == "learned" and j["written_arm"] is None and j["reference"] is None for j in jobs))
+        rac = next(j for j in jobs if j["cell"] == "LearnedAssoc-RACExist" and j["front_end"] == "sam2")
+        self.assertEqual(rac["rule_config"], {"theta_a": 0.7, "d_a": 1.0, "rho_rac": 0.7, "n_rac": 2})
+        self.assertEqual(rac["audit_argv"][rac["audit_argv"].index("--arm") + 1], "VSMT-lean")  # Rb-ERI's heads and name
+        four = rh.hybrid_jobs(self.hybrid, self.base, cells=scope["trial_cells"], seeds=[trial["seed"]],
+                              fronts=[trial["front_end"]], episode=trial["episode"], **roots)
+        self.assertEqual([j["written_arm"] for j in four], ["ELU-P", "RAC", None, None])
+        self.assertIn("ELU-P-c10/", four[0]["reference"].replace("\\", "/"))
+        self.assertIn("RAC-c06/", four[1]["reference"].replace("\\", "/"))
+        rows = rh.reference_rows(self.hybrid, self.base, arms=scope["reference_arms"], seeds=scope["seeds"],
+                                 t2_dest=Path("/t2"), part_a_out=Path("/a"))
+        self.assertEqual(len(rows), 86 * (5 + 1 + 1))
+        # part A wrote path records for Rb-ERI; the rule arms are compared by their reports alone
+        self.assertEqual({r["arm"] for r in rows if r["paths"]}, {"VSMT-lean"})
 
 
 class ReadingTest(unittest.TestCase):
@@ -203,6 +271,28 @@ class ReadingTest(unittest.TestCase):
                                "existence_at_learned_association": 0.1, "existence_at_cosine_association": 0.05,
                                "interaction": 0.05})
         self.assertEqual(table["contrasts"]["interaction"]["node_f1"]["houses"], 2)
+
+    def test_rule_cell_is_read_against_the_run_that_shares_its_association(self):
+        hybrid, _ = rh.load_configs()
+        kept, lost = {"judged": True, "category": "kept", "ordinal": 0}, {"judged": True, "category": "chose_birth", "ordinal": 0}
+
+        def rows(arm, seed, node, residual, records):
+            return [{"front_end": "sam2", "arm": arm, "seed": seed, "episode_id": house, "paired": True,
+                     "report": report((node, 10, 10), residual, 1, 1), "records": None if records is None else [records[i]]}
+                    for i, house in enumerate(("h1", "h2"))]
+
+        mine = rows("LearnedAssoc-ELUPExist", 7, 6, 1, [kept, lost])
+        refs = rows("VSMT-lean", 7, 8, 1, [lost, lost]) + rows("ELU-P", None, 4, 0, None)
+        block = rh.hybrid_reading(mine, refs, hybrid, ["sam2"], ["VSMT-lean", "ELU-P"])["sam2"]
+        cell = block["cells"]["LearnedAssoc-ELUPExist"]
+        self.assertNotIn("falsifier", cell)
+        self.assertEqual(cell["rule_against_learned_head"], {
+            "residue_not_above": True, "node_f1_not_below": False, "identities_not_fewer": True,
+            "false_retract_rate_not_higher": True, "rule_only_kept": 1, "learned_head_only_kept": 0,
+            "learned_head_not_shown_to_add": False})  # node F1 0.6 against 0.8 in both houses
+        self.assertIsNone(cell["against"]["ELU-P"]["events"])  # no path records for the rule arm
+        self.assertAlmostEqual(cell["against"]["ELU-P"]["houses"]["node_f1"]["mean_difference"], 0.2)
+        self.assertNotIn("two_by_two", block)
 
 
 if __name__ == "__main__":

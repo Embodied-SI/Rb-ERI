@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D-224-REV part D: Rb-ERI with one cost source replaced by HandCost's hand-written one (validation pilot).
+"""D-224-REV parts D and E: Rb-ERI with one cost source replaced by a rule-based arm's (validation pilots).
 
 The frozen runner of ``dea8c20`` picks the association and birth logits in ``lean_runner._association_logits`` and the
 existence decisions in ``lean_runner._existence``, each by arm.  A hybrid run is the frozen node audit of Rb-ERI (arm
@@ -7,6 +7,13 @@ key ``VSMT-lean``) with one or both of these two functions answering as they do 
 
   association "hand"   ``lean_arms.hand_cost_association_logits`` (cosine per recalled pair, birth logit theta_b)
   existence   "hand"   ``lean_arms.hand_cost_existence`` (this frame's free-space coverage against rho_h)
+
+Part E (ruling of 2026-12-19) adds the retraction rules of ELU-P and RAC as existence sources.  Both keep a
+per-entity state (log-odds, runs of negative renders) that the frozen runner advances in ``_existence`` and in
+``_observe_matches``; a cell with such a source sends both calls of Rb-ERI to the frozen dispatch of that arm, with
+the arm's S3-04 configuration.  The same two names as an association source mean that arm's gated cosine
+association; only the check cells use it, to show that a run with both sources and the arm's name written in equals
+the arm's own S3-03 audit.
 
 Front end, recall, heads, vocabulary, solver, executor, deduplication, dormancy, teacher and evaluator are untouched,
 and no file of the frozen worktree is changed: ``audit-child`` imports the frozen modules, replaces the two module
@@ -35,6 +42,7 @@ between the arms.  Every other cell runs under the name ``VSMT-lean`` (amendment
 Inputs beside those of part A: ``--part-a-out``, the output root of REV-3, whose path records of Rb-ERI and HandCost
 and whose CPU seconds are read.  Resume, the read boundary and the thread environment are those of
 ``review_diagnostics.py``.  ``--scope full`` builds the registered full run; it is refused without ``--full-approved``.
+``--scope rules`` is part E, with its own trial cells and reference arms; it takes its own ``--out`` root.
 """
 
 from __future__ import annotations
@@ -52,7 +60,8 @@ HERE = Path(__file__).resolve()
 ROOT = HERE.parents[2]
 CONFIG_PATH = ROOT / "configs" / "vsmt" / "lean_review_hybrid.json"
 SCHEMA = "lean-review-hybrid-v1"
-SOURCES = ("learned", "hand")
+RULE_SOURCES = ("ELU-P", "RAC")
+SOURCES = ("learned", "hand", *RULE_SOURCES)
 
 
 # --------------------------------------------------------------------------
@@ -60,16 +69,40 @@ SOURCES = ("learned", "hand")
 # --------------------------------------------------------------------------
 
 def install_swaps(runner: Any, arms: Any, *, arm: str, association: str, existence: str,
-                  theta_b: float | None, rho_h: float | None, written_arm: str | None = None) -> None:
-    """Make ``runner`` answer for ``arm`` with HandCost's cost sources where asked; every other arm keeps its dispatch.
+                  theta_b: float | None, rho_h: float | None, written_arm: str | None = None,
+                  rule_config: Mapping[str, Any] | None = None) -> None:
+    """Make ``runner`` answer for ``arm`` with another arm's cost sources where asked; every other arm keeps its
+    dispatch.
 
-    ``written_arm`` (check C4b only) is the name the run of ``arm`` writes into the executor's ``method_id`` and into
-    the decision basis of its atoms; ``None`` leaves both as the frozen runner writes them.
+    ``written_arm`` (check cells only) is the name the run of ``arm`` writes into the executor's ``method_id`` and
+    into the decision basis of its atoms; ``None`` leaves both as the frozen runner writes them.  ``rule_config`` is
+    the S3-04 configuration of the rule arm named as a source (ELU-P or RAC).
     """
 
     if association not in SOURCES or existence not in SOURCES:
         raise ValueError(f"cost source must be one of {SOURCES}")
-    frozen_association, frozen_existence = runner._association_logits, runner._existence
+    frozen_association, frozen_existence, frozen_observe = runner._association_logits, runner._existence, runner._observe_matches
+    if association in RULE_SOURCES:
+        def rule_association_logits(name: str, config: Mapping[str, Any], stage_a: Mapping[str, Any], scorer: Any) -> dict[str, Any]:
+            if name != arm:
+                return frozen_association(name, config, stage_a, scorer)
+            return frozen_association(association, rule_config, stage_a, scorer)
+
+        runner._association_logits = rule_association_logits
+    if existence in RULE_SOURCES:
+        # the rule's per-entity state lives in arm_state and is advanced in both calls, as for the rule arm itself
+        def rule_existence(name: str, config: Mapping[str, Any], eligible: Sequence[Mapping[str, Any]],
+                           order: Sequence[str], arm_state: Mapping[str, Any], scorer: Any):
+            if name != arm:
+                return frozen_existence(name, config, eligible, order, arm_state, scorer)
+            return frozen_existence(existence, rule_config, eligible, order, arm_state, scorer)
+
+        def rule_observe_matches(name: str, config: Mapping[str, Any], arm_state: dict[str, Any], matched: Sequence[str]):
+            if name != arm:
+                return frozen_observe(name, config, arm_state, matched)
+            return frozen_observe(existence, rule_config, arm_state, matched)
+
+        runner._existence, runner._observe_matches = rule_existence, rule_observe_matches
     if association == "hand":
         def association_logits(name: str, config: Mapping[str, Any], stage_a: Mapping[str, Any], scorer: Any) -> dict[str, Any]:
             if name != arm:
@@ -114,7 +147,8 @@ def audit_child(args: argparse.Namespace) -> int:
         if frozen not in Path(module.__file__).resolve().parents:
             raise SystemExit(f"{module.__name__} was not imported from the frozen worktree {frozen}")
     install_swaps(lean_runner, lean_arms, arm=args.arm, association=args.association, existence=args.existence,
-                  theta_b=args.theta_b, rho_h=args.rho_h, written_arm=args.written_arm)
+                  theta_b=args.theta_b, rho_h=args.rho_h, written_arm=args.written_arm,
+                  rule_config=json.loads(args.rule_config) if args.rule_config else None)
     script = Path(args.audit_argv[0]).resolve()
     if frozen not in script.parents:
         raise SystemExit(f"the audit script {script} is outside the frozen worktree")
@@ -144,6 +178,12 @@ def load_configs() -> tuple[dict[str, Any], dict[str, Any]]:
     return hybrid, rd.load_config(ROOT / hybrid["base"])
 
 
+def arm_specs(hybrid: Mapping[str, Any], base: Mapping[str, Any]) -> dict[str, Any]:
+    """Index, configuration and seeding of every arm a cell or a reading names: part A's arms and the rule arms."""
+
+    return {**base["paths"]["arms"], **hybrid["rule_arms"]}
+
+
 def cell_values(hybrid: Mapping[str, Any], base: Mapping[str, Any], front: str) -> dict[str, float]:
     """tau_r of Rb-ERI and theta_b, rho_h of HandCost at their S3-04 configurations of this front end."""
 
@@ -159,7 +199,8 @@ def hybrid_jobs(hybrid: Mapping[str, Any], base: Mapping[str, Any], *, cells: Se
 
     rd = _rd()
     restore, arm = base["inputs"]["restore"], hybrid["method_arm"]
-    method = base["paths"]["arms"][arm]
+    specs = arm_specs(hybrid, base)
+    method = specs[arm]
     jobs = []
     for front in fronts:
         values = cell_values(hybrid, base, front)
@@ -172,6 +213,8 @@ def hybrid_jobs(hybrid: Mapping[str, Any], base: Mapping[str, Any], *, cells: Se
                 continue
             for cell in cells:
                 spec = hybrid["cells"][cell]
+                rule = next((source for source in (spec["association"], spec["existence"]) if source in RULE_SOURCES), None)
+                rule_config = None if rule is None else specs[rule]["configs"][front]["config"]
                 for seed in seeds:
                     job_out = out / "hybrid" / front / f"{cell}-s{seed}" / name
                     heads = rd.heads_relative(base, front, arm, seed)
@@ -184,7 +227,7 @@ def hybrid_jobs(hybrid: Mapping[str, Any], base: Mapping[str, Any], *, cells: Se
                                   "--heads", str(data_root / heads)]
                     reference = None
                     if spec["reference_arm"] is not None:
-                        ref = base["paths"]["arms"][spec["reference_arm"]]
+                        ref = specs[spec["reference_arm"]]
                         reference = str(t2_dest / rd.reference_relative(
                             base, front, spec["reference_arm"], int(ref["configs"][front]["index"]),
                             seed if ref["seeded"] else None, name))
@@ -192,7 +235,8 @@ def hybrid_jobs(hybrid: Mapping[str, Any], base: Mapping[str, Any], *, cells: Se
                     jobs.append({
                         "job_id": f"hybrid/{front}/{cell}-s{seed}/{name}", "part": "D", "front_end": front, "arm": cell,
                         "cell": cell, "seed": seed, "association": spec["association"], "existence": spec["existence"],
-                        "written_arm": spec["written_arm"], **values, "episode_id": name, "frames": frames,
+                        "written_arm": spec["written_arm"], "rule_config": rule_config, **values, "episode_id": name,
+                        "frames": frames,
                         "out": str(job_out), "python": python, "frozen_root": str(frozen_root), "audit_argv": audit_argv,
                         "audit_file": str(job_out / "audit" / name / arm / rd.AUDIT_FILE),
                         "heads": str(data_root / heads), "heads_relative": heads, "reference": reference,
@@ -203,31 +247,33 @@ def hybrid_jobs(hybrid: Mapping[str, Any], base: Mapping[str, Any], *, cells: Se
     return jobs
 
 
-def reference_rows(hybrid: Mapping[str, Any], base: Mapping[str, Any], *, seeds: Sequence[int], t2_dest: Path,
-                   part_a_out: Path) -> list[dict[str, Any]]:
+def reference_rows(hybrid: Mapping[str, Any], base: Mapping[str, Any], *, arms: Sequence[str], seeds: Sequence[int],
+                   t2_dest: Path, part_a_out: Path) -> list[dict[str, Any]]:
     """Where the reading finds the runs it compares with: S3-03 reports of every seed, and part A path records of
-    the runs paired with the hybrid (the same seeds; HandCost's one run)."""
+    the runs paired with the hybrid (the same seeds; the one run of an unseeded arm).  Part A wrote path records
+    for its own arms only; a rule arm of part E is compared by its report alone."""
 
     rd = _rd()
     rows = []
     for front in rd.FRONTS:
         for episode in rd.episodes(base, front):
-            for arm in hybrid["reading"]["reference_arms"]:
-                spec = base["paths"]["arms"][arm]
+            for arm in arms:
+                spec = arm_specs(hybrid, base)[arm]
                 index = int(spec["configs"][front]["index"])
                 for s in (base["seeds"] if spec["seeded"] else [None]):
                     name = f"{arm}-c{index:02d}" + ("" if s is None else f"-s{s}")
                     paired = s is None or s in seeds
+                    recorded = paired and arm in base["paths"]["arms"]
                     rows.append({"front_end": front, "arm": arm, "seed": s, "episode_id": episode, "paired": paired,
                                  "report": str(t2_dest / rd.reference_relative(base, front, arm, index, s, episode)),
-                                 "paths": str(part_a_out / "paths" / front / name / episode / rd.PATHS_FILE) if paired else None})
+                                 "paths": str(part_a_out / "paths" / front / name / episode / rd.PATHS_FILE) if recorded else None})
     return rows
 
 
 def preflight(hybrid: Mapping[str, Any], base: Mapping[str, Any], jobs: Sequence[Mapping[str, Any]],
               references: Sequence[Mapping[str, Any]], *, frozen_root: Path) -> dict[str, Any]:
     rd = _rd()
-    problems = list(rd.check_selection(base))
+    problems = list(rd.check_selection(base)) + list(rd.check_selection({**base, "paths": {"arms": hybrid["rule_arms"]}}))
     frozen = rd.load_json(rd.FREEZE_RECEIPT)["frozen_bytes"]["heads"]
     state = rd.code_state(frozen_root)
     if state.get("commit") != base["frozen"]["commit"] or state.get("dirty"):
@@ -265,12 +311,13 @@ def run_hybrid_job(job: dict[str, Any], base: Mapping[str, Any]) -> dict[str, An
     env = {**os.environ, **base["thread_env"]}
     receipt: dict[str, Any] = {"schema_version": SCHEMA, "job_id": job["job_id"], "started_utc": rd.utc_now(),
                                "frames": job["frames"], "code": rd.code_state(), "frozen_root": job["frozen_root"],
-                               "cell": {k: job[k] for k in ("cell", "association", "existence", "written_arm", "tau_r",
-                                                            "theta_b", "rho_h")}}
+                               "cell": {k: job[k] for k in ("cell", "association", "existence", "written_arm", "rule_config",
+                                                            "tau_r", "theta_b", "rho_h")}}
     child = [job["python"], "-X", "utf8", str(HERE), "audit-child", "--frozen-root", job["frozen_root"],
              "--arm", job["audit_argv"][job["audit_argv"].index("--arm") + 1], "--association", job["association"],
              "--existence", job["existence"], "--theta-b", str(job["theta_b"]), "--rho-h", str(job["rho_h"]),
-             *(["--written-arm", job["written_arm"]] if job["written_arm"] else []), "--", *job["audit_argv"]]
+             *(["--written-arm", job["written_arm"]] if job["written_arm"] else []),
+             *(["--rule-config", json.dumps(job["rule_config"])] if job["rule_config"] else []), "--", *job["audit_argv"]]
     audit = rd.run_child(child, cwd=Path(job["frozen_root"]), env=env, log=out / "audit.log")
     receipt["audit"] = audit
     status, outputs = "failed", {}
@@ -399,13 +446,34 @@ def _reports(rows: Sequence[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
     return {r["episode_id"]: r["report"] for r in rows}
 
 
+def rule_against_learned_head(cell: Mapping[str, Any], method: Mapping[str, Any], against: Mapping[str, Any]) -> dict[str, Any]:
+    """Part E: a cell with a published retraction rule beside Rb-ERI, which shares its association.
+
+    The learned existence head is not shown to add anything over the rule on a front end when all four hold: the
+    cell's missing residual rate is not above Rb-ERI's and its node F1 not below (the 90 % interval of the house
+    difference does not lie wholly on that side of zero), it keeps no fewer moved-object identities among the events
+    both runs judge, and its pooled in-scope false-retract rate is not higher.
+    """
+
+    houses, events = against["houses"], against["events"]
+    mine, theirs = cell["false_retract_rate_in_scope_pooled"], method["false_retract_rate_in_scope_pooled"]
+    checks = {"residue_not_above": houses["missing_residual_rate"]["interval"][0] <= 0.0,
+              "node_f1_not_below": houses["node_f1"]["interval"][1] >= 0.0,
+              "identities_not_fewer": events["mine_only_kept"] >= events["other_only_kept"],
+              "false_retract_rate_not_higher": mine is not None and theirs is not None and mine <= theirs}
+    return {**checks, "rule_only_kept": events["mine_only_kept"], "learned_head_only_kept": events["other_only_kept"],
+            "learned_head_not_shown_to_add": all(checks.values())}
+
+
 def hybrid_reading(hybrid_rows: Sequence[Mapping[str, Any]], reference: Sequence[Mapping[str, Any]],
-                   hybrid: Mapping[str, Any], fronts: Sequence[str]) -> dict[str, Any]:
+                   hybrid: Mapping[str, Any], fronts: Sequence[str], reference_arms: Sequence[str] | None = None) -> dict[str, Any]:
     """Per front end: each hybrid cell beside the reference runs, paired by seed, then by house and by event.
 
-    A cell's run at seed s is paired with the reference run of the same seed, or with the one run of an unseeded arm
-    (HandCost).  The hypothesis is read between the two runs that share an existence source and differ in association:
-    a cell with the learned existence head against Rb-ERI, a cell with the coverage rule against HandCost.
+    A cell's run at seed s is paired with the reference run of the same seed, or with the one run of an unseeded arm.
+    Part D reads its hypothesis between the two runs that share an existence source and differ in association: a
+    cell with the learned existence head against Rb-ERI, a cell with the coverage rule against HandCost.  A cell of
+    part E is read against Rb-ERI, which shares its association (``rule_against_learned_head``).  Events are paired
+    only with a reference that has path records.
     """
 
     spec = hybrid["reading"]
@@ -414,7 +482,7 @@ def hybrid_reading(hybrid_rows: Sequence[Mapping[str, Any]], reference: Sequence
     for front in fronts:
         mine_all = [r for r in hybrid_rows if r["front_end"] == front]
         refs = [r for r in reference if r["front_end"] == front]
-        paired = {arm: [r for r in refs if r["arm"] == arm and r["paired"]] for arm in spec["reference_arms"]}
+        paired = {arm: [r for r in refs if r["arm"] == arm and r["paired"]] for arm in (reference_arms or spec["reference_arms"])}
         seed_arm = [r for r in refs if r["arm"] == spec["seed_range_arm"]]
         by_seed = {s: _mean([house_value(r["report"], "node_f1") for r in seed_arm if r["seed"] == s])
                    for s in sorted({r["seed"] for r in seed_arm})}
@@ -432,13 +500,20 @@ def hybrid_reading(hybrid_rows: Sequence[Mapping[str, Any]], reference: Sequence
             cell_by_seed = {s: _mean([house_value(r["report"], "node_f1") for r in at(mine, s)]) for s in seeds}
             against = {}
             for arm, other in paired.items():
-                tables = {s: paired_events(at(mine, s), at(other, s)) for s in seeds}
+                recorded = any(r["records"] is not None for r in other)
+                tables = {s: paired_events(at(mine, s), at(other, s)) for s in seeds} if recorded else None
                 against[arm] = {
                     "houses": {m: house_contrast([[(1, _reports(at(mine, s))), (-1, _reports(at(other, s)))] for s in seeds],
                                                  m, boot) for m in metrics},
-                    "events": {k: sum(t[k] for t in tables.values()) for k in next(iter(tables.values()))},
+                    "events": tables and {k: sum(t[k] for t in tables.values()) for k in next(iter(tables.values()))},
                     "events_by_seed": tables}
             source = hybrid["cells"][cell]
+            if source["existence"] in RULE_SOURCES:
+                block["cells"][cell] = {
+                    "summary": summary, "node_f1_house_mean_by_seed": cell_by_seed, "against": against,
+                    "rule_against_learned_head": rule_against_learned_head(
+                        summary, block["reference"][hybrid["method_arm"]], against[hybrid["method_arm"]])}
+                continue
             versus = hybrid["method_arm"] if source["existence"] == "learned" else hybrid["hand_arm"]
             cosine, learned = (("mine_only_kept", "other_only_kept") if source["association"] == "hand"
                                else ("other_only_kept", "mine_only_kept"))
@@ -456,7 +531,7 @@ def hybrid_reading(hybrid_rows: Sequence[Mapping[str, Any]], reference: Sequence
         open_cells = {(c["association"], c["existence"]): name for name, c in hybrid["cells"].items()
                       if c["reference_arm"] is None}
         cos, hand = open_cells[("hand", "learned")], open_cells[("learned", "hand")]
-        if cos in block["cells"] and hand in block["cells"]:
+        if cos in block["cells"] and hand in block["cells"] and hybrid["hand_arm"] in paired:
             # the four cells per house and seed; every contrast is learned source minus hand-written source
             seeds = sorted({r["seed"] for r in mine_all if r["arm"] == cos} & {r["seed"] for r in mine_all if r["arm"] == hand})
             runs = {name: {s: _reports(at(rows, s)) for s in seeds}
@@ -486,13 +561,14 @@ def _lists(args: argparse.Namespace, hybrid: Mapping[str, Any], base: Mapping[st
     roots = dict(data_root=Path(args.data_root), t2_dest=Path(args.t2_dest), frozen_root=Path(args.frozen_root),
                  part_a_out=Path(args.part_a_out), out=Path(args.out))
     trial = hybrid["trial"]
-    trial_jobs = hybrid_jobs(hybrid, base, cells=trial["cells"], seeds=[trial["seed"]], fronts=[trial["front_end"]],
-                             episode=trial["episode"], **roots)
     scope = hybrid[args.scope]
+    trial_jobs = hybrid_jobs(hybrid, base, cells=scope.get("trial_cells", trial["cells"]), seeds=[trial["seed"]],
+                             fronts=[trial["front_end"]], episode=trial["episode"], **roots)
     if args.scope == "full" and not args.full_approved:
         raise rd.EntryRefusal("the full run is registered but not approved; --full-approved names the user's ruling")
     run_jobs = hybrid_jobs(hybrid, base, cells=scope["cells"], seeds=scope["seeds"], fronts=rd.FRONTS, episode=None, **roots)
-    references = reference_rows(hybrid, base, seeds=scope["seeds"], t2_dest=roots["t2_dest"], part_a_out=roots["part_a_out"])
+    references = reference_rows(hybrid, base, arms=scope.get("reference_arms", list(hybrid["reading"]["reference_arms"])),
+                                seeds=scope["seeds"], t2_dest=roots["t2_dest"], part_a_out=roots["part_a_out"])
     return trial_jobs, run_jobs, references
 
 
@@ -524,13 +600,15 @@ def _require_plan(args: argparse.Namespace, hybrid: Mapping[str, Any]) -> None:
 
 
 def trial_check(cell: str, differing: Sequence[str] | None, hybrid: Mapping[str, Any]) -> bool | None:
-    """C4a and C4b on the fields the frozen compare lists as differing; ``None`` for a cell without a check."""
+    """A check cell against its reference audit, on the fields the frozen compare lists as differing: none without a
+    written name (C4a), at most ``c4b_may_differ`` with one (C4b and the checks of part E); ``None`` for an open cell."""
 
-    if cell == "check-none":
-        return differing == []
-    if cell == "check-both":
-        return differing is not None and set(differing) <= set(hybrid["c4b_may_differ"])
-    return None
+    spec = hybrid["cells"][cell]
+    if spec["reference_arm"] is None:
+        return None
+    if differing is None:
+        return False
+    return set(differing) <= (set(hybrid["c4b_may_differ"]) if spec["written_arm"] else set())
 
 
 def cmd_trial(args: argparse.Namespace, hybrid: Mapping[str, Any], base: Mapping[str, Any]) -> int:
@@ -602,7 +680,7 @@ def cmd_report(args: argparse.Namespace, hybrid: Mapping[str, Any], base: Mappin
               "scope": args.scope, "jobs": len(run_jobs), "audit_cpu_hours": cpu / 3600,
               "values": {front: cell_values(hybrid, base, front) for front in rd.FRONTS},
               "trial": rd.load_json(Path(args.out) / "hybrid" / "trial.json")["jobs"],
-              "reading": hybrid_reading(mine, theirs, hybrid, rd.FRONTS),
+              "reading": hybrid_reading(mine, theirs, hybrid, rd.FRONTS, hybrid[args.scope].get("reference_arms")),
               "note": "validation only; post hoc to the test run of S3-05; descriptive, no pass rule; identity "
                       "continuity is pooled over each run's own events, not the common event set of ruling 102"}
     path = rd.write_json(args.export, export)
@@ -621,12 +699,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     child.add_argument("--theta-b", type=float, required=True)
     child.add_argument("--rho-h", type=float, required=True)
     child.add_argument("--written-arm", default=None)
+    child.add_argument("--rule-config", default=None, help="JSON: the S3-04 configuration of the rule arm named as a source")
     child.add_argument("audit_argv", nargs=argparse.REMAINDER)
     for name in ("plan", "trial", "pilot", "report"):
         step = sub.add_parser(name)
         for flag in ("--data-root", "--t2-dest", "--frozen-root", "--part-a-out", "--out"):
             step.add_argument(flag, required=True)
-        step.add_argument("--scope", choices=("pilot", "full"), default="pilot")
+        step.add_argument("--scope", choices=("pilot", "full", "rules"), default="pilot")
         step.add_argument("--full-approved", default=None, help="the user's ruling that approves the full run")
         step.add_argument("--workers", type=int, default=None)
         step.add_argument("--retry-failed", action="store_true")
