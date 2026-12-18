@@ -629,6 +629,8 @@ Either cap changes `feasible_set_size` from "how many feasible interventions thi
 
 **S4 progress addendum 10 (2026-12-18, appended; D-224-REV part D)**: part C is done (LOG-342). An outside review of the SCI draft asks for the ablation that pairs learned retraction with HandCost's cosine association. The user approved a validation-only pilot of that cell (seed 7, 43 episodes, both front ends, 86 jobs; frozen heads and S3-04 values, nothing trained or selected) and a read-only diagnosis of the 107 SAM 2.1 episodes that fail on 3RScan (DECISIONS ruling of 2026-12-18). Implemented in `ops/vsmt/review_hybrid.py` with `configs/vsmt/lean_review_hybrid.json`; the run waits for the user's code review and a westc slot after P2-dev2. The full run (both open cells, five seeds) is registered and not approved. The 3RScan diagnosis has not started: the GPU host of that pass was released and the remaining GPU host holds neither the episodes nor SAM 2.1.
 
+**S4 progress addendum 11 (2026-12-18, appended)**: the hybrid audit passed the user's code review (`bab62a5`); the pilot waits for the westc slot after P2-dev2. The 3RScan diagnosis is done (LOG-344): the 107 SAM 2.1 failures come from the frozen depth-support rule alone, on fragments that lie on depth holes; the S3-07 protocol is unchanged and an amendment that drops such fragments is put to the user.
+
 ## 8. Timeline and recent actions
 
 | Stage | Estimate | Main uncertainties |

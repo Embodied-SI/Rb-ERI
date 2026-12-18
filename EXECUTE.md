@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-18: S3-07 SAM 2.1 column, why 107 of 110 3RScan episodes fail (LOG-344)**. Read-only diagnosis on 13 episodes (10 failed, 3 complete; 5,694 frames). The only failure is the frozen rule that one fragment without enough valid depth fails the episode: 4.49 % of frames and 1.89 % of fragments in the failed episodes, none in the complete ones; the short fragments sit on depth holes (median valid share 0.017). Both controls pass. All 13 would complete if such fragments were dropped. No protocol or claim changes; an S3-07 front-end amendment is the user's ruling.
+
 **2026-12-18: D-224-REV part C, cost of one memory step for all nine methods (LOG-342)**. 774 of 774 jobs succeeded and C3 is identical in all. The 187 jobs that overlapped other work were moved aside and re-timed. Rb-ERI and AssocOnly are the cheapest: with simulator masks the medians are 332 and 321 ms, with SAM 2.1 406 and 339 ms. The other retracting and rule-based methods keep 2.8 to 4.7 times as many records and take 1.4 to 2.9 times as long. Peak RSS is at most 1.6 GiB, of which 0.5 GiB is loaded at setup.
 
 **2026-12-09: D-224-REV done on validation (LOG-337)** — part A (946 of 946 replays, C1 identical, 442.7 CPU-h past the 400 figure by ruling): with simulator masks 35 of Rb-ERI's 48 kept re-observations reactivate a retracted entity, AssocOnly's 26 bind active ones; the largest loss for both learned arms is a recalled carrier labelled by the teacher yet not chosen (127 of 187 failed events for Rb-ERI); with SAM 2.1 about 45 % of events have no carrier before the move and no single stage explains the shortfall. Part B (86 of 86, C3 identical): a memory step costs a median 232 ms (instance) and 275 ms (SAM 2.1) per frame on one core, growing with stored entities.
@@ -7462,3 +7464,56 @@ on one core (one BLAS thread); peak RSS is the job's `ru_maxrss`.
 **Status.** Descriptive, validation only. No configuration, head, rule or claim changes, and nothing under T1
 `test/*` or T2 `s3-05-run/*` was read. The draft's Figure 10 and its model-performance paragraph take their numbers
 from this export.
+
+### LOG-344: S3-07 SAM 2.1 column: the 107 failed 3RScan episodes stop on fragments that lie on depth holes (2026-12-18; read-only diagnosis)
+
+**Question.** The S3-07 SAM 2.1 column is usable on 3 of 110 episodes (LOG-309, ruling 111 amendment 3). All 107
+failures carry the reason `fragment_depth_support_insufficient`. The frozen front end
+(`configs/vsmt/vm04_d223_f01_production_reader_v1.json`, `frontend.fragment_geometry`) needs valid depth on at least
+max(32, ceil(0.25 x pixels)) pixels of every admitted fragment, and one short fragment fails the whole episode. The
+diagnosis asks how often that happens and whether anything else fails. Ruling of 2026-12-18 (DECISIONS,
+"D-224-REV part D", item 2); code `ops/vsmt/s3_07_depth_support.py` at `122be22`; export
+`results/vsmt_lean_s3_07_depth_support_122be22.json`. Nothing was scored and no memory was run.
+
+**Runs.**
+- SUP-0 (B1, no GPU): statistics of the frames the original pass wrote to its cache before each stop.
+- SUP-1: sample of 10 failed episodes at equal steps of the sorted episode ids, plus the 3 complete episodes.
+- SUP-2 (westb 25159, RTX 4080 SUPER, 16 cores): the frozen SAM 2.1 generator and admission on every frame of the
+  13 episodes (5,694 frames), counting valid depth per admitted mask instead of stopping. Trial on the shortest
+  episode with 1 worker (186 s, 4,528 MiB GPU memory), then 6 workers, 13:31 to 15:14 CST, 9.6 worker-hours, no
+  error. The first start ran 131 threads per worker on the 16-core cgroup and stalled; it was stopped and restarted
+  with 2 threads per worker (`run.first.log` kept).
+
+**Controls.** Both pass. In all 10 failed episodes the first frame with a short fragment equals the frame at which
+the original pass stopped. The 3 complete episodes have no short fragment in 1,285 frames and 5,417 fragments.
+
+| | frames | frames with a short fragment | fragments | short fragments |
+|---|---|---|---|---|
+| Original pass, frames reached (110 episodes) | 10,047 | 107 (1.06 %) | 45,107 written | not counted on the stop frames |
+| Sample, 10 failed episodes, every frame | 4,409 | 198 (4.49 %) | 20,152 | 380 (1.89 %) |
+| Sample, 3 complete episodes | 1,285 | 0 | 5,417 | 0 |
+
+**Reading.**
+- The stop is the only failure in the sample: no frame fails admission (size, count or duplicate rules) in any of
+  the 13 episodes.
+- Short fragments are masks on depth holes, not borderline cases. Their median size is 491 pixels of 50,176, their
+  median valid-depth share is 0.017 against the required 0.25, and 162 of 380 have no valid depth at all. Among the
+  fragments the original pass wrote, 86.1 % have valid depth on every pixel and 0.28 % are below 0.5. A lower
+  threshold would therefore not admit most of them.
+- The rate differs by episode: 0.3 % to 12.4 % of frames in the 10 failed episodes, 0 in the complete ones. The
+  rate over whole failed episodes (4.49 %) is above the rate over the frames the original pass reached (1.06 %),
+  because that pass ended each episode at its first such frame. With a median of 404 frames per episode, either
+  rate leaves almost no episode without a stop, which matches 3 of 110.
+- If short fragments were dropped instead of failing the episode, all 13 sampled episodes would run to the end.
+  15 of the 198 affected frames would be left without any fragment.
+
+**Limits.** The sample is 10 of 107 failed episodes, taken at equal steps and not at random; if it is
+representative, the one-sided 95 % lower bound on the share of failed episodes that would complete is 74 %. The
+reading says nothing about the scores such a column would give: dropping a fragment keeps the object under it out
+of the memory on that frame, and the effect on node F1, residue and identity continuity is unknown. The masks of
+the 97 unsampled episodes were not computed. At the measured 0.92 frames per second (6 workers on this host) the
+mask stage of all 110 episodes (61,406 frames) takes about 18.5 hours.
+
+**Status.** Descriptive, read-only. The frozen front end, the S3-07 protocol and the paper's statement that the
+SAM 2.1 column is not computable are unchanged. Whether to register a front-end amendment for S3-07 and run the
+column is the user's ruling.
