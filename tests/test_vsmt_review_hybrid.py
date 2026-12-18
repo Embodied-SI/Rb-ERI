@@ -87,7 +87,8 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(cells, {(a, e) for a in rh.SOURCES for e in rh.SOURCES})
         self.assertEqual(rh.cell_values(self.hybrid, self.base, "instance"), {"tau_r": 0.8, "theta_b": 0.7, "rho_h": 0.9})
         self.assertEqual(rh.cell_values(self.hybrid, self.base, "sam2"), {"tau_r": 0.25, "theta_b": 0.6, "rho_h": 0.8})
-        self.assertEqual(self.hybrid["pilot"], {"cells": ["CosAssoc-LearnedExist"], "seeds": [7]})
+        self.assertEqual(self.hybrid["pilot"]["cells"], ["CosAssoc-LearnedExist", "LearnedAssoc-HandExist"])
+        self.assertEqual(self.hybrid["pilot"]["seeds"], [7])
         self.assertEqual({name: c["written_arm"] for name, c in self.hybrid["cells"].items() if c["written_arm"]},
                          {"check-both": "HandCost"})
 
@@ -104,8 +105,10 @@ class RegistrationTest(unittest.TestCase):
         roots = dict(data_root=Path("/d"), t2_dest=Path("/t2"), frozen_root=Path("/frozen"), part_a_out=Path("/a"), out=Path("/o"))
         pilot = rh.hybrid_jobs(self.hybrid, self.base, cells=self.hybrid["pilot"]["cells"], seeds=[7],
                                fronts=("instance", "sam2"), episode=None, **roots)
-        self.assertEqual(len(pilot), 86)
-        self.assertTrue(all(j["association"] == "hand" and j["existence"] == "learned" and j["reference"] is None for j in pilot))
+        self.assertEqual(len(pilot), 2 * 86)  # the two open cells at one seed
+        self.assertEqual({(j["cell"], j["association"], j["existence"]) for j in pilot},
+                         {("CosAssoc-LearnedExist", "hand", "learned"), ("LearnedAssoc-HandExist", "learned", "hand")})
+        self.assertTrue(all(j["reference"] is None for j in pilot))
         self.assertTrue(all(j["written_arm"] is None for j in pilot))  # the pilot cell runs under the name VSMT-lean
         job = pilot[0]
         argv = job["audit_argv"]
