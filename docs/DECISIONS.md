@@ -5984,3 +5984,7 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Execution rules.** The code (`ops/vsmt/review_hybrid.py`, scope `rules`; the configuration; tests) waits for
   the user's code review (D-059). Then a westc slot from the S2 coordination: `plan`, `trial`, and the run after
   a passed trial, each reported.
+- **Code review.** The user, 2026-12-19: 「两个都通过」, for `b341eee` (the pilot scope of part D with
+  LearnedAssoc-HandExist at seed 7) and `3003c67` (the rule sources, the scope `rules` and its reading; D-059).
+  The remaining cell of part D may run in the westc slot the S2 coordination granted (86 jobs, up to 20 workers);
+  part E runs `plan`, `trial` and, after a passed trial, its 172 jobs in a slot of its own.
