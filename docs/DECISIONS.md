@@ -5868,3 +5868,47 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   2026-12-18, while the trial ran: 「如果TRAIL结果可以就自动放心，然后你记录一下」. This is read as a release of
   the pilot on a passed trial (「放心」 taken as 「放行」; the reading is the implementer's). The pilot starts at
   `b7bc474` with 16 workers, as agreed with the S2 coordination.
+
+### Ruling on 2026-12-19: D-224-REV part D, full run approved after the pilot (approved by the user)
+
+- **Pilot.** LOG-346 (`results/vsmt_lean_review_hybrid_b7bc474.json`): the cell CosAssoc-LearnedExist at seed 7 has
+  HandCost's node F1 and keeps exactly HandCost's identities; the registered hypothesis is not contradicted, on
+  margins of 2 and 1 events.
+- **Ruling.** Options put to the user: A, the other open cell at seed 7 only; B, the registered full run; C, stop.
+  The user, 2026-12-19, first: 「补跑剩余格子」 (A), then: 「算了补跑全部吧，这样比较严谨」 (B). The later
+  sentence stands: the full run of `configs/vsmt/lean_review_hybrid.json` is approved, both open cells
+  (CosAssoc-LearnedExist, LearnedAssoc-HandExist) at the five seeds 7, 19, 31, 43 and 59 on the 43 validation
+  episodes of both front ends, 860 jobs, of which the 86 of the pilot are kept and 774 run. Cells, values, checks
+  and the code of the jobs are those reviewed at `b7bc474`; nothing is trained or selected.
+- **Reading of the full run, fixed before its first job.** The registration of 2026-12-18 wrote the reading for one
+  cell and one seed. For the full run:
+  1. Pairing by seed. A cell's run at seed s is paired with Rb-ERI at seed s (the same heads) and with HandCost's
+     one run. Event tables and house differences are computed per seed. Event counts are also summed over the five
+     seeds; an event then counts up to five times, so the sum is read with the number of seeds that agree in sign.
+     A house difference is the mean over seeds of that house's paired differences, with the two-sided 90 %
+     bootstrap over houses of the registration (10,000 draws, seed 20261218); the five per-seed means are reported
+     beside it. Seeds are not resampled.
+  2. The hypothesis (the learned association head, not the retraction, loses the identities) is read inside each
+     existence source, between the two runs that differ in association only: CosAssoc-LearnedExist against Rb-ERI,
+     as registered, and HandCost against LearnedAssoc-HandExist. It is not supported on a front end and an
+     existence source when the run with cosine association keeps no more events than the run with learned
+     association among the events both judge (cosine-only kept <= learned-only kept, summed over seeds).
+  3. Node cost. As registered for CosAssoc-LearnedExist (house-mean node F1 of a seed below the lowest of the five
+     Rb-ERI seeds). For LearnedAssoc-HandExist the node F1 difference from Rb-ERI at the same seed is reported.
+  4. The four cells per house and seed, for node F1, missing residual rate and contamination AUC: the effect of
+     the association source at each existence source (Rb-ERI minus CosAssoc-LearnedExist; LearnedAssoc-HandExist
+     minus HandCost), the effect of the existence source at each association source (Rb-ERI minus
+     LearnedAssoc-HandExist; CosAssoc-LearnedExist minus HandCost), and the interaction (the difference of the two
+     association effects). The contrasts with HandCost carry the effect of the arm name (0.0019 node F1 on the
+     trial episode).
+  No pass rule; nothing is selected. The limits of the registration hold: validation only, post hoc to the test
+  run of S3-05, heads trained on Rb-ERI's own rollouts.
+- **Code.** The jobs run from `b7bc474`, reviewed. The report step of that commit pairs houses and events by
+  episode only, which is correct for one seed and wrong for five; its change to the reading above is a separate
+  commit and waits for the user's code review before the report is written (D-059). No job depends on it.
+- **Budget (estimates, actual usage is recorded).** CosAssoc-LearnedExist took 50.9 CPU-h at seed 7; the other
+  cell is not measured. About 400 to 500 CPU-h for the 774 jobs, 34 to 43 hours on westc at the pilot's rate with
+  16 workers beside step 7 of P2-dev2. About 125 MB on disk.
+- **Execution.** westc, in a slot from the S2 coordination, into the output root of the pilot (`rev-hybrid-r1`):
+  `plan --scope full`, then `pilot --scope full` in the background; the pilot's `plan.json` is copied aside first.
+  Failed jobs are not retried without a diagnosis. Reported when it exits.
