@@ -5721,6 +5721,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   traces, the three caches, the three runs, their traces, the report). They run in order in a slot granted by the
   coordinating session, stop at the first non-zero exit, and stop for a report after step 6. Step 7 (head seeds)
   and its cache deletions stay unreleased.
+- **2026-12-18, after the report of step 6 (LOG-345: `confirmed`, `no node cost`).** "放行第 7 步": step 7 of the
+  registration is released (the head-seed arms `L-G-s19`, `L-G-s31`, `L-G-s43`, `L-G-s59`: cache and run, then
+  `report-confirm --seeds`). It runs one seed after another in a slot granted by the coordinating session, behind
+  paper one's jobs on westc, and stops for a report. The sentence names no deletion, so no cache is removed
+  without the user's explicit word: with 69 GiB free and the 30 GiB floor, two seed caches fit beside the three
+  kept caches, and the third seed waits for a ruling on which cache may go.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
   names them; specs of P2-dev jobs are unchanged.
