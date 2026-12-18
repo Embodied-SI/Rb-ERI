@@ -17,11 +17,19 @@ Step IDs and subcommands (registered values: ``configs/vsmt/lean_review_hybrid.j
   HYB-1  plan     the trial and pilot job lists and every input they read; writes <out>/hybrid/plan.json; exit 3
                   with the missing items listed
   HYB-2  trial    three jobs on the trial episode: check C4a (no swap equals the S3-03 audit of Rb-ERI), check C4b
-                  (both swaps give the report of HandCost) and the pilot cell (its CPU time against part A's Rb-ERI
-                  job of the same episode gives the predicted CPU-hours); exit 3 when a check fails
+                  (both swaps, with HandCost's name written where the frozen code writes the arm name, equal the
+                  S3-03 audit of HandCost) and the pilot cell (its CPU time against part A's Rb-ERI job of the same
+                  episode gives the predicted CPU-hours); exit 3 when a check fails
   HYB-3  pilot    the pilot jobs: the registered cell, seed and both front ends on the 43 validation episodes
   HYB-4  report   the reading into --export (results/vsmt_lean_review_hybrid_<commit>.json); refused unless every
                   pilot job succeeded
+
+The arm name is itself an input of the frozen run: ``lean_runner.run_frame`` passes it to the executor as
+``method_id``, which enters every transaction id and through it every new entity id, and writes it into each atom's
+decision basis.  A run under the name ``VSMT-lean`` therefore cannot equal a run of HandCost byte for byte, whatever
+its cost sources.  The cell of check C4b names HandCost as its ``written_arm``: in that job alone the two name slots
+receive HandCost's name, so the frozen compare can show that the two swapped functions are the whole difference
+between the arms.  Every other cell runs under the name ``VSMT-lean`` (amendment of 2026-12-18 to check C4b).
 
 Inputs beside those of part A: ``--part-a-out``, the output root of REV-3, whose path records of Rb-ERI and HandCost
 and whose CPU seconds are read.  Resume, the read boundary and the thread environment are those of
@@ -51,8 +59,12 @@ SOURCES = ("learned", "hand")
 # --------------------------------------------------------------------------
 
 def install_swaps(runner: Any, arms: Any, *, arm: str, association: str, existence: str,
-                  theta_b: float | None, rho_h: float | None) -> None:
-    """Make ``runner`` answer for ``arm`` with HandCost's cost sources where asked; every other arm keeps its dispatch."""
+                  theta_b: float | None, rho_h: float | None, written_arm: str | None = None) -> None:
+    """Make ``runner`` answer for ``arm`` with HandCost's cost sources where asked; every other arm keeps its dispatch.
+
+    ``written_arm`` (check C4b only) is the name the run of ``arm`` writes into the executor's ``method_id`` and into
+    the decision basis of its atoms; ``None`` leaves both as the frozen runner writes them.
+    """
 
     if association not in SOURCES or existence not in SOURCES:
         raise ValueError(f"cost source must be one of {SOURCES}")
@@ -72,6 +84,20 @@ def install_swaps(runner: Any, arms: Any, *, arm: str, association: str, existen
             return arms.hand_cost_existence(eligible, order, rho_h=rho_h), json.loads(json.dumps(dict(arm_state)))
 
         runner._existence = existence_decisions
+    if written_arm is not None:
+        frozen_apply, frozen_compile = runner.lm.apply_program, runner.compile_frame_program
+
+        def apply_program(*positional: Any, **named: Any) -> dict[str, Any]:
+            if named["method_id"] == arm:
+                named["method_id"] = written_arm
+            return frozen_apply(*positional, **named)
+
+        def compile_frame_program(*positional: Any, **named: Any) -> dict[str, Any]:
+            if named["arm"] == arm:
+                named["arm"] = written_arm
+            return frozen_compile(*positional, **named)
+
+        runner.lm.apply_program, runner.compile_frame_program = apply_program, compile_frame_program
 
 
 def audit_child(args: argparse.Namespace) -> int:
@@ -87,7 +113,7 @@ def audit_child(args: argparse.Namespace) -> int:
         if frozen not in Path(module.__file__).resolve().parents:
             raise SystemExit(f"{module.__name__} was not imported from the frozen worktree {frozen}")
     install_swaps(lean_runner, lean_arms, arm=args.arm, association=args.association, existence=args.existence,
-                  theta_b=args.theta_b, rho_h=args.rho_h)
+                  theta_b=args.theta_b, rho_h=args.rho_h, written_arm=args.written_arm)
     script = Path(args.audit_argv[0]).resolve()
     if frozen not in script.parents:
         raise SystemExit(f"the audit script {script} is outside the frozen worktree")
@@ -165,8 +191,8 @@ def hybrid_jobs(hybrid: Mapping[str, Any], base: Mapping[str, Any], *, cells: Se
                     jobs.append({
                         "job_id": f"hybrid/{front}/{cell}-s{seed}/{name}", "part": "D", "front_end": front, "arm": cell,
                         "cell": cell, "seed": seed, "association": spec["association"], "existence": spec["existence"],
-                        **values, "episode_id": name, "frames": frames, "out": str(job_out), "python": python,
-                        "frozen_root": str(frozen_root), "audit_argv": audit_argv,
+                        "written_arm": spec["written_arm"], **values, "episode_id": name, "frames": frames,
+                        "out": str(job_out), "python": python, "frozen_root": str(frozen_root), "audit_argv": audit_argv,
                         "audit_file": str(job_out / "audit" / name / arm / rd.AUDIT_FILE),
                         "heads": str(data_root / heads), "heads_relative": heads, "reference": reference,
                         "reference_arm": spec["reference_arm"], "part_a_receipt": str(part_a / rd.RECEIPT_FILE),
@@ -238,11 +264,12 @@ def run_hybrid_job(job: dict[str, Any], base: Mapping[str, Any]) -> dict[str, An
     env = {**os.environ, **base["thread_env"]}
     receipt: dict[str, Any] = {"schema_version": SCHEMA, "job_id": job["job_id"], "started_utc": rd.utc_now(),
                                "frames": job["frames"], "code": rd.code_state(), "frozen_root": job["frozen_root"],
-                               "cell": {k: job[k] for k in ("cell", "association", "existence", "tau_r", "theta_b", "rho_h")}}
+                               "cell": {k: job[k] for k in ("cell", "association", "existence", "written_arm", "tau_r",
+                                                            "theta_b", "rho_h")}}
     child = [job["python"], "-X", "utf8", str(HERE), "audit-child", "--frozen-root", job["frozen_root"],
              "--arm", job["audit_argv"][job["audit_argv"].index("--arm") + 1], "--association", job["association"],
              "--existence", job["existence"], "--theta-b", str(job["theta_b"]), "--rho-h", str(job["rho_h"]),
-             "--", *job["audit_argv"]]
+             *(["--written-arm", job["written_arm"]] if job["written_arm"] else []), "--", *job["audit_argv"]]
     audit = rd.run_child(child, cwd=Path(job["frozen_root"]), env=env, log=out / "audit.log")
     receipt["audit"] = audit
     status, outputs = "failed", {}
@@ -437,6 +464,16 @@ def _require_plan(args: argparse.Namespace, hybrid: Mapping[str, Any]) -> None:
         raise rd.EntryRefusal("a configuration changed after plan; run plan again")
 
 
+def trial_check(cell: str, differing: Sequence[str] | None, hybrid: Mapping[str, Any]) -> bool | None:
+    """C4a and C4b on the fields the frozen compare lists as differing; ``None`` for a cell without a check."""
+
+    if cell == "check-none":
+        return differing == []
+    if cell == "check-both":
+        return differing is not None and set(differing) <= set(hybrid["c4b_may_differ"])
+    return None
+
+
 def cmd_trial(args: argparse.Namespace, hybrid: Mapping[str, Any], base: Mapping[str, Any]) -> int:
     rd = _rd()
     _require_plan(args, hybrid)
@@ -448,11 +485,7 @@ def cmd_trial(args: argparse.Namespace, hybrid: Mapping[str, Any], base: Mapping
     for job in trial_jobs:
         receipt = rd.load_json(Path(job["out"]) / rd.RECEIPT_FILE)
         audit, differing = receipt.get("audit") or {}, receipt.get("differing_fields")
-        check = None
-        if job["cell"] == "check-none":
-            check = differing == []
-        elif job["cell"] == "check-both":
-            check = differing is not None and not set(differing) & set(hybrid["c4b_fields"])
+        check = trial_check(job["cell"], differing, hybrid)
         part_a = (rd.load_json(job["part_a_receipt"]).get("audit") or {}).get("cpu_seconds")
         ratio = None if not audit.get("cpu_seconds") or not part_a else audit["cpu_seconds"] / part_a
         if job["cell"] in hybrid[args.scope]["cells"] and ratio:
@@ -528,6 +561,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     child.add_argument("--existence", choices=SOURCES, required=True)
     child.add_argument("--theta-b", type=float, required=True)
     child.add_argument("--rho-h", type=float, required=True)
+    child.add_argument("--written-arm", default=None)
     child.add_argument("audit_argv", nargs=argparse.REMAINDER)
     for name in ("plan", "trial", "pilot", "report"):
         step = sub.add_parser(name)

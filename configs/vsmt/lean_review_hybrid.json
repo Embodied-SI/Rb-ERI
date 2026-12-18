@@ -7,14 +7,14 @@
  "method_arm": "VSMT-lean",
  "hand_arm": "HandCost",
  "cells": {
-  "CosAssoc-LearnedExist": {"association": "hand", "existence": "learned", "reference_arm": null,
+  "CosAssoc-LearnedExist": {"association": "hand", "existence": "learned", "reference_arm": null, "written_arm": null,
                             "role": "the cell of the pilot: cosine association and the constant birth score theta_b, with the learned existence head at tau_r"},
-  "LearnedAssoc-HandExist": {"association": "learned", "existence": "hand", "reference_arm": null,
+  "LearnedAssoc-HandExist": {"association": "learned", "existence": "hand", "reference_arm": null, "written_arm": null,
                              "role": "the other open cell: the learned association and birth heads, with the coverage rule rho_h; registered for a full run, not part of the pilot"},
-  "check-none": {"association": "learned", "existence": "learned", "reference_arm": "VSMT-lean",
+  "check-none": {"association": "learned", "existence": "learned", "reference_arm": "VSMT-lean", "written_arm": null,
                  "role": "check C4a: the wrapper without a swap must equal the S3-03 audit of Rb-ERI"},
-  "check-both": {"association": "hand", "existence": "hand", "reference_arm": "HandCost",
-                 "role": "check C4b: the wrapper with both swaps must give the report of HandCost"}
+  "check-both": {"association": "hand", "existence": "hand", "reference_arm": "HandCost", "written_arm": "HandCost",
+                 "role": "check C4b: the wrapper with both swaps, run under HandCost's name, must equal the S3-03 audit of HandCost"}
  },
  "trial": {"front_end": "sam2", "episode": "procthor10k-0.1.2-train-03949", "seed": 7,
            "cells": ["check-none", "check-both", "CosAssoc-LearnedExist"],
@@ -23,8 +23,10 @@
  "full": {"cells": ["CosAssoc-LearnedExist", "LearnedAssoc-HandExist"], "seeds": [7, 19, 31, 43, 59],
           "status": "not approved; the user rules on it after the pilot reading"},
  "check_c4a": "the frozen compare of the check-none audit against the S3-03 metrics-only audit of VSMT-lean (same seed, configuration and episode) reports identical",
- "check_c4b": "the frozen compare of the check-both audit against the S3-03 metrics-only audit of HandCost lists none of the fields in c4b_fields as differing; the arm name, the configuration and the per-frame seal chain may differ",
- "c4b_fields": ["report", "report_node_prf1", "report_node_prf1_iou", "frames", "final_entities_by_state"],
+ "written_arm_note": "the frozen runner passes the arm name to the executor as method_id, which enters every transaction id and entity id, and writes it into each atom's decision basis; a cell with a written_arm has that name written in these two places instead of VSMT-lean, and nothing else changes. Only check-both has one; the cells of the pilot and of the full run keep the name VSMT-lean",
+ "check_c4b": "amended on 2026-12-18 (ruling in docs/DECISIONS.md): the frozen compare of the check-both audit, run with HandCost as written_arm, against the S3-03 metrics-only audit of HandCost lists no differing field outside c4b_may_differ; the final memory digest and the trajectory hash are among the compared fields",
+ "c4b_may_differ": ["arm", "config"],
+ "check_c4b_before_amendment": "the frozen compare of the check-both audit against the S3-03 metrics-only audit of HandCost lists none of report, report_node_prf1, report_node_prf1_iou, frames, final_entities_by_state as differing. Run under the name VSMT-lean on 2026-12-18 (code bab62a5) this failed: the name alone changes the entity ids",
  "reading": {
   "reference_arms": {"VSMT-lean": "the same seed as the hybrid run", "HandCost": "its one run"},
   "seed_range_arm": "VSMT-lean",

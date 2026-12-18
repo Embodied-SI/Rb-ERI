@@ -35,9 +35,11 @@ def report(node, residual, kept, events):
 class SwapTest(unittest.TestCase):
     def setUp(self):
         self.frozen = (lean_runner._association_logits, lean_runner._existence)
+        self.names = (lean_runner.lm.apply_program, lean_runner.compile_frame_program)
 
     def tearDown(self):
         lean_runner._association_logits, lean_runner._existence = self.frozen
+        lean_runner.lm.apply_program, lean_runner.compile_frame_program = self.names
 
     def test_association_swap_answers_with_the_hand_scores_for_the_method_arm_only(self):
         rh.install_swaps(lean_runner, lean_arms, arm="VSMT-lean", association="hand", existence="learned", theta_b=0.6, rho_h=None)
@@ -58,6 +60,22 @@ class SwapTest(unittest.TestCase):
     def test_no_swap_leaves_the_frozen_dispatch(self):
         rh.install_swaps(lean_runner, lean_arms, arm="VSMT-lean", association="learned", existence="learned", theta_b=None, rho_h=None)
         self.assertEqual((lean_runner._association_logits, lean_runner._existence), self.frozen)
+        self.assertEqual((lean_runner.lm.apply_program, lean_runner.compile_frame_program), self.names)
+
+    def test_written_arm_reaches_the_executor_and_the_decision_basis_for_the_method_arm_only(self):
+        seen = []
+        lean_runner.lm.apply_program = lambda memory, program, **named: seen.append(named["method_id"])
+        rh.install_swaps(lean_runner, lean_arms, arm="VSMT-lean", association="hand", existence="hand", theta_b=0.6, rho_h=0.8,
+                         written_arm="HandCost")
+        for name in ("VSMT-lean", "TAF"):
+            lean_runner.lm.apply_program({}, {}, method_id=name, dormancy_missed_opportunity_limit=3)
+        self.assertEqual(seen, ["HandCost", "TAF"])
+        operations = [{"atom": "RETRACT", "entity_id": "e0"}]
+        geometry = {"e0": {"should_be_visible_ratio": 1.0, "free_space_coverage_ratio": 0.9}}
+        for name, written in (("VSMT-lean", "HandCost"), ("TAF", "TAF")):
+            program = lean_runner.compile_frame_program(operations, {"frame_digest": "d", "fragments": []}, association_logits={},
+                                                        birth_logits={}, geometry=geometry, arm=name)
+            self.assertEqual(program["operations"][0]["decision_basis"]["arm"], written)
 
 
 class RegistrationTest(unittest.TestCase):
@@ -70,6 +88,17 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(rh.cell_values(self.hybrid, self.base, "instance"), {"tau_r": 0.8, "theta_b": 0.7, "rho_h": 0.9})
         self.assertEqual(rh.cell_values(self.hybrid, self.base, "sam2"), {"tau_r": 0.25, "theta_b": 0.6, "rho_h": 0.8})
         self.assertEqual(self.hybrid["pilot"], {"cells": ["CosAssoc-LearnedExist"], "seeds": [7]})
+        self.assertEqual({name: c["written_arm"] for name, c in self.hybrid["cells"].items() if c["written_arm"]},
+                         {"check-both": "HandCost"})
+
+    def test_trial_checks(self):
+        self.assertTrue(rh.trial_check("check-none", [], self.hybrid))
+        self.assertFalse(rh.trial_check("check-none", ["arm"], self.hybrid))
+        self.assertTrue(rh.trial_check("check-both", ["arm", "config"], self.hybrid))
+        # the fields the run of 2026-12-18 under the name VSMT-lean differed in
+        self.assertFalse(rh.trial_check("check-both", ["arm", "config", "final_memory_digest", "report"], self.hybrid))
+        self.assertFalse(rh.trial_check("check-both", None, self.hybrid))  # the compare did not run
+        self.assertIsNone(rh.trial_check("CosAssoc-LearnedExist", None, self.hybrid))
 
     def test_job_lists(self):
         roots = dict(data_root=Path("/d"), t2_dest=Path("/t2"), frozen_root=Path("/frozen"), part_a_out=Path("/a"), out=Path("/o"))
@@ -77,6 +106,7 @@ class RegistrationTest(unittest.TestCase):
                                fronts=("instance", "sam2"), episode=None, **roots)
         self.assertEqual(len(pilot), 86)
         self.assertTrue(all(j["association"] == "hand" and j["existence"] == "learned" and j["reference"] is None for j in pilot))
+        self.assertTrue(all(j["written_arm"] is None for j in pilot))  # the pilot cell runs under the name VSMT-lean
         job = pilot[0]
         argv = job["audit_argv"]
         self.assertEqual(argv[argv.index("--arm") + 1], "VSMT-lean")
@@ -87,6 +117,7 @@ class RegistrationTest(unittest.TestCase):
         three = rh.hybrid_jobs(self.hybrid, self.base, cells=trial["cells"], seeds=[trial["seed"]],
                                fronts=[trial["front_end"]], episode=trial["episode"], **roots)
         self.assertEqual([j["cell"] for j in three], trial["cells"])
+        self.assertEqual([j["written_arm"] for j in three], [None, "HandCost", None])
         references = {j["cell"]: (j["reference"] or "").replace("\\", "/") for j in three}
         self.assertIn("VSMT-lean", references["check-none"])
         self.assertIn("HandCost", references["check-both"])
