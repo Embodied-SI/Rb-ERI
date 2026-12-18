@@ -5717,6 +5717,10 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   Trial run the same day (07:27 to 08:45 CST, both commands exit 0): the control replay reproduces the released
   final memory, the three caches pass their checks, and cost and disk match the registered estimates (Section 12
   of the registration). Steps 2 to 7 wait for the user's release.
+- **2026-12-18, after the trial report.** "放行 P2-dev2 全量": steps 2 to 6 of the registration are released (frozen
+  traces, the three caches, the three runs, their traces, the report). They run in order in a slot granted by the
+  coordinating session, stop at the first non-zero exit, and stop for a report after step 6. Step 7 (head seeds)
+  and its cache deletions stay unreleased.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
   names them; specs of P2-dev jobs are unchanged.
