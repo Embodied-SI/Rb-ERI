@@ -1,10 +1,11 @@
 # L-G on P2-dev2: confirmation of the learned grouping on houses outside P2-dev (registration)
 
 Date: 2026-12-17. Paper two (D-225), stage P2-S2, branch `claude/sam2-rescue-7661b8`.
-Status: **registered and implemented; step 1 (trial) run on 2026-12-18 (Section 12); steps 2 to 7 not run.** The
-user ruled on 2026-12-17 "登记 P2-dev2 确认" after the L-G-c result (LOG-343), passed the code review of `8e7b4b8`
-(D-059) on 2026-12-18 and released the trial only. No further step starts before the user's release and a slot
-on westc from the coordinating session.
+Status: **steps 1 to 6 run on 2026-12-18: all mechanism checks passed, L-G is `confirmed`, node reading `no node
+cost` (Section 13, LOG-345); step 7 not released, not run.** The user ruled on 2026-12-17 "登记 P2-dev2 确认"
+after the L-G-c result (LOG-343), passed the code review of `8e7b4b8` (D-059) on 2026-12-18, released the trial
+and then steps 2 to 6 ("放行 P2-dev2 全量"). No further step starts before the user's release and a slot on
+westc from the coordinating session.
 
 ## 1. Question
 
@@ -278,3 +279,31 @@ Scaled by frames (71,477 / 3,557 = 20.1):
 The run figure is an upper bound: the largest house holds the most records, and the frozen memory's time per
 frame grows with them (0.78 s per frame here against 0.60 s on average over P2-dev). The estimates of Section 9
 stand. Free disk after step 3 would be about 70 GiB.
+
+## 13. Result (steps 2 to 6), run 2026-12-18
+
+Released by the user on 2026-12-18 ("放行 P2-dev2 全量"); slot granted by the coordinating session (16 workers, one
+thread each, nice 19, steps serial, stop above 32 GiB anon or below 30 GiB free). westc, code `3e4d8da` (clean),
+09:42:02 to 17:56:34 CST, every step exit 0, 131.2 CPU-h, anon peak 11.2 GiB, `oom_kill` 0, free disk 111 to 69
+GiB. The full record is LOG-345 in EXECUTE.md; the export is `results/p2_lg_confirm_sam2_3e4d8da.json`.
+
+Mechanism checks: all seven passed (59 houses; control reproduced; 59 frozen private-level traces; one head
+digest and one threshold; 59 cache jobs per arm; joins refused 0 of 21,716 for O-G and 0 of 67,949 for L-G; 59
+runs per arm).
+
+| Condition | Mean | Bound | Holds |
+|---|---|---|---|
+| `idf1_above_rule` | +0.056 | +0.046 | yes |
+| `node_f1_above_frozen` | +0.062 | +0.054 | yes |
+| `half_of_ceiling` (share of the ceiling 0.828) | +0.050 | +0.041 | yes |
+
+**`confirmed`.** Node reading: L-G minus R-G on node F1 is +0.015 (bound +0.006): **`no node cost`**. Context: L-G
+minus frozen on IDF1 is +0.126 (bound +0.113) beside +0.088 and +0.100.
+
+Cost column, base level, of 241,542 object-frames (frozen, R-G, L-G, O-G): `absorbed` 1,789, 2,839, 17,873, 1,789;
+`pieces` 50,769, 24,946, 6,393, 3,966; `own` 132,936, 157,043, 158,222, 175,948; record class `several` 111,102,
+102,804, 58,561, 42,932. L-G holds 3,749 instances in memory against 4,075 in frozen.
+
+Against Section 9: steps 1 to 6 used 133.5 CPU-h (estimate about 116; from the trial 112 to 124); the caches take
+45.1 GiB (estimate 44). What follows is the `confirmed` line of Section 6: each next step needs a ruling, and this
+result opens neither the validation set nor test. Step 7 and the deletions it needs (Section 9) are not decided.
