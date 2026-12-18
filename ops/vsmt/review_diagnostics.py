@@ -450,8 +450,11 @@ def run_runtime_job(job: dict[str, Any], config: Mapping[str, Any]) -> dict[str,
 
 
 def run_pool(jobs: list[dict[str, Any]], config: Mapping[str, Any], *, workers: int, retry_failed: bool,
-             min_free_gib: float, out: Path) -> dict[str, Any]:
-    """Run the jobs not yet succeeded, largest first, on ``workers`` threads each driving one child process."""
+             min_free_gib: float, out: Path, runner: Any = None) -> dict[str, Any]:
+    """Run the jobs not yet succeeded, largest first, on ``workers`` threads each driving one child process.
+
+    ``runner`` (job, config) -> receipt replaces the part A and part B job functions (part D, ``review_hybrid.py``).
+    """
 
     todo, kept, blocked, set_aside_dirs = [], [], [], []
     for job in ordered(jobs):
@@ -477,9 +480,9 @@ def run_pool(jobs: list[dict[str, Any]], config: Mapping[str, Any], *, workers: 
         if stop.is_set() or shutil.disk_usage(out).free / GIB < min_free_gib:
             stop.set()
             return {"job_id": job["job_id"], "status": "not_started", "reason": "disk_floor"}
-        runner = run_paths_job if job["part"] == "A" else run_runtime_job
+        run_job = runner or (run_paths_job if job["part"] == "A" else run_runtime_job)
         try:
-            receipt = runner(job, config)
+            receipt = run_job(job, config)
         except Exception as exc:  # recorded, never raised: one failing job does not stop the others
             receipt = {"status": "failed", "error": repr(exc)}
             write_json(Path(job["out"]) / RECEIPT_FILE, {**receipt, "job_id": job["job_id"]})

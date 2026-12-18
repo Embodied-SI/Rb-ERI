@@ -1,0 +1,557 @@
+#!/usr/bin/env python3
+"""D-224-REV part D: Rb-ERI with one cost source replaced by HandCost's hand-written one (validation pilot).
+
+The frozen runner of ``dea8c20`` picks the association and birth logits in ``lean_runner._association_logits`` and the
+existence decisions in ``lean_runner._existence``, each by arm.  A hybrid run is the frozen node audit of Rb-ERI (arm
+key ``VSMT-lean``) with one or both of these two functions answering as they do for HandCost:
+
+  association "hand"   ``lean_arms.hand_cost_association_logits`` (cosine per recalled pair, birth logit theta_b)
+  existence   "hand"   ``lean_arms.hand_cost_existence`` (this frame's free-space coverage against rho_h)
+
+Front end, recall, heads, vocabulary, solver, executor, deduplication, dormancy, teacher and evaluator are untouched,
+and no file of the frozen worktree is changed: ``audit-child`` imports the frozen modules, replaces the two module
+attributes in its own process and then runs the frozen audit script.
+
+Step IDs and subcommands (registered values: ``configs/vsmt/lean_review_hybrid.json`` and its base file):
+
+  HYB-1  plan     the trial and pilot job lists and every input they read; writes <out>/hybrid/plan.json; exit 3
+                  with the missing items listed
+  HYB-2  trial    three jobs on the trial episode: check C4a (no swap equals the S3-03 audit of Rb-ERI), check C4b
+                  (both swaps give the report of HandCost) and the pilot cell (its CPU time against part A's Rb-ERI
+                  job of the same episode gives the predicted CPU-hours); exit 3 when a check fails
+  HYB-3  pilot    the pilot jobs: the registered cell, seed and both front ends on the 43 validation episodes
+  HYB-4  report   the reading into --export (results/vsmt_lean_review_hybrid_<commit>.json); refused unless every
+                  pilot job succeeded
+
+Inputs beside those of part A: ``--part-a-out``, the output root of REV-3, whose path records of Rb-ERI and HandCost
+and whose CPU seconds are read.  Resume, the read boundary and the thread environment are those of
+``review_diagnostics.py``.  ``--scope full`` builds the registered full run; it is refused without ``--full-approved``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import runpy
+import sys
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+HERE = Path(__file__).resolve()
+ROOT = HERE.parents[2]
+CONFIG_PATH = ROOT / "configs" / "vsmt" / "lean_review_hybrid.json"
+SCHEMA = "lean-review-hybrid-v1"
+SOURCES = ("learned", "hand")
+
+
+# --------------------------------------------------------------------------
+# the swap (runs inside the audit's process)
+# --------------------------------------------------------------------------
+
+def install_swaps(runner: Any, arms: Any, *, arm: str, association: str, existence: str,
+                  theta_b: float | None, rho_h: float | None) -> None:
+    """Make ``runner`` answer for ``arm`` with HandCost's cost sources where asked; every other arm keeps its dispatch."""
+
+    if association not in SOURCES or existence not in SOURCES:
+        raise ValueError(f"cost source must be one of {SOURCES}")
+    frozen_association, frozen_existence = runner._association_logits, runner._existence
+    if association == "hand":
+        def association_logits(name: str, config: Mapping[str, Any], stage_a: Mapping[str, Any], scorer: Any) -> dict[str, Any]:
+            if name != arm:
+                return frozen_association(name, config, stage_a, scorer)
+            return arms.hand_cost_association_logits(stage_a, theta_b=theta_b)
+
+        runner._association_logits = association_logits
+    if existence == "hand":
+        def existence_decisions(name: str, config: Mapping[str, Any], eligible: Sequence[Mapping[str, Any]],
+                                order: Sequence[str], arm_state: Mapping[str, Any], scorer: Any):
+            if name != arm:
+                return frozen_existence(name, config, eligible, order, arm_state, scorer)
+            return arms.hand_cost_existence(eligible, order, rho_h=rho_h), json.loads(json.dumps(dict(arm_state)))
+
+        runner._existence = existence_decisions
+
+
+def audit_child(args: argparse.Namespace) -> int:
+    """Import the frozen runner, install the swap, then run the frozen audit script with the remaining arguments."""
+
+    frozen = Path(args.frozen_root).resolve()
+    mine = {HERE.parent, ROOT / "src", ROOT}
+    sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() not in mine]
+    sys.path[:0] = [str(frozen / "src"), str(frozen / "ops" / "vsmt")]
+    from vsmt import lean_arms, lean_runner
+
+    for module in (lean_arms, lean_runner):
+        if frozen not in Path(module.__file__).resolve().parents:
+            raise SystemExit(f"{module.__name__} was not imported from the frozen worktree {frozen}")
+    install_swaps(lean_runner, lean_arms, arm=args.arm, association=args.association, existence=args.existence,
+                  theta_b=args.theta_b, rho_h=args.rho_h)
+    script = Path(args.audit_argv[0]).resolve()
+    if frozen not in script.parents:
+        raise SystemExit(f"the audit script {script} is outside the frozen worktree")
+    sys.argv = [str(script), *args.audit_argv[1:]]
+    runpy.run_path(str(script), run_name="__main__")
+    return 0
+
+
+# --------------------------------------------------------------------------
+# job lists
+# --------------------------------------------------------------------------
+
+def _rd():
+    for item in (ROOT / "src", HERE.parent, ROOT):
+        if str(item) not in sys.path:
+            sys.path.insert(0, str(item))
+    import review_diagnostics
+
+    return review_diagnostics
+
+
+def load_configs() -> tuple[dict[str, Any], dict[str, Any]]:
+    rd = _rd()
+    hybrid = rd.load_json(CONFIG_PATH)
+    if hybrid.get("schema_version") != SCHEMA:
+        raise rd.EntryRefusal(f"{CONFIG_PATH}: schema_version is not {SCHEMA}")
+    return hybrid, rd.load_config(ROOT / hybrid["base"])
+
+
+def cell_values(hybrid: Mapping[str, Any], base: Mapping[str, Any], front: str) -> dict[str, float]:
+    """tau_r of Rb-ERI and theta_b, rho_h of HandCost at their S3-04 configurations of this front end."""
+
+    arms = base["paths"]["arms"]
+    method, hand = arms[hybrid["method_arm"]]["configs"][front], arms[hybrid["hand_arm"]]["configs"][front]
+    return {"tau_r": method["config"]["tau_r"], "theta_b": hand["config"]["theta_b"], "rho_h": hand["config"]["rho_h"]}
+
+
+def hybrid_jobs(hybrid: Mapping[str, Any], base: Mapping[str, Any], *, cells: Sequence[str], seeds: Sequence[int],
+                fronts: Sequence[str], episode: str | None, data_root: Path, t2_dest: Path, frozen_root: Path,
+                part_a_out: Path, out: Path, python: str = sys.executable) -> list[dict[str, Any]]:
+    """One job per (front end, cell, seed, episode): the frozen audit of Rb-ERI behind ``audit-child``."""
+
+    rd = _rd()
+    restore, arm = base["inputs"]["restore"], hybrid["method_arm"]
+    method = base["paths"]["arms"][arm]
+    jobs = []
+    for front in fronts:
+        values = cell_values(hybrid, base, front)
+        index = int(method["configs"][front]["index"])
+        cache_root, raw_root, geometry_root = (data_root / restore["cache"][front], data_root / restore["raw"],
+                                               data_root / restore["geometry"])
+        reid = data_root / restore["reid"][front]
+        for name, frames in rd.episodes(base, front).items():
+            if episode is not None and name != episode:
+                continue
+            for cell in cells:
+                spec = hybrid["cells"][cell]
+                for seed in seeds:
+                    job_out = out / "hybrid" / front / f"{cell}-s{seed}" / name
+                    heads = rd.heads_relative(base, front, arm, seed)
+                    entries = [{"config": {"tau_r": values["tau_r"]}, "output_root": str(job_out / "audit")}]
+                    audit_argv = [str(frozen_root / base["frozen"]["node_audit"]), "run", "--cache-root", str(cache_root),
+                                  "--episode-root", str(raw_root / name), "--geometry-root", str(geometry_root),
+                                  "--episode-id", name, "--arm", arm, "--descriptor", base["frozen"]["descriptor"],
+                                  "--weights", str(reid), "--mask-source", base["fronts"][front]["mask_source"],
+                                  "--device", "cpu", "--manifest-split", "validation", "--configs", json.dumps(entries),
+                                  "--heads", str(data_root / heads)]
+                    reference = None
+                    if spec["reference_arm"] is not None:
+                        ref = base["paths"]["arms"][spec["reference_arm"]]
+                        reference = str(t2_dest / rd.reference_relative(
+                            base, front, spec["reference_arm"], int(ref["configs"][front]["index"]),
+                            seed if ref["seeded"] else None, name))
+                    part_a = part_a_out / "paths" / front / f"{arm}-c{index:02d}-s{seed}" / name
+                    jobs.append({
+                        "job_id": f"hybrid/{front}/{cell}-s{seed}/{name}", "part": "D", "front_end": front, "arm": cell,
+                        "cell": cell, "seed": seed, "association": spec["association"], "existence": spec["existence"],
+                        **values, "episode_id": name, "frames": frames, "out": str(job_out), "python": python,
+                        "frozen_root": str(frozen_root), "audit_argv": audit_argv,
+                        "audit_file": str(job_out / "audit" / name / arm / rd.AUDIT_FILE),
+                        "heads": str(data_root / heads), "heads_relative": heads, "reference": reference,
+                        "reference_arm": spec["reference_arm"], "part_a_receipt": str(part_a / rd.RECEIPT_FILE),
+                        "read_paths": [str(cache_root / name), str(raw_root / name), str(geometry_root), str(reid),
+                                       str(data_root / heads)],
+                    })
+    return jobs
+
+
+def reference_rows(hybrid: Mapping[str, Any], base: Mapping[str, Any], *, seeds: Sequence[int], t2_dest: Path,
+                   part_a_out: Path) -> list[dict[str, Any]]:
+    """Where the reading finds the runs it compares with: S3-03 reports of every seed, and part A path records of
+    the runs paired with the hybrid (the same seeds; HandCost's one run)."""
+
+    rd = _rd()
+    rows = []
+    for front in rd.FRONTS:
+        for episode in rd.episodes(base, front):
+            for arm in hybrid["reading"]["reference_arms"]:
+                spec = base["paths"]["arms"][arm]
+                index = int(spec["configs"][front]["index"])
+                for s in (base["seeds"] if spec["seeded"] else [None]):
+                    name = f"{arm}-c{index:02d}" + ("" if s is None else f"-s{s}")
+                    paired = s is None or s in seeds
+                    rows.append({"front_end": front, "arm": arm, "seed": s, "episode_id": episode, "paired": paired,
+                                 "report": str(t2_dest / rd.reference_relative(base, front, arm, index, s, episode)),
+                                 "paths": str(part_a_out / "paths" / front / name / episode / rd.PATHS_FILE) if paired else None})
+    return rows
+
+
+def preflight(hybrid: Mapping[str, Any], base: Mapping[str, Any], jobs: Sequence[Mapping[str, Any]],
+              references: Sequence[Mapping[str, Any]], *, frozen_root: Path) -> dict[str, Any]:
+    rd = _rd()
+    problems = list(rd.check_selection(base))
+    frozen = rd.load_json(rd.FREEZE_RECEIPT)["frozen_bytes"]["heads"]
+    state = rd.code_state(frozen_root)
+    if state.get("commit") != base["frozen"]["commit"] or state.get("dirty"):
+        problems.append(f"frozen_worktree:{frozen_root}:{state}")
+    for relative, path in sorted({(j["heads_relative"], j["heads"]) for j in jobs}):
+        expected = frozen.get(f"{rd.SERVER_ROOT}/{relative}")
+        if expected is None:
+            problems.append(f"heads_not_in_freeze_receipt:{relative}")
+        elif not Path(path).is_file():
+            problems.append(f"heads_missing:{path}")
+        elif rd.file_sha256(path) != expected:
+            problems.append(f"heads_digest:{path}")
+    reads = [p for j in jobs for p in j["read_paths"]] + [j["reference"] for j in jobs if j["reference"]]
+    reads += [j["part_a_receipt"] for j in jobs]
+    reads += [p for r in references for p in (r["report"], r["paths"]) if p]
+    problems += [f"input_missing:{p}" for p in sorted(set(reads)) if not Path(p).exists()]
+    try:
+        rd.refuse_paths(reads, base, reader="review-hybrid")
+    except rd.EntryRefusal as exc:
+        problems.append(f"read_boundary:{exc}")
+    unique = sorted(set(problems))
+    return {"problems": unique, "problem_count": len(unique), "frozen_worktree": state}
+
+
+# --------------------------------------------------------------------------
+# running jobs
+# --------------------------------------------------------------------------
+
+def run_hybrid_job(job: dict[str, Any], base: Mapping[str, Any]) -> dict[str, Any]:
+    """One job: the frozen full audit behind the swap, the frozen compare when the cell has a reference, the extract."""
+
+    rd = _rd()
+    out = Path(job["out"])
+    out.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, **base["thread_env"]}
+    receipt: dict[str, Any] = {"schema_version": SCHEMA, "job_id": job["job_id"], "started_utc": rd.utc_now(),
+                               "frames": job["frames"], "code": rd.code_state(), "frozen_root": job["frozen_root"],
+                               "cell": {k: job[k] for k in ("cell", "association", "existence", "tau_r", "theta_b", "rho_h")}}
+    child = [job["python"], "-X", "utf8", str(HERE), "audit-child", "--frozen-root", job["frozen_root"],
+             "--arm", job["audit_argv"][job["audit_argv"].index("--arm") + 1], "--association", job["association"],
+             "--existence", job["existence"], "--theta-b", str(job["theta_b"]), "--rho-h", str(job["rho_h"]),
+             "--", *job["audit_argv"]]
+    audit = rd.run_child(child, cwd=Path(job["frozen_root"]), env=env, log=out / "audit.log")
+    receipt["audit"] = audit
+    status, outputs = "failed", {}
+    if audit["returncode"] == 0 and Path(job["audit_file"]).is_file():
+        names = [rd.PATHS_FILE]
+        if job["reference"] is not None:
+            compare = rd.run_child([job["python"], "-X", "utf8", job["audit_argv"][0], "compare", "--full", job["audit_file"],
+                                    "--metrics-only", job["reference"], "--out", str(out / rd.COMPARE_FILE)],
+                                   cwd=Path(job["frozen_root"]), env=env, log=out / "compare.log")
+            receipt["compare"] = compare
+            if compare["returncode"] in (0, 3) and (out / rd.COMPARE_FILE).is_file():
+                receipt["differing_fields"] = list(rd.load_json(out / rd.COMPARE_FILE)["differing_fields"])
+                names.append(rd.COMPARE_FILE)
+        if job["reference"] is None or "differing_fields" in receipt:
+            payload = rd.load_json(job["audit_file"])
+            rd.write_json(out / rd.PATHS_FILE, {**rd.extract_paths(payload, job), "report": payload["report"],
+                                                "final_entities_by_state": payload["final_entities_by_state"]})
+            outputs = {name: rd.file_sha256(out / name) for name in names}
+            status = "succeeded"
+    receipt.update({"status": status, "outputs": outputs, "finished_utc": rd.utc_now()})
+    rd.write_json(out / rd.RECEIPT_FILE, receipt)
+    return receipt
+
+
+# --------------------------------------------------------------------------
+# reading
+# --------------------------------------------------------------------------
+
+def _ratio(numerator: float, denominator: float) -> float | None:
+    return None if not denominator else numerator / denominator
+
+
+def _mean(values: Sequence[float | None]) -> float | None:
+    kept = [v for v in values if v is not None]
+    return None if not kept else sum(kept) / len(kept)
+
+
+def house_value(report: Mapping[str, Any], metric: str) -> float | None:
+    block = report["node_prf1"] if metric == "node_f1" else report[metric]
+    return block[metric]
+
+
+def arm_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Pooled counts and house means of one run set (one front end, one label), from the evaluator's reports."""
+
+    reports = [r["report"] for r in rows]
+
+    def total(block: str, field: str) -> int:
+        return sum(int(rep[block][field]) for rep in reports)
+
+    matched, predicted, truth = (total("node_prf1", f) for f in ("matched", "predicted", "truth"))
+    precision, recall = _ratio(matched, predicted), _ratio(matched, truth)
+    records = [rec for r in rows for rec in (r.get("records") or [])]
+    return {
+        "runs": len({r["seed"] for r in rows}), "houses": len({r["episode_id"] for r in rows}),
+        "node_f1_house_mean": _mean([house_value(rep, "node_f1") for rep in reports]),
+        "node_f1_pooled": None if not precision or not recall else 2 * precision * recall / (precision + recall),
+        "missing_residual_rate_house_mean": _mean([house_value(rep, "missing_residual_rate") for rep in reports]),
+        "missing_residual_rate_pooled": _ratio(total("missing_residual_rate", "residual"), total("missing_residual_rate", "judged")),
+        "false_retract_rate_in_scope_pooled": _ratio(total("false_retract_rate_in_scope", "false_retracts"),
+                                                      total("false_retract_rate_in_scope", "judged_retracts")),
+        "false_retract_rate_pooled": _ratio(total("false_retract_rate", "false_retracts"), total("false_retract_rate", "judged_retracts")),
+        "judged_retracts": total("false_retract_rate", "judged_retracts"),
+        "identity_continuity_pooled": _ratio(total("identity_continuity", "kept"), total("identity_continuity", "events")),
+        "identity_continuity_counts": {f: total("identity_continuity", f) for f in ("kept", "events", "no_prior_carrier")},
+        "retrieval_success_pooled": _ratio(total("retrieval_success", "successes"), total("retrieval_success", "events")),
+        "contamination_auc_house_mean": _mean([house_value(rep, "contamination_auc") for rep in reports]),
+        "active_entity_count_house_mean": _mean([rep["size_and_cost"]["active_entity_count"] for rep in reports]),
+        "lifecycle_version_count_house_mean": _mean([rep["size_and_cost"]["lifecycle_version_count"] for rep in reports]),
+        "path_categories": {name: sum(1 for rec in records if rec.get("category") == name)
+                            for name in sorted({str(rec.get("category")) for rec in records})},
+    }
+
+
+def paired_houses(mine: Mapping[str, Mapping[str, Any]], other: Mapping[str, Mapping[str, Any]], metric: str,
+                  bootstrap: Mapping[str, Any]) -> dict[str, Any]:
+    """Mean of the per-house differences (mine - other) with a percentile bootstrap over houses."""
+
+    differences = []
+    for episode in sorted(set(mine) & set(other)):
+        a, b = house_value(mine[episode], metric), house_value(other[episode], metric)
+        if a is not None and b is not None:
+            differences.append(a - b)
+    if not differences:
+        return {"houses": 0, "mean_difference": None, "interval": None}
+    rng = random.Random(int(bootstrap["seed"]))
+    n, draws = len(differences), int(bootstrap["draws"])
+    means = sorted(sum(differences[rng.randrange(n)] for _ in range(n)) / n for _ in range(draws))
+    tail = (1.0 - float(bootstrap["two_sided_level"])) / 2.0
+    return {"houses": n, "mean_difference": sum(differences) / n,
+            "interval": [means[int(tail * draws)], means[min(draws - 1, int((1.0 - tail) * draws))]]}
+
+
+def paired_events(mine: Sequence[Mapping[str, Any]], other: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    """The same moved object's first labelled re-observation in two runs, by (episode, intervention ordinal)."""
+
+    def keyed(rows: Sequence[Mapping[str, Any]]) -> dict[tuple[str, Any], Mapping[str, Any]]:
+        return {(r["episode_id"], rec.get("ordinal")): rec for r in rows for rec in (r.get("records") or [])}
+
+    left, right = keyed(mine), keyed(other)
+    out = {"both_kept": 0, "mine_only_kept": 0, "other_only_kept": 0, "neither_kept": 0, "judged_in_one_run_only": 0,
+           "judged_in_neither": 0, "events_in_one_run_only": len(set(left) ^ set(right))}
+    for key in set(left) & set(right):
+        a, b = left[key], right[key]
+        if not a.get("judged") or not b.get("judged"):
+            out["judged_in_neither" if not a.get("judged") and not b.get("judged") else "judged_in_one_run_only"] += 1
+            continue
+        ka, kb = a.get("category") == "kept", b.get("category") == "kept"
+        out["both_kept" if ka and kb else "mine_only_kept" if ka else "other_only_kept" if kb else "neither_kept"] += 1
+    return out
+
+
+def hybrid_reading(hybrid_rows: Sequence[Mapping[str, Any]], reference: Sequence[Mapping[str, Any]],
+                   hybrid: Mapping[str, Any], fronts: Sequence[str]) -> dict[str, Any]:
+    """Per front end: each hybrid cell beside the reference runs, paired by house and by event."""
+
+    spec = hybrid["reading"]
+    reading: dict[str, Any] = {}
+    for front in fronts:
+        mine_all = [r for r in hybrid_rows if r["front_end"] == front]
+        refs = [r for r in reference if r["front_end"] == front]
+        seed_arm = [r for r in refs if r["arm"] == spec["seed_range_arm"]]
+        by_seed = {s: _mean([house_value(r["report"], "node_f1") for r in seed_arm if r["seed"] == s])
+                   for s in sorted({r["seed"] for r in seed_arm})}
+        block: dict[str, Any] = {"reference": {arm: arm_summary([r for r in refs if r["arm"] == arm and r["paired"]])
+                                               for arm in spec["reference_arms"]},
+                                 "node_f1_house_mean_by_seed": {spec["seed_range_arm"]: by_seed}, "cells": {}}
+        for cell in sorted({r["arm"] for r in mine_all}):
+            mine = [r for r in mine_all if r["arm"] == cell]
+            summary = arm_summary(mine)
+            against = {}
+            for arm in spec["reference_arms"]:
+                other = [r for r in refs if r["arm"] == arm and r["paired"]]
+                reports = ({r["episode_id"]: r["report"] for r in mine}, {r["episode_id"]: r["report"] for r in other})
+                against[arm] = {"houses": {m: paired_houses(*reports, m, spec["bootstrap"]) for m in spec["paired_house_metrics"]},
+                                "events": paired_events(mine, other)}
+            events = against[spec["seed_range_arm"]]["events"]
+            lowest = min((v for v in by_seed.values() if v is not None), default=None)
+            block["cells"][cell] = {
+                "summary": summary, "against": against,
+                "falsifier": {"hybrid_only_kept": events["mine_only_kept"], "method_only_kept": events["other_only_kept"],
+                              "hypothesis_not_supported": events["mine_only_kept"] <= events["other_only_kept"],
+                              "node_f1_below_lowest_method_seed": (None if lowest is None or summary["node_f1_house_mean"] is None
+                                                                   else summary["node_f1_house_mean"] < lowest)}}
+        reading[front] = block
+    return reading
+
+
+# --------------------------------------------------------------------------
+# subcommands
+# --------------------------------------------------------------------------
+
+def _lists(args: argparse.Namespace, hybrid: Mapping[str, Any], base: Mapping[str, Any]) -> tuple[list, list, list]:
+    rd = _rd()
+    roots = dict(data_root=Path(args.data_root), t2_dest=Path(args.t2_dest), frozen_root=Path(args.frozen_root),
+                 part_a_out=Path(args.part_a_out), out=Path(args.out))
+    trial = hybrid["trial"]
+    trial_jobs = hybrid_jobs(hybrid, base, cells=trial["cells"], seeds=[trial["seed"]], fronts=[trial["front_end"]],
+                             episode=trial["episode"], **roots)
+    scope = hybrid[args.scope]
+    if args.scope == "full" and not args.full_approved:
+        raise rd.EntryRefusal("the full run is registered but not approved; --full-approved names the user's ruling")
+    run_jobs = hybrid_jobs(hybrid, base, cells=scope["cells"], seeds=scope["seeds"], fronts=rd.FRONTS, episode=None, **roots)
+    references = reference_rows(hybrid, base, seeds=scope["seeds"], t2_dest=roots["t2_dest"], part_a_out=roots["part_a_out"])
+    return trial_jobs, run_jobs, references
+
+
+def cmd_plan(args: argparse.Namespace, hybrid: Mapping[str, Any], base: Mapping[str, Any]) -> int:
+    rd = _rd()
+    trial_jobs, run_jobs, references = _lists(args, hybrid, base)
+    check = preflight(hybrid, base, [*trial_jobs, *run_jobs], references, frozen_root=Path(args.frozen_root))
+    plan = {"schema_version": SCHEMA, "step": "HYB-1", "written_utc": rd.utc_now(), "code": rd.code_state(),
+            "config_sha256": rd.file_sha256(CONFIG_PATH), "base_config_sha256": rd.file_sha256(ROOT / hybrid["base"]),
+            "scope": args.scope, "trial_jobs": len(trial_jobs), "run_jobs": len(run_jobs),
+            "frames": sum(j["frames"] for j in run_jobs), "resources": rd.resources(), **check}
+    path = rd.write_json(Path(args.out) / "hybrid" / "plan.json", plan)
+    rd.say(f"plan: {len(trial_jobs)} trial jobs, {len(run_jobs)} {args.scope} jobs, {check['problem_count']} problems -> {path}")
+    for problem in check["problems"][:20]:
+        rd.say(f"  {problem}")
+    return 0 if not check["problems"] else 3
+
+
+def _require_plan(args: argparse.Namespace, hybrid: Mapping[str, Any]) -> None:
+    rd = _rd()
+    path = Path(args.out) / "hybrid" / "plan.json"
+    if not path.is_file():
+        raise rd.EntryRefusal("run plan first")
+    plan = rd.load_json(path)
+    if plan["problems"] or plan["scope"] != args.scope:
+        raise rd.EntryRefusal("plan.json lists problems or was written for another scope; run plan again")
+    if (plan["config_sha256"], plan["base_config_sha256"]) != (rd.file_sha256(CONFIG_PATH), rd.file_sha256(ROOT / hybrid["base"])):
+        raise rd.EntryRefusal("a configuration changed after plan; run plan again")
+
+
+def cmd_trial(args: argparse.Namespace, hybrid: Mapping[str, Any], base: Mapping[str, Any]) -> int:
+    rd = _rd()
+    _require_plan(args, hybrid)
+    out = Path(args.out)
+    trial_jobs, run_jobs, _ = _lists(args, hybrid, base)
+    pool = rd.run_pool(trial_jobs, base, workers=len(trial_jobs), retry_failed=args.retry_failed,
+                       min_free_gib=args.min_free_gib, out=out, runner=run_hybrid_job)
+    rows, ratios, peak = [], [], 0.0
+    for job in trial_jobs:
+        receipt = rd.load_json(Path(job["out"]) / rd.RECEIPT_FILE)
+        audit, differing = receipt.get("audit") or {}, receipt.get("differing_fields")
+        check = None
+        if job["cell"] == "check-none":
+            check = differing == []
+        elif job["cell"] == "check-both":
+            check = differing is not None and not set(differing) & set(hybrid["c4b_fields"])
+        part_a = (rd.load_json(job["part_a_receipt"]).get("audit") or {}).get("cpu_seconds")
+        ratio = None if not audit.get("cpu_seconds") or not part_a else audit["cpu_seconds"] / part_a
+        if job["cell"] in hybrid[args.scope]["cells"] and ratio:
+            ratios.append(ratio)
+        peak = max(peak, float(audit.get("peak_rss_mib") or 0.0))
+        rows.append({"job_id": job["job_id"], "cell": job["cell"], "status": receipt.get("status"), "check_passed": check,
+                     "differing_fields": differing, "cpu_seconds": audit.get("cpu_seconds"), "part_a_cpu_seconds": part_a,
+                     "cpu_ratio_to_part_a": ratio, "peak_rss_mib": audit.get("peak_rss_mib")})
+    # part A measured Rb-ERI on every episode; the trial scales those seconds by the cell's ratio on the trial episode
+    measured = sum(float((rd.load_json(j["part_a_receipt"]).get("audit") or {}).get("cpu_seconds") or 0.0) for j in run_jobs)
+    cpu_hours = None if not ratios else measured * (sum(ratios) / len(ratios)) / 3600
+    sizing = rd.worker_count(rd.resources(), base, per_worker_gib=peak / 1024.0, jobs=len(run_jobs))
+    passed = all(r["status"] == "succeeded" and r["check_passed"] in (None, True) for r in rows)
+    rd.write_json(out / "hybrid" / "trial.json", {
+        "schema_version": SCHEMA, "step": "HYB-2", "written_utc": rd.utc_now(), "code": rd.code_state(), "jobs": rows,
+        "pool": pool, "predicted_cpu_hours": cpu_hours, "sizing": sizing, "passed": passed})
+    rd.say(f"trial: {'passed' if passed else 'FAILED'}; predicted {cpu_hours and round(cpu_hours, 1)} CPU-h, "
+           f"{sizing['workers']} workers")
+    return 0 if passed else 3
+
+
+def cmd_pilot(args: argparse.Namespace, hybrid: Mapping[str, Any], base: Mapping[str, Any]) -> int:
+    rd = _rd()
+    _require_plan(args, hybrid)
+    out = Path(args.out)
+    trial = out / "hybrid" / "trial.json"
+    if not trial.is_file() or not rd.load_json(trial).get("passed"):
+        raise rd.EntryRefusal("hybrid/trial.json missing or not passed")
+    _, run_jobs, _ = _lists(args, hybrid, base)
+    sizing = rd.load_json(trial)["sizing"]
+    workers = int(args.workers) if args.workers else int(sizing["workers"])
+    pool = rd.run_pool(run_jobs, base, workers=workers, retry_failed=args.retry_failed, min_free_gib=args.min_free_gib,
+                       out=out, runner=run_hybrid_job)
+    rd.write_json(out / "hybrid" / f"run_{args.scope}.json", {
+        "schema_version": SCHEMA, "step": "HYB-3", "written_utc": rd.utc_now(), "code": rd.code_state(),
+        "scope": args.scope, "workers": workers, "sizing": sizing, "pool": pool})
+    failed = [r for r in pool["results"] if r["status"] != "succeeded"] + [{"job_id": j} for j in pool["blocked"]]
+    rd.say(f"{args.scope}: {len(pool['results'])} run, {len(failed)} not succeeded")
+    return 0 if not failed else 3
+
+
+def cmd_report(args: argparse.Namespace, hybrid: Mapping[str, Any], base: Mapping[str, Any]) -> int:
+    rd = _rd()
+    _, run_jobs, references = _lists(args, hybrid, base)
+    states = {j["job_id"]: rd.job_state(Path(j["out"])) for j in run_jobs}
+    if any(state != "succeeded" for state in states.values()):
+        raise rd.EntryRefusal(f"{sum(1 for s in states.values() if s != 'succeeded')} jobs have not succeeded")
+    mine = [{**rd.load_json(Path(j["out"]) / rd.PATHS_FILE), "arm": j["cell"]} for j in run_jobs]
+    theirs = [{**r, "report": rd.load_json(r["report"])["report"],
+               "records": rd.load_json(r["paths"])["records"] if r["paths"] else None} for r in references]
+    cpu = sum(float((rd.load_json(Path(j["out"]) / rd.RECEIPT_FILE).get("audit") or {}).get("cpu_seconds") or 0.0) for j in run_jobs)
+    export = {"schema_version": SCHEMA, "step": "HYB-4", "decision": hybrid["decision"], "written_utc": rd.utc_now(),
+              "code": rd.code_state(), "config_sha256": rd.file_sha256(CONFIG_PATH),
+              "base_config_sha256": rd.file_sha256(ROOT / hybrid["base"]), "frozen_commit": base["frozen"]["commit"],
+              "scope": args.scope, "jobs": len(run_jobs), "audit_cpu_hours": cpu / 3600,
+              "values": {front: cell_values(hybrid, base, front) for front in rd.FRONTS},
+              "trial": rd.load_json(Path(args.out) / "hybrid" / "trial.json")["jobs"],
+              "reading": hybrid_reading(mine, theirs, hybrid, rd.FRONTS),
+              "note": "validation only; post hoc to the test run of S3-05; descriptive, no pass rule; identity "
+                      "continuity is pooled over each run's own events, not the common event set of ruling 102"}
+    path = rd.write_json(args.export, export)
+    rd.say(f"report -> {path} sha256 {rd.file_sha256(path)}")
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    child = sub.add_parser("audit-child", help="internal: the frozen audit behind the swap")
+    child.add_argument("--frozen-root", required=True)
+    child.add_argument("--arm", required=True)
+    child.add_argument("--association", choices=SOURCES, required=True)
+    child.add_argument("--existence", choices=SOURCES, required=True)
+    child.add_argument("--theta-b", type=float, required=True)
+    child.add_argument("--rho-h", type=float, required=True)
+    child.add_argument("audit_argv", nargs=argparse.REMAINDER)
+    for name in ("plan", "trial", "pilot", "report"):
+        step = sub.add_parser(name)
+        for flag in ("--data-root", "--t2-dest", "--frozen-root", "--part-a-out", "--out"):
+            step.add_argument(flag, required=True)
+        step.add_argument("--scope", choices=("pilot", "full"), default="pilot")
+        step.add_argument("--full-approved", default=None, help="the user's ruling that approves the full run")
+        step.add_argument("--workers", type=int, default=None)
+        step.add_argument("--retry-failed", action="store_true")
+        step.add_argument("--min-free-gib", type=float, default=20.0)
+        if name == "report":
+            step.add_argument("--export", required=True)
+    args = parser.parse_args(argv)
+    if args.command == "audit-child":
+        args.audit_argv = args.audit_argv[1:] if args.audit_argv[:1] == ["--"] else args.audit_argv
+        return audit_child(args)
+    rd = _rd()
+    try:
+        hybrid, base = load_configs()
+        return {"plan": cmd_plan, "trial": cmd_trial, "pilot": cmd_pilot, "report": cmd_report}[args.command](args, hybrid, base)
+    except rd.EntryRefusal as exc:
+        print(f"[review-hybrid] refused: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
