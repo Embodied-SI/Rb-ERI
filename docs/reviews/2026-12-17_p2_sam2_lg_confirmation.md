@@ -1,10 +1,10 @@
 # L-G on P2-dev2: confirmation of the learned grouping on houses outside P2-dev (registration)
 
 Date: 2026-12-17. Paper two (D-225), stage P2-S2, branch `claude/sam2-rescue-7661b8`.
-Status: **registered, implemented, not run.** The user ruled on 2026-12-17 "登记 P2-dev2 确认" after the L-G-c
-result (LOG-343). The code below has not been reviewed by the user and has run only on fabricated job trees. No
-run starts before the user's code review (D-059), the user's release and a slot on westc from the coordinating
-session.
+Status: **registered and implemented; step 1 (trial) run on 2026-12-18 (Section 12); steps 2 to 7 not run.** The
+user ruled on 2026-12-17 "登记 P2-dev2 确认" after the L-G-c result (LOG-343), passed the code review of `8e7b4b8`
+(D-059) on 2026-12-18 and released the trial only. No further step starts before the user's release and a slot
+on westc from the coordinating session.
 
 ## 1. Question
 
@@ -235,3 +235,46 @@ each deletion needing the user's explicit word:
 8. The disk plan of Section 9.
 
 No EXECUTE.md entry is written by this registration; the LOG entry is written with the result.
+
+## 12. Trial (step 1), run 2026-12-18
+
+Released by the user on 2026-12-18 ("放行 P2-dev2 试跑"); slot granted by the coordinating session (serial, at
+most 3 workers, one thread each, nice 19, stop above 12 GiB anon). westc, code `3e4d8da` (clean), frozen
+worktree `dea8c20` (clean), house `procthor10k-0.1.2-train-08490` (3,557 frames, 38,008 fragments).
+
+| Command | CST | Exit | Wall | CPU | Peak RSS per job |
+|---|---|---|---|---|---|
+| `run --arm control`, 1 worker | 07:27:56 to 08:14:00 | 0 | 46.1 min | 0.77 CPU-h | 1.20 GiB |
+| `cache --arm R-G --arm O-G --arm L-G`, 3 workers | 08:14:00 to 08:45:49 | 0 | 31.8 min | 1.55 CPU-h | 0.63, 0.19, 0.66 GiB |
+
+Host: anon peak 1.46 GiB (0.45 GiB before the start), `oom_kill` 0, free disk 113 to 111 GiB.
+
+- **`control_reproduced`: passed.** The replay through this entry point ends in the final memory P2-03c-2
+  released (`integrity_identical` true), so the spec differences of Section 3 do not change the frozen run.
+- **`head`**: the L-G cache job read sha256 `2ce915f2...46523e`, seed 7, and grouped at 0.5.
+- **C1 checks**: passed for the three caches (no frame digest, unchanged-frame or geometry difference; 901 and
+  2,809 joined masks checked for O-G and L-G). Joins refused for depth support: 0 of 901 (O-G), 0 of 2,809 (L-G).
+
+| Cache | Bytes | Fragments after (of 38,008) | Joins | Dropped as nested |
+|---|---|---|---|---|
+| R-G | 742.0 MB | 30,037 | 0 | 7,971 |
+| O-G | 796.1 MB | 34,915 | 901 | 1,849 |
+| L-G | 745.5 MB | 30,320 | 2,809 (243,736 pairs scored, 5,341 groups) | 3,948 |
+
+L-G joins three times as many masks as the label grouping on this house. This is the over-grouping seen on
+P2-dev (LOG-341, LOG-343); what it costs here is read only from the traces of step 5. No grouped run exists and
+no metric of any grouped arm on P2-dev2 has been read.
+
+Scaled by frames (71,477 / 3,557 = 20.1):
+
+| Quantity | Section 9 estimate | From the trial |
+|---|---|---|
+| three caches, disk | about 44 GiB | 42.7 GiB |
+| three caches, CPU | 35 CPU-h | 31 CPU-h |
+| one run arm, CPU | 11.3 CPU-h | at most 15.4 CPU-h |
+| steps 1 to 6 | about 116 CPU-h | 112 to 124 CPU-h |
+| memory per job | about 1.1 GiB | at most 1.2 GiB: about 10 GiB at 8 workers, 20 GiB at 16 |
+
+The run figure is an upper bound: the largest house holds the most records, and the frozen memory's time per
+frame grows with them (0.78 s per frame here against 0.60 s on average over P2-dev). The estimates of Section 9
+stand. Free disk after step 3 would be about 70 GiB.

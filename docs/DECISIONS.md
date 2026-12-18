@@ -5714,6 +5714,9 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   step 1 of the registration is released (the control replay and the three caches of
   `procthor10k-0.1.2-train-08490`); it stops for a report. Steps 2 to 7 are not released. westc serves paper one
   first (user, 2026-12-17), so the trial starts only in a slot granted by the coordinating session.
+  Trial run the same day (07:27 to 08:45 CST, both commands exit 0): the control replay reproduces the released
+  final memory, the three caches pass their checks, and cost and disk match the registered estimates (Section 12
+  of the registration). Steps 2 to 7 wait for the user's release.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
   names them; specs of P2-dev jobs are unchanged.
