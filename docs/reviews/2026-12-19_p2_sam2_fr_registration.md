@@ -1,12 +1,13 @@
 # F-R: accepting far retracted records on the frozen SAM 2.1 memory (registration of a diagnostic closed loop)
 
 Date: 2026-12-19. Paper two (D-225), stage P2-S2, branch `claude/idc-reid-diagnosis-57ef49`.
-Status: **registered, implemented, not run.** The user approved the registration on 2026-12-19 ("批准 A 登记",
+Status: **registered, implemented, code reviewed, not run.** The user approved the registration on 2026-12-19 ("批准 A 登记",
 option A of the long-distance re-identification reading; given in the SAM 2.1 rescue session as "批准 A，验证先等":
 no validation protocol of L-G is registered or drafted before the closed-loop reading of F-R is in). The user
-then ruled the base as registered ("F-R 基座照登记", Section 10, choice 6). The code below has not been reviewed
-by the user and has run only on hand-made rows. No run starts before the user's code review (D-059), the user's release of the
-trial, and a slot on westc from the coordinating session.
+then ruled the base as registered ("F-R 基座照登记", Section 10, choice 6). The user passed
+the code review under D-059 on 2026-12-19 ("F-R 代码评审通过"; commits `744e3dd` and `4e530ec`). The code has run
+only on hand-made rows. No run starts before the user's release of the trial and a slot on westc from the
+coordinating session.
 Source: the open-loop reading of the identity-continuity diagnosis (exploratory, not a LOG entry; its scripts
 and outputs are kept in the session notes outside the repository). Section 1 states the numbers this
 registration rests on.
