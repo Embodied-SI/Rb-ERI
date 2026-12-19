@@ -158,14 +158,15 @@ def cmd_run(args: argparse.Namespace) -> int:
     replay.refuse_dirty(state, args)
     arms = arms_of(args)
     out = Path(args.out)
+    # the frozen worktree and the read boundary are checked before any released file is opened
+    frozen_head = replay.preflight(protocol, argparse.Namespace(data_root=args.p2_03b_out, out=args.out,
+                                                                frozen_root=args.frozen_root, t2_dest=None))
     every = event_houses(args, state["commit"])
     if not args.trial:  # the full run needs the trial's pinned jobs
         trial = selected(every, trial=True)
         waiting = {arm: p2_gr.not_done(jobs_of(trial, out=out, commit=state["commit"], arm=arm)) for arm in PINNED}
         if any(waiting.values()):
             raise common.EntryRefusal(f"the trial is not done: {waiting}")
-    frozen_head = replay.preflight(protocol, argparse.Namespace(data_root=args.p2_03b_out, out=args.out,
-                                                                frozen_root=args.frozen_root, t2_dest=None))
     houses = selected(every, trial=bool(args.trial))
     jobs = [job for arm in arms for job in jobs_of(houses, out=out, commit=state["commit"], arm=arm)]
     sizing = replay.worker_count(common.resources(), per_worker_gib=float(args.per_worker_gib), protocol=protocol,
@@ -205,6 +206,7 @@ def _resources(slot: dict[str, Any], receipt: dict[str, Any], frames: int) -> No
 def cmd_report(args: argparse.Namespace) -> int:
     state = common.code_state()
     out = Path(args.out)
+    common.refuse_paths([args.p2_03b_out, args.out, args.export], reader="p2_fr")  # before any released file is opened
     every = event_houses(args, state["commit"])
     houses = selected(every, trial=bool(args.trial))
     rows: list[dict[str, Any]] = []
