@@ -5738,3 +5738,37 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
   names them; specs of P2-dev jobs are unchanged.
+
+### Ruling on 2026-12-19: the far-retracted diagnostic closed loop F-R is registered (approved by the user)
+
+- **Why.** Identity continuity on the SAM 2.1 front end keeps 10 of the 158 ruling 102-0 events of P2-dev and
+  P2-dev2 (72 houses, memory seed 7), and L-G did not raise it (LOG-345). The user asked for a diagnosis of
+  long-distance re-identification. Its open-loop reading (exploratory, not a LOG entry) replayed the frozen memory
+  on the 72 houses and counted, per mask and on one frame: of the 40 old records the recall offers farther than
+  3 m, the 20 retracted ones are bound 6 times and the 20 others never; far candidates on ordinary object masks are
+  the mask's own object in 1.8 % of 23,161 rows; a bonus of +2.0 on the association logit of far retracted
+  candidates gains 8 events for 8 ordinary object masks that go from right to wrong (0.27 per 1,000 sampled), while
+  the same bonus on far records that are not retracted costs 497 for 3 events.
+- **Options presented.** (A) register a diagnostic closed loop of the far-retracted acceptance: +2.0 on the
+  association logit of rows whose record is retracted and farther than 3 m, everything else frozen, on the 72
+  houses, with a stop rule written beforehand; (B) count a deferred revision (binding the new record back to the
+  old one some frames later) on the stored rows first; (C) stop the identity-continuity work on the association
+  side and report the loss as upstream.
+- **Ruling.** "批准 A 登记": (A), registered in `docs/reviews/2026-12-19_p2_sam2_fr_registration.md` as the arm
+  `F-R`. The memory, heads, recall, solve, existence step, executor and evaluator are the frozen `dea8c20` code;
+  the bonus enters through a wrapper around `lean_runner._association_logits` in the job process and the frozen
+  worktree is not edited. Mechanism checks C1 to C7 (among them the control replay and a bonus of 0.0, both of
+  which must end in the released final memory) gate the reads. Reading, on the estimates: `holds` at a net gain of
+  at least +4 kept events with the mean node F1 and IDF1 differences not below -0.005, `no gain` below +4, `gain
+  with cost` otherwise. One setting; no other value is run on these houses under this registration.
+- **Fixed by the implementer, open to the user's change before any run.** The bonus 2.0 and the distance 3.0 m
+  (the open-loop setting and the frozen local recall radius), the trial houses `train-02969` and `train-03157`,
+  the thresholds of the reading, and reading node F1 and IDF1 on the 72 event houses only.
+- **Not decided.** The release of any step: the trial waits for the user's code review (D-059), the user's
+  release and a westc slot from the coordinating session; the full run waits for the trial report and its own
+  release. Whether a retrained association head is registered is ruled after the report. No validation or test
+  protocol follows from this entry. The L-G validation stays undrafted until this reading (the user's ruling of
+  2026-12-19 in the SAM 2.1 rescue session).
+- **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
+  F-R is a diagnostic arm with a hand-set value read on the same development houses; it is not a main-table arm
+  and its result is not a confirmation.
