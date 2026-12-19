@@ -5735,6 +5735,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   (receipts, grouping summaries, runs) and the caches of R-G, O-G and L-G are kept. The first batch (seeds 19
   and 31) started at 20:47:42 CST in a slot granted by the coordinating session (16 workers, stop above 40 GiB
   anon or below 30 GiB free).
+- **2026-12-19, step 7 done (LOG-347).** The first batch ended at 02:50:54 CST with every step exit 0. For each
+  of `L-G-s19` and `L-G-s31` the 59 run receipts, 59 cache receipts and 59 grouping summaries verified, the two
+  targets resolved to real directories of 59 episodes, and they were removed under ruling (A); free disk went
+  from 40 to 69 GiB. The second batch (seeds 43 and 59, 20 workers) ran 02:56:26 to 08:58:15 CST, every step
+  exit 0. Read: the gate holds for all five head seeds, `stable`. The caches of R-G, O-G, L-G, `L-G-s43` and
+  `L-G-s59` are kept; no further deletion is ruled. Validation and test stay closed.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
   names them; specs of P2-dev jobs are unchanged.

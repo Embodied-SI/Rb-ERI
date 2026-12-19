@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-19: L-G on P2-dev2, head seeds: `stable` (LOG-347)** — the registered gate holds for all five heads of the L-G recipe (seeds 7, 19, 31, 43, 59) on the 59 SAM 2.1 houses: L-G − R-G on IDF1 +0.056 to +0.075 (bounds +0.046 to +0.064), L-G − frozen on node F1 +0.058 to +0.072 (+0.049 to +0.064), 83 % to 95 % of the O-G ceiling; node reading `no node cost` for all five. Seed 7, the registered head, is the weakest of the five on IDF1. Identity continuity is not helped by any head consistently (−0.036 to +0.038 against frozen, 32 or 33 houses, no bound). No trace was taken for the seed arms, so their absorbed object-frames are not counted. Validation and test are not opened.
+
 **2026-12-18: L-G on P2-dev2, confirmed (LOG-345)** — on 59 SAM 2.1 houses that no grouping decision read, all seven mechanism checks pass and the registered gate holds: L-G − R-G +0.056 IDF1 (bound +0.046), L-G − frozen +0.062 node F1 (+0.054), 82.8 % of the O-G ceiling; node F1 against R-G +0.015 (+0.006), `no node cost`. The cost reproduces (17,873 absorbed object-frames against 1,789; 326 fewer instances in memory) and identity continuity is not helped (−0.023, bound −0.102, 32 houses). One head seed; the seed step, validation and test are not opened.
 
 **2026-12-17: L-G-c on SAM 2.1, negative (LOG-343)** — L-G at the calibrated threshold 0.976 removes 76 % of the absorbed object-frames (14,765 to 3,582) and loses to L-G at 0.5: −0.027 node F1 and −0.061 IDF1, level with R-G. Unjoined pieces leave duplicate records that persist, while an absorbed frame costs that frame. By the registered rule L-G stays the arm for the P2-dev2 confirmation (not registered, not started).
@@ -7810,3 +7812,131 @@ started, so a pass is so far a property of this head, not of the recipe.
 69 GiB are free on westc. The ST trace code and the L-G code before `8e7b4b8` keep the review status stated in
 LOG-343.
 LOG-344 is an entry on `main` (paper one, `160a7e9`); it is not on this branch.
+
+### LOG-347: L-G on P2-dev2, head seeds: the gate holds for all five heads, `stable` (2026-12-19)
+
+**Why.** LOG-345 passed on one head, the pair head of seed 7. One training run can flip the order of two arms
+(ruling 82), so Section 8 of the registration reads the same gate for the four other heads of the L-G recipe. The
+user released the step after the report of step 6 ("放行第 7 步", 2026-12-18) and ruled the disk question of the
+second batch ("删第一批两个种子的缓存").
+
+**Registration.** `docs/reviews/2026-12-17_p2_sam2_lg_confirmation.md`, Section 8, unchanged. Arms `L-G-s19`,
+`L-G-s31`, `L-G-s43`, `L-G-s59`: L-G with that head, the same threshold 0.5, grouping plan, frozen memory
+`dea8c20`, memory seed 7, SAM 2.1 and the 59 P2-dev2 houses; cache and run only, no trace. The read is
+`report-confirm --seeds`: the gate and the node reading of each of the five heads against the same frozen, R-G
+and O-G rows; `stable` when the gate holds for all five, else `seed-dependent`. It does not change `confirmed`,
+which LOG-345 decided on seed 7 alone.
+
+| Head seed | sha256 of the head | Arm |
+|---|---|---|
+| 7 | `2ce915f2d8e162e4…` | `L-G` (LOG-345) |
+| 19 | `ee819141f6f8395e…` | `L-G-s19` |
+| 31 | `de97b3979ed3580d…` | `L-G-s31` |
+| 43 | `1a34d46d29c36ae3…` | `L-G-s43` |
+| 59 | `e380f03944a51135…` | `L-G-s59` |
+
+**Run** (westc, `3e4d8da`, clean; one thread per worker, nice 19; two batches of two seeds in slots granted by the
+coordinating session, steps serial, each started after the previous exit 0; no retry, no OOM kill, no stop by the
+memory or disk watch):
+
+| Step | Wall (CST) | Exit | Wall time | CPU-h |
+|---|---|---|---|---|
+| batch 1, cache of `L-G-s19` (59 jobs, 16 workers) | 12-18 20:47:42 to 22:05:17 | 0 | 77.6 min | 19.90 |
+| batch 1, cache of `L-G-s31` (59) | 22:05:17 to 23:38:29 | 0 | 93.2 min | 22.46 |
+| batch 1, runs of both arms (118) | 23:38:29 to 12-19 02:50:54 | 0 | 192.4 min | 51.11 |
+| batch 2, cache of `L-G-s43` (59 jobs, 20 workers) | 12-19 02:56:26 to 03:49:25 | 0 | 53.0 min | 17.31 |
+| batch 2, cache of `L-G-s59` (59) | 03:49:25 to 04:45:12 | 0 | 55.8 min | 16.94 |
+| batch 2, runs of both arms (118) | 04:45:12 to 08:57:21 | 0 | 252.2 min | 64.76 |
+| `report-confirm --seeds` | 08:57:21 to 08:58:15 | 0 | 54 s | 0.01 |
+
+Step 7 used 192.5 CPU-h (batch 1 93.5, batch 2 99.0) against the registered estimate of 90. The host was shared
+with paper one's jobs in both batches; the registration already noted steps at about twice their unloaded time
+under such sharing. Container anon peak 16.1 GiB in batch 1 and 23.8 GiB in batch 2 (other sessions' jobs
+included; stop line 40 GiB), `oom_kill` 0. Free disk 69 to 40 GiB in each batch (floor 30 GiB). The entry point
+chose 20 workers in batch 2 where 24 were granted.
+
+Between the batches the frame caches of the first two seed arms were removed on the user's ruling (option A of
+the disk ruling in DECISIONS): for each of `L-G-s19` and `L-G-s31` the 59 run receipts read `succeeded`, the 59
+cache receipts read `succeeded` and the 59 grouping summaries read `checks_passed`; the targets
+`/root/autodl-tmp/p2-sam2-lgconf/cache/L-G-s19` and `cache/L-G-s31` were resolved read-only (real directories,
+59 episodes each) and then removed, which took free disk from 40 to 69 GiB. Their job directories (receipts,
+grouping summaries, runs) are kept.
+
+Export `results/p2_lg_confirm_seeds_sam2_3e4d8da.json` (sha256
+`5684517835c2046fcef67b7b7275369da2b96795f1c27a72b6a525adbaa5b9e0`, 389,768 bytes, generated
+2026-12-19T00:57:58Z). It repeats the content of the step-6 export, with seed 7's numbers equal to LOG-345, and
+adds `seed_reading`, `seed_runs` and the per-house rows and cache counts of the four seed arms.
+
+**Checks.** The mechanism checks of the report pass; `runs_complete` now reads 59 runs in each of the eight arms.
+For each seed arm, read from the job directories: 59 cache jobs with `checks_passed`, one head digest in all 59
+(the table above) with the arm's seed, and no refused join.
+
+Cache counts over 791,062 fragments in 71,477 frames (5,012,291 pairs scored by every head):
+
+| Head seed | Groups | Masks grouped | Masks joined | Joins | Nested drops | Fragments left |
+|---|---|---|---|---|---|---|
+| 7 | 120,836 | 296,656 | 161,928 | 67,949 | 81,841 | 615,242 |
+| 19 | 112,847 | 270,321 | 145,381 | 62,870 | 74,963 | 633,588 |
+| 31 | 114,576 | 285,457 | 149,496 | 60,496 | 81,881 | 620,181 |
+| 43 | 113,490 | 274,148 | 150,114 | 64,629 | 75,173 | 630,404 |
+| 59 | 114,053 | 288,793 | 160,225 | 63,287 | 77,802 | 616,322 |
+
+**Seed reading** (59 houses; mean and one-sided 95 % lower bound of the paired house bootstrap, 10,000 draws, seed
+20261205; the frozen, R-G and O-G rows are the same for all five heads):
+
+| Head seed | `idf1_above_rule` | `node_f1_above_frozen` | `half_of_ceiling` | Share of the ceiling | Gate | node F1 − R-G | Node reading |
+|---|---|---|---|---|---|---|---|
+| 7 | +0.056 (+0.046) | +0.062 (+0.054) | +0.050 (+0.041) | 0.828 | holds | +0.015 (+0.006) | `no node cost` |
+| 19 | +0.068 (+0.057) | +0.065 (+0.056) | +0.062 (+0.053) | 0.909 | holds | +0.017 (+0.010) | `no node cost` |
+| 31 | +0.073 (+0.062) | +0.072 (+0.064) | +0.067 (+0.058) | 0.940 | holds | +0.024 (+0.016) | `no node cost` |
+| 43 | +0.075 (+0.064) | +0.058 (+0.049) | +0.069 (+0.061) | 0.954 | holds | +0.010 (+0.001) | `no node cost` |
+| 59 | +0.070 (+0.059) | +0.063 (+0.054) | +0.064 (+0.055) | 0.922 | holds | +0.016 (+0.007) | `no node cost` |
+
+**The reading is `stable`.**
+
+**Reported, deciding nothing** (house means over 59 houses; the last column is the paired mean difference to
+frozen over the houses where both are defined, without a bootstrap):
+
+| Arm | IDF1 | node F1 | B³ precision | B³ recall | Records per instance | Identity continuity − frozen (houses) |
+|---|---|---|---|---|---|---|
+| frozen | 0.708 | 0.521 | 0.722 | 0.762 | 2.65 | |
+| R-G | 0.778 | 0.568 | 0.823 | 0.785 | 2.22 | +0.014 (35) |
+| L-G, seed 7 | 0.834 | 0.583 | 0.833 | 0.871 | 1.85 | −0.023 (32) |
+| L-G, seed 19 | 0.846 | 0.585 | 0.842 | 0.879 | 1.84 | +0.038 (33) |
+| L-G, seed 31 | 0.851 | 0.593 | 0.847 | 0.884 | 1.81 | −0.023 (32) |
+| L-G, seed 43 | 0.853 | 0.579 | 0.845 | 0.890 | 1.80 | −0.036 (32) |
+| L-G, seed 59 | 0.848 | 0.584 | 0.844 | 0.879 | 1.84 | −0.008 (33) |
+| O-G | 0.860 | 0.633 | 0.841 | 0.913 | 1.70 | +0.029 (35) |
+
+**Reading (hypotheses).**
+
+1. The gate does not depend on the head seed among these five. Every bound of every condition is above zero; the
+   smallest is +0.041 (seed 7, `half_of_ceiling`). By Section 8 the pass of LOG-345 may be called a property of
+   the recipe (pairs table, training recipe, average linkage at 0.5), within one memory seed and one development
+   set.
+2. Seed 7 is the weakest of the five on IDF1 (0.834 against 0.846 to 0.853), on the advantage over R-G (+0.056
+   against +0.068 to +0.075) and on the share of the ceiling (0.83 against 0.91 to 0.95). The registered head was
+   fixed before any closed-loop result of the other four existed, so the reading of LOG-345 was not helped by its
+   seed.
+3. Node F1 is above R-G for all five heads (+0.010 to +0.024). For seed 43 the bound is +0.001: `no node cost`
+   holds with its margin of −0.01 for every head, but a node F1 gain over the rule is at the edge for one of
+   them. The spread of node F1 over heads (0.579 to 0.593) is about a quarter of L-G's distance to O-G.
+4. Identity continuity is not helped by any head consistently: the difference to frozen runs from −0.036 to
+   +0.038 on 32 or 33 houses, and its sign changes with the head. This agrees with item 5 of LOG-345 and gives no
+   evidence of an effect in either direction.
+5. The cost column is not measured for the four seed arms, because the registration takes no trace for them. The
+   grouping volume is similar (145,381 to 161,928 masks joined, seed 7 the most), which suggests but does not
+   show an absorbed count of the same order as seed 7's 17,873 object-frames.
+
+Limits: only the head seed varies; the frozen memory has one seed; P2-dev2 is a development set from the
+training split; the five readings share the houses and the frozen, R-G and O-G rows and are not independent; no
+trace of the seed arms; the identity-continuity column has no bound.
+
+**Outcome.** All steps of the registration have run. `confirmed` and `no node cost` stand as decided on seed 7
+(LOG-345), and the variation read is `stable`. By the registration this opens neither the validation set nor
+test; each next step needs the user's ruling.
+
+**Status.** Nothing under T1 `test/*` or T2 `s3-05-run/*` was read. On westc the output root
+`/root/autodl-tmp/p2-sam2-lgconf` holds 74 GiB: the caches of R-G, O-G, L-G, `L-G-s43` and `L-G-s59` (15 to 16 GiB
+each) are kept and no deletion of them is ruled; 40 GiB are free. The code review status is that of LOG-345.
+LOG-346 is an entry on `main` (paper one); it is not on this branch.

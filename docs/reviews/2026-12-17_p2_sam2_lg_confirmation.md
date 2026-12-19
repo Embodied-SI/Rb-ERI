@@ -1,11 +1,12 @@
 # L-G on P2-dev2: confirmation of the learned grouping on houses outside P2-dev (registration)
 
 Date: 2026-12-17. Paper two (D-225), stage P2-S2, branch `claude/sam2-rescue-7661b8`.
-Status: **steps 1 to 6 run on 2026-12-18: all mechanism checks passed, L-G is `confirmed`, node reading `no node
-cost` (Section 13, LOG-345); step 7 not released, not run.** The user ruled on 2026-12-17 "登记 P2-dev2 确认"
-after the L-G-c result (LOG-343), passed the code review of `8e7b4b8` (D-059) on 2026-12-18, released the trial
-and then steps 2 to 6 ("放行 P2-dev2 全量"). No further step starts before the user's release and a slot on
-westc from the coordinating session.
+Status: **all steps run. Steps 1 to 6 on 2026-12-18: all mechanism checks passed, L-G is `confirmed`, node
+reading `no node cost` (Section 13, LOG-345). Step 7 on 2026-12-18 and 2026-12-19: the gate holds for all five
+head seeds, `stable` (Section 14, LOG-347).** The user ruled on 2026-12-17 "登记 P2-dev2 确认" after the L-G-c
+result (LOG-343), passed the code review of `8e7b4b8` (D-059) on 2026-12-18, released the trial, then steps 2
+to 6 ("放行 P2-dev2 全量") and then step 7 ("放行第 7 步"). This registration opens neither the validation set
+nor test; each next step needs the user's ruling.
 
 ## 1. Question
 
@@ -307,3 +308,31 @@ Cost column, base level, of 241,542 object-frames (frozen, R-G, L-G, O-G): `abso
 Against Section 9: steps 1 to 6 used 133.5 CPU-h (estimate about 116; from the trial 112 to 124); the caches take
 45.1 GiB (estimate 44). What follows is the `confirmed` line of Section 6: each next step needs a ruling, and this
 result opens neither the validation set nor test. Step 7 and the deletions it needs (Section 9) are not decided.
+
+## 14. Result (step 7, head seeds), run 2026-12-18 and 2026-12-19
+
+Released by the user on 2026-12-18 ("放行第 7 步"); two batches of two seeds in slots granted by the coordinating
+session (16 and 20 workers, one thread each, nice 19, stop above 40 GiB anon or below 30 GiB free). westc, code
+`3e4d8da` (clean), 2026-12-18 20:47:42 to 2026-12-19 08:58:15 CST, every step exit 0, 192.5 CPU-h (estimate 90;
+the host was shared with paper one's jobs), anon peak 23.8 GiB, `oom_kill` 0, free disk 69 to 40 GiB. The full
+record is LOG-347 in EXECUTE.md; the export is `results/p2_lg_confirm_seeds_sam2_3e4d8da.json`.
+
+Disk, item 2 of Section 9: the user ruled "删第一批两个种子的缓存". The frame caches of `L-G-s19` and `L-G-s31`
+were removed between the batches after their 59 run receipts, 59 cache receipts and 59 grouping summaries
+verified; the job directories are kept. The caches of R-G, O-G, L-G, `L-G-s43` and `L-G-s59` are kept.
+
+Each seed arm has 59 cache jobs with `checks_passed`, one head digest with the arm's seed, no refused join and 59
+runs.
+
+| Head seed | `idf1_above_rule` | `node_f1_above_frozen` | `half_of_ceiling` (share) | Gate | node F1 − R-G |
+|---|---|---|---|---|---|
+| 7 | +0.056 (+0.046) | +0.062 (+0.054) | +0.050 (+0.041), 0.828 | holds | +0.015 (+0.006) |
+| 19 | +0.068 (+0.057) | +0.065 (+0.056) | +0.062 (+0.053), 0.909 | holds | +0.017 (+0.010) |
+| 31 | +0.073 (+0.062) | +0.072 (+0.064) | +0.067 (+0.058), 0.940 | holds | +0.024 (+0.016) |
+| 43 | +0.075 (+0.064) | +0.058 (+0.049) | +0.069 (+0.061), 0.954 | holds | +0.010 (+0.001) |
+| 59 | +0.070 (+0.059) | +0.063 (+0.054) | +0.064 (+0.055), 0.922 | holds | +0.016 (+0.007) |
+
+**`stable`**: the gate holds for all five heads, and the node reading is `no node cost` for all five. By Section 8
+a pass may be called a property of the recipe, within one memory seed and one development set. `confirmed` stays
+as decided on seed 7. No trace was taken for the seed arms, so the cost column of Section 13 is known for seed 7
+only.
