@@ -6001,3 +6001,26 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   `--drop-unsupported-fragments` of `ops/vsmt/lean_s1_03_cache.py` and its tests; D-059). AM-1 of the ruling of
   2026-12-18 may run on westb 25159: the three episodes that completed in the original pass, rebuilt with the
   option, check C-A1. AM-1 is reported before AM-2 starts.
+- **AM-1 of S3-07 amendment 4 at `83c6d6c`: C-A1 failed on the host, not on the option.** westb 25159 (RTX 4080
+  SUPER, driver 595.91.07, torch 2.8.0+cu128), 2026-12-19 11:43:18 to 12:09:28 CST, exit 0, 3 workers; the three
+  episodes of the original pass that completed, 1,285 frames, 0.82 frames per second.
+  - No fragment was dropped in any of the three episodes (0 fragments, 0 frames).
+  - The three episode seals differ from the original pass (`dbaee1ab`, `816e5eb0`, `01bfa520` against `02fdca1b`,
+    `d84fbe87`, `1fd7f06a` of `results/vsmt_lean_s3_07_handover_aa94373.json`). C-A1 is not met and AM-2 did not
+    start.
+  - Per-frame agreement with the original cache frames (RTX 5090, driver 580.105.08): 22 of 1,285 frame seals
+    equal; the frame's mask list is identical in 1,212 frames (94.3 %); 5,344 of 5,417 fragments have a mask
+    identical bit for bit, and for these the geometry is identical and the descriptors differ by at most 2.1e-3
+    (ViT-S/14) and 1.9e-2 (ViT-B/14) in one component, median 1.3e-4 and 1.1e-4, cosine at least 0.9985. The
+    fragment count differs in one frame of two episodes (5,417 against 5,415).
+  - Control added after the failure, same host and commit, without the option (12:14:15 to 12:39:55 CST, exit
+    0): its three seals equal those of the run with the option. On this host the option changes nothing when no
+    fragment is short, and two runs are identical bit for bit. The difference from the original pass therefore
+    lies between the two GPU hosts (model, driver), in the SAM 2.1 masks of about 6 % of frames and in the last
+    digits of every DINOv2 descriptor. Which of model and driver causes it was not separated.
+  - Not measured: whether this difference moves any audit metric. The S3-03 run root and the ReID heads are not
+    on this host.
+  - Roots kept on the host: `/root/autodl-tmp/vsmt_caches/s3-07-am4-control` (with the option) and
+    `/root/autodl-tmp/vsmt_caches/s3-07-am4-control-frozen` (without), logs in `/root/autodl-tmp/s3-07-am4-logs`.
+  - Next step is the user's ruling: build the 110 episodes on this host under an amended control, build them on
+    an RTX 5090 host, or stop.
