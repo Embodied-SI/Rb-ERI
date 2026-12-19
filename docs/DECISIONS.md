@@ -6024,3 +6024,19 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     `/root/autodl-tmp/vsmt_caches/s3-07-am4-control-frozen` (without), logs in `/root/autodl-tmp/s3-07-am4-logs`.
   - Next step is the user's ruling: build the 110 episodes on this host under an amended control, build them on
     an RTX 5090 host, or stop.
+- **AM-1 and AM-2 of S3-07 amendment 4 move to an RTX 5090 host; AM-2 follows a passed AM-1 without a stop.** After
+  the failed C-A1 on westb 25159 the user rented an RTX 5090 host (westd 15349: RTX 5090 32 GB, driver 580.95.05,
+  Xeon Platinum 8470Q, 25 cores, 92 GiB; the original pass ran on driver 580.105.08). The S3-02 interpreter
+  (torch 2.8.0+cu128), the front-end assets, the S3-07 episodes, geometry and the original SAM 2.1 cache are copied
+  from B1 unchanged; code `83c6d6c`. AM-1 is rerun there unchanged, with C-A1 as registered. An RTX 4090 host
+  (westb 38650) was prepared and released before its AM-1 ended; it gave no reading.
+  - The user, 2026-12-20, on the two requests put to them (start AM-2 as soon as AM-1 passes C-A1; after AM-2 copy
+    the caches back to B1 and power the host off): 「两件都批准」. AM-1 is still reported, but AM-2 does not wait
+    for the report. A failed C-A1 stops the chain with the host on. AM-2 starts only when the episode root on the
+    host holds the 307,362 files and 15,838,585,035 bytes of `results/vsmt_lean_s3_07_handover_aa94373.json`.
+  - AM-2 runs with 4 workers (LOG-302: 0.88, 1.23, 1.39, 1.43 and 1.42 frames per second for 1 to 5 SAM 2.1
+    workers on one RTX 5090), two threads each, largest episode first, into
+    `/root/autodl-tmp/vsmt_caches/s3-07-am4/sam2`; about 12 hours for 61,406 frames. After AM-2 the caches and
+    logs go to B1 `/root/autodl-tmp/s3-07-am4-5090` with file counts and bytes compared on both sides; the host
+    then powers itself off, or 3 hours after AM-2 if the copy did not complete (the data disk is kept).
+  - C-A2 is checked after AM-2 and reported with AM-1; AM-3 still waits for its own driver commit and review.
