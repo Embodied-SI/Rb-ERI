@@ -5748,6 +5748,14 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   disk went from 40 to 69 GiB. The job directories of all four seed arms (118 run receipts for these two) and
   the caches of R-G, O-G and L-G are kept. A seed cache is rebuilt from its head in about one hour at 20
   workers if needed.
+- **2026-12-19, the same day.** "删 R-G 和 O-G 的 P2-dev2 缓存": the frame caches of the two control arms are
+  removed (item 2 of Section 9 of the registration). Targets `/root/autodl-tmp/p2-sam2-lgconf/cache/R-G` and
+  `cache/O-G` on westc. Before the removal each arm had 59 `succeeded` receipts for its cache, run and both
+  trace levels and 59 grouping summaries with `checks_passed`; both targets resolved to real directories of 59
+  episodes; no process named them and none held a file under them. Removed at 10:11 CST; free disk went from
+  69 to 99 GiB. The job directories of both arms (472 receipts, runs, traces, grouping summaries), the two
+  exports and the cache of L-G (15 GiB) are kept. Each cache is rebuilt in about one hour at 16 workers if
+  needed.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
   names them; specs of P2-dev jobs are unchanged.

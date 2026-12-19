@@ -7941,5 +7941,7 @@ test; each next step needs the user's ruling.
 each) are kept and no deletion of them is ruled; 40 GiB are free. The code review status is that of LOG-345.
 After this report the user ruled "删第二批两个种子的缓存": the caches of `L-G-s43` and `L-G-s59` were removed at
 10:03 CST on 2026-12-19 after their receipts verified again; their job directories are kept, the output root
-holds 45 GiB (the caches of R-G, O-G and L-G) and 69 GiB are free.
+holds 45 GiB (the caches of R-G, O-G and L-G) and 69 GiB are free. The user then ruled "删 R-G 和 O-G 的
+P2-dev2 缓存": both were removed at 10:11 CST after the same verification; the job directories of both arms
+are kept, the output root holds 15 GiB (the cache of L-G) and 99 GiB are free.
 LOG-346 is an entry on `main` (paper one); it is not on this branch.
