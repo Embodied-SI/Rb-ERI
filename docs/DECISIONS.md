@@ -5764,14 +5764,18 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **The same ruling in the SAM 2.1 rescue session.** The user gave it there as "批准 A，验证先等" (relayed by that
   session). Its second half: no validation protocol of L-G is registered or drafted before the closed-loop
   reading of F-R is in. This entry records both halves; the rescue branch writes no entry of its own for it.
+- **Ruling on the base (user, 2026-12-19, "F-R 基座照登记").** Asked whether F-R runs on the frozen memory with
+  the released SAM 2.1 masks (a, registered and recommended), also as a second arm on the L-G grouped frames of
+  P2-dev2 (b), or on the L-G base for all 72 houses after a rebuild of the P2-dev caches (c), the user chose (a).
+  The reading therefore says whether the open-loop count holds on the states it was counted on, not what the
+  acceptance adds to the L-G recipe; no L-G-base arm is registered.
 - **Fixed by the implementer, open to the user's change before any run.** The bonus 2.0 and the distance 3.0 m
   (the open-loop setting and the frozen local recall radius), the trial houses `train-02969` and `train-03157`,
   the thresholds of the reading, and reading node F1 and IDF1 on the 72 event houses only.
 - **Not decided.** The release of any step: the trial waits for the user's code review (D-059), the user's
   release and a westc slot from the coordinating session; the full run waits for the trial report and its own
   release. Whether a retrained association head is registered is ruled after the report. No validation or test
-  protocol follows from this entry. Whether the arm also runs on the L-G grouped frames is open (Section 10,
-  choice 6 of the registration).
+  protocol follows from this entry.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   F-R is a diagnostic arm with a hand-set value read on the same development houses; it is not a main-table arm
   and its result is not a confirmation.

@@ -3,8 +3,9 @@
 Date: 2026-12-19. Paper two (D-225), stage P2-S2, branch `claude/idc-reid-diagnosis-57ef49`.
 Status: **registered, implemented, not run.** The user approved the registration on 2026-12-19 ("批准 A 登记",
 option A of the long-distance re-identification reading; given in the SAM 2.1 rescue session as "批准 A，验证先等":
-no validation protocol of L-G is registered or drafted before the closed-loop reading of F-R is in). The code below has not been reviewed by the user and
-has run only on hand-made rows. No run starts before the user's code review (D-059), the user's release of the
+no validation protocol of L-G is registered or drafted before the closed-loop reading of F-R is in). The user
+then ruled the base as registered ("F-R 基座照登记", Section 10, choice 6). The code below has not been reviewed
+by the user and has run only on hand-made rows. No run starts before the user's code review (D-059), the user's release of the
 trial, and a slot on westc from the coordinating session.
 Source: the open-loop reading of the identity-continuity diagnosis (exploratory, not a LOG entry; its scripts
 and outputs are kept in the session notes outside the repository). Section 1 states the numbers this
@@ -236,12 +237,12 @@ frozen worktree `/root/p2-frozen-dea8c20` is read and not changed.
 7. The event count is small (Section 7).
 8. The base is the frozen memory on the released masks, not on the L-G grouped frames (LOG-345). The reading
    says whether the open-loop count holds on the states it was counted on; it does not say what the acceptance
-   adds to the L-G recipe (Section 10, choice 6).
+   adds to the L-G recipe (Section 10, choice 6; ruled by the user).
 
 ## 10. Choices fixed here for review
 
 The user approved registering option A; the following values are the implementer's and can be changed before
-any run:
+any run. Choice 6 has been ruled by the user; choices 1 to 5 await confirmation:
 
 1. Bonus 2.0 and distance 3.0 m (the open-loop setting; the frozen local recall radius).
 2. The trial houses `train-02969` and `train-03157`, and running `F-R0` and the control replay only on them.
@@ -250,12 +251,14 @@ any run:
 4. The run covers only the 72 houses that carry events; the other 45 houses of the two sets carry no event and
    are not run, so the node F1 and IDF1 differences are read on the 72.
 5. The result is recorded as a LOG entry of `EXECUTE.md` after the report, numbered when it is written.
-6. The base. Registered: the frozen memory on the released SAM 2.1 masks, the states the open-loop count was
+6. The base. **Ruled by the user on 2026-12-19 ("F-R 基座照登记"): the registered base, (a).** Registered: the
+   frozen memory on the released SAM 2.1 masks, the states the open-loop count was
    made on, so that the bonus is the only difference from the count. Not registered, each a ruling of its own:
    (b) a second arm with the same bonus on the L-G grouped frames of P2-dev2 (threshold 0.5, head of seed 7),
    against the L-G runs of LOG-345; the cache `p2-sam2-lgconf/cache/L-G` is on westc, so no cache is built;
    it covers the P2-dev2 houses only, and the event list and the open-loop count would have to be re-read on
    the L-G runs, whose masks differ. (c) the L-G base on all 72 houses, which also needs the L-G caches of
    the P2-dev houses rebuilt (removed on 2026-12-17; about 14 GiB and a slot). The implementer's
-   recommendation is the registered base first; if the reading is `holds`, the L-G base belongs in the
-   registration of the retrained head, which has to be read on the L-G recipe in any case.
+   recommendation was the registered base first; if the reading is `holds`, the L-G base belongs in the
+   registration of the retrained head, which has to be read on the L-G recipe in any case. With the ruling,
+   (b) and (c) are not registered and no L-G-base arm runs under this registration.
