@@ -6040,3 +6040,17 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     logs go to B1 `/root/autodl-tmp/s3-07-am4-5090` with file counts and bytes compared on both sides; the host
     then powers itself off, or 3 hours after AM-2 if the copy did not complete (the data disk is kept).
   - C-A2 is checked after AM-2 and reported with AM-1; AM-3 still waits for its own driver commit and review.
+- **AM-1 on the RTX 5090 host: C-A1 holds; AM-2 started.** westd 15349 (RTX 5090, driver 580.95.05, the S3-02
+  interpreter, pip freeze identical to the S3-02 record, SAM 2.1 and DINOv2 weight hashes as frozen), code
+  `83c6d6c`, 2026-12-20 00:26:52 to 00:40:56 CST, exit 0, 3 workers, 1,285 frames.
+  - The three episode seals equal those of the original pass (`02fdca1b`, `d84fbe87`, `1fd7f06a` of
+    `results/vsmt_lean_s3_07_handover_aa94373.json`), frame counts 564, 463 and 258 as there, and no fragment was
+    dropped (0 fragments, 0 frames). C-A1 holds. With the AM-1 of westb 25159 this places the earlier difference
+    in the GPU model (RTX 4080 SUPER against RTX 5090); driver 580.95.05 against 580.105.08 did not change a bit.
+  - The first checker of the chain read the dropped-fragment record (a dict of zeros) as true and stopped the chain
+    at 00:40:56. The corrected checker (fragment count equal to 0) was run on the unchanged control cache. The
+    relaunch also restarted the AM-1 command, which refused at once because its output root was not empty (exit 2)
+    and overwrote `am1.log` and `am1.exit`; the control cache files are unchanged (last written 00:40:56), the
+    first exit is in `chain.log` and the stage receipt `s1_03_receipt.json` is kept.
+  - AM-2 started at 00:43:38 CST after the episode root held 307,362 files and 15,838,585,035 bytes; 4 workers,
+    about 1.65 frames per second in the first five minutes, so about 10 hours for 61,406 frames.
