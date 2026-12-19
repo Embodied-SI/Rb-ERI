@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-19: D-224-REV part E, the retraction rules of ELU-P and RAC under the learned association (LOG-349)**. Seed 7 on validation, 172 of 172 jobs succeeded, both equality checks passed. The registered conditions against the learned existence head do not hold together on any front end: the rules retract 1,132 and 1,173 records against 128 with simulator masks (2,759 and 3,034 against 1,146 with SAM 2.1) at false-retract rates of 0.90 to 0.96. Node F1 is within 0.02 of Rb-ERI under every existence rule (0.840 and 0.845 against 0.857; 0.513 and 0.520 against 0.523). Identity continuity is not higher with the learned head: with simulator masks the rule cells keep 13 and 14 of 50 against 10, with SAM 2.1 3 of 49 against 4. No claim, configuration or gate changes.
+
 **2026-12-19: D-224-REV part D, the four cells of association by existence source (LOG-348)**. The second open cell, learned association with HandCost's coverage rule, ran at seed 7 on validation (86 of 86 jobs succeeded). Node F1 follows the association source: the learned association and birth heads add 0.227 and 0.202 with simulator masks and 0.087 and 0.073 with SAM 2.1; the learned existence head adds 0.020 and 0.008 under the learned association and nothing under the cosine one. Identity continuity shows no readable effect of either source (10 to 13 of 50, 3 to 6 of 49; paired margins of 1 or 2 events, in one of four comparisons against the registered hypothesis). Under the learned association the hand rule retracts 1,899 and 5,827 records against 128 and 1,146 at false-retract rates of 0.929 and 0.965 against 0.391 and 0.791, and the learned head is not shown to leave less residue. No claim, configuration or gate changes.
 
 **2026-12-19: D-224-REV part D, cosine association with the learned existence head (LOG-346)**. Validation-only pilot at seed 7, 86 of 86 jobs succeeded, checks C4a and amended C4b passed. The hybrid keeps exactly the moved-object identities HandCost keeps (13 of 50 with simulator masks, 6 of 49 with SAM 2.1) and has HandCost's node F1 (0.631 and 0.436); against Rb-ERI it loses 0.226 and 0.087 node F1 and keeps 6 against 4 and 3 against 2 identities among the events both judge. The registered hypothesis is not contradicted, on counts that show a direction only. The learned head cuts HandCost's retractions from 5,265 to 184 and from 9,564 to 1,216 without changing node F1 or identity. No claim, configuration or gate changes; the full run is not approved.
@@ -7726,3 +7728,120 @@ in the cosine cell.
 T2 `s3-05-run/*` was read. Part D ends at one seed (ruling of 2026-12-19); five seeds are registered and not
 approved. Part E (the retraction rules of ELU-P and RAC under the learned association) passed its trial and is
 reported in LOG-349.
+
+### LOG-349: D-224-REV part E: the retraction rules of ELU-P and RAC under the learned association on validation (2026-12-19; descriptive, one seed)
+
+**Question.** Does the learned existence head add anything over a published retraction rule once the association
+is the learned one? Part E (ruling of 2026-12-19) runs the frozen Rb-ERI of `dea8c20` at seed 7 with its learned
+association and birth heads and its REACTIVATE vocabulary, and sends the existence decision and the match update
+to the frozen rule of ELU-P (cell LearnedAssoc-ELUPExist) or RAC (cell LearnedAssoc-RACExist), each with that
+arm's S3-04 test configuration. Nothing is trained or selected.
+
+**Run.** westc, code `2c14f6d` (clean worktree; rule sources reviewed by the user as `3003c67`), frozen runner
+`dea8c20`, output root `/root/autodl-tmp/rev-hybrid-rules`. Export:
+`results/vsmt_lean_review_hybrid_rules_2c14f6d.json` (sha256 beginning `2536406618f3`).
+
+- Trial, 2026-12-19 04:57:13 to 05:52:45 CST: check-elup and check-rac passed (both sources of the arm under its
+  name differ from the arm's S3-03 audit in `arm` and `config` only).
+- Run, 2026-12-19 09:09:17 to 12:10:08 CST, exit 0, 28 workers at nice 19 on a host released by the S2
+  coordination: 170 jobs run and 2 kept from the trial, 172 of 172 succeeded, none retried. Seed 7, the 43
+  validation episodes, both front ends.
+- Usage: 84.6 CPU-h of audit time (234 predicted from a trial measured on a shared host, 80 to 120
+  estimated at registration); container anon peak 15.5 GiB; 26 MB on disk.
+- Report, 2026-12-19 12:15 CST, exit 0. Reference runs: Rb-ERI at seed 7 (S3-03 report and part A path records)
+  and the S3-03 reports of ELU-P and RAC on the same episodes; the rule arms have no path records, so events are
+  paired with Rb-ERI only.
+
+| | Rb-ERI, seed 7 | LearnedAssoc-ELUPExist | LearnedAssoc-RACExist | ELU-P | RAC |
+|---|---|---|---|---|---|
+| **Simulator masks** | | | | | |
+| Node F1, house mean | 0.857 | 0.840 | 0.845 | 0.679 | 0.657 |
+| Identity continuity, kept of events | 10 of 50 | 13 of 50 | 14 of 50 | 3 of 50 | 1 of 50 |
+| Missing residual rate, pooled | 0.130 | 0.120 | 0.093 | 0.083 | 0.074 |
+| False-retract rate, pooled (judged retractions) | 0.391 (128) | 0.928 (1,132) | 0.904 (1,173) | 0.991 (12,227) | 0.980 (5,756) |
+| In-scope false-retract rate, pooled | 0.366 | 0.905 | 0.842 | 0.970 | 0.927 |
+| Contamination AUC, house mean | 0.302 | 0.327 | 0.317 | 0.311 | 0.300 |
+| Active entities / lifecycle versions, house mean | 62 / 455 | 62 / 463 | 62 / 462 | 85 / 1,721 | 85 / 1,669 |
+| **SAM 2.1** | | | | | |
+| Node F1, house mean | 0.523 | 0.513 | 0.520 | 0.435 | 0.417 |
+| Identity continuity, kept of events | 4 of 49 | 3 of 49 | 3 of 49 | 0 of 49 | 0 of 49 |
+| Missing residual rate, pooled | 0.046 | 0.074 | 0.056 | 0.074 | 0.120 |
+| False-retract rate, pooled (judged retractions) | 0.791 (1,146) | 0.964 (2,759) | 0.958 (3,034) | 0.991 (24,835) | 0.988 (14,023) |
+| In-scope false-retract rate, pooled | 0.653 | 0.925 | 0.857 | 0.971 | 0.946 |
+| Contamination AUC, house mean | 0.449 | 0.459 | 0.453 | 0.398 | 0.388 |
+| Active entities / lifecycle versions, house mean | 87 / 846 | 87 / 859 | 86 / 860 | 152 / 2,861 | 150 / 2,787 |
+
+Per-house differences, two-sided 90 % bootstrap over houses (10,000 draws, seed 20261218):
+
+| Difference | Node F1 (43 houses) | Missing residual rate (31 houses) | Contamination AUC (43 houses) |
+|---|---|---|---|
+| **Simulator masks** | | | |
+| LearnedAssoc-ELUPExist minus Rb-ERI, seed 7 | -0.018 [-0.021, -0.014] | -0.025 [-0.097, +0.039] | +0.024 [+0.020, +0.030] |
+| LearnedAssoc-ELUPExist minus ELU-P | +0.161 [+0.147, +0.175] | +0.031 [-0.013, +0.075] | +0.016 [+0.005, +0.027] |
+| LearnedAssoc-ELUPExist minus RAC | +0.183 [+0.168, +0.197] | +0.037 [-0.008, +0.083] | +0.027 [+0.015, +0.039] |
+| LearnedAssoc-RACExist minus Rb-ERI, seed 7 | -0.012 [-0.017, -0.008] | -0.053 [-0.118, +0.000] | +0.014 [+0.010, +0.019] |
+| LearnedAssoc-RACExist minus ELU-P | +0.166 [+0.152, +0.181] | +0.003 [-0.035, +0.039] | +0.006 [-0.007, +0.019] |
+| LearnedAssoc-RACExist minus RAC | +0.188 [+0.174, +0.203] | +0.009 [-0.028, +0.044] | +0.017 [+0.004, +0.030] |
+| **SAM 2.1** | | | |
+| LearnedAssoc-ELUPExist minus Rb-ERI, seed 7 | -0.010 [-0.014, -0.006] | +0.024 [+0.000, +0.050] | +0.010 [+0.007, +0.013] |
+| LearnedAssoc-ELUPExist minus ELU-P | +0.077 [+0.065, +0.090] | -0.004 [-0.040, +0.028] | +0.061 [+0.050, +0.072] |
+| LearnedAssoc-ELUPExist minus RAC | +0.095 [+0.081, +0.109] | -0.042 [-0.087, -0.001] | +0.071 [+0.059, +0.083] |
+| LearnedAssoc-RACExist minus Rb-ERI, seed 7 | -0.003 [-0.007, +0.000] | +0.009 [-0.010, +0.029] | +0.004 [+0.001, +0.006] |
+| LearnedAssoc-RACExist minus ELU-P | +0.084 [+0.073, +0.095] | -0.019 [-0.048, +0.008] | +0.055 [+0.043, +0.067] |
+| LearnedAssoc-RACExist minus RAC | +0.102 [+0.090, +0.115] | -0.056 [-0.101, -0.016] | +0.065 [+0.052, +0.077] |
+
+First labelled re-observation of each moved object, paired by event:
+
+| Pair | kept by both | rule cell only | Rb-ERI only | neither | judged in one run only | judged in neither |
+|---|---|---|---|---|---|---|
+| **Simulator masks** | | | | | | |
+| LearnedAssoc-ELUPExist against Rb-ERI | 10 | 3 | 0 | 34 | 0 | 3 |
+| LearnedAssoc-RACExist against Rb-ERI | 10 | 4 | 0 | 33 | 0 | 3 |
+| **SAM 2.1** | | | | | | |
+| LearnedAssoc-ELUPExist against Rb-ERI | 3 | 0 | 1 | 20 | 6 | 19 |
+| LearnedAssoc-RACExist against Rb-ERI | 2 | 1 | 2 | 19 | 4 | 21 |
+
+The registered conditions that together would speak against the learned existence head (ruling of 2026-12-19):
+
+| Cell and front end | residue not above Rb-ERI | node F1 not below | identities not fewer | false-retract rate not higher | all four |
+|---|---|---|---|---|---|
+| LearnedAssoc-ELUPExist, simulator masks | yes | no | yes | no | no |
+| LearnedAssoc-RACExist, simulator masks | yes | no | yes | no | no |
+| LearnedAssoc-ELUPExist, SAM 2.1 | no | no | no | no | no |
+| LearnedAssoc-RACExist, SAM 2.1 | yes | yes | no | no | no |
+
+**Reading.**
+- Registered test. On neither front end and for neither rule do the four conditions hold together, so the run
+  does not show that a rule replaces the learned existence head. The condition that fails everywhere is the
+  false-retract rate: the rules retract 1,132 and 1,173 judged records against 128 with simulator masks and 2,759
+  and 3,034 against 1,146 with SAM 2.1, at pooled rates of 0.90 to 0.96 against 0.39 and 0.79.
+- Node F1 moves little with the existence source. Under the learned association the rules are 0.018 and 0.012
+  below Rb-ERI with simulator masks and 0.010 and 0.003 below with SAM 2.1; the interval of RAC with SAM 2.1
+  reaches zero. With the hand rule of LOG-348 (0.020 and 0.008 below) the three rules lie within 0.02 of the
+  learned head on both front ends. All four rule cells here are below the lowest Rb-ERI seed (0.853 and 0.523),
+  RAC with SAM 2.1 by 0.003.
+- Identity continuity is not higher with the learned head. With simulator masks the rule cells keep 13 and 14 of
+  50 events against 10; paired, they keep 3 and 4 events Rb-ERI loses and lose none Rb-ERI keeps (exact two-sided
+  sign test p = 0.25 and 0.125, computed from these counts). The hand rule of LOG-348 points the same way (3
+  against 1). With SAM 2.1 the counts are 3 of 49 against 4 and the paired margins are one event toward Rb-ERI.
+  A possible reason, not tested here: a rule retracts about nine times as many records with simulator masks, so
+  more moved objects pass through retract and reactivate.
+- Residue. With simulator masks the rules leave no more residue than Rb-ERI (differences -0.025 and -0.053,
+  intervals reaching or including zero); with SAM 2.1 they leave slightly more (+0.024 [0.000, +0.050] and +0.009
+  [-0.010, +0.029]).
+- The same rule behaves differently under the two association sources. ELU-P and RAC as published arms retract
+  12,227 and 5,756 records with simulator masks and 24,835 and 14,023 with SAM 2.1 and hold 1,669 to 2,861
+  versions per house; under the learned association the same rules retract a tenth to a fifth as many and the
+  versions stay at Rb-ERI's level. The learned association adds 0.16 to 0.19 node F1 over the rule arms with
+  simulator masks and 0.08 to 0.10 with SAM 2.1; that difference also holds the arms' own gate, vocabulary and
+  name, so it is not the effect of the association alone.
+
+**Limits.** One seed, validation only, post hoc to the single test run of S3-05. The rule configurations were
+selected for ELU-P and RAC under their own gated cosine association and are used unchanged under the learned one.
+A run holds 50 and 49 moved-object events, of which 3 and 20 to 24 have no prior carrier; identity continuity is
+pooled over each run's own events, not the common event set of ruling 102. Contamination AUC is reported without
+a reading.
+
+**Status.** Descriptive. No configuration, head, gate or claim of record changes, and nothing under T1 `test/*` or
+T2 `s3-05-run/*` was read. Parts D and E are complete at one seed; five seeds are registered for part D and not
+approved, and none are registered for part E.

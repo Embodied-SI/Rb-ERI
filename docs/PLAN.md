@@ -643,6 +643,8 @@ Either cap changes `feasible_set_size` from "how many feasible interventions thi
 
 **S4 progress addendum 17 (2026-12-19, appended; D-224-REV parts D and E)**: the remaining cell of part D ran on westc at `2c14f6d` (04:54:56 to 09:04:29 CST, exit 0, 86 of 86 jobs) and the four-cell reading is LOG-348 (`results/vsmt_lean_review_hybrid_2c14f6d.json`); part D ends at one seed. Part E passed its trial (04:57:13 to 05:52:45 CST; check-elup and check-rac differ from the arms' S3-03 audits in `arm` and `config` only); its 172 jobs at seed 7 run on westc once the S2 coordination releases the host, and its reading is LOG-349. Five seeds are approved for neither part.
 
+**S4 progress addendum 18 (2026-12-19, appended; D-224-REV part E)**: the 172 jobs of part E ran on westc at `2c14f6d` (09:09:17 to 12:10:08 CST, exit 0, 84.6 CPU-h) and the reading is LOG-349 (`results/vsmt_lean_review_hybrid_rules_2c14f6d.json`). Parts D and E are complete at one seed; whether the four-cell table and the rule cells enter the paper is the user's ruling.
+
 ## 8. Timeline and recent actions
 
 | Stage | Estimate | Main uncertainties |
