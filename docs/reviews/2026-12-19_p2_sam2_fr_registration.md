@@ -1,15 +1,16 @@
 # F-R: accepting far retracted records on the frozen SAM 2.1 memory (registration of a diagnostic closed loop)
 
 Date: 2026-12-19. Paper two (D-225), stage P2-S2, branch `claude/idc-reid-diagnosis-57ef49`.
-Status: **registered, implemented, code reviewed, values confirmed, not run.** The user approved the registration on 2026-12-19 ("批准 A 登记",
+Status: **trial done, all mechanism checks passed; full run not released.** The user approved the registration on 2026-12-19 ("批准 A 登记",
 option A of the long-distance re-identification reading; given in the SAM 2.1 rescue session as "批准 A，验证先等":
 no validation protocol of L-G is registered or drafted before the closed-loop reading of F-R is in). The user
 then ruled the base as registered ("F-R 基座照登记", Section 10, choice 6). The user passed
 the code review under D-059 on 2026-12-19 ("F-R 代码评审通过"; commits `744e3dd` and `4e530ec`) and
-confirmed the implementer's values ("确认 F-R 登记值", Section 10, choices 1 to 5). The code has run only on
-hand-made rows. No run starts before the user's release of the trial and a slot from the coordinating session
-on a host that holds the released jobs and caches at their recorded paths (westc was powered off on
-2026-12-19).
+confirmed the implementer's values ("确认 F-R 登记值", Section 10, choices 1 to 5). The user released the trial on
+2026-12-20 ("继续", with the host of a clone of westc, port 22957, Xeon Platinum 8481C; the coordinating session
+granted 6 workers). Trial 07:11 to 07:28 CST: 6 of 6 jobs done, C1 to C7 passed, the control replay reproduced
+the released final memory on both houses on this CPU model, anon peak 2.27 GiB, no OOM kill. Export
+`results/p2_fr_trial_4e530ec.json` (sha256 `08eb9957`). The full run (step 3) waits for the user's release.
 Source: the open-loop reading of the identity-continuity diagnosis (exploratory, not a LOG entry; its scripts
 and outputs are kept in the session notes outside the repository). Section 1 states the numbers this
 registration rests on.
@@ -212,11 +213,12 @@ output per run).
 
 | Step | Jobs | Frames | Job-hours | Wall |
 |---|---|---|---|---|
-| trial | 6 (2 houses × control, F-R0, F-R) | 6,729 | 1.1 to 1.9 | 20 to 30 min at 6 workers |
-| run | 70 | 83,267 | 13 to 23 | 2 to 3 h at 8 workers |
+| trial | 6 (2 houses × control, F-R0, F-R) | 6,729 | 1.1 to 1.9 (measured 0.86) | 20 to 30 min at 6 workers (measured 16 min) |
+| run | 70 | 99,328 | 13 to 23 (14.4 from the trial's F-R rate) | 2 to 3 h at 8 workers |
 | reports | | | minutes | |
 
-The 72 houses hold 85,510 frames. Disk: about 0.15 GiB under a new root `/root/autodl-tmp/p2-sam2-fr`; no cache
+The 72 houses hold 101,571 frames (the entry point's count from the released house lists; the 85,510 first
+written here was a counting slip, corrected after the trial; no registered value depends on it). Disk: about 0.15 GiB under a new root `/root/autodl-tmp/p2-sam2-fr`; no cache
 is written. One process per job, one thread per process, nice 19; the worker count is the granted slot capped
 by the P2-02 memory rule; largest house first. westc serves paper one first: every step starts only in a slot
 granted by the coordinating session. The code runs from a worktree of its own at the reviewed commit; the

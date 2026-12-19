@@ -1,0 +1,929 @@
+{
+ "schema_version": "p2-fr-v1",
+ "report_schema": "p2-fr-report-v1",
+ "code": {
+  "commit": "4e530ecf5d780395a1d51596f3bd2772fda01aa9",
+  "dirty": false
+ },
+ "registration": "docs/reviews/2026-12-19_p2_sam2_fr_registration.md",
+ "generated_utc": "2026-12-19T23:27:46Z",
+ "trial": true,
+ "reading": "P2-dev and P2-dev2 houses with a 102-0 event, SAM 2.1, memory seed 7; development houses, the setting was read on them; a diagnostic arm with a hand-set bonus",
+ "settings": {
+  "F-R": {
+   "bonus": 2.0,
+   "min_distance_m": 3.0
+  },
+  "F-R0": {
+   "bonus": 0.0,
+   "min_distance_m": 3.0
+  }
+ },
+ "houses": 2,
+ "frames": 2243,
+ "events_frozen": 9,
+ "runs_done": 2,
+ "pinned_runs": {
+  "control": [
+   {
+    "episode_id": "procthor10k-0.1.2-train-02969",
+    "final_memory_identical": true
+   },
+   {
+    "episode_id": "procthor10k-0.1.2-train-03157",
+    "final_memory_identical": true
+   }
+  ],
+  "F-R0": [
+   {
+    "episode_id": "procthor10k-0.1.2-train-02969",
+    "final_memory_identical": true,
+    "frames": 1824,
+    "frames_seen": 1824,
+    "rows_raised": 108
+   },
+   {
+    "episode_id": "procthor10k-0.1.2-train-03157",
+    "final_memory_identical": true,
+    "frames": 419,
+    "frames_seen": 419,
+    "rows_raised": 19
+   }
+  ]
+ },
+ "mechanism_checks": {
+  "checks": {
+   "houses": {
+    "passed": true,
+    "houses": 2,
+    "events_frozen": 9,
+    "registered": {
+     "houses": 2,
+     "events": null
+    }
+   },
+   "control_reproduced": {
+    "passed": true,
+    "runs": [
+     {
+      "episode_id": "procthor10k-0.1.2-train-02969",
+      "final_memory_identical": true
+     },
+     {
+      "episode_id": "procthor10k-0.1.2-train-03157",
+      "final_memory_identical": true
+     }
+    ]
+   },
+   "hook_neutral": {
+    "passed": true,
+    "runs": [
+     {
+      "episode_id": "procthor10k-0.1.2-train-02969",
+      "final_memory_identical": true,
+      "frames": 1824,
+      "frames_seen": 1824,
+      "rows_raised": 108
+     },
+     {
+      "episode_id": "procthor10k-0.1.2-train-03157",
+      "final_memory_identical": true,
+      "frames": 419,
+      "frames_seen": 419,
+      "rows_raised": 19
+     }
+    ]
+   },
+   "bonus_scope": {
+    "passed": true,
+    "hook_called_on_every_frame": true,
+    "setting_registered": true,
+    "min_distance_raised_m": 3.0041176458244085,
+    "limit_m": 3.0,
+    "rows_raised": 103
+   },
+   "bonus_acts": {
+    "passed": true,
+    "binds_on_raised_rows": 20,
+    "binds_below_birth": 10
+   },
+   "events_identical": {
+    "passed": true,
+    "houses_differing": []
+   },
+   "runs_complete": {
+    "passed": true,
+    "runs": 2,
+    "houses": 2
+   }
+  },
+  "passed": true
+ },
+ "resources": {
+  "F-R": {
+   "jobs": 2,
+   "frames": 2243,
+   "job_hours": 0.32458333333333333,
+   "peak_rss_mib": 883.6
+  },
+  "control": {
+   "jobs": 2,
+   "frames": 2243,
+   "job_hours": 0.2851388888888889,
+   "peak_rss_mib": 874.8
+  },
+  "F-R0": {
+   "jobs": 2,
+   "frames": 2243,
+   "job_hours": 0.2548888888888889,
+   "peak_rss_mib": 865.9
+  }
+ },
+ "bonus": {
+  "rows_raised": 103,
+  "frames_with_raised_rows": 81,
+  "binds_on_raised_rows": 20,
+  "binds_below_birth": 10
+ },
+ "binds": [
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 218,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0002|entity:06e55eaf8c5ae8fb",
+   "fragment_id": "fragment:0002",
+   "entity_id": "entity:06e55eaf8c5ae8fb",
+   "distance_m": 22.8155799865248,
+   "logit": 0.3231220841407776,
+   "birth_logit": -1.962517261505127,
+   "mask_object": "window|8|0",
+   "record_object": "window|4|0",
+   "class": "mask_not_an_object",
+   "made_by_bonus": false
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 325,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0003|entity:0094df5bbdaed219",
+   "fragment_id": "fragment:0003",
+   "entity_id": "entity:0094df5bbdaed219",
+   "distance_m": 10.354965122433393,
+   "logit": -3.6514155864715576,
+   "birth_logit": -1.9278550148010254,
+   "mask_object": "door|1|9",
+   "record_object": "door|4|7",
+   "class": "mask_not_an_object",
+   "made_by_bonus": true
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 469,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0000|entity:b0a2317ec75fdd1c",
+   "fragment_id": "fragment:0000",
+   "entity_id": "entity:b0a2317ec75fdd1c",
+   "distance_m": 7.8156124126867885,
+   "logit": -1.1270943880081177,
+   "birth_logit": -2.3096566200256348,
+   "mask_object": "Toilet|5|0",
+   "record_object": "Chair|4|0|2",
+   "class": "other_object",
+   "made_by_bonus": false
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 525,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0001|entity:839d172a5d8f64af",
+   "fragment_id": "fragment:0001",
+   "entity_id": "entity:839d172a5d8f64af",
+   "distance_m": 14.635636298340287,
+   "logit": -2.796534538269043,
+   "birth_logit": -0.9012689590454102,
+   "mask_object": "door|4|8",
+   "record_object": "Painting|8|8",
+   "class": "mask_not_an_object",
+   "made_by_bonus": true
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 661,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0004|entity:64bab89aab3943da",
+   "fragment_id": "fragment:0004",
+   "entity_id": "entity:64bab89aab3943da",
+   "distance_m": 4.633649767038177,
+   "logit": -0.4761076867580414,
+   "birth_logit": -1.5119102001190186,
+   "mask_object": "Ceiling_room|4|0|2.567514|0",
+   "record_object": "door|4|5",
+   "class": "mask_not_an_object",
+   "made_by_bonus": false
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 797,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0001|entity:839d172a5d8f64af",
+   "fragment_id": "fragment:0001",
+   "entity_id": "entity:839d172a5d8f64af",
+   "distance_m": 14.517861398799042,
+   "logit": -2.7769312858581543,
+   "birth_logit": -0.9117133021354675,
+   "mask_object": "door|4|8",
+   "record_object": "Painting|8|8",
+   "class": "mask_not_an_object",
+   "made_by_bonus": true
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 967,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0008|entity:bf1c96036d9d2eb1",
+   "fragment_id": "fragment:0008",
+   "entity_id": "entity:bf1c96036d9d2eb1",
+   "distance_m": 6.788591881466098,
+   "logit": -0.9778690338134766,
+   "birth_logit": -0.25459688901901245,
+   "mask_object": "HousePlant|surface|5|17",
+   "record_object": "Statue|surface|8|47",
+   "class": "other_object",
+   "made_by_bonus": true
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 988,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0007|entity:5d7c413b7b3dad60",
+   "fragment_id": "fragment:0007",
+   "entity_id": "entity:5d7c413b7b3dad60",
+   "distance_m": 3.149797761641318,
+   "logit": -1.392776608467102,
+   "birth_logit": -1.7779762744903564,
+   "mask_object": "wall|8|10.04|6.03|10.04|8.03",
+   "record_object": "door|4|8",
+   "class": "mask_not_an_object",
+   "made_by_bonus": false
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 1260,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0011|entity:c05b7fbcfdc5ec3b",
+   "fragment_id": "fragment:0011",
+   "entity_id": "entity:c05b7fbcfdc5ec3b",
+   "distance_m": 7.104193900574716,
+   "logit": -1.4083791971206665,
+   "birth_logit": -0.8472856879234314,
+   "mask_object": "TeddyBear|surface|4|3",
+   "record_object": "Sofa|9|2",
+   "class": "other_object",
+   "made_by_bonus": true
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 1317,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0006|entity:b6f7dac8cb67d687",
+   "fragment_id": "fragment:0006",
+   "entity_id": "entity:b6f7dac8cb67d687",
+   "distance_m": 9.021821019290853,
+   "logit": -3.597801923751831,
+   "birth_logit": -3.67175030708313,
+   "mask_object": "Bed|6|0",
+   "record_object": "Pillow|surface|4|0",
+   "class": "other_object",
+   "made_by_bonus": false
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 1383,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0010|entity:c05b7fbcfdc5ec3b",
+   "fragment_id": "fragment:0010",
+   "entity_id": "entity:c05b7fbcfdc5ec3b",
+   "distance_m": 7.119378285847968,
+   "logit": 1.1290282011032104,
+   "birth_logit": -1.4242565631866455,
+   "mask_object": "Sofa|9|2",
+   "record_object": "Sofa|9|2",
+   "class": "same_object",
+   "made_by_bonus": false
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 1395,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0003|entity:e0e1a671214eee8a",
+   "fragment_id": "fragment:0003",
+   "entity_id": "entity:e0e1a671214eee8a",
+   "distance_m": 5.777970716962071,
+   "logit": 0.25283125042915344,
+   "birth_logit": -0.5059506297111511,
+   "mask_object": "HousePlant|surface|9|60",
+   "record_object": "HousePlant|surface|5|17",
+   "class": "other_object",
+   "made_by_bonus": false
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 1506,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0003|entity:7d7a65c445cb8177",
+   "fragment_id": "fragment:0003",
+   "entity_id": "entity:7d7a65c445cb8177",
+   "distance_m": 4.633649416829706,
+   "logit": 1.1679728031158447,
+   "birth_logit": -1.5374627113342285,
+   "mask_object": "Ceiling_room|4|0|2.567514|0",
+   "record_object": "door|4|5",
+   "class": "mask_not_an_object",
+   "made_by_bonus": false
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 1554,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0009|entity:bf1c96036d9d2eb1",
+   "fragment_id": "fragment:0009",
+   "entity_id": "entity:bf1c96036d9d2eb1",
+   "distance_m": 7.83479046200468,
+   "logit": -2.7609782218933105,
+   "birth_logit": -1.7058513164520264,
+   "mask_object": "Chair|8|1|2",
+   "record_object": "Statue|surface|8|47",
+   "class": "other_object",
+   "made_by_bonus": true
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-02969",
+   "tick": 1602,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0009|entity:1a3b8ec3c06d4de2",
+   "fragment_id": "fragment:0009",
+   "entity_id": "entity:1a3b8ec3c06d4de2",
+   "distance_m": 3.027332904094706,
+   "logit": -3.4095330238342285,
+   "birth_logit": -2.0420432090759277,
+   "mask_object": "Plate|surface|9|66",
+   "record_object": "Bowl|surface|8|59",
+   "class": "other_object",
+   "made_by_bonus": true
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03157",
+   "tick": 244,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0006|entity:87c683a013d0a5d5",
+   "fragment_id": "fragment:0006",
+   "entity_id": "entity:87c683a013d0a5d5",
+   "distance_m": 3.488453631514089,
+   "logit": -0.11938223242759705,
+   "birth_logit": -1.8379876613616943,
+   "mask_object": "Television|2|6",
+   "record_object": "Bed|2|3",
+   "class": "other_object",
+   "made_by_bonus": false
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03157",
+   "tick": 327,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0006|entity:ee35ad8fd628d8af",
+   "fragment_id": "fragment:0006",
+   "entity_id": "entity:ee35ad8fd628d8af",
+   "distance_m": 3.933731603962997,
+   "logit": -0.9586520195007324,
+   "birth_logit": -0.950004518032074,
+   "mask_object": "Bed|2|0|0",
+   "record_object": "Bed|2|3",
+   "class": "other_object",
+   "made_by_bonus": true
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03157",
+   "tick": 339,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0012|entity:eca90897d33ecb9c",
+   "fragment_id": "fragment:0012",
+   "entity_id": "entity:eca90897d33ecb9c",
+   "distance_m": 3.322717645151864,
+   "logit": 0.1405271589756012,
+   "birth_logit": -1.475797414779663,
+   "mask_object": "Bed|2|0|0",
+   "record_object": "Bed|2|0|0",
+   "class": "same_object",
+   "made_by_bonus": false
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03157",
+   "tick": 345,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0007|entity:238d6057369b0bce",
+   "fragment_id": "fragment:0007",
+   "entity_id": "entity:238d6057369b0bce",
+   "distance_m": 4.765315952205873,
+   "logit": -0.9499609470367432,
+   "birth_logit": -0.7912856340408325,
+   "mask_object": "Pillow|2|0|2",
+   "record_object": "Pillow|2|0|2",
+   "class": "same_object",
+   "made_by_bonus": true
+  },
+  {
+   "episode_id": "procthor10k-0.1.2-train-03157",
+   "tick": 408,
+   "atom": "REACTIVATE",
+   "pair": "fragment:0017|entity:dbbcc76e7bb5e26a",
+   "fragment_id": "fragment:0017",
+   "entity_id": "entity:dbbcc76e7bb5e26a",
+   "distance_m": 3.4473042753425114,
+   "logit": -0.9605904817581177,
+   "birth_logit": -0.8880237936973572,
+   "mask_object": "TeddyBear|surface|2|5",
+   "record_object": "TeddyBear|surface|2|5",
+   "class": "same_object",
+   "made_by_bonus": true
+  }
+ ],
+ "per_house": {
+  "procthor10k-0.1.2-train-02969": {
+   "set": "p2_dev",
+   "frames": 1824,
+   "events": 5,
+   "frozen": {
+    "metrics": {
+     "node_f1": 0.5275233042746192,
+     "identity_continuity": 0.0,
+     "missing_residual_rate": 0.0,
+     "false_retract_rate": 0.7236842105263158,
+     "retrieval_success": 0.0,
+     "idf1": 0.6845115869756527,
+     "b3_precision": 0.6410511966577533,
+     "b3_recall": 0.8534916645028993,
+     "hc10": 0.0,
+     "hc_end": 0.0,
+     "records_per_instance": 2.604651162790698,
+     "minority_evidence_share": 0.2826342035787621
+    },
+    "counts": {
+     "births_F1": 7,
+     "births_F2": 205,
+     "births_F3": 148,
+     "extra_lineages": 138,
+     "instances_in_memory": 86,
+     "conflated_records": 46
+    }
+   },
+   "F-R": {
+    "metrics": {
+     "node_f1": 0.5254597267675063,
+     "identity_continuity": 0.0,
+     "missing_residual_rate": 0.0,
+     "false_retract_rate": 0.78125,
+     "retrieval_success": 0.0,
+     "idf1": 0.6949251980052802,
+     "b3_precision": 0.659337306083208,
+     "b3_recall": 0.8347912805403982,
+     "hc10": 0.0,
+     "hc_end": 0.0,
+     "records_per_instance": 2.6744186046511627,
+     "minority_evidence_share": 0.2643003813435025
+    },
+    "counts": {
+     "births_F1": 14,
+     "births_F2": 212,
+     "births_F3": 144,
+     "extra_lineages": 144,
+     "instances_in_memory": 86,
+     "conflated_records": 50
+    },
+    "bonus": {
+     "rows_raised": 84,
+     "frames_with_raised_rows": 68,
+     "binds_on_raised_rows": 15,
+     "binds_below_birth": 7
+    }
+   }
+  },
+  "procthor10k-0.1.2-train-03157": {
+   "set": "p2_dev2",
+   "frames": 419,
+   "events": 4,
+   "frozen": {
+    "metrics": {
+     "node_f1": 0.3540464063384267,
+     "identity_continuity": 0.25,
+     "missing_residual_rate": 0.0,
+     "false_retract_rate": 0.5384615384615384,
+     "retrieval_success": 0.25,
+     "idf1": 0.5870020964360587,
+     "b3_precision": 0.8483881632713581,
+     "b3_recall": 0.4624725757010206,
+     "hc10": 0.25,
+     "hc_end": 0.25,
+     "records_per_instance": 4.36,
+     "minority_evidence_share": 0.09853249475890985
+    },
+    "counts": {
+     "births_F1": 5,
+     "births_F2": 85,
+     "births_F3": 27,
+     "extra_lineages": 84,
+     "instances_in_memory": 25,
+     "conflated_records": 19
+    }
+   },
+   "F-R": {
+    "metrics": {
+     "node_f1": 0.36155917788802266,
+     "identity_continuity": 0.5,
+     "missing_residual_rate": 0.0,
+     "false_retract_rate": 0.38461538461538464,
+     "retrieval_success": 0.5,
+     "idf1": 0.5482180293501048,
+     "b3_precision": 0.8524978135027039,
+     "b3_recall": 0.4389201591517492,
+     "hc10": 0.5,
+     "hc_end": 0.5,
+     "records_per_instance": 4.36,
+     "minority_evidence_share": 0.09276729559748427
+    },
+    "counts": {
+     "births_F1": 4,
+     "births_F2": 81,
+     "births_F3": 27,
+     "extra_lineages": 84,
+     "instances_in_memory": 25,
+     "conflated_records": 20
+    },
+    "bonus": {
+     "rows_raised": 19,
+     "frames_with_raised_rows": 13,
+     "binds_on_raised_rows": 5,
+     "binds_below_birth": 3
+    }
+   }
+  }
+ },
+ "predicted_run": {
+  "frames_left": 99328,
+  "job_hours": 14.373701887353247,
+  "basis": "the trial's F-R job-hours per frame"
+ },
+ "effects": {
+  "schema_version": "p2-fr-report-v1",
+  "bootstrap": {
+   "iterations": 10000,
+   "seed": 20261205,
+   "confidence_one_sided": 0.95
+  },
+  "events": {
+   "events": 9,
+   "houses": 2,
+   "kept": {
+    "frozen": 1,
+    "F-R": 2
+   },
+   "net_gain": 1,
+   "gained": [
+    {
+     "episode_id": "procthor10k-0.1.2-train-03157",
+     "object": "Pillow|2|0|2",
+     "tick": 345,
+     "frozen": "born_new_carrier_recalled",
+     "F-R": "kept"
+    }
+   ],
+   "lost": [],
+   "sign_test_one_sided_p": 0.5,
+   "categories": {
+    "frozen": {
+     "kept": 1,
+     "no_prior_carrier_never_visible": 0,
+     "no_prior_carrier_only_small_views": 0,
+     "carrier_conflated": 2,
+     "no_prior_carrier_other": 0,
+     "born_new_carrier_recalled": 3,
+     "born_new_carrier_not_recalled": 1,
+     "bound_to_other_object": 2,
+     "not_committed": 0
+    },
+    "F-R": {
+     "kept": 2,
+     "no_prior_carrier_never_visible": 0,
+     "no_prior_carrier_only_small_views": 0,
+     "carrier_conflated": 2,
+     "no_prior_carrier_other": 0,
+     "born_new_carrier_recalled": 2,
+     "born_new_carrier_not_recalled": 1,
+     "bound_to_other_object": 2,
+     "not_committed": 0
+    }
+   },
+   "transitions": {
+    "born_new_carrier_not_recalled -> born_new_carrier_not_recalled": 1,
+    "born_new_carrier_recalled -> born_new_carrier_recalled": 2,
+    "born_new_carrier_recalled -> kept": 1,
+    "bound_to_other_object -> bound_to_other_object": 2,
+    "carrier_conflated -> carrier_conflated": 2,
+    "kept -> kept": 1
+   },
+   "history_continuity": {
+    "frozen": {
+     "hc10": 1,
+     "hc_end": 1
+    },
+    "F-R": {
+     "hc10": 2,
+     "hc_end": 2
+    }
+   },
+   "open_loop": {
+    "expected": {
+     "kept_frozen": 10,
+     "kept_gain": 8,
+     "kept_gain_ceiling": 14
+    },
+    "gained_events": [
+     {
+      "episode_id": "procthor10k-0.1.2-train-02969",
+      "object": "Statue|surface|8|47",
+      "tick": 1044,
+      "frozen": "born_new_carrier_recalled",
+      "F-R": "born_new_carrier_recalled",
+      "kept": false
+     },
+     {
+      "episode_id": "procthor10k-0.1.2-train-03157",
+      "object": "Pillow|2|0|2",
+      "tick": 345,
+      "frozen": "born_new_carrier_recalled",
+      "F-R": "kept",
+      "kept": true
+     }
+    ],
+    "gained_events_kept": 1
+   }
+  },
+  "comparisons": {
+   "node_f1": {
+    "metric": "node_f1",
+    "direction": "higher",
+    "mean": {
+     "F-R": 0.4435094523277645,
+     "frozen": 0.440784855306523
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": 0.002724597021241504,
+    "lower_bound_one_sided": -0.002063577507112946,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "idf1": {
+    "metric": "idf1",
+    "direction": "higher",
+    "mean": {
+     "F-R": 0.6215716136776925,
+     "frozen": 0.6357568417058557
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": -0.014185228028163244,
+    "lower_bound_one_sided": -0.038784067085953944,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "b3_precision": {
+    "metric": "b3_precision",
+    "direction": "higher",
+    "mean": {
+     "F-R": 0.7559175597929559,
+     "frozen": 0.7447196799645557
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": 0.011197879828400203,
+    "lower_bound_one_sided": 0.004109650231345796,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "b3_recall": {
+    "metric": "b3_recall",
+    "direction": "higher",
+    "mean": {
+     "F-R": 0.6368557198460737,
+     "frozen": 0.65798212010196
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": -0.021126400255886246,
+    "lower_bound_one_sided": -0.023552416549271427,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "identity_continuity": {
+    "metric": "identity_continuity",
+    "direction": "higher",
+    "mean": {
+     "F-R": 0.25,
+     "frozen": 0.125
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": 0.125,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "hc10": {
+    "metric": "hc10",
+    "direction": "higher",
+    "mean": {
+     "F-R": 0.25,
+     "frozen": 0.125
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": 0.125,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "hc_end": {
+    "metric": "hc_end",
+    "direction": "higher",
+    "mean": {
+     "F-R": 0.25,
+     "frozen": 0.125
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": 0.125,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "missing_residual_rate": {
+    "metric": "missing_residual_rate",
+    "direction": "lower",
+    "mean": {
+     "F-R": 0.0,
+     "frozen": 0.0
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": 0.0,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "false_retract_rate": {
+    "metric": "false_retract_rate",
+    "direction": "lower",
+    "mean": {
+     "F-R": 0.5829326923076923,
+     "frozen": 0.6310728744939271
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": 0.04814018218623481,
+    "lower_bound_one_sided": -0.05756578947368418,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "retrieval_success": {
+    "metric": "retrieval_success",
+    "direction": "higher",
+    "mean": {
+     "F-R": 0.25,
+     "frozen": 0.125
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": 0.125,
+    "lower_bound_one_sided": 0.0,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "records_per_instance": {
+    "metric": "records_per_instance",
+    "direction": "lower",
+    "mean": {
+     "F-R": 3.5172093023255817,
+     "frozen": 3.482325581395349
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": -0.0348837209302324,
+    "lower_bound_one_sided": -0.0697674418604648,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   },
+   "minority_evidence_share": {
+    "metric": "minority_evidence_share",
+    "direction": "lower",
+    "mean": {
+     "F-R": 0.17853383847049337,
+     "frozen": 0.19058334916883599
+    },
+    "arm": "F-R",
+    "control": "frozen",
+    "houses": 2,
+    "mean_advantage": 0.012049510698342612,
+    "lower_bound_one_sided": 0.00576519916142558,
+    "confidence": 0.95,
+    "iterations": 10000,
+    "seed": 20261205,
+    "excluded_undefined": 0,
+    "excluded_houses": []
+   }
+  },
+  "totals": {
+   "frozen": {
+    "births_F1": 12,
+    "births_F2": 290,
+    "births_F3": 175,
+    "extra_lineages": 222,
+    "instances_in_memory": 111,
+    "conflated_records": 65
+   },
+   "F-R": {
+    "births_F1": 18,
+    "births_F2": 293,
+    "births_F3": 171,
+    "extra_lineages": 228,
+    "instances_in_memory": 111,
+    "conflated_records": 70
+   }
+  },
+  "binds": {
+   "binds": 20,
+   "by_class": {
+    "same_object": 4,
+    "other_object": 9,
+    "record_without_majority": 0,
+    "mask_not_an_object": 7
+   },
+   "below_birth": 10,
+   "below_birth_by_class": {
+    "same_object": 2,
+    "other_object": 5,
+    "record_without_majority": 0,
+    "mask_not_an_object": 3
+   },
+   "by_atom": {
+    "BIND": 0,
+    "REACTIVATE": 20
+   }
+  },
+  "reading": null,
+  "reading_withheld": "the trial houses are two of 72; the registered reading is evaluated on the full run"
+ }
+}
