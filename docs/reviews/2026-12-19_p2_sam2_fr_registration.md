@@ -1,13 +1,15 @@
 # F-R: accepting far retracted records on the frozen SAM 2.1 memory (registration of a diagnostic closed loop)
 
 Date: 2026-12-19. Paper two (D-225), stage P2-S2, branch `claude/idc-reid-diagnosis-57ef49`.
-Status: **registered, implemented, code reviewed, not run.** The user approved the registration on 2026-12-19 ("批准 A 登记",
+Status: **registered, implemented, code reviewed, values confirmed, not run.** The user approved the registration on 2026-12-19 ("批准 A 登记",
 option A of the long-distance re-identification reading; given in the SAM 2.1 rescue session as "批准 A，验证先等":
 no validation protocol of L-G is registered or drafted before the closed-loop reading of F-R is in). The user
 then ruled the base as registered ("F-R 基座照登记", Section 10, choice 6). The user passed
-the code review under D-059 on 2026-12-19 ("F-R 代码评审通过"; commits `744e3dd` and `4e530ec`). The code has run
-only on hand-made rows. No run starts before the user's release of the trial and a slot on westc from the
-coordinating session.
+the code review under D-059 on 2026-12-19 ("F-R 代码评审通过"; commits `744e3dd` and `4e530ec`) and
+confirmed the implementer's values ("确认 F-R 登记值", Section 10, choices 1 to 5). The code has run only on
+hand-made rows. No run starts before the user's release of the trial and a slot from the coordinating session
+on a host that holds the released jobs and caches at their recorded paths (westc was powered off on
+2026-12-19).
 Source: the open-loop reading of the identity-continuity diagnosis (exploratory, not a LOG entry; its scripts
 and outputs are kept in the session notes outside the repository). Section 1 states the numbers this
 registration rests on.
@@ -242,8 +244,9 @@ frozen worktree `/root/p2-frozen-dea8c20` is read and not changed.
 
 ## 10. Choices fixed here for review
 
-The user approved registering option A; the following values are the implementer's and can be changed before
-any run. Choice 6 has been ruled by the user; choices 1 to 5 await confirmation:
+The user approved registering option A; the following values were set by the implementer. **The user confirmed
+choices 1 to 5 on 2026-12-19 ("确认 F-R 登记值") and ruled choice 6 ("F-R 基座照登记"); all six are frozen for
+the trial and the run:**
 
 1. Bonus 2.0 and distance 3.0 m (the open-loop setting; the frozen local recall radius).
 2. The trial houses `train-02969` and `train-03157`, and running `F-R0` and the control replay only on them.

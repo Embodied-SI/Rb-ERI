@@ -5772,9 +5772,10 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Code review (user, 2026-12-19, "F-R 代码评审通过").** The code of the arm, `744e3dd` and `4e530ec`
   (`ops/p2/p2_fr.py`, `ops/p2/p2_fr_job.py`, `src/identity_revision/p2_fr_bonus.py`, `p2_fr_report.py` and their
   41 tests), passed the user's review under D-059. The review does not release a run.
-- **Fixed by the implementer, open to the user's change before any run.** The bonus 2.0 and the distance 3.0 m
-  (the open-loop setting and the frozen local recall radius), the trial houses `train-02969` and `train-03157`,
-  the thresholds of the reading, and reading node F1 and IDF1 on the 72 event houses only.
+- **Values set by the implementer, confirmed by the user (2026-12-19, "确认 F-R 登记值").** The bonus 2.0 and the
+  distance 3.0 m (the open-loop setting and the frozen local recall radius), the trial houses `train-02969` and
+  `train-03157` with the control replay and `F-R0` only on them, the thresholds of the reading, and reading node
+  F1 and IDF1 on the 72 event houses only. They are frozen for the trial and the run.
 - **Not decided.** The release of any step: the trial waits for the user's release and a westc slot from the
   coordinating session; the full run waits for the trial report and its own
   release. Whether a retrained association head is registered is ruled after the report. No validation or test
