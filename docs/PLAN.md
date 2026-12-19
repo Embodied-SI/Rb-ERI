@@ -641,6 +641,8 @@ Either cap changes `feasible_set_size` from "how many feasible interventions thi
 
 **S4 progress addendum 16 (2026-12-19, appended; D-224-REV part D)**: the user ruled for one seed after all; the full run of addendum 15 was stopped at 04:30 CST before any job finished (DECISIONS ruling of 2026-12-19). The pilot scope now holds both open cells at seed 7; the remaining cell LearnedAssoc-HandExist (86 jobs) waits for the code review of the configuration change and a westc slot. The seed-paired reading `f4a796e` passed the user's code review. The user also approved registering the cross of the learned association with the retraction rules of ELU-P and RAC at seed 7; its registration and code follow. Reading of the four cells: LOG-348.
 
+**S4 progress addendum 17 (2026-12-19, appended; D-224-REV parts D and E)**: the remaining cell of part D ran on westc at `2c14f6d` (04:54:56 to 09:04:29 CST, exit 0, 86 of 86 jobs) and the four-cell reading is LOG-348 (`results/vsmt_lean_review_hybrid_2c14f6d.json`); part D ends at one seed. Part E passed its trial (04:57:13 to 05:52:45 CST; check-elup and check-rac differ from the arms' S3-03 audits in `arm` and `config` only); its 172 jobs at seed 7 run on westc once the S2 coordination releases the host, and its reading is LOG-349. Five seeds are approved for neither part.
+
 ## 8. Timeline and recent actions
 
 | Stage | Estimate | Main uncertainties |

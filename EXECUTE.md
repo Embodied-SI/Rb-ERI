@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-19: D-224-REV part D, the four cells of association by existence source (LOG-348)**. The second open cell, learned association with HandCost's coverage rule, ran at seed 7 on validation (86 of 86 jobs succeeded). Node F1 follows the association source: the learned association and birth heads add 0.227 and 0.202 with simulator masks and 0.087 and 0.073 with SAM 2.1; the learned existence head adds 0.020 and 0.008 under the learned association and nothing under the cosine one. Identity continuity shows no readable effect of either source (10 to 13 of 50, 3 to 6 of 49; paired margins of 1 or 2 events, in one of four comparisons against the registered hypothesis). Under the learned association the hand rule retracts 1,899 and 5,827 records against 128 and 1,146 at false-retract rates of 0.929 and 0.965 against 0.391 and 0.791, and the learned head is not shown to leave less residue. No claim, configuration or gate changes.
+
 **2026-12-19: D-224-REV part D, cosine association with the learned existence head (LOG-346)**. Validation-only pilot at seed 7, 86 of 86 jobs succeeded, checks C4a and amended C4b passed. The hybrid keeps exactly the moved-object identities HandCost keeps (13 of 50 with simulator masks, 6 of 49 with SAM 2.1) and has HandCost's node F1 (0.631 and 0.436); against Rb-ERI it loses 0.226 and 0.087 node F1 and keeps 6 against 4 and 3 against 2 identities among the events both judge. The registered hypothesis is not contradicted, on counts that show a direction only. The learned head cuts HandCost's retractions from 5,265 to 184 and from 9,564 to 1,216 without changing node F1 or identity. No claim, configuration or gate changes; the full run is not approved.
 
 **2026-12-18: S3-07 SAM 2.1 column, why 107 of 110 3RScan episodes fail (LOG-344)**. Read-only diagnosis on 13 episodes (10 failed, 3 complete; 5,694 frames). The only failure is the frozen rule that one fragment without enough valid depth fails the episode: 4.49 % of frames and 1.89 % of fragments in the failed episodes, none in the complete ones; the short fragments sit on depth holes (median valid share 0.017). Both controls pass. All 13 would complete if such fragments were dropped. No protocol or claim changes; an S3-07 front-end amendment is the user's ruling.
@@ -7613,3 +7615,114 @@ can be read. The comparison with HandCost carries the effect of the arm name.
 **Status.** Descriptive. No configuration, head, gate or claim of record changes, and nothing under T1 `test/*` or
 T2 `s3-05-run/*` was read. The full run (both open cells, five seeds) is registered and not approved; the user
 rules on it from this reading.
+
+### LOG-348: D-224-REV part D: the four cells of association source by existence source on validation (2026-12-19; descriptive, one seed)
+
+**Question.** LOG-346 ran one open cell and could not read an interaction. This entry adds the other open cell,
+LearnedAssoc-HandExist: the frozen Rb-ERI of `dea8c20` with its learned association and birth heads and HandCost's
+coverage rule for the existence decision (`rho_h` 0.9 and 0.8 from the S3-04 selection). With Rb-ERI at seed 7,
+CosAssoc-LearnedExist and HandCost it fills the 2 x 2 of association source (learned, cosine) by existence source
+(learned, hand rule). The registered hypothesis is that the learned association head, not the retraction, loses
+the identities Rb-ERI loses against HandCost; it is read inside each existence source (ruling of 2026-12-19).
+
+**Run.** westc, code `2c14f6d` (clean worktree; scope and reading reviewed by the user as `b341eee` and `f4a796e`),
+frozen runner `dea8c20`, output root `/root/autodl-tmp/rev-hybrid-r1`. Export:
+`results/vsmt_lean_review_hybrid_2c14f6d.json` (sha256 beginning `f62f942eb7e0`).
+
+- Remaining cell, 2026-12-19 04:54:56 to 09:04:29 CST, exit 0, 20 workers at nice 19 beside step 7 of P2-dev2 and
+  the trial of part E: 86 jobs run, 86 kept from the pilot, 172 of 172 succeeded, none retried. Seed 7, the 43
+  validation episodes, both front ends. The cell was not in the trial; its existence swap is the one check-both
+  covers.
+- Usage: 49.8 CPU-h of audit time for the 86 new jobs (100.7 with the pilot); container anon peak 23.85 GiB, the
+  other two runs included.
+- Report, 2026-12-19 09:05 CST, exit 0. The summary, house differences, intervals and event counts of
+  CosAssoc-LearnedExist equal the export of LOG-346.
+
+| Association / existence | learned / learned (Rb-ERI, seed 7) | learned / hand (LearnedAssoc-HandExist) | cosine / learned (CosAssoc-LearnedExist) | cosine / hand (HandCost) |
+|---|---|---|---|---|
+| **Simulator masks** | | | | |
+| Node F1, house mean | 0.857 | 0.837 | 0.631 | 0.635 |
+| Identity continuity, kept of events | 10 of 50 | 12 of 50 | 13 of 50 | 13 of 50 |
+| Missing residual rate, pooled | 0.130 | 0.093 | 0.120 | 0.111 |
+| False-retract rate, pooled (judged retractions) | 0.391 (128) | 0.929 (1,899) | 0.500 (184) | 0.977 (5,265) |
+| In-scope false-retract rate, pooled | 0.366 | 0.887 | 0.425 | 0.947 |
+| Contamination AUC, house mean | 0.302 | 0.327 | 0.302 | 0.311 |
+| Active entities / lifecycle versions, house mean | 62 / 455 | 62 / 464 | 74 / 1,213 | 74 / 1,253 |
+| **SAM 2.1** | | | | |
+| Node F1, house mean | 0.523 | 0.515 | 0.436 | 0.442 |
+| Identity continuity, kept of events | 4 of 49 | 3 of 49 | 6 of 49 | 6 of 49 |
+| Missing residual rate, pooled | 0.046 | 0.037 | 0.120 | 0.083 |
+| False-retract rate, pooled (judged retractions) | 0.791 (1,146) | 0.965 (5,827) | 0.779 (1,216) | 0.976 (9,564) |
+| In-scope false-retract rate, pooled | 0.653 | 0.878 | 0.638 | 0.932 |
+| Contamination AUC, house mean | 0.449 | 0.460 | 0.386 | 0.394 |
+| Active entities / lifecycle versions, house mean | 87 / 846 | 85 / 897 | 99 / 1,352 | 97 / 1,416 |
+
+Contrasts per house, two-sided 90 % bootstrap over houses (10,000 draws, seed 20261218). An association contrast
+is learned minus cosine, an existence contrast is learned minus hand rule, and the interaction is the association
+contrast at the learned existence minus the one at the hand rule:
+
+| Contrast | Node F1 (43 houses) | Missing residual rate (31 houses) | Contamination AUC (43 houses) |
+|---|---|---|---|
+| **Simulator masks** | | | |
+| Association, learned existence | +0.227 [+0.215, +0.238] | +0.004 [-0.043, +0.051] | +0.001 [-0.010, +0.012] |
+| Association, hand existence | +0.202 [+0.190, +0.215] | -0.022 [-0.059, +0.013] | +0.016 [+0.005, +0.027] |
+| Existence, learned association | +0.020 [+0.014, +0.026] | +0.074 [-0.001, +0.161] | -0.025 [-0.031, -0.019] |
+| Existence, cosine association | -0.004 [-0.007, -0.001] | +0.048 [-0.026, +0.134] | -0.010 [-0.014, -0.006] |
+| Interaction | +0.024 [+0.019, +0.029] | +0.026 [-0.012, +0.065] | -0.015 [-0.019, -0.011] |
+| **SAM 2.1** | | | |
+| Association, learned existence | +0.087 [+0.078, +0.096] | -0.068 [-0.120, -0.025] | +0.063 [+0.055, +0.072] |
+| Association, hand existence | +0.073 [+0.063, +0.082] | -0.047 [-0.088, -0.011] | +0.066 [+0.057, +0.076] |
+| Existence, learned association | +0.008 [+0.003, +0.013] | +0.035 [-0.011, +0.100] | -0.011 [-0.015, -0.007] |
+| Existence, cosine association | -0.006 [-0.009, -0.003] | +0.056 [+0.011, +0.118] | -0.008 [-0.012, -0.004] |
+| Interaction | +0.014 [+0.010, +0.018] | -0.022 [-0.051, +0.005] | -0.003 [-0.007, +0.001] |
+
+First labelled re-observation of each moved object, paired by event:
+
+| Pair (first against second) | kept by both | first only | second only | neither | judged in one run only | judged in neither |
+|---|---|---|---|---|---|---|
+| **Simulator masks** | | | | | | |
+| Cosine against learned association, learned existence | 6 | 6 | 4 | 27 | 6 | 1 |
+| Cosine against learned association, hand existence | 7 | 4 | 5 | 26 | 7 | 1 |
+| Hand against learned existence, learned association | 9 | 3 | 1 | 33 | 1 | 3 |
+| **SAM 2.1** | | | | | | |
+| Cosine against learned association, learned existence | 2 | 3 | 2 | 15 | 16 | 11 |
+| Cosine against learned association, hand existence | 1 | 4 | 2 | 17 | 15 | 10 |
+| Hand against learned existence, learned association | 3 | 0 | 1 | 21 | 3 | 21 |
+
+**Reading.**
+- Registered falsifier. Inside the learned existence the counts of LOG-346 stand (6 against 4, 3 against 2). Inside
+  the hand existence, with simulator masks the learned association keeps 5 events the cosine one loses against 4
+  the other way, so the registered condition "not supported" is met there; with SAM 2.1 the cosine association is
+  ahead, 4 against 2. The four margins are 2, 1, 1 and 2 events (exact two-sided sign test p between 0.69 and
+  1.0, computed from these counts). The four cells do not show that the learned association head loses
+  identities, and they do not show the opposite: at 50 and 49 events neither cost source has a readable effect on
+  identity continuity. The four cells keep 10 to 13 of 50 and 3 to 6 of 49.
+- Registered node cost. LearnedAssoc-HandExist is below the lowest of the five Rb-ERI seeds on both front ends
+  (0.837 against 0.853; 0.515 against 0.523).
+- Node F1 follows the association source. The learned association and birth heads add 0.227 and 0.202 with
+  simulator masks and 0.087 and 0.073 with SAM 2.1, at either existence source. The learned existence head adds
+  0.020 and 0.008 under the learned association and nothing under the cosine one (-0.004 and -0.006, sizes at
+  which the arm name alone moves the result). The interaction is +0.024 and +0.014 with intervals above zero: the
+  learned existence head helps node F1 only together with the association head it was trained beside.
+- What the learned existence head changes under the learned association is the retraction volume and its
+  precision. The hand rule retracts 1,899 and 5,827 judged records against 128 and 1,146, at false-retract rates
+  of 0.929 and 0.965 against 0.391 and 0.791. The stored versions stay at Rb-ERI's level under either existence
+  source (464 and 897 against 455 and 846) and at HandCost's level under cosine costs, so the version count
+  follows the association source, as LOG-346 read it.
+- The learned head is not shown to leave less residue. Under the learned association the hand rule's pooled
+  missing residual rate is lower (0.093 against 0.130; 0.037 against 0.046); the house differences are +0.074
+  [-0.001, +0.161] and +0.035 [-0.011, +0.100] for learned minus hand, so the direction is more residue with the
+  learned head and the intervals reach zero. Contamination AUC is lower with the learned head by 0.025 and 0.011.
+
+**Limits.** One seed, validation only, post hoc to the single test run of S3-05, no pass rule. `rho_h` was
+selected for HandCost under cosine association and is used unchanged under the learned association, so the hand
+rule's retraction volume in that cell is not that of a rule selected for it. Contrasts that involve HandCost carry
+the effect of the arm name (0.0019 node F1 on the trial episode), the interaction included. A run holds 50 and 49
+moved-object events, of which 3 to 5 and 14 to 24 have no prior carrier; identity continuity is pooled over each
+run's own events, not the common event set of ruling 102. The existence head meets states it was not trained on
+in the cosine cell.
+
+**Status.** Descriptive. No configuration, head, gate or claim of record changes, and nothing under T1 `test/*` or
+T2 `s3-05-run/*` was read. Part D ends at one seed (ruling of 2026-12-19); five seeds are registered and not
+approved. Part E (the retraction rules of ELU-P and RAC under the learned association) passed its trial and is
+reported in LOG-349.

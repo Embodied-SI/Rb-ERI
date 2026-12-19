@@ -1,0 +1,1227 @@
+{
+ "schema_version": "lean-review-hybrid-v1",
+ "step": "HYB-4",
+ "decision": "D-224-REV part D in docs/DECISIONS.md (ruling of 2026-12-18)",
+ "written_utc": "2026-12-19T01:05:25Z",
+ "code": {
+  "commit": "2c14f6dcf659e883449e2ddc3e5e641de1cd73cd",
+  "dirty": false
+ },
+ "config_sha256": "3a93f31d5be5a0da3de8ea4d3b70c398b762592b5410756727b1adee64b54e0f",
+ "base_config_sha256": "de38faf0731fd00a22727cd6df34b0e6be78fd60150e9d2f146c0c6e1c9fce46",
+ "frozen_commit": "dea8c20f58144882752f2bc3936b87fd6568ef45",
+ "scope": "pilot",
+ "jobs": 172,
+ "audit_cpu_hours": 100.69967777777778,
+ "values": {
+  "instance": {
+   "tau_r": 0.8,
+   "theta_b": 0.7,
+   "rho_h": 0.9
+  },
+  "sam2": {
+   "tau_r": 0.25,
+   "theta_b": 0.6,
+   "rho_h": 0.8
+  }
+ },
+ "trial": [
+  {
+   "job_id": "hybrid/sam2/check-none-s7/procthor10k-0.1.2-train-03949",
+   "cell": "check-none",
+   "status": "succeeded",
+   "check_passed": true,
+   "differing_fields": [],
+   "cpu_seconds": 506.24,
+   "part_a_cpu_seconds": 350.34,
+   "cpu_ratio_to_part_a": 1.4449962893189474,
+   "peak_rss_mib": 748.4
+  },
+  {
+   "job_id": "hybrid/sam2/check-both-s7/procthor10k-0.1.2-train-03949",
+   "cell": "check-both",
+   "status": "succeeded",
+   "check_passed": true,
+   "differing_fields": [
+    "arm",
+    "config"
+   ],
+   "cpu_seconds": 695.12,
+   "part_a_cpu_seconds": 350.34,
+   "cpu_ratio_to_part_a": 1.9841297025746418,
+   "peak_rss_mib": 777.0
+  },
+  {
+   "job_id": "hybrid/sam2/CosAssoc-LearnedExist-s7/procthor10k-0.1.2-train-03949",
+   "cell": "CosAssoc-LearnedExist",
+   "status": "succeeded",
+   "check_passed": null,
+   "differing_fields": null,
+   "cpu_seconds": 815.36,
+   "part_a_cpu_seconds": 350.34,
+   "cpu_ratio_to_part_a": 2.3273391562482164,
+   "peak_rss_mib": 804.4
+  }
+ ],
+ "reading": {
+  "instance": {
+   "reference": {
+    "VSMT-lean": {
+     "runs": 1,
+     "houses": 43,
+     "node_f1_house_mean": 0.8570755262935006,
+     "node_f1_pooled": 0.8276167550485708,
+     "missing_residual_rate_house_mean": 0.15967741935483873,
+     "missing_residual_rate_pooled": 0.12962962962962962,
+     "false_retract_rate_in_scope_pooled": 0.36585365853658536,
+     "false_retract_rate_pooled": 0.390625,
+     "judged_retracts": 128,
+     "identity_continuity_pooled": 0.2,
+     "identity_continuity_counts": {
+      "kept": 10,
+      "events": 50,
+      "no_prior_carrier": 3
+     },
+     "retrieval_success_pooled": 0.2,
+     "contamination_auc_house_mean": 0.30247756238240403,
+     "active_entity_count_house_mean": 62.11950716902552,
+     "lifecycle_version_count_house_mean": 454.88327828083544,
+     "path_categories": {
+      "carrier_gone": 1,
+      "carrier_not_recalled": 10,
+      "chose_birth": 17,
+      "chose_other_entity": 9,
+      "kept": 10,
+      "no_prior_carrier": 3
+     }
+    },
+    "HandCost": {
+     "runs": 1,
+     "houses": 43,
+     "node_f1_house_mean": 0.6348868671425492,
+     "node_f1_pooled": 0.608411036973879,
+     "missing_residual_rate_house_mean": 0.10698924731182795,
+     "missing_residual_rate_pooled": 0.1111111111111111,
+     "false_retract_rate_in_scope_pooled": 0.9472076788830716,
+     "false_retract_rate_pooled": 0.9770180436847103,
+     "judged_retracts": 5265,
+     "identity_continuity_pooled": 0.26,
+     "identity_continuity_counts": {
+      "kept": 13,
+      "events": 50,
+      "no_prior_carrier": 5
+     },
+     "retrieval_success_pooled": 0.28,
+     "contamination_auc_house_mean": 0.31137834142459336,
+     "active_entity_count_house_mean": 74.2431740409459,
+     "lifecycle_version_count_house_mean": 1253.0727539937886,
+     "path_categories": {
+      "carrier_not_recalled": 13,
+      "chose_birth": 17,
+      "chose_other_entity": 2,
+      "kept": 13,
+      "no_prior_carrier": 5
+     }
+    }
+   },
+   "node_f1_house_mean_by_seed": {
+    "VSMT-lean": {
+     "7": 0.8570755262935006,
+     "19": 0.8640392097180164,
+     "31": 0.8554401883963958,
+     "43": 0.859549326085809,
+     "59": 0.8525500821792302
+    }
+   },
+   "cells": {
+    "CosAssoc-LearnedExist": {
+     "summary": {
+      "runs": 1,
+      "houses": 43,
+      "node_f1_house_mean": 0.630609699597446,
+      "node_f1_pooled": 0.606450053558607,
+      "missing_residual_rate_house_mean": 0.1553763440860215,
+      "missing_residual_rate_pooled": 0.12037037037037036,
+      "false_retract_rate_in_scope_pooled": 0.425,
+      "false_retract_rate_pooled": 0.5,
+      "judged_retracts": 184,
+      "identity_continuity_pooled": 0.26,
+      "identity_continuity_counts": {
+       "kept": 13,
+       "events": 50,
+       "no_prior_carrier": 5
+      },
+      "retrieval_success_pooled": 0.26,
+      "contamination_auc_house_mean": 0.30151850432913113,
+      "active_entity_count_house_mean": 74.42688990758404,
+      "lifecycle_version_count_house_mean": 1213.0008064887732,
+      "path_categories": {
+       "carrier_not_recalled": 13,
+       "chose_birth": 17,
+       "chose_other_entity": 2,
+       "kept": 13,
+       "no_prior_carrier": 5
+      }
+     },
+     "node_f1_house_mean_by_seed": {
+      "7": 0.630609699597446
+     },
+     "against": {
+      "VSMT-lean": {
+       "houses": {
+        "node_f1": {
+         "houses": 43,
+         "mean_difference": -0.2264658266960547,
+         "interval": [
+          -0.23802806046348143,
+          -0.2149616913812297
+         ],
+         "mean_difference_by_seed": [
+          -0.2264658266960547
+         ]
+        },
+        "missing_residual_rate": {
+         "houses": 31,
+         "mean_difference": -0.004301075268817206,
+         "interval": [
+          -0.051075268817204304,
+          0.04247311827956989
+         ],
+         "mean_difference_by_seed": [
+          -0.004301075268817206
+         ]
+        },
+        "contamination_auc": {
+         "houses": 43,
+         "mean_difference": -0.000959058053272932,
+         "interval": [
+          -0.011790478277679865,
+          0.010015110573869725
+         ],
+         "mean_difference_by_seed": [
+          -0.000959058053272932
+         ]
+        }
+       },
+       "events": {
+        "both_kept": 6,
+        "mine_only_kept": 6,
+        "other_only_kept": 4,
+        "neither_kept": 27,
+        "judged_in_one_run_only": 6,
+        "judged_in_neither": 1,
+        "events_in_one_run_only": 0
+       },
+       "events_by_seed": {
+        "7": {
+         "both_kept": 6,
+         "mine_only_kept": 6,
+         "other_only_kept": 4,
+         "neither_kept": 27,
+         "judged_in_one_run_only": 6,
+         "judged_in_neither": 1,
+         "events_in_one_run_only": 0
+        }
+       }
+      },
+      "HandCost": {
+       "houses": {
+        "node_f1": {
+         "houses": 43,
+         "mean_difference": -0.004277167545103255,
+         "interval": [
+          -0.007087805752592367,
+          -0.001467804108512144
+         ],
+         "mean_difference_by_seed": [
+          -0.004277167545103255
+         ]
+        },
+        "missing_residual_rate": {
+         "houses": 31,
+         "mean_difference": 0.04838709677419355,
+         "interval": [
+          -0.02580645161290322,
+          0.13440860215053765
+         ],
+         "mean_difference_by_seed": [
+          0.04838709677419355
+         ]
+        },
+        "contamination_auc": {
+         "houses": 43,
+         "mean_difference": -0.009859837095462214,
+         "interval": [
+          -0.014066491547387759,
+          -0.005723076492006044
+         ],
+         "mean_difference_by_seed": [
+          -0.009859837095462214
+         ]
+        }
+       },
+       "events": {
+        "both_kept": 13,
+        "mine_only_kept": 0,
+        "other_only_kept": 0,
+        "neither_kept": 32,
+        "judged_in_one_run_only": 0,
+        "judged_in_neither": 5,
+        "events_in_one_run_only": 0
+       },
+       "events_by_seed": {
+        "7": {
+         "both_kept": 13,
+         "mine_only_kept": 0,
+         "other_only_kept": 0,
+         "neither_kept": 32,
+         "judged_in_one_run_only": 0,
+         "judged_in_neither": 5,
+         "events_in_one_run_only": 0
+        }
+       }
+      }
+     },
+     "falsifier": {
+      "against": "VSMT-lean",
+      "cosine_only_kept": 6,
+      "learned_only_kept": 4,
+      "hypothesis_not_supported": false,
+      "seeds_with_cosine_ahead": 1,
+      "seeds": 1,
+      "node_f1_below_lowest_method_seed": true,
+      "seeds_below_lowest_method_seed": 1
+     }
+    },
+    "LearnedAssoc-HandExist": {
+     "summary": {
+      "runs": 1,
+      "houses": 43,
+      "node_f1_house_mean": 0.8372429309835372,
+      "node_f1_pooled": 0.7932454242561551,
+      "missing_residual_rate_house_mean": 0.08548387096774193,
+      "missing_residual_rate_pooled": 0.09259259259259259,
+      "false_retract_rate_in_scope_pooled": 0.8866498740554156,
+      "false_retract_rate_pooled": 0.9289099526066351,
+      "judged_retracts": 1899,
+      "identity_continuity_pooled": 0.24,
+      "identity_continuity_counts": {
+       "kept": 12,
+       "events": 50,
+       "no_prior_carrier": 4
+      },
+      "retrieval_success_pooled": 0.24,
+      "contamination_auc_house_mean": 0.32719053514806096,
+      "active_entity_count_house_mean": 61.77364543820327,
+      "lifecycle_version_count_house_mean": 464.3527900854666,
+      "path_categories": {
+       "carrier_gone": 1,
+       "carrier_not_recalled": 9,
+       "chose_birth": 14,
+       "chose_other_entity": 10,
+       "kept": 12,
+       "no_prior_carrier": 4
+      }
+     },
+     "node_f1_house_mean_by_seed": {
+      "7": 0.8372429309835372
+     },
+     "against": {
+      "VSMT-lean": {
+       "houses": {
+        "node_f1": {
+         "houses": 43,
+         "mean_difference": -0.01983259530996339,
+         "interval": [
+          -0.025811392858978648,
+          -0.013924239635266646
+         ],
+         "mean_difference_by_seed": [
+          -0.01983259530996339
+         ]
+        },
+        "missing_residual_rate": {
+         "houses": 31,
+         "mean_difference": -0.07419354838709677,
+         "interval": [
+          -0.16129032258064516,
+          0.0010752688172043017
+         ],
+         "mean_difference_by_seed": [
+          -0.07419354838709677
+         ]
+        },
+        "contamination_auc": {
+         "houses": 43,
+         "mean_difference": 0.02471297276565691,
+         "interval": [
+          0.01862979618395945,
+          0.030999454031097756
+         ],
+         "mean_difference_by_seed": [
+          0.02471297276565691
+         ]
+        }
+       },
+       "events": {
+        "both_kept": 9,
+        "mine_only_kept": 3,
+        "other_only_kept": 1,
+        "neither_kept": 33,
+        "judged_in_one_run_only": 1,
+        "judged_in_neither": 3,
+        "events_in_one_run_only": 0
+       },
+       "events_by_seed": {
+        "7": {
+         "both_kept": 9,
+         "mine_only_kept": 3,
+         "other_only_kept": 1,
+         "neither_kept": 33,
+         "judged_in_one_run_only": 1,
+         "judged_in_neither": 3,
+         "events_in_one_run_only": 0
+        }
+       }
+      },
+      "HandCost": {
+       "houses": {
+        "node_f1": {
+         "houses": 43,
+         "mean_difference": 0.20235606384098803,
+         "interval": [
+          0.19027565180228606,
+          0.2148392034658649
+         ],
+         "mean_difference_by_seed": [
+          0.20235606384098803
+         ]
+        },
+        "missing_residual_rate": {
+         "houses": 31,
+         "mean_difference": -0.02150537634408602,
+         "interval": [
+          -0.059139784946236555,
+          0.013440860215053764
+         ],
+         "mean_difference_by_seed": [
+          -0.02150537634408602
+         ]
+        },
+        "contamination_auc": {
+         "houses": 43,
+         "mean_difference": 0.015812193723467625,
+         "interval": [
+          0.004755509112253594,
+          0.02672788036731407
+         ],
+         "mean_difference_by_seed": [
+          0.015812193723467625
+         ]
+        }
+       },
+       "events": {
+        "both_kept": 7,
+        "mine_only_kept": 5,
+        "other_only_kept": 4,
+        "neither_kept": 26,
+        "judged_in_one_run_only": 7,
+        "judged_in_neither": 1,
+        "events_in_one_run_only": 0
+       },
+       "events_by_seed": {
+        "7": {
+         "both_kept": 7,
+         "mine_only_kept": 5,
+         "other_only_kept": 4,
+         "neither_kept": 26,
+         "judged_in_one_run_only": 7,
+         "judged_in_neither": 1,
+         "events_in_one_run_only": 0
+        }
+       }
+      }
+     },
+     "falsifier": {
+      "against": "HandCost",
+      "cosine_only_kept": 4,
+      "learned_only_kept": 5,
+      "hypothesis_not_supported": true,
+      "seeds_with_cosine_ahead": 0,
+      "seeds": 1,
+      "node_f1_below_lowest_method_seed": true,
+      "seeds_below_lowest_method_seed": 1
+     }
+    }
+   },
+   "two_by_two": {
+    "seeds": [
+     7
+    ],
+    "cells": {
+     "learned_learned": "VSMT-lean",
+     "cosine_learned": "CosAssoc-LearnedExist",
+     "learned_hand": "LearnedAssoc-HandExist",
+     "cosine_hand": "HandCost"
+    },
+    "contrasts": {
+     "association_at_learned_existence": {
+      "node_f1": {
+       "houses": 43,
+       "mean_difference": 0.2264658266960547,
+       "interval": [
+        0.2149616913812297,
+        0.23802806046348143
+       ],
+       "mean_difference_by_seed": [
+        0.2264658266960547
+       ]
+      },
+      "missing_residual_rate": {
+       "houses": 31,
+       "mean_difference": 0.004301075268817206,
+       "interval": [
+        -0.04247311827956989,
+        0.051075268817204304
+       ],
+       "mean_difference_by_seed": [
+        0.004301075268817206
+       ]
+      },
+      "contamination_auc": {
+       "houses": 43,
+       "mean_difference": 0.000959058053272932,
+       "interval": [
+        -0.010015110573869725,
+        0.011790478277679865
+       ],
+       "mean_difference_by_seed": [
+        0.000959058053272932
+       ]
+      }
+     },
+     "association_at_hand_existence": {
+      "node_f1": {
+       "houses": 43,
+       "mean_difference": 0.20235606384098803,
+       "interval": [
+        0.19027565180228606,
+        0.2148392034658649
+       ],
+       "mean_difference_by_seed": [
+        0.20235606384098803
+       ]
+      },
+      "missing_residual_rate": {
+       "houses": 31,
+       "mean_difference": -0.02150537634408602,
+       "interval": [
+        -0.059139784946236555,
+        0.013440860215053764
+       ],
+       "mean_difference_by_seed": [
+        -0.02150537634408602
+       ]
+      },
+      "contamination_auc": {
+       "houses": 43,
+       "mean_difference": 0.015812193723467625,
+       "interval": [
+        0.004755509112253594,
+        0.02672788036731407
+       ],
+       "mean_difference_by_seed": [
+        0.015812193723467625
+       ]
+      }
+     },
+     "existence_at_learned_association": {
+      "node_f1": {
+       "houses": 43,
+       "mean_difference": 0.01983259530996339,
+       "interval": [
+        0.013924239635266646,
+        0.025811392858978648
+       ],
+       "mean_difference_by_seed": [
+        0.01983259530996339
+       ]
+      },
+      "missing_residual_rate": {
+       "houses": 31,
+       "mean_difference": 0.07419354838709677,
+       "interval": [
+        -0.0010752688172043017,
+        0.16129032258064516
+       ],
+       "mean_difference_by_seed": [
+        0.07419354838709677
+       ]
+      },
+      "contamination_auc": {
+       "houses": 43,
+       "mean_difference": -0.02471297276565691,
+       "interval": [
+        -0.030999454031097756,
+        -0.01862979618395945
+       ],
+       "mean_difference_by_seed": [
+        -0.02471297276565691
+       ]
+      }
+     },
+     "existence_at_cosine_association": {
+      "node_f1": {
+       "houses": 43,
+       "mean_difference": -0.004277167545103255,
+       "interval": [
+        -0.007087805752592367,
+        -0.001467804108512144
+       ],
+       "mean_difference_by_seed": [
+        -0.004277167545103255
+       ]
+      },
+      "missing_residual_rate": {
+       "houses": 31,
+       "mean_difference": 0.04838709677419355,
+       "interval": [
+        -0.02580645161290322,
+        0.13440860215053765
+       ],
+       "mean_difference_by_seed": [
+        0.04838709677419355
+       ]
+      },
+      "contamination_auc": {
+       "houses": 43,
+       "mean_difference": -0.009859837095462214,
+       "interval": [
+        -0.014066491547387759,
+        -0.005723076492006044
+       ],
+       "mean_difference_by_seed": [
+        -0.009859837095462214
+       ]
+      }
+     },
+     "interaction": {
+      "node_f1": {
+       "houses": 43,
+       "mean_difference": 0.024109762855066642,
+       "interval": [
+        0.018959535377293616,
+        0.02927942865520451
+       ],
+       "mean_difference_by_seed": [
+        0.024109762855066642
+       ]
+      },
+      "missing_residual_rate": {
+       "houses": 31,
+       "mean_difference": 0.025806451612903226,
+       "interval": [
+        -0.012365591397849464,
+        0.06505376344086021
+       ],
+       "mean_difference_by_seed": [
+        0.025806451612903226
+       ]
+      },
+      "contamination_auc": {
+       "houses": 43,
+       "mean_difference": -0.014853135670194693,
+       "interval": [
+        -0.0186690413469186,
+        -0.011004358571610645
+       ],
+       "mean_difference_by_seed": [
+        -0.014853135670194693
+       ]
+      }
+     }
+    }
+   }
+  },
+  "sam2": {
+   "reference": {
+    "VSMT-lean": {
+     "runs": 1,
+     "houses": 43,
+     "node_f1_house_mean": 0.5229350925616877,
+     "node_f1_pooled": 0.49713729634494636,
+     "missing_residual_rate_house_mean": 0.06290322580645161,
+     "missing_residual_rate_pooled": 0.046296296296296294,
+     "false_retract_rate_in_scope_pooled": 0.6531204644412192,
+     "false_retract_rate_pooled": 0.7914485165794066,
+     "judged_retracts": 1146,
+     "identity_continuity_pooled": 0.08163265306122448,
+     "identity_continuity_counts": {
+      "kept": 4,
+      "events": 49,
+      "no_prior_carrier": 24
+     },
+     "retrieval_success_pooled": 0.11363636363636363,
+     "contamination_auc_house_mean": 0.44895266626089786,
+     "active_entity_count_house_mean": 86.64116179559142,
+     "lifecycle_version_count_house_mean": 845.6951594500676,
+     "path_categories": {
+      "carrier_gone": 1,
+      "carrier_not_recalled": 7,
+      "chose_birth": 8,
+      "chose_other_entity": 5,
+      "kept": 4,
+      "no_prior_carrier": 24
+     }
+    },
+    "HandCost": {
+     "runs": 1,
+     "houses": 43,
+     "node_f1_house_mean": 0.44235252348282167,
+     "node_f1_pooled": 0.4187514733677632,
+     "missing_residual_rate_house_mean": 0.07473118279569892,
+     "missing_residual_rate_pooled": 0.08333333333333333,
+     "false_retract_rate_in_scope_pooled": 0.9322524609148813,
+     "false_retract_rate_pooled": 0.9755332496863237,
+     "judged_retracts": 9564,
+     "identity_continuity_pooled": 0.12244897959183673,
+     "identity_continuity_counts": {
+      "kept": 6,
+      "events": 49,
+      "no_prior_carrier": 14
+     },
+     "retrieval_success_pooled": 0.18181818181818182,
+     "contamination_auc_house_mean": 0.39378298740308576,
+     "active_entity_count_house_mean": 96.83263766408764,
+     "lifecycle_version_count_house_mean": 1415.8827891803032,
+     "path_categories": {
+      "carrier_not_recalled": 16,
+      "chose_birth": 12,
+      "chose_other_entity": 1,
+      "kept": 6,
+      "no_prior_carrier": 14
+     }
+    }
+   },
+   "node_f1_house_mean_by_seed": {
+    "VSMT-lean": {
+     "7": 0.5229350925616877,
+     "19": 0.5330254319210553,
+     "31": 0.5256511713379095,
+     "43": 0.5310647225204755,
+     "59": 0.5262167731186971
+    }
+   },
+   "cells": {
+    "CosAssoc-LearnedExist": {
+     "summary": {
+      "runs": 1,
+      "houses": 43,
+      "node_f1_house_mean": 0.43641561638017823,
+      "node_f1_pooled": 0.41647395047028635,
+      "missing_residual_rate_house_mean": 0.13118279569892471,
+      "missing_residual_rate_pooled": 0.12037037037037036,
+      "false_retract_rate_in_scope_pooled": 0.6384408602150538,
+      "false_retract_rate_pooled": 0.7787828947368421,
+      "judged_retracts": 1216,
+      "identity_continuity_pooled": 0.12244897959183673,
+      "identity_continuity_counts": {
+       "kept": 6,
+       "events": 49,
+       "no_prior_carrier": 14
+      },
+      "retrieval_success_pooled": 0.1590909090909091,
+      "contamination_auc_house_mean": 0.3856997293631746,
+      "active_entity_count_house_mean": 98.7348545237946,
+      "lifecycle_version_count_house_mean": 1351.9611290313162,
+      "path_categories": {
+       "carrier_not_recalled": 15,
+       "chose_birth": 12,
+       "chose_other_entity": 2,
+       "kept": 6,
+       "no_prior_carrier": 14
+      }
+     },
+     "node_f1_house_mean_by_seed": {
+      "7": 0.43641561638017823
+     },
+     "against": {
+      "VSMT-lean": {
+       "houses": {
+        "node_f1": {
+         "houses": 43,
+         "mean_difference": -0.08651947618150937,
+         "interval": [
+          -0.09561002585758532,
+          -0.07785585113196077
+         ],
+         "mean_difference_by_seed": [
+          -0.08651947618150937
+         ]
+        },
+        "missing_residual_rate": {
+         "houses": 31,
+         "mean_difference": 0.06827956989247312,
+         "interval": [
+          0.02526881720430108,
+          0.12043010752688173
+         ],
+         "mean_difference_by_seed": [
+          0.06827956989247312
+         ]
+        },
+        "contamination_auc": {
+         "houses": 43,
+         "mean_difference": -0.0632529368977233,
+         "interval": [
+          -0.07193526228453725,
+          -0.05460198472248343
+         ],
+         "mean_difference_by_seed": [
+          -0.0632529368977233
+         ]
+        }
+       },
+       "events": {
+        "both_kept": 2,
+        "mine_only_kept": 3,
+        "other_only_kept": 2,
+        "neither_kept": 15,
+        "judged_in_one_run_only": 16,
+        "judged_in_neither": 11,
+        "events_in_one_run_only": 0
+       },
+       "events_by_seed": {
+        "7": {
+         "both_kept": 2,
+         "mine_only_kept": 3,
+         "other_only_kept": 2,
+         "neither_kept": 15,
+         "judged_in_one_run_only": 16,
+         "judged_in_neither": 11,
+         "events_in_one_run_only": 0
+        }
+       }
+      },
+      "HandCost": {
+       "houses": {
+        "node_f1": {
+         "houses": 43,
+         "mean_difference": -0.005936907102643454,
+         "interval": [
+          -0.009166577468694181,
+          -0.0026699156761447987
+         ],
+         "mean_difference_by_seed": [
+          -0.005936907102643454
+         ]
+        },
+        "missing_residual_rate": {
+         "houses": 31,
+         "mean_difference": 0.056451612903225805,
+         "interval": [
+          0.01075268817204301,
+          0.11827956989247311
+         ],
+         "mean_difference_by_seed": [
+          0.056451612903225805
+         ]
+        },
+        "contamination_auc": {
+         "houses": 43,
+         "mean_difference": -0.008083258039911265,
+         "interval": [
+          -0.012263490612441875,
+          -0.004025811226789171
+         ],
+         "mean_difference_by_seed": [
+          -0.008083258039911265
+         ]
+        }
+       },
+       "events": {
+        "both_kept": 6,
+        "mine_only_kept": 0,
+        "other_only_kept": 0,
+        "neither_kept": 29,
+        "judged_in_one_run_only": 0,
+        "judged_in_neither": 14,
+        "events_in_one_run_only": 0
+       },
+       "events_by_seed": {
+        "7": {
+         "both_kept": 6,
+         "mine_only_kept": 0,
+         "other_only_kept": 0,
+         "neither_kept": 29,
+         "judged_in_one_run_only": 0,
+         "judged_in_neither": 14,
+         "events_in_one_run_only": 0
+        }
+       }
+      }
+     },
+     "falsifier": {
+      "against": "VSMT-lean",
+      "cosine_only_kept": 3,
+      "learned_only_kept": 2,
+      "hypothesis_not_supported": false,
+      "seeds_with_cosine_ahead": 1,
+      "seeds": 1,
+      "node_f1_below_lowest_method_seed": true,
+      "seeds_below_lowest_method_seed": 1
+     }
+    },
+    "LearnedAssoc-HandExist": {
+     "summary": {
+      "runs": 1,
+      "houses": 43,
+      "node_f1_house_mean": 0.5149267695475858,
+      "node_f1_pooled": 0.481110495407288,
+      "missing_residual_rate_house_mean": 0.02795698924731183,
+      "missing_residual_rate_pooled": 0.037037037037037035,
+      "false_retract_rate_in_scope_pooled": 0.8778173190984578,
+      "false_retract_rate_pooled": 0.9646473313883646,
+      "judged_retracts": 5827,
+      "identity_continuity_pooled": 0.061224489795918366,
+      "identity_continuity_counts": {
+       "kept": 3,
+       "events": 49,
+       "no_prior_carrier": 21
+      },
+      "retrieval_success_pooled": 0.11363636363636363,
+      "contamination_auc_house_mean": 0.45987129620316836,
+      "active_entity_count_house_mean": 85.23477249658217,
+      "lifecycle_version_count_house_mean": 896.5684342780976,
+      "path_categories": {
+       "carrier_gone": 2,
+       "carrier_not_recalled": 10,
+       "chose_birth": 7,
+       "chose_other_entity": 6,
+       "kept": 3,
+       "no_prior_carrier": 21
+      }
+     },
+     "node_f1_house_mean_by_seed": {
+      "7": 0.5149267695475858
+     },
+     "against": {
+      "VSMT-lean": {
+       "houses": {
+        "node_f1": {
+         "houses": 43,
+         "mean_difference": -0.008008323014101888,
+         "interval": [
+          -0.01324265071680707,
+          -0.0028468483171702912
+         ],
+         "mean_difference_by_seed": [
+          -0.008008323014101888
+         ]
+        },
+        "missing_residual_rate": {
+         "houses": 31,
+         "mean_difference": -0.03494623655913978,
+         "interval": [
+          -0.09946236559139786,
+          0.01075268817204301
+         ],
+         "mean_difference_by_seed": [
+          -0.03494623655913978
+         ]
+        },
+        "contamination_auc": {
+         "houses": 43,
+         "mean_difference": 0.01091862994227054,
+         "interval": [
+          0.006972425896399046,
+          0.01491071131084986
+         ],
+         "mean_difference_by_seed": [
+          0.01091862994227054
+         ]
+        }
+       },
+       "events": {
+        "both_kept": 3,
+        "mine_only_kept": 0,
+        "other_only_kept": 1,
+        "neither_kept": 21,
+        "judged_in_one_run_only": 3,
+        "judged_in_neither": 21,
+        "events_in_one_run_only": 0
+       },
+       "events_by_seed": {
+        "7": {
+         "both_kept": 3,
+         "mine_only_kept": 0,
+         "other_only_kept": 1,
+         "neither_kept": 21,
+         "judged_in_one_run_only": 3,
+         "judged_in_neither": 21,
+         "events_in_one_run_only": 0
+        }
+       }
+      },
+      "HandCost": {
+       "houses": {
+        "node_f1": {
+         "houses": 43,
+         "mean_difference": 0.07257424606476404,
+         "interval": [
+          0.06344061612263202,
+          0.08223680018668761
+         ],
+         "mean_difference_by_seed": [
+          0.07257424606476404
+         ]
+        },
+        "missing_residual_rate": {
+         "houses": 31,
+         "mean_difference": -0.0467741935483871,
+         "interval": [
+          -0.0881720430107527,
+          -0.010752688172043012
+         ],
+         "mean_difference_by_seed": [
+          -0.0467741935483871
+         ]
+        },
+        "contamination_auc": {
+         "houses": 43,
+         "mean_difference": 0.06608830880008257,
+         "interval": [
+          0.0569155060903097,
+          0.07555958073735208
+         ],
+         "mean_difference_by_seed": [
+          0.06608830880008257
+         ]
+        }
+       },
+       "events": {
+        "both_kept": 1,
+        "mine_only_kept": 2,
+        "other_only_kept": 4,
+        "neither_kept": 17,
+        "judged_in_one_run_only": 15,
+        "judged_in_neither": 10,
+        "events_in_one_run_only": 0
+       },
+       "events_by_seed": {
+        "7": {
+         "both_kept": 1,
+         "mine_only_kept": 2,
+         "other_only_kept": 4,
+         "neither_kept": 17,
+         "judged_in_one_run_only": 15,
+         "judged_in_neither": 10,
+         "events_in_one_run_only": 0
+        }
+       }
+      }
+     },
+     "falsifier": {
+      "against": "HandCost",
+      "cosine_only_kept": 4,
+      "learned_only_kept": 2,
+      "hypothesis_not_supported": false,
+      "seeds_with_cosine_ahead": 1,
+      "seeds": 1,
+      "node_f1_below_lowest_method_seed": true,
+      "seeds_below_lowest_method_seed": 1
+     }
+    }
+   },
+   "two_by_two": {
+    "seeds": [
+     7
+    ],
+    "cells": {
+     "learned_learned": "VSMT-lean",
+     "cosine_learned": "CosAssoc-LearnedExist",
+     "learned_hand": "LearnedAssoc-HandExist",
+     "cosine_hand": "HandCost"
+    },
+    "contrasts": {
+     "association_at_learned_existence": {
+      "node_f1": {
+       "houses": 43,
+       "mean_difference": 0.08651947618150937,
+       "interval": [
+        0.07785585113196077,
+        0.09561002585758532
+       ],
+       "mean_difference_by_seed": [
+        0.08651947618150937
+       ]
+      },
+      "missing_residual_rate": {
+       "houses": 31,
+       "mean_difference": -0.06827956989247312,
+       "interval": [
+        -0.12043010752688173,
+        -0.02526881720430108
+       ],
+       "mean_difference_by_seed": [
+        -0.06827956989247312
+       ]
+      },
+      "contamination_auc": {
+       "houses": 43,
+       "mean_difference": 0.0632529368977233,
+       "interval": [
+        0.05460198472248343,
+        0.07193526228453725
+       ],
+       "mean_difference_by_seed": [
+        0.0632529368977233
+       ]
+      }
+     },
+     "association_at_hand_existence": {
+      "node_f1": {
+       "houses": 43,
+       "mean_difference": 0.07257424606476404,
+       "interval": [
+        0.06344061612263202,
+        0.08223680018668761
+       ],
+       "mean_difference_by_seed": [
+        0.07257424606476404
+       ]
+      },
+      "missing_residual_rate": {
+       "houses": 31,
+       "mean_difference": -0.0467741935483871,
+       "interval": [
+        -0.0881720430107527,
+        -0.010752688172043012
+       ],
+       "mean_difference_by_seed": [
+        -0.0467741935483871
+       ]
+      },
+      "contamination_auc": {
+       "houses": 43,
+       "mean_difference": 0.06608830880008257,
+       "interval": [
+        0.0569155060903097,
+        0.07555958073735208
+       ],
+       "mean_difference_by_seed": [
+        0.06608830880008257
+       ]
+      }
+     },
+     "existence_at_learned_association": {
+      "node_f1": {
+       "houses": 43,
+       "mean_difference": 0.008008323014101888,
+       "interval": [
+        0.0028468483171702912,
+        0.01324265071680707
+       ],
+       "mean_difference_by_seed": [
+        0.008008323014101888
+       ]
+      },
+      "missing_residual_rate": {
+       "houses": 31,
+       "mean_difference": 0.03494623655913978,
+       "interval": [
+        -0.01075268817204301,
+        0.09946236559139786
+       ],
+       "mean_difference_by_seed": [
+        0.03494623655913978
+       ]
+      },
+      "contamination_auc": {
+       "houses": 43,
+       "mean_difference": -0.01091862994227054,
+       "interval": [
+        -0.01491071131084986,
+        -0.006972425896399046
+       ],
+       "mean_difference_by_seed": [
+        -0.01091862994227054
+       ]
+      }
+     },
+     "existence_at_cosine_association": {
+      "node_f1": {
+       "houses": 43,
+       "mean_difference": -0.005936907102643454,
+       "interval": [
+        -0.009166577468694181,
+        -0.0026699156761447987
+       ],
+       "mean_difference_by_seed": [
+        -0.005936907102643454
+       ]
+      },
+      "missing_residual_rate": {
+       "houses": 31,
+       "mean_difference": 0.056451612903225805,
+       "interval": [
+        0.01075268817204301,
+        0.11827956989247311
+       ],
+       "mean_difference_by_seed": [
+        0.056451612903225805
+       ]
+      },
+      "contamination_auc": {
+       "houses": 43,
+       "mean_difference": -0.008083258039911265,
+       "interval": [
+        -0.012263490612441875,
+        -0.004025811226789171
+       ],
+       "mean_difference_by_seed": [
+        -0.008083258039911265
+       ]
+      }
+     },
+     "interaction": {
+      "node_f1": {
+       "houses": 43,
+       "mean_difference": 0.013945230116745342,
+       "interval": [
+        0.009767487858197626,
+        0.018083747176696117
+       ],
+       "mean_difference_by_seed": [
+        0.013945230116745342
+       ]
+      },
+      "missing_residual_rate": {
+       "houses": 31,
+       "mean_difference": -0.02150537634408602,
+       "interval": [
+        -0.0510752688172043,
+        0.005376344086021505
+       ],
+       "mean_difference_by_seed": [
+        -0.02150537634408602
+       ]
+      },
+      "contamination_auc": {
+       "houses": 43,
+       "mean_difference": -0.0028353719023592747,
+       "interval": [
+        -0.00673135171689854,
+        0.001255943040704759
+       ],
+       "mean_difference_by_seed": [
+        -0.0028353719023592747
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "note": "validation only; post hoc to the test run of S3-05; descriptive, no pass rule; identity continuity is pooled over each run's own events, not the common event set of ruling 102"
+}
