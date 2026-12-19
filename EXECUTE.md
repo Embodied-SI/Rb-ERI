@@ -7939,4 +7939,7 @@ test; each next step needs the user's ruling.
 **Status.** Nothing under T1 `test/*` or T2 `s3-05-run/*` was read. On westc the output root
 `/root/autodl-tmp/p2-sam2-lgconf` holds 74 GiB: the caches of R-G, O-G, L-G, `L-G-s43` and `L-G-s59` (15 to 16 GiB
 each) are kept and no deletion of them is ruled; 40 GiB are free. The code review status is that of LOG-345.
+After this report the user ruled "删第二批两个种子的缓存": the caches of `L-G-s43` and `L-G-s59` were removed at
+10:03 CST on 2026-12-19 after their receipts verified again; their job directories are kept, the output root
+holds 45 GiB (the caches of R-G, O-G and L-G) and 69 GiB are free.
 LOG-346 is an entry on `main` (paper one); it is not on this branch.

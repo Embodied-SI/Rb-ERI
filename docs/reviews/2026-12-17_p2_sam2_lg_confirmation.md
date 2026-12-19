@@ -319,7 +319,8 @@ record is LOG-347 in EXECUTE.md; the export is `results/p2_lg_confirm_seeds_sam2
 
 Disk, item 2 of Section 9: the user ruled "删第一批两个种子的缓存". The frame caches of `L-G-s19` and `L-G-s31`
 were removed between the batches after their 59 run receipts, 59 cache receipts and 59 grouping summaries
-verified; the job directories are kept. The caches of R-G, O-G, L-G, `L-G-s43` and `L-G-s59` are kept.
+verified; the job directories are kept. After the report the user ruled "删第二批两个种子的缓存", and the caches
+of `L-G-s43` and `L-G-s59` were removed the same way on 2026-12-19. The caches of R-G, O-G and L-G are kept.
 
 Each seed arm has 59 cache jobs with `checks_passed`, one head digest with the arm's seed, no refused join and 59
 runs.
