@@ -5997,3 +5997,7 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   the 172 jobs: 234 CPU-h, above the 80 to 120 estimated at registration; the ratio was measured with about 45
   processes on 32 cores, and the prediction is not a limit. The 172 jobs start when the S2 coordination releases
   the host (after the remaining cell of part D and step 7 of P2-dev2), with up to 28 workers.
+- **Code review of `83c6d6c` (S3-07 amendment 4).** The user, 2026-12-19: 「83c6d6c 评审通过」 (the option
+  `--drop-unsupported-fragments` of `ops/vsmt/lean_s1_03_cache.py` and its tests; D-059). AM-1 of the ruling of
+  2026-12-18 may run on westb 25159: the three episodes that completed in the original pass, rebuilt with the
+  option, check C-A1. AM-1 is reported before AM-2 starts.
