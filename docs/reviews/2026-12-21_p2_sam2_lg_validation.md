@@ -1,7 +1,9 @@
 # L-G on the validation set: the one read of the learned grouping (registration)
 
 Date: 2026-12-21. Paper two (D-225), branch `claude/sam2-rescue-7661b8`.
-Status: **registered on 2026-12-21; code written (`74c19e2`), awaiting the user's review; nothing has run.** The user released the drafting
+Status: **steps 0 to 6 ran on 2026-12-21: `validated`, `no node cost` (EXECUTE LOG-353, export
+`results/p2_lg_validation_sam2_f3ec01b.json`); step 7 has not started (disk), step 8 is not released.** The
+text below is the registration as approved; code `74c19e2`, reviewed by the user. The user released the drafting
 ("身份连续性记为局限，放开 L-G 验证起草") and then registered the protocol with every choice of Section 12 as
 recommended ("登记 L-G 验证协议，八项按推荐"). The code needs the user's review (D-059) before any run; the trial,
 steps 2 to 7 and step 8 each need their own release and a slot from the coordinating session. No validation

@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-21: L-G on the validation set: `validated` (LOG-353)** — the one registered read on the 43 SAM 2.1 validation houses: all seven mechanism checks pass (the control replays reproduce the P2-02 frozen memory in 43 of 43 houses) and the gate holds: L-G − R-G +0.063 IDF1 (bound +0.054), L-G − frozen +0.065 node F1 (+0.050), 87.8 % of the O-G ceiling; node F1 against R-G +0.010 (−0.002), `no node cost`. The absorbed cost reproduces (7.4 % of object-frames, 190 fewer instances in memory); every grouped arm raises the missing-residual rate (0.06 to 0.13–0.14), unexplained; identity continuity not shown to move. One head and one memory seed; step 7 waits on disk, step 8 is not released; test not opened.
+
 **2026-12-19: L-G on P2-dev2, head seeds: `stable` (LOG-347)** — the registered gate holds for all five heads of the L-G recipe (seeds 7, 19, 31, 43, 59) on the 59 SAM 2.1 houses: L-G − R-G on IDF1 +0.056 to +0.075 (bounds +0.046 to +0.064), L-G − frozen on node F1 +0.058 to +0.072 (+0.049 to +0.064), 83 % to 95 % of the O-G ceiling; node reading `no node cost` for all five. Seed 7, the registered head, is the weakest of the five on IDF1. Identity continuity is not helped by any head consistently (−0.036 to +0.038 against frozen, 32 or 33 houses, no bound). No trace was taken for the seed arms, so their absorbed object-frames are not counted. Validation and test are not opened.
 
 **2026-12-18: L-G on P2-dev2, confirmed (LOG-345)** — on 59 SAM 2.1 houses that no grouping decision read, all seven mechanism checks pass and the registered gate holds: L-G − R-G +0.056 IDF1 (bound +0.046), L-G − frozen +0.062 node F1 (+0.054), 82.8 % of the O-G ceiling; node F1 against R-G +0.015 (+0.006), `no node cost`. The cost reproduces (17,873 absorbed object-frames against 1,789; 326 fewer instances in memory) and identity continuity is not helped (−0.023, bound −0.102, 32 houses). One head seed; the seed step, validation and test are not opened.
@@ -7945,3 +7947,146 @@ holds 45 GiB (the caches of R-G, O-G and L-G) and 69 GiB are free. The user then
 P2-dev2 缓存": both were removed at 10:11 CST after the same verification; the job directories of both arms
 are kept, the output root holds 15 GiB (the cache of L-G) and 99 GiB are free.
 LOG-346 is an entry on `main` (paper one); it is not on this branch.
+LOG-348, LOG-349 and LOG-351 are entries on `main` (paper one) and LOG-350 and LOG-352 entries on
+`claude/idc-reid-diagnosis-57ef49`; none of them is on this branch.
+
+### LOG-353: L-G on the validation set: `validated`, `no node cost` (2026-12-21)
+
+**Why.** LOG-345 confirmed L-G on P2-dev2 and LOG-347 found the gate stable over five head seeds; both are
+development sets from the training split. The registration reads the same gate once on the 43 SAM 2.1 validation
+houses. The user registered it ("登记 L-G 验证协议，八项按推荐", 2026-12-21), approved the step-0 amendment
+("批准第 0 步修订"), passed the code review of `74c19e2` and released the trial ("可以，放行试跑"), had the L-G
+P2-dev2 cache removed ("删除 L-G 的 P2-dev2 缓存") and released step 0 for the other houses and steps 2 to 6 on a
+clean trial ("然后试跑跑完没啥问题就接着跑全量").
+
+**Registration.** `docs/reviews/2026-12-21_p2_sam2_lg_validation.md` (`891316a`, amendment `611cd77`; code
+`74c19e2`). L-G unchanged: pair head of seed 7 (sha256 `2ce915f2d8e1…`), average linkage at 0.5, frozen memory
+`dea8c20`, memory seed 7, SAM 2.1. Set: the 43 SAM 2.1 validation episodes, 45,826 frames, none in P2-dev, P2-dev2
+or the pair-head training and selection houses. The control is step 0: the frozen memory replayed in observe mode
+on every house, which must end in the final memory of the P2-02 frozen job of that house. Gate, node reading,
+mechanism checks and their limits are those of the P2-dev2 confirmation, fixed before the run.
+
+**Run** (westc, `f3ec01b`, clean; 2026-12-21 CST; one thread per worker, nice 19; steps serial, each started after
+the previous exit 0; no retry, no OOM kill, no stop by the memory or disk watch):
+
+| Step | Wall (CST) | Exit | Wall time | CPU-h |
+|---|---|---|---|---|
+| 1, trial: step 0 and the three caches of the largest house (1 and 3 workers) | 00:03:55 to 01:14:39 | 0 | 70.7 min | 2.13 |
+| 0, observe replays of the other 42 houses (16 workers) | 01:17:17 to 01:48:47 | 0 | 31.5 min | 5.61 |
+| 2, trace of the frozen runs, private level (43) | 01:48:47 to 01:55:07 | 0 | 6.3 min | 1.53 |
+| 2, trace of the frozen runs, base level (43) | 01:55:07 to 02:02:47 | 0 | 7.7 min | 1.60 |
+| 3, caches of R-G, O-G and L-G (126 more) | 02:02:47 to 03:02:01 | 0 | 59.2 min | 15.66 |
+| 4, runs of R-G, O-G and L-G (129) | 03:02:01 to 03:54:47 | 0 | 52.8 min | 14.00 |
+| 5, traces of the three arms, private level (129) | 03:54:47 to 04:09:52 | 0 | 15.1 min | 3.97 |
+| 5, traces of the three arms, base level (129) | 04:09:52 to 04:25:07 | 0 | 15.3 min | 4.02 |
+| 6, `report-validate` | 04:26:08 to 04:26:24 | 0 | 16 s | 0.00 |
+
+Steps 0 to 6 used 48.5 CPU-h (registered estimate 75 to 90; the host was not loaded by other jobs for most of
+the run). Container anon peak 2.3 GiB in the trial and 9.7 GiB in the full run (stop line 40 GiB); free disk 63
+to 36 GiB (floor 30 GiB). The output root `/root/autodl-tmp/p2-sam2-lgval` holds 28 GiB, of which the caches are
+9.0 (R-G), 9.6 (O-G) and 9.0 GiB (L-G). Export `results/p2_lg_validation_sam2_f3ec01b.json` (sha256
+`68c6316cff735eddbeb058b2209f568eb1965b65b524bc6facf04ddafa0ac7da`, 183,836 bytes, generated
+2026-12-20T20:26:17Z).
+
+**Mechanism checks: all seven passed.** `houses` (43 read, 43 registered, none of the kept-out houses);
+`control_reproduced` (43 observe replays, all 43 ending in the final memory of their P2-02 frozen job; the frozen
+house means equal LOG-320's, IDF1 0.72428 and node F1 0.52294, within 1e-9); `labels_consistent` (43 frozen
+private-level traces); `head` (one digest, the registered one; one threshold, 0.5); `cache_checks` (43 jobs per
+arm); `joins_failed_share` (0 of 12,255 for O-G, 0 of 38,064 for L-G; limit 1 %); `runs_complete` (43 runs in
+each of the four arms).
+
+Cache counts over 477,429 fragments in 45,826 frames: R-G drops 95,115 and leaves 382,314; O-G joins 29,438 masks
+into 12,255 and drops 23,440 nested, leaving 436,806; L-G scores 2,801,743 pairs, forms 69,640 groups of 167,969
+masks, joins 89,414 into 38,064 and drops 46,979 nested, leaving 379,100. L-G joins 3.0 times as many masks as
+the label grouping (P2-dev2 3.1).
+
+**Gate** (43 houses; one-sided 95 % lower bound of the paired house bootstrap, 10,000 draws, seed 20261205):
+
+| Condition | Mean | Bound | Holds | P2-dev2 (mean, bound) |
+|---|---|---|---|---|
+| `idf1_above_rule`: L-G − R-G, IDF1 | +0.063 | +0.054 | yes | +0.056, +0.046 |
+| `node_f1_above_frozen`: L-G − frozen, node F1 | +0.065 | +0.050 | yes | +0.062, +0.054 |
+| `half_of_ceiling`: per house, (L-G − frozen) − 0.5 × (O-G − frozen), IDF1 | +0.057 | +0.046 | yes | +0.050, +0.041 |
+
+**L-G is `validated`.** Node reading, outside the gate: L-G − R-G on node F1 is +0.010 (bound −0.002; margin
+−0.01): **`no node cost`** (P2-dev2 +0.015, bound +0.006). L-G keeps 87.8 % of O-G's IDF1 gain (P2-dev2 82.8 %).
+Per house L-G is above R-G on IDF1 in 42 of 43 and on node F1 in 23; above frozen in 43 on IDF1 and in 39 on node
+F1; above half of O-G's IDF1 gain in 40.
+
+**Reported, deciding nothing** (a positive advantage is in the metric's better direction, so for records per
+instance, the minority evidence share, the false-retract rate and the missing-residual rate it means lower):
+
+| Metric (houses) | frozen | R-G | L-G | O-G | L-G − frozen (bound) | L-G − R-G (bound) | L-G − O-G (bound) |
+|---|---|---|---|---|---|---|---|
+| IDF1 (43) | 0.724 | 0.793 | 0.856 | 0.874 | +0.132 (+0.117) | +0.063 (+0.054) | −0.018 (−0.029) |
+| node F1 (43) | 0.523 | 0.577 | 0.588 | 0.636 | +0.065 (+0.050) | +0.010 (−0.002) | −0.048 (−0.061) |
+| B³ precision (43) | 0.748 | 0.846 | 0.858 | 0.860 | +0.110 (+0.093) | +0.012 (+0.003) | −0.002 (−0.012) |
+| B³ recall (43) | 0.770 | 0.794 | 0.893 | 0.920 | +0.123 (+0.108) | +0.099 (+0.089) | −0.027 (−0.039) |
+| records per instance (43) | 2.61 | 2.15 | 1.78 | 1.64 | +0.829 (+0.755) | +0.372 (+0.315) | −0.145 (−0.196) |
+| minority evidence share (43) | 0.192 | 0.117 | 0.106 | 0.108 | +0.085 (+0.070) | +0.011 (+0.004) | +0.002 (−0.007) |
+| identity continuity (21) | 0.056 | 0.079 | 0.103 | 0.079 | +0.048 (−0.016) | +0.024 (−0.048) | +0.024 (−0.048) |
+| hc10 (21) | 0.056 | 0.079 | 0.103 | 0.079 | +0.048 (−0.016) | +0.024 (−0.048) | +0.024 (−0.048) |
+| hc_end (21) | 0.071 | 0.079 | 0.103 | 0.079 | +0.032 (−0.048) | +0.024 (−0.048) | +0.024 (−0.048) |
+| false-retract rate (40) | 0.727 | 0.735 | 0.663 | 0.705 | +0.065 (+0.018) | +0.072 (+0.023) | +0.042 (+0.006) |
+| missing-residual rate (31) | 0.063 | 0.119 | 0.131 | 0.144 | −0.068 (−0.133) | −0.012 (−0.082) | +0.012 (−0.062) |
+| retrieval success (18) | 0.093 | 0.148 | 0.157 | 0.139 | +0.065 (−0.009) | +0.009 (−0.074) | +0.019 (−0.083) |
+
+O-G − frozen: IDF1 +0.150 (+0.134), node F1 +0.113 (+0.102), identity continuity +0.024 (0.000). R-G − frozen:
+IDF1 +0.069 (+0.056), node F1 +0.054 (+0.047), identity continuity +0.024 (0.000); R-G keeps 45.9 % of O-G's IDF1
+gain (P2-dev2 46.0 %) and 48 % of its node F1 gain (P2-dev2 42 %).
+
+Context: L-G − frozen on IDF1 is +0.132 (bound +0.117), beside the P2-03b SAM 2.1 line of +0.088; the line is not
+a condition of this reading.
+
+**Cost column** (traces, base level, 148,305 object-frames per arm):
+
+| | frozen | R-G | L-G | O-G |
+|---|---|---|---|---|
+| `absorbed` | 1,197 | 1,711 | 11,039 | 1,197 |
+| `pieces` | 30,164 | 14,326 | 3,574 | 1,963 |
+| `own` | 83,829 | 98,741 | 98,815 | 109,653 |
+| record class `several` | 68,197 | 60,882 | 37,412 | 22,293 |
+| of which the mask class is `own` | 30,472 | 33,730 | 23,019 | 14,417 |
+| instances in memory | 2,556 | 2,513 | 2,366 | 2,556 |
+| extra lineages | 4,240 | 3,080 | 2,041 | 1,814 |
+| conflated records | 1,385 | 1,058 | 863 | 860 |
+
+At the private level L-G has 31,749 `absorbed` and 3,229 `pieces` object-frames of 168,318 (frozen 20,547 and
+28,609).
+
+**Reading (hypotheses).**
+
+1. The development effects of L-G hold on the validation houses at 104 % to 112 % of their P2-dev2 size (IDF1
+   against R-G 112 %, node F1 against frozen 104 %, IDF1 against frozen 104 %, share of the ceiling 0.88 against
+   0.83). The power table of the registration put the gate at risk only below about 70 %.
+2. The gain over the rule is again recall: B³ recall +0.099 against R-G, B³ precision +0.012. L-G leaves 3,574
+   `pieces` object-frames against R-G's 14,326, and with them fewer duplicate records (record class `several`
+   37,412 against 60,882).
+3. The cost holds as well. L-G absorbs 11,039 object-frames (7.4 %; P2-dev2 7.4 %) against 1,197 in frozen, and
+   holds 190 fewer instances in memory than frozen (7.4 %; P2-dev2 8.0 %). 5,226 of the absorbed object-frames
+   still have exactly one record. `no node cost` says that node F1 is not below R-G's by more than the margin; the
+   node F1 bound against R-G is now below zero (−0.002), so the node F1 gain over R-G is not shown on validation.
+4. Every grouped arm raises the missing-residual rate against frozen (L-G 0.131, R-G 0.119, O-G 0.144 against
+   0.063; 31 houses, bounds −0.10 to −0.13). The label grouping raises it most, so the cause sits in grouping
+   itself, not in the head. On P2-dev2 the four arms were close (0.081 to 0.098). The validation episodes
+   are shorter and the rate is read on few events per house; this is a reading to explain before a paper claim,
+   not a gate result.
+5. The false-retract rate is lower with L-G than with each other arm (bounds +0.018 against frozen, +0.023
+   against R-G). P2-dev2 showed no such difference (−0.011, bound −0.051), so this is not a reproduced effect.
+6. Identity continuity is not shown to move: L-G 0.103 against frozen 0.056 on 21 houses, bound −0.016. The
+   reading stays a stated limit of paper two (ruling of 2026-12-21).
+
+Limits: validation is paper one's selection set and the frozen arm was selected on it; paper two has no test set
+(P2-S4 is not authorized); one head seed and one memory seed; R-G's thresholds were chosen on P2-dev; the head's
+open-loop precision check failed in the L-G registration (0.357 against 0.90); the gate does not weigh small
+absorbed objects more than others; the ST trace code is exploratory.
+
+**Outcome.** The registered validation read passes: `validated`, `no node cost`. By Section 6 of the registration
+paper two may state learned grouping before association as a method component on SAM 2.1, with these numbers,
+once the user rules on the reading; the test set is not opened by it. After this export no further L-G, R-G or
+O-G run on validation is made without a new registration (Section 9). Step 7 (four head seeds) was released with
+steps 2 to 6 but has not started: free disk (36 GiB) leaves no room for one 9 GiB seed cache above the 30 GiB
+floor, and every removal is the user's ruling. Step 8 (four memory seeds) is not released.
+
+**Status.** Nothing under T1 `test/*` or T2 `s3-05-run/*` was read; the sealed SAM 2.1 validation cache and the
+P2-02 validation jobs were read only. The three validation caches (27.6 GiB) are kept.
