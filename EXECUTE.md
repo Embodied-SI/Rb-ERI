@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-20: S3-07 amendment 4, the SAM 2.1 column on 3RScan (LOG-351)**. With fragments that lack depth support left out, all 110 episodes (47 scenes) run; 2,750 of 2,750 audits succeeded. Against AssocOnly only contamination AUC is clear of zero (+0.013); node F1 (+0.009), residue and identity continuity intervals include zero, so by the registered falsifier the benefit of retraction is not shown on 3RScan with SAM 2.1. Against the rule arms with retraction the instance pattern holds (node F1 +0.05, residue lower by 0.34 to 0.41); HandCost keeps more identities (0.367 against 0.098, 11 scenes). Descriptive, proxy truth, amended after the failure was seen; paper use is the user's ruling.
+
 **2026-12-19: D-224-REV part E, the retraction rules of ELU-P and RAC under the learned association (LOG-349)**. Seed 7 on validation, 172 of 172 jobs succeeded, both equality checks passed. The registered conditions against the learned existence head do not hold together on any front end: the rules retract 1,132 and 1,173 records against 128 with simulator masks (2,759 and 3,034 against 1,146 with SAM 2.1) at false-retract rates of 0.90 to 0.96. Node F1 is within 0.02 of Rb-ERI under every existence rule (0.840 and 0.845 against 0.857; 0.513 and 0.520 against 0.523). Identity continuity is not higher with the learned head: with simulator masks the rule cells keep 13 and 14 of 50 against 10, with SAM 2.1 3 of 49 against 4. No claim, configuration or gate changes.
 
 **2026-12-19: D-224-REV part D, the four cells of association by existence source (LOG-348)**. The second open cell, learned association with HandCost's coverage rule, ran at seed 7 on validation (86 of 86 jobs succeeded). Node F1 follows the association source: the learned association and birth heads add 0.227 and 0.202 with simulator masks and 0.087 and 0.073 with SAM 2.1; the learned existence head adds 0.020 and 0.008 under the learned association and nothing under the cosine one. Identity continuity shows no readable effect of either source (10 to 13 of 50, 3 to 6 of 49; paired margins of 1 or 2 events, in one of four comparisons against the registered hypothesis). Under the learned association the hand rule retracts 1,899 and 5,827 records against 128 and 1,146 at false-retract rates of 0.929 and 0.965 against 0.391 and 0.791, and the learned head is not shown to leave less residue. No claim, configuration or gate changes.
@@ -7845,3 +7847,77 @@ a reading.
 **Status.** Descriptive. No configuration, head, gate or claim of record changes, and nothing under T1 `test/*` or
 T2 `s3-05-run/*` was read. Parts D and E are complete at one seed; five seeds are registered for part D and not
 approved, and none are registered for part E.
+
+### LOG-351: S3-07 amendment 4, AM-3: the SAM 2.1 column on 110 3RScan episodes (2026-12-20; descriptive, proxy truth)
+
+**Question.** With fragments that lack depth support left out (S3-07 amendment 4, ruling of 2026-12-18), does the
+SAM 2.1 column of the 3RScan validation reproduce the readings of the instance column (LOG-309) and of SAM 2.1 on
+ProcTHOR? The registered falsifier: an interval of Rb-ERI against AssocOnly on residue or identity continuity that
+includes zero means the benefit of retraction is not shown on real data with SAM 2.1.
+
+**Run.** Driver `13da55e` on branch `s3-07-am3` (from `aa94373`, E1 holds; review released by the user on
+2026-12-20, DECISIONS). Host westc 22957 (32-core cgroup, 80 GiB), inputs copied from B1 and checked by sha256
+lists of 473,483 files equal on both hosts. Cache from AM-2 (`83c6d6c`, RTX 5090, C-A1 and C-A2 hold). 2026-12-20,
+16:16 to 19:19:38 CST, exit 0: test suite, `check`, `amend-handover`, `receive`, `inputs --fronts sam2` and `e3`
+(100 probe audits equal to S3-03 bit for bit on this host) passed; `run` of the 25 frozen SAM 2.1 runs of the
+S3-04 receipt on 110 episodes, 2,750 of 2,750 audits done, 0 failed, 16:24:14 to 19:19:03 on 28 workers (about 82
+worker-hours, against 270 to 450 CPU-hours estimated); container anon peak 13.1 GB, no OOM kill, data disk never
+below 49 GB free. Exports `results/vsmt_lean_s3_07_*_13da55e.json` (statistics sha256 `36f21501ddcb...`, merged
+`bbcdcbe9c932...`, manifest `6072d7e14c9e...`). The amended handover records 6,074 dropped fragments (2.2 % of
+admitted), 3,251 frames affected, 193 frames left without a fragment, 107 episodes with a drop.
+
+**Main table** (means over the scenes each metric keeps; SAM 2.1 / instance, the instance column is LOG-309).
+
+| Arm | node F1 | node F1 (IoU) | residue ↓ | false retract ↓ | identity continuity | retrieval success | contamination AUC ↓ |
+|---|---|---|---|---|---|---|---|
+| Rb-ERI | 0.328 / 0.582 | 0.051 / 0.162 | 0.069 / 0.111 | 0.809 / 0.412 | 0.098 / 0.438 | 0.102 / 0.425 | 0.540 / 0.531 |
+| AssocOnly | 0.319 / 0.543 | 0.050 / 0.161 | 0.101 / 0.137 | n/a | 0.089 / 0.338 | 0.090 / 0.351 | 0.554 / 0.561 |
+| NoVersion | 0.329 / 0.583 | 0.051 / 0.162 | 0.071 / 0.118 | 0.792 / 0.408 | 0.103 / 0.351 | 0.117 / 0.407 | 0.540 / 0.530 |
+| HeuristicLabel | 0.276 / 0.437 | 0.056 / 0.151 | 0.481 / 0.599 | 0.871 / 0.744 | 0.037 / 0.390 | 0.024 / 0.411 | 0.430 / 0.398 |
+| HandCost | 0.324 / 0.443 | 0.059 / 0.153 | 0.215 / 0.480 | 0.885 / 0.773 | 0.367 / 0.402 | 0.405 / 0.378 | 0.448 / 0.404 |
+| TAF | 0.317 / 0.470 | 0.059 / 0.159 | 0.453 / 0.686 | n/a | 0.157 / 0.167 | 0.174 / 0.159 | 0.442 / 0.416 |
+| ELU-P | 0.281 / 0.438 | 0.057 / 0.154 | 0.434 / 0.594 | 0.884 / 0.779 | 0.015 / 0.061 | 0.000 / 0.159 | 0.426 / 0.397 |
+| RAC | 0.280 / 0.436 | 0.058 / 0.153 | 0.405 / 0.460 | 0.871 / 0.725 | 0.015 / 0.061 | 0.056 / 0.186 | 0.426 / 0.397 |
+| LOW | 0.330 / 0.591 | 0.057 / 0.170 | 0.120 / 0.623 | n/a | 0.000 / 0.000 | 0.000 / 0.113 | 0.541 / 0.436 |
+
+Scenes kept on SAM 2.1: 47 for node F1 and contamination, 38 residue, 27 false retract, 11 identity continuity,
+10 retrieval success, 5 conditional identity continuity (instance: 46, 38, 15, 11, 11, 4).
+
+**Rb-ERI against AssocOnly** (advantage, positive favours Rb-ERI, 90 % interval; S = same sign at every seed,
+ruling 82-1).
+
+| Metric | SAM 2.1 | instance (LOG-309) |
+|---|---|---|
+| node F1 | +0.009 [-0.000, +0.017] | +0.039 [+0.022, +0.056] S |
+| residue | +0.032 [-0.003, +0.077] S | +0.026 [-0.031, +0.081] |
+| identity continuity | +0.008 [-0.023, +0.065] | +0.100 [-0.004, +0.221] S |
+| retrieval success | +0.012 [-0.035, +0.080] | +0.074 [-0.044, +0.205] |
+| contamination AUC | +0.013 [+0.005, +0.022] S | +0.030 [+0.021, +0.038] S |
+
+**Reading.**
+- The column is computable: 110 of 110 episodes, 47 scenes, no audit failure. The frozen-front-end result (3 of
+  110) stays as reported.
+- Against AssocOnly only contamination AUC has an interval above zero. Node F1 touches zero, and seed 7 reverses
+  (-0.008); on the instance column it was +0.039 at every seed. Residue and identity continuity include zero, as
+  they did on the instance column. By the registered falsifier, the benefit of retraction is not shown on 3RScan
+  with SAM 2.1.
+- Against the rule arms with retraction (HeuristicLabel, ELU-P, RAC) Rb-ERI keeps the instance pattern: node F1
+  +0.047 to +0.052, residue lower by 0.34 to 0.41, false retractions lower by 0.06 to 0.08, all intervals clear
+  of zero. Against HandCost and TAF node F1 is level (+0.004 and +0.011, intervals include zero); residue is
+  still lower by 0.146 and 0.384.
+- HandCost keeps more identities: identity continuity 0.367 against 0.098 (-0.270 [-0.493, -0.063]) and retrieval
+  success 0.405 against 0.102 (-0.303 [-0.557, -0.056]), on 11 and 10 scenes. Conditional identity continuity goes
+  the other way (0.335 against 0.148, 5 scenes). ProcTHOR with SAM 2.1 showed the same order on retrieval success
+  (LOG-307 item 1-11).
+- Contamination AUC of Rb-ERI is above HeuristicLabel, HandCost, TAF, ELU-P and RAC by 0.09 to 0.11, as on the
+  instance column and on ProcTHOR with SAM 2.1 (LOG-307 item 1-13); against LOW it is level (+0.001).
+- Every arm scores far lower than on the instance column (node F1 0.28 to 0.33 against 0.44 to 0.59), and the
+  false-retraction rates are 0.79 to 0.89 for all arms with retraction.
+
+**Limits.** Proxy truth on one data set, post hoc amended front end (the amendment was made after the failure was
+seen). Dropped fragments keep what lies under them out of the memory on 5.3 % of frames. Identity metrics rest on
+5 to 11 scenes. Every interval of Rb-ERI against NoVersion includes zero, so versioning adds nothing readable on
+3RScan.
+
+**Status.** Descriptive, no gate, nothing selected, trained or tuned on 3RScan, no test data read. Whether and how
+the column enters the paper (the SCI draft states that the SAM 2.1 column is not computable) is the user's ruling.

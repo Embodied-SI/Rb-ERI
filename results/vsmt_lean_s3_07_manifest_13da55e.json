@@ -1,0 +1,36 @@
+{
+ "stage": "vsmt.lean.s3_07.driver.v1",
+ "tag": "13da55e",
+ "written_utc": "2026-12-20T11:19:38Z",
+ "receipt_sha256": "4fd08d4fc6d00c0063fc210a1ad4e8e8cbf0382b1d93d0e0e8331487b32910e0",
+ "exports": {
+  "vsmt_lean_s3_07_check_13da55e.json": {
+   "sha256": "c56c1369328c30b04ebfe68a19ddc10bbd81dbcd121d29bf4bf5e3b799a4b957",
+   "bytes": 1517
+  },
+  "vsmt_lean_s3_07_e3_13da55e.json": {
+   "sha256": "d07e4e90256d95b1eb96a54608800e7b23d60821397a83b51356881583354ba2",
+   "bytes": 74210
+  },
+  "vsmt_lean_s3_07_handover_13da55e.json": {
+   "sha256": "fbc6505dffb9ada2f723cbc7014dde0525648177d0efab75358387eb009a860c",
+   "bytes": 74598
+  },
+  "vsmt_lean_s3_07_inputs_13da55e.json": {
+   "sha256": "5912a649ac060787aa560d37b70c40d113c1e371504a139ad20c21cf7c2b3bf1",
+   "bytes": 27382
+  },
+  "vsmt_lean_s3_07_jobs_13da55e.json": {
+   "sha256": "7f83b253834277ef79b463219d1626658b8dba4acc4b807c567824e65d37f81d",
+   "bytes": 78
+  },
+  "vsmt_lean_s3_07_merged_sam2_13da55e.json": {
+   "sha256": "bbcdcbe9c932da93963664557830923aedf4dc543e6efb89986cc921b7485a65",
+   "bytes": 7805445
+  },
+  "vsmt_lean_s3_07_statistics_13da55e.json": {
+   "sha256": "36f21501ddcbfb6c1f662b7c223016f34f58c55382ee881b90d803242366fd8e",
+   "bytes": 85938
+  }
+ }
+}

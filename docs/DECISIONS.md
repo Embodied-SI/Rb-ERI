@@ -6087,3 +6087,9 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - The user, 2026-12-20: 「直接评审通过开跑就行，如果出BUG你再修再试」. AM-3 starts as soon as its host is fixed
     (requested from the coordinating session; B1 is in no-GPU mode with half a core). Engineering failures are fixed
     and the step is retried; anything that would change data, metrics or a check rule stops for the user.
+- **AM-3 of S3-07 amendment 4: done, no fix or retry needed (LOG-351).** westc 22957, driver `13da55e`,
+  2026-12-20 16:16 to 19:19:38 CST, exit 0; inputs copied from B1 and checked by equal sha256 lists (473,483 files);
+  e3 passed on the host; 2,750 of 2,750 audits, 0 failed; exports `results/vsmt_lean_s3_07_*_13da55e.json`. By the
+  registered falsifier the benefit of retraction against AssocOnly is not shown on 3RScan with SAM 2.1 (residue and
+  identity continuity intervals include zero; node F1 touches zero). Amendment 4 is complete. Paper use of the
+  column is the user's ruling.
