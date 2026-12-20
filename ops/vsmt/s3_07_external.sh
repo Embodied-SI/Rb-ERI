@@ -9,6 +9,8 @@
 #     passed at the converter commit stay passed when only registration paths changed
 #   audit host (B1 and its admitted workers):       RECEIPT=<freeze_receipt.json> bash ops/vsmt/s3_07_external.sh audit
 #   either:                                         bash ops/vsmt/s3_07_external.sh status
+#   amendment 4, AM-3 (audit host):                  RECEIPT=<freeze_receipt.json> bash ops/vsmt/s3_07_external.sh audit-am4
+#     (status of that run: RUN_ROOT=$AUTODL/vsmt_private/s3-07-am4-run bash ops/vsmt/s3_07_external.sh status)
 #   long runs in the background: setsid nohup env RECEIPT=... bash ops/vsmt/s3_07_external.sh gpu > <log> 2>&1 < /dev/null &
 #
 # Steps (ops/vsmt/s3_07_manifest.py; run root $RUN_ROOT):
@@ -19,11 +21,15 @@
 #   audit: suite -> check -> receive (copied roots equal the hand-over) -> inputs -> e3 (the receipt's G4 probe audits rerun here,
 #          bit for bit against S3-03) -> run (the job pool; admitted workers with kind 'audit' share the work) -> merge -> stats ->
 #          export ($EXPORT_DIR/vsmt_lean_s3_07_*_<commit>.json)
+#   audit-am4 (S3-07 amendment 4, ruling of 2026-12-18): suite -> check -> amend-handover (the original hand-over $FROM_HANDOVER
+#          with the SAM 2.1 cache rebuilt with the drop rule, $AM4_CACHE_ROOT) -> receive -> inputs --fronts sam2 -> e3 -> run ->
+#          merge -> stats -> export; run root $AUTODL/vsmt_private/s3-07-am4-run unless RUN_ROOT is set
 # Run a phase again to resume after an engineering failure: finished scans, pairs, caches and audits are kept. No fallback power-off.
 #
 # Environment: RECEIPT (required), AUTODL, SCANS_ROOT, META, LABELS, RENDER_ROOT, EPISODE_ROOT, GEOMETRY_ROOT, CACHE_ROOT_BASE,
 # ASSETS_JSON, GPUS, RENDER_WORKERS, CONVERT_WORKERS, INSTANCE_WORKERS, SAM2_WORKERS, S3_02_TRAIN_ROOT, S3_03_RUN_ROOT, EXPORT_DIR,
-# RUN_ROOT, BUDGET_CORES, E3_WORKERS, PY, FRONTS (amendment 3 of ruling 111: FRONTS=instance), FRONTS_RULE.
+# RUN_ROOT, BUDGET_CORES, E3_WORKERS, PY, FRONTS (amendment 3 of ruling 111: FRONTS=instance), FRONTS_RULE; for audit-am4
+# also FROM_HANDOVER and AM4_CACHE_ROOT.
 set -u
 WORKTREE=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$WORKTREE" || exit 2
@@ -46,10 +52,13 @@ SAM2_WORKERS=${SAM2_WORKERS:-8}
 S3_02_TRAIN_ROOT=${S3_02_TRAIN_ROOT:-$AUTODL/vsmt_outputs/s3-02-3f6ef1d/train}
 S3_03_RUN_ROOT=${S3_03_RUN_ROOT:-$AUTODL/vsmt_private/s3-03-run}
 EXPORT_DIR=${EXPORT_DIR:-$AUTODL/vsmt_outputs/exports}
-RUN_ROOT=${RUN_ROOT:-$AUTODL/vsmt_private/s3-07-run}
-LOG_DIR=$AUTODL/vsmt_outputs/run_logs/s3-07-$SHORT
 COMMAND=${1:-}
-case "$COMMAND" in gpu|gpu-convert|gpu-cache|audit|status) ;; *) echo "usage: RECEIPT=... bash ops/vsmt/s3_07_external.sh gpu|gpu-convert|gpu-cache|audit | bash ops/vsmt/s3_07_external.sh status"; exit 2;; esac
+[ "$COMMAND" = "audit-am4" ] && RUN_ROOT=${RUN_ROOT:-$AUTODL/vsmt_private/s3-07-am4-run}
+RUN_ROOT=${RUN_ROOT:-$AUTODL/vsmt_private/s3-07-run}
+FROM_HANDOVER=${FROM_HANDOVER:-$AUTODL/vsmt_private/s3-07-run-4e7a206/handover.json}
+AM4_CACHE_ROOT=${AM4_CACHE_ROOT:-$AUTODL/s3-07-am4-5090/vsmt_caches/s3-07-am4/sam2}
+LOG_DIR=$AUTODL/vsmt_outputs/run_logs/s3-07-$SHORT
+case "$COMMAND" in gpu|gpu-convert|gpu-cache|audit|audit-am4|status) ;; *) echo "usage: RECEIPT=... bash ops/vsmt/s3_07_external.sh gpu|gpu-convert|gpu-cache|audit|audit-am4 | bash ops/vsmt/s3_07_external.sh status"; exit 2;; esac
 M() { PYTHONPATH=src $PY ops/vsmt/s3_07_manifest.py "$@"; }
 if [ "$COMMAND" = "status" ]; then M status --run-root "$RUN_ROOT"; exit 0; fi
 if [ -z "${RECEIPT:-}" ]; then echo "refused: RECEIPT is required (the S3-04 freeze receipt)"; exit 2; fi
@@ -102,4 +111,16 @@ if [ "$COMMAND" = "audit" ]; then
   step stats
   step export --export-dir "$EXPORT_DIR"
   echo "[$(date)] S3-07 finished; exports $EXPORT_DIR/vsmt_lean_s3_07_*_$SHORT.json (pull, check sha256, commit to results/, write the LOG)"
+fi
+if [ "$COMMAND" = "audit-am4" ]; then
+  step check --role audit
+  step amend-handover --from-handover "$FROM_HANDOVER" --cache-root "$AM4_CACHE_ROOT"
+  step receive
+  step inputs --fronts sam2 --fronts-rule "S3-07 amendment 4 (ruling of 2026-12-18): only the SAM 2.1 column is rerun, on the amended cache; the instance column stands as reported (LOG-309)"
+  step e3 ${E3_WORKERS:+--workers "$E3_WORKERS"}
+  step run ${BUDGET_CORES:+--budget-cores "$BUDGET_CORES"}
+  step merge
+  step stats
+  step export --export-dir "$EXPORT_DIR"
+  echo "[$(date)] S3-07 AM-3 finished; exports $EXPORT_DIR/vsmt_lean_s3_07_*_$SHORT.json (pull, check sha256, commit to results/, write the LOG)"
 fi

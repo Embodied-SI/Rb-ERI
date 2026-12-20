@@ -14,6 +14,10 @@
 输入是冻结回执、S3-03 运行根（权重与 ReID 头）与 3RScan 的转换产物；输出是两套前端的外部验证表、比较区间、失败与不适用清单。
 例如回执之后 ``src/`` 里改了一个不在白名单里的文件，check 以 3 停下；某条 episode 的 SAM2 cache 因 ``proposal_overflow`` 失败，它
 从该前端的可用清单里去掉并记进失败清单，不换 episode。它不选参、不训练、不读 test、不进主门，也不改任何冻结函数。
+
+Amendment 4 (ruling of 2026-12-18, AM-3): ``amend-handover`` writes a new run root's hand-over from the original one, with
+the SAM 2.1 cache rebuilt by ``lean_s1_03_cache.py --drop-unsupported-fragments`` at 83c6d6c; the audit steps then run
+unchanged with ``inputs --fronts sam2`` (``s3_07_external.sh audit-am4``).
 """
 
 from __future__ import annotations
@@ -423,6 +427,72 @@ def cmd_receive(args: argparse.Namespace) -> int:
     return finish(run_root, "receive", {"digests": digests, "problems": problems})
 
 
+# --------------------------------------------------------------------------
+# S3-07 amendment 4 (ruling of 2026-12-18): the SAM 2.1 column on a cache rebuilt with the drop rule
+# --------------------------------------------------------------------------
+
+AM4_RULING = "S3-07 amendment 4, ruling of 2026-12-18 (user: 「按 A 登记并重跑」)"
+#: the reviewed cache generator commit that built the amended SAM 2.1 cache (code review of 2026-12-19)
+AM4_CACHE_COMMIT = "83c6d6cb2b56929eaca39eb4d8ec840f9806cb6f"
+AM4_FRONT = "sam2"
+AM4_FRONTS_RULE = ("S3-07 amendment 4 (ruling of 2026-12-18): only the SAM 2.1 column is rerun, on the amended cache; "
+                   "the instance column stands as reported (LOG-309)")
+
+
+def amended_handover(original: Mapping[str, Any], cache_root: Path, cache_digest: Mapping[str, Any], report: Mapping[str, Any],
+                     stage: Mapping[str, Any], drops: Mapping[str, Any], commit: str, original_sha256: str) -> dict[str, Any]:
+    """The hand-over of the original GPU phase with its SAM 2.1 cache root, digest, usable episodes and data failures replaced
+    by those of the amended cache. Episodes, geometry, the instance lists and E2 are the original's; the instance cache root is
+    left out, because amendment 4 does not rerun the instance column."""
+
+    roots = {"episodes": original["roots"]["episodes"], "geometry": original["roots"]["geometry"], f"cache_{AM4_FRONT}": str(cache_root)}
+    digests = {"episodes": original["digests"]["episodes"], "geometry": original["digests"]["geometry"], f"cache_{AM4_FRONT}": dict(cache_digest)}
+    return {"stage": STAGE, "step": "amend-handover", "code_commit": commit, "written_utc": utc_now(),
+            "receipt_sha256": original["receipt_sha256"], "roots": roots, "digests": digests,
+            "episodes": {**original["episodes"], AM4_FRONT: list(report["usable"])},
+            "cache_data_failures": {**original["cache_data_failures"], AM4_FRONT: list(report["data_failures"])},
+            "e2": original["e2"], "split_key": original["split_key"], "split_meaning": original["split_meaning"],
+            "amendment": {"ruling": AM4_RULING, "front": AM4_FRONT, "original_handover_sha256": original_sha256,
+                          "original_handover_code_commit": original["code_commit"],
+                          "original_cache_root": original["roots"][f"cache_{AM4_FRONT}"],
+                          "original_usable": len(original["episodes"][AM4_FRONT]),
+                          "original_cache_data_failures": len(original["cache_data_failures"][AM4_FRONT]),
+                          "cache_code_commit": stage.get("code_commit"),
+                          "unsupported_fragments_dropped": stage.get("unsupported_fragments_dropped"),
+                          "per_episode_dropped": dict(drops)}}
+
+
+def cmd_amend_handover(args: argparse.Namespace) -> int:
+    """Amendment 4: write this run root's hand-over from the original one, with the amended SAM 2.1 cache. ``receive`` then
+    checks every root on this host against it as for the original hand-over."""
+
+    run_root = Path(args.run_root)
+    _require(passed(run_root, "check"), "amend_handover_needs_a_passed_check_at_this_commit")
+    target = run_root / HANDOVER_FILE
+    _require(Path(args.from_handover).resolve() != target.resolve(), "would_overwrite_the_original_handover")
+    original, receipt = load_json(Path(args.from_handover)), receipt_of(args)
+    cache_root = Path(args.cache_root)
+    stage, plan = load_json(cache_root / "s1_03_receipt.json"), load_json(cache_root / "plan.json")
+    problems = []
+    if original.get("receipt_sha256") != receipt["receipt_sha256"]:
+        problems.append("original_handover_of_another_receipt")
+    if stage.get("code_commit") != AM4_CACHE_COMMIT:
+        problems.append(f"amended_cache_not_from_the_reviewed_commit:{stage.get('code_commit')}")
+    if not plan.get("drop_unsupported_fragments") or not stage.get("unsupported_fragments_dropped"):
+        problems.append("cache_not_built_with_the_drop_rule")
+    report, cache_problems = cache_report(cache_root, Path(original["roots"]["episodes"]), FRONTS[AM4_FRONT])
+    problems += cache_problems
+    drops = {episode: row.get("unsupported_fragments_dropped") for episode, row in episode_receipts(cache_root).items()}
+    handover = amended_handover(original, cache_root, lean_test_seal.tree_digest(cache_root), report, stage, drops, git("rev-parse", "HEAD"),
+                                s4.file_sha256(Path(args.from_handover)))
+    write_json(target, handover)
+    return finish(run_root, "amend-handover", {"from_handover": str(args.from_handover), "cache_root": str(cache_root),
+                                               "usable": {f: len(v) for f, v in handover["episodes"].items()},
+                                               "cache_data_failures": {f: len(v) for f, v in handover["cache_data_failures"].items()},
+                                               "unsupported_fragments_dropped": stage.get("unsupported_fragments_dropped"),
+                                               "problems": problems})
+
+
 def usable_episodes(handoff: Mapping[str, Any], reader_failed: Sequence[str]) -> dict[str, list[dict[str, Any]]]:
     """Per front end: converted, read back by the frozen readers, and cached without a data failure."""
 
@@ -664,7 +734,8 @@ def cmd_status(args: argparse.Namespace) -> int:
     by_status: dict[str, int] = {}
     for state in job_states(run_root).values() if (run_root / "jobs").exists() else ():
         by_status[state["status"]] = by_status.get(state["status"], 0) + 1
-    names = ("check", "render", "convert", "reader-check", "cache", "e2", "handoff", "receive", "inputs", "e3", "merge", "stats", "export")
+    names = ("check", "render", "convert", "reader-check", "cache", "e2", "handoff", "amend-handover", "receive", "inputs", "e3", "merge",
+             "stats", "export")
     steps = {name: load_json(step_path(run_root, name)).get("pass") for name in names if step_path(run_root, name).exists()}
     print(json.dumps({"steps": steps, "jobs_by_status": by_status}, indent=1))
     return 0
@@ -674,7 +745,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="step", required=True)
     commands = {"check": cmd_check, "render": cmd_render, "convert": cmd_convert, "reader-check": cmd_reader_check, "cache": cmd_cache,
-                "e2": cmd_e2, "handoff": cmd_handoff, "receive": cmd_receive, "inputs": cmd_inputs, "e3": cmd_e3, "run": cmd_run,
+                "e2": cmd_e2, "handoff": cmd_handoff, "amend-handover": cmd_amend_handover, "receive": cmd_receive, "inputs": cmd_inputs, "e3": cmd_e3, "run": cmd_run,
                 "merge": cmd_merge, "stats": cmd_stats, "export": cmd_export, "status": cmd_status}
     for name, func in commands.items():
         command = sub.add_parser(name)
@@ -711,6 +782,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if name == "inputs":
             command.add_argument("--fronts", default=None, help="comma-separated front ends to run (amendment 3: instance only)")
             command.add_argument("--fronts-rule", default=None, help="the ruling that limits the front ends, recorded")
+        if name == "amend-handover":
+            command.add_argument("--from-handover", required=True, help="the original GPU phase's handover.json")
+            command.add_argument("--cache-root", required=True, help="the amended SAM 2.1 cache root (amendment 4)")
         if name == "e3":
             command.add_argument("--workers", type=int, default=None)
         if name == "run":

@@ -230,5 +230,101 @@ def _report(node: float, arm: str) -> dict:
     })
 
 
+class AmendmentFourTests(unittest.TestCase):
+    """S3-07 amendment 4 (AM-3): the hand-over with the amended SAM 2.1 cache, then receive and inputs --fronts sam2."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.run_root = self.root / "am4-run"
+        self.run_root.mkdir()
+        self.episodes, self.geometry = self.root / "episodes", self.root / "geometry"
+        for episode in EPISODES:
+            drv.write_json(self.episodes / episode / "receipt.json", {"status": "succeeded", "code_commit": "e" * 40})
+        drv.write_json(self.geometry / "table.json", {"g": 1})
+        # the amended cache: five episodes succeed (four with a dropped fragment), one fails for another frozen reason
+        self.cache = self.root / "am4-cache" / "sam2"
+        drops = {"fragments": 0, "frames": 0, "frames_left_without_fragments": 0, "first_frame": None}
+        for i, episode in enumerate(EPISODES):
+            row = {"status": "succeeded", "frames": 10 + i, "episode_seal_sha256": f"{i}" * 64,
+                   "unsupported_fragments_dropped": {**drops, "fragments": i, "frames": min(i, 1), "first_frame": 3 if i else None}}
+            if i == 5:
+                row = {"status": "failed", "reason": "proposal_overflow", "detail": "65 masks"}
+            drv.write_json(self.cache / episode / "receipt.json", row)
+        drv.write_json(self.cache / "s1_03_receipt.json", {"complete": True, "mask_source": "sam2", "code_commit": drv.AM4_CACHE_COMMIT,
+                                                           "unsupported_fragments_dropped": {"fragments": 10, "frames": 4}})
+        drv.write_json(self.cache / "plan.json", {"drop_unsupported_fragments": True})
+        self.receipt = receipt_fixture()
+        self.receipt["fronts"]["sam2"] = dict(self.receipt["fronts"]["instance"])
+        self.receipt_path = self.root / "receipt.json"
+        drv.write_json(self.receipt_path, self.receipt)
+        self.original_path = self.root / "s3-07-run" / drv.HANDOVER_FILE
+        drv.write_json(self.original_path, {
+            "stage": drv.STAGE, "step": "handoff", "code_commit": "a" * 40, "receipt_sha256": self.receipt["receipt_sha256"],
+            "roots": {"episodes": str(self.episodes), "geometry": str(self.geometry), "cache_instance": str(self.root / "old" / "instance"),
+                      "cache_sam2": str(self.root / "old" / "sam2")},
+            "digests": {"episodes": drv.lean_test_seal.tree_digest(self.episodes), "geometry": drv.lean_test_seal.tree_digest(self.geometry),
+                        "cache_instance": {"files": 1, "bytes": 1, "sha256": "i" * 64}, "cache_sam2": {"files": 1, "bytes": 1, "sha256": "s" * 64}},
+            "episodes": {"instance": [{"episode_id": e, "frames": 5} for e in EPISODES], "sam2": [{"episode_id": EPISODES[0], "frames": 5}]},
+            "cache_data_failures": {"instance": [], "sam2": [{"episode_id": e, "reason": "fragment_depth_support_insufficient"} for e in EPISODES[1:]]},
+            "e2": [{"front": "sam2", "episode_id": "procthor10k-0.1.2-train-03642", "identical": True}],
+            "split_key": drv.SPLIT_KEY, "split_meaning": drv.SPLIT_MEANING})
+        self.s3_03 = self.root / "s3-03"
+        drv.write_json(self.s3_03 / "inputs.json", {"fronts": ["instance", "sam2"], "reid": {f: {"file": str(self.root / f"reid-{f}.json")} for f in ("instance", "sam2")},
+                                                    "roots": {"raw": {}, "geometry": {}, "cache": {}}, "episodes": {}})
+        drv.write_json(drv.step_path(self.run_root, "check"), {"pass": True, "code_commit": "c" * 40})
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def main(self, *argv: str) -> int:
+        common = ["--run-root", str(self.run_root), "--receipt", str(self.receipt_path), "--s3-03-run-root", str(self.s3_03)]
+        with mock.patch.object(drv, "git", return_value="c" * 40):
+            return drv.main([argv[0], *common, *argv[1:]])
+
+    def amend(self) -> int:
+        return self.main("amend-handover", "--from-handover", str(self.original_path), "--cache-root", str(self.cache))
+
+    def test_the_amended_handover_replaces_only_the_sam2_column_and_feeds_receive_and_inputs(self) -> None:
+        self.assertEqual(self.amend(), 0)
+        handover = drv.load_json(self.run_root / drv.HANDOVER_FILE)
+        original = drv.load_json(self.original_path)
+        self.assertEqual(set(handover["roots"]), {"episodes", "geometry", "cache_sam2"})
+        self.assertEqual(handover["roots"]["cache_sam2"], str(self.cache))
+        self.assertEqual(handover["digests"]["cache_sam2"], drv.lean_test_seal.tree_digest(self.cache))
+        self.assertEqual([row["episode_id"] for row in handover["episodes"]["sam2"]], EPISODES[:5])
+        self.assertEqual(handover["cache_data_failures"]["sam2"], [{"episode_id": EPISODES[5], "reason": "proposal_overflow", "detail": "65 masks"}])
+        for key in ("receipt_sha256", "e2", "split_key"):
+            self.assertEqual(handover[key], original[key])
+        self.assertEqual(handover["episodes"]["instance"], original["episodes"]["instance"])
+        amendment = handover["amendment"]
+        self.assertEqual(amendment["original_handover_sha256"], s4.file_sha256(self.original_path))
+        self.assertEqual((amendment["original_usable"], amendment["original_cache_data_failures"]), (1, 5))
+        self.assertEqual(amendment["per_episode_dropped"][EPISODES[3]]["fragments"], 3)
+        self.assertEqual(amendment["cache_code_commit"], drv.AM4_CACHE_COMMIT)
+        self.assertEqual(self.main("receive"), 0)
+        self.assertEqual(self.main("inputs", "--fronts", "sam2", "--fronts-rule", "S3-07 amendment 4"), 0)
+        inputs = drv.load_json(self.run_root / "inputs.json")
+        self.assertEqual(inputs["fronts"], ["sam2"])
+        self.assertEqual(inputs["roots"]["cache"], {"sam2": {drv.SPLIT_KEY: str(self.cache)}})
+        self.assertEqual(inputs["counts"]["sam2"], {"usable": 5, "cache_data_failures": 1})
+        self.assertEqual(inputs["fronts_not_run"]["instance"]["rule"], "S3-07 amendment 4")
+
+    def test_a_cache_from_another_commit_or_without_the_rule_fails_the_step(self) -> None:
+        stage = drv.load_json(self.cache / "s1_03_receipt.json")
+        drv.write_json(self.cache / "s1_03_receipt.json", {**stage, "code_commit": "d" * 40})
+        drv.write_json(self.cache / "plan.json", {})
+        self.assertEqual(self.amend(), 3)
+        problems = drv.load_json(drv.step_path(self.run_root, "amend-handover"))["problems"]
+        self.assertIn("amended_cache_not_from_the_reviewed_commit:" + "d" * 40, problems)
+        self.assertIn("cache_not_built_with_the_drop_rule", problems)
+
+    def test_the_original_handover_is_never_overwritten_and_needs_a_passed_check(self) -> None:
+        code = self.main("amend-handover", "--from-handover", str(self.run_root / drv.HANDOVER_FILE), "--cache-root", str(self.cache))
+        self.assertEqual(code, 2)
+        (drv.step_path(self.run_root, "check")).unlink()
+        self.assertEqual(self.amend(), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
