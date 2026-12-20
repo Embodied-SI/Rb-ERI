@@ -5851,5 +5851,10 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - **Still needed.** The code review, a trial release (one small house) and a slot. The run cannot use
     `/root/Rb-ERI-lg` while step 8 runs from it; it waits for step 8 or for a second checkout in a slot. The 17
     rebuilt caches are removed on the user's word only.
+  - **2026-12-21: code review passed, trial released** (the user: "Review passed, trial"). The trial is
+    `procthor10k-0.1.2-train-08256` (213 frames; one residual under each arm): its cache, frozen replay and L-G
+    replay, run with `--episode`, so the report refuses it. Its jobs are reused by the full run. The full run
+    still needs its own release after the trial is read. The trial waits for a coordinator slot and a checkout
+    at `3303f84` or later other than `/root/Rb-ERI-lg`, which step 8 is using.
 - **Still not decided.** Every removal beyond the three validation caches (including the step-7 seed caches).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
