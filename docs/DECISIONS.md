@@ -6098,3 +6098,99 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   end made after the failure was seen; the frozen-front-end result (3 of 110) stays; the text states that the
   benefit of retraction against AssocOnly is not shown on 3RScan with SAM 2.1 and that HandCost keeps more
   identities there. The draft edit is coordinated with the session that holds the SCI draft.
+
+### Ruling on 2026-12-20: D-224-REV part F, an attention ID decoder after MOTIP as the association and birth cost (approved by the user)
+
+- **Question.** At the 2026-12-20 review of the SCI draft 12-18b the supervisor asked whether "lightweight" can be
+  written. The user's answer at the meeting (other methods have 100k to millions of parameters) does not hold for
+  the compared methods: the baselines have 0 to 3 fitted parameters, AssocOnly 35,842, Rb-ERI 54,787 (the frozen
+  front end adds more than 100 M frozen parameters to every method). A learned 3D tracker of the same order exists
+  (PolarMOT, ECCV 2022, about 70 k). The open question is therefore whether a much larger learned association model,
+  given the same front end, recall, teacher and lifecycle, does better than the three small heads; and, second,
+  whether the retraction benefit measured against AssocOnly depends on the small heads. The user, 2026-12-20:
+  「登记 MOTIP 臂」, on the options "register two variants on validation only" and "do not register, state the facts".
+- **Decision it informs.** The wording on model size in the SCI draft (contributions, Section 4.2.4) and whether the
+  lifecycle effect of contribution 2 is stated as independent of the association model. No configuration, head,
+  gate, claim or number of record of the first paper is chosen or changed; the test set is not read.
+- **Mechanism (unofficial adaptation, mechanism level only).** MOTIP (Gao et al., CVPR 2025, "Multiple Object
+  Tracking as ID Prediction"; code Apache-2.0) predicts, for each current detection, one label of a dictionary of ID
+  words plus a newborn word, with a transformer decoder whose queries are the current detections and whose keys are
+  the past observations of each trajectory, each concatenated with the ID word of its trajectory. Here (arm family
+  `IDDec`, written from the paper's description; no upstream code, class name or configuration file is copied):
+  1. Query token per fragment f: a linear map of [frozen descriptor of the front end (the vector Rb-ERI's cosines
+     use); centroid and AABB extents in the camera frame; log pixel count; depth-valid ratio] to 256 dimensions,
+     concatenated with the newborn word (256), so 512 dimensions.
+  2. Trajectory tokens per entity e of the frame's sealed recall union: the last 30 matched observations of e, each
+     mapped by the same linear map (centroid relative to the current camera), plus a learned embedding of e's state
+     (active, dormant, retracted), concatenated with the ID word of the label e receives in this frame. Labels are a
+     random permutation of the K words per frame, as in MOTIP's training. K is the smallest power of two not below the
+     largest recall union of any train frame, counted in the plan step. The observation buffer is kept in the arm
+     state, pruned and rolled back with the frame as the ELU-P and RAC states are.
+  3. Decoder: 6 layers at 512 dimensions, 16 heads, feed-forward 1,024 with GELU, post-norm, self-attention among the
+     frame's fragments in layers 2 to 6, cross-attention to trajectory tokens in every layer, with a learned per-layer
+     and per-head bias indexed by the frame gap of each token in 16 log-spaced buckets (MOTIP's 30 frame offsets do
+     not cover the gaps of a revisit). These sizes match the published decoder, about 18 M parameters; the count
+     from the built model is recorded in the training receipt and is the number the paper states.
+  4. Output: for fragment f, a softmax over the labels of the entities paired with f in the sealed stage-A rows plus
+     the newborn word (all other labels masked). The association logit of (f, e) is log p(label(e) | f) and the birth
+     logit of f is log p(newborn | f). These enter the frozen `solve_frame` unchanged, so the recall, the candidate
+     set, the rectangular Hungarian solve, the compile rule and the executor are Rb-ERI's.
+  5. Training target and loss: the frozen teacher's association target per fragment (one recalled entity or BIRTH),
+     the per-fragment cross-entropy of `prepared_loss`, with the same exclusions; that is, Rb-ERI's association loss
+     with the decoder in place of the association and birth MLPs. MOTIP's trajectory augmentations at its published
+     rates (token drop 0.5, ID swap 0.5) on training frames only.
+- **Two cells, seed 7.**
+  - `IDDec-AssocOnly`: vocabulary BIND and BIRTH, no existence step (as AssocOnly). This is MOTIP's association
+    without its deletion rule.
+  - `IDDec-Lifecycle`: Rb-ERI's vocabulary with REACTIVATE and an existence MLP of Rb-ERI's architecture and
+    features trained jointly (association loss plus existence loss, Rb-ERI's class weighting), retracting at
+    Rb-ERI's selected `tau_r` of the front end (instance 0.8, SAM 2.1 0.25).
+  - Not run: MOTIP's own deletion (a trajectory is dropped after 30 missed frames). The plan step counts, on
+    validation, the identity-continuity (IdC) events whose re-observation comes more than 30 frames after the object
+    was last seen; an arm with that rule cannot keep any of them, and the paper states the count instead.
+- **Training recipe, fixed before the run.** Rb-ERI's S3-03 recipe where it applies: train split of the S3 list
+  (252 instance and 249 SAM 2.1 episodes), DAgger round 0 on ELU-P trajectories and round 1 on the cell's own
+  rollouts, 20 epochs per round, AdamW with weight decay 1e-4, cosine schedule, clipping 1.0, last checkpoint. Two
+  values differ because the model is a transformer: learning rate 1e-4 falling to 1e-6 (Rb-ERI's MLPs use 1e-3 to
+  1e-5), and batches of 16 frames on one GPU. No value is tuned on validation.
+- **Checks, fixed before the run.**
+  - C-F1 (plumbing): with a stand-in scorer that returns Rb-ERI's seed-7 head logits through the `IDDec` path, the
+    run on the trial episode differs from the S3-03 audit of Rb-ERI only in `arm` and `config` (final memory digest
+    and trajectory hash equal); the same with AssocOnly's heads for the `IDDec-AssocOnly` path. A failure stops the
+    run.
+  - C-F2 (fit): the decoder's final round-1 training association loss is not above Rb-ERI's seed-7 round-1 value on
+    the same front end. If it is above, the decoder is reported as not fitted and no reading on model size is drawn.
+  - C-F3 (open loop): on the validation round-1 records, the share of fragments whose top-scored column equals the
+    teacher target, for the decoder and for Rb-ERI's heads. Reported, not a gate; a lower value for the decoder
+    qualifies the reading.
+- **Reading, per front end, fixed before the run.** Validation, 43 houses. Node F1, missing residual rate (MRR),
+  false-retract rates (FRR, FRR_in), IdC, retrieval success, contamination AUC, stored records, CPU time per frame.
+  House differences with the two-sided 90 % bootstrap of part D (10,000 draws, seed 20261218); moved-object events
+  paired as in part E.
+  1. Model size (`IDDec-Lifecycle` against Rb-ERI, seed 7). Against "the small heads suffice": the interval of the
+     difference lies wholly above zero for node F1 or IdC, or wholly below zero for MRR. Then the paper reports the
+     decoder as the stronger learned association and states model size only as a cost trade-off. For "comparable"
+     to be written, both intervals must lie inside the margins node F1 ±0.02 and IdC ±0.05; otherwise the paper
+     says only that no difference was shown, with the intervals.
+  2. Lifecycle (`IDDec-Lifecycle` against `IDDec-AssocOnly`). For the claim that the retraction benefit does not
+     depend on the small heads: the MRR interval lies wholly below zero and the IdC interval wholly above zero, as for
+     Rb-ERI against AssocOnly on test. Otherwise the paper states that the benefit was not shown with the decoder.
+- **Order.** Instance front end first, read and reported. SAM 2.1 runs only on the user's ruling after that reading.
+  Five seeds are not part of this proposal.
+- **Assumptions and limits.** The decoder sees the frozen descriptors and geometry, not the 14 hand-made pair
+  features; a gap can therefore come from the inputs as well as from capacity, and the paper says so. `tau_r` is
+  Rb-ERI's, not selected for the decoder. The recall is Rb-ERI's, so a recall miss limits both alike. Validation
+  numbers of Rb-ERI come from the houses its configuration was selected on. One seed. Post hoc to the test run.
+- **Budget (estimates; actual usage is recorded, none is a limit).** Harvest of training tokens: about 230 k frames
+  per front end and round, 150 to 250 CPU-h per round on westc. Training: 4 trainings per front end (2 cells x 2
+  rounds) on one RTX 5090, 10 to 60 GPU-h in all for the instance front end, measured in the trial. Validation runs:
+  2 cells x 43 episodes, 40 to 80 CPU-h. Inputs: T3 `train/{raw,geometry,instance_cache}` and T1 `validation/`,
+  fetched at the pinned revisions.
+- **Implementation (planned; each commit waits for the user's code review, D-059).**
+  1. `src/vsmt/lean_id_decoder.py`: token buffer, decoder, scorer adapter, parameter count; tests of shapes,
+     masking to the sealed rows, roll-back of the buffer and C-F1 with stand-in logits.
+  2. `ops/vsmt/review_iddec.py` with `configs/vsmt/lean_review_iddec.json`: steps plan, harvest, train, trial, run,
+     report; exports `results/vsmt_lean_review_iddec_<commit>.json`.
+- **Approved (2026-12-20).** The user approved the protocol as written, with the margins node F1 ±0.02 and IdC
+  ±0.05 (button reply 「批准，开始写代码」, on the approval sentence that named these margins). The two commits of
+  the implementation list wait for the user's code review; nothing runs before it.
