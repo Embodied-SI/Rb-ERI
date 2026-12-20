@@ -5809,6 +5809,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   review of `74c19e2` (with `230e7e6`) and the trial release. The trial is step 1: step 0 and the caches of R-G,
   O-G and L-G for `procthor10k-0.1.2-train-00269`, no grouped run; it stops for a report. Host and workers are the
   coordinating session's slot.
-- **Still not decided.** The release of step 0 for the other 42 houses with steps 2 to 7, of step 8, and every
-  removal. No validation result was read.
+- **2026-12-21, removal and conditional full-run release (user).** "删除 L-G 的 P2-dev2 缓存": exactly
+  `/root/autodl-tmp/p2-sam2-lgconf/cache/L-G` (59 houses, 15 GiB) was removed on westc; its reading is exported
+  (LOG-345, LOG-347); `jobs/`, the logs and `shell_logs` are kept; free space 49 to 63 GiB. Then "然后试跑跑完没
+  啥问题就接着跑全量": step 0 for the other 42 houses and steps 2 to 7 are released on a clean trial, read as all
+  three of: step 0 of the trial house ends in the final memory of its P2-02 frozen job; the three cache jobs pass
+  their own checks; no resource stop (container anon 40 GiB, a new OOM kill, free disk below 30 GiB). Any other
+  outcome stops for a report. The coordinating session's slot is still needed for the full run.
+- **Still not decided.** Step 8, and every further removal. No validation result was read.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
