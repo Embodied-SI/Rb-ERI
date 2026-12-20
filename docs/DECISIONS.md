@@ -5801,6 +5801,10 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   frozen memory replayed through the P2-03b observe arm on the 43 houses, each checked against the final memory
   of its P2-02 frozen job, and used as the control as on P2-dev2. It adds no arm or choice and about 10 CPU-h.
   It changes the text the user registered, so it awaits the user's approval with the code review.
-- **Still not decided.** The amendment, the code review, the release of the trial, of steps 2 to 7 and of step 8,
-  and every removal. The code is not written; nothing ran; no validation result was read.
+- **2026-12-21, amendment approved ("批准第 0 步修订，然后最好一路按照推荐做下去").** Step 0 is part of the
+  registration. The second half of the user's words is read as: write the code now and keep to the recommended
+  path. The code review (D-059), the releases of the trial, of steps 2 to 7 and of step 8, and every removal still
+  each need the user's own word; this session reads "一路按照推荐" as no release of a run and no deletion.
+- **Still not decided.** The code review, the release of the trial, of steps 2 to 7 and of step 8, and every
+  removal. Nothing ran; no validation result was read.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.

@@ -71,7 +71,7 @@ seed 7 exists. The sealed cache directory `vsmt_caches/s3-02-sam2-3f6ef1d/valida
 frozen checkout `/root/p2-frozen-dea8c20` and the L-G P2-dev2 cache are on the same host. The receipts' states are
 verified by `runs_complete` (Section 5), not by this listing.
 
-**Amendment proposed on 2026-12-21 (step 0; awaits the user's approval with the code review).** A second listing
+**Amendment of 2026-12-21 (step 0; approved by the user, "批准第 0 步修订").** A second listing
 (key names of one job spec per kind, no result opened) showed that the P2-02 frozen job is in the P2-02 job format
 (arm `VSMT-lean`, no phase or split), while the cache, run and trace jobs of this entry point replay a P2-03b
 observe spec, as on P2-dev (P2-02i) and P2-dev2 (P2-03c-2). The P2-03c validation phase on the host holds the
