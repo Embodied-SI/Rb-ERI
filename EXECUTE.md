@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-20: F-R on SAM 2.1, `holds` (LOG-350)** — a hand-set +2.0 on the association logit of retracted records farther than 3.0 m keeps 17 of 158 identity-continuity events against 10 for frozen (7 gained, 0 lost; sign test p = 0.008) on 72 development houses, at node F1 −0.0012 (bound −0.0021) and IDF1 −0.0043 (bound −0.0082). The cost line passes on the estimate, which the registration made decisive, and not on the bound. Of the 173 binds the bonus made, 12 went to the same object and 90 to another object. A diagnostic arm on the houses its setting was read on; no claim, validation or test.
+
 **2026-12-18: L-G on P2-dev2, confirmed (LOG-345)** — on 59 SAM 2.1 houses that no grouping decision read, all seven mechanism checks pass and the registered gate holds: L-G − R-G +0.056 IDF1 (bound +0.046), L-G − frozen +0.062 node F1 (+0.054), 82.8 % of the O-G ceiling; node F1 against R-G +0.015 (+0.006), `no node cost`. The cost reproduces (17,873 absorbed object-frames against 1,789; 326 fewer instances in memory) and identity continuity is not helped (−0.023, bound −0.102, 32 houses). One head seed; the seed step, validation and test are not opened.
 
 **2026-12-17: L-G-c on SAM 2.1, negative (LOG-343)** — L-G at the calibrated threshold 0.976 removes 76 % of the absorbed object-frames (14,765 to 3,582) and loses to L-G at 0.5: −0.027 node F1 and −0.061 IDF1, level with R-G. Unjoined pieces leave duplicate records that persist, while an absorbed frame costs that frame. By the registered rule L-G stays the arm for the P2-dev2 confirmation (not registered, not started).
@@ -7810,3 +7812,120 @@ started, so a pass is so far a property of this head, not of the recipe.
 69 GiB are free on westc. The ST trace code and the L-G code before `8e7b4b8` keep the review status stated in
 LOG-343.
 LOG-344 is an entry on `main` (paper one, `160a7e9`); it is not on this branch.
+LOG-346, LOG-348 and LOG-349 are entries on `main` and LOG-347 is on `claude/sam2-rescue-7661b8`; none is on
+this branch.
+
+### LOG-350: F-R: far retracted records accepted in closed loop on the frozen SAM 2.1 memory (2026-12-20)
+
+**Why.** The identity-continuity diagnosis of the frozen SAM 2.1 memory (exploratory, outside the LOG) found
+that the association refuses far old records. In open loop a bonus on retracted records farther than 3.0 m
+would keep about +8 of the 158 events of ruling 102-0. The user approved registering the closed-loop check
+("批准 A 登记"; in the SAM 2.1 rescue session "批准 A，验证先等": no L-G validation protocol before this reading).
+The user ruled the base ("F-R 基座照登记"), passed the code review of `744e3dd` and `4e530ec` (D-059, "F-R
+代码评审通过"), confirmed the values ("确认 F-R 登记值"), and released the trial ("继续") and the full run ("放行
+F-R 全量", 2026-12-20).
+
+**Registration.** `docs/reviews/2026-12-19_p2_sam2_fr_registration.md` (`d74fbd7`; code `4e530ec`). Arm F-R:
+frozen memory `dea8c20`, arm `VSMT-lean`, memory seed 7, released SAM 2.1 masks. A hook in the job process adds
++2.0 to the association logit of every row whose record is retracted and farther than 3.0 m; frozen bytes are
+not changed. Houses: the 72 P2-dev and P2-dev2 houses that carry an event (37 and 35), 101,571 frames, 158
+events. The setting was read on these houses, so this is a closed-loop check of an open-loop count and not a
+confirmation. Reading, fixed before the run, on the estimates: `holds` if the net gain in kept events is at
+least +4 and the mean node F1 and IDF1 differences are not below −0.005.
+
+**Run** (westc clone, port 22957, 32 cores of a Xeon Platinum 8481C, 80 GiB; worktree `/root/Rb-ERI-fr` at
+`4e530ec`, clean; one thread per job, nice 19; no retry, no OOM kill, no stop by the memory or disk watch):
+
+| Step | Wall (CST) | Exit | Wall time | CPU-h (user) |
+|---|---|---|---|---|
+| tests, 41 (`test_p2_fr_*`) | 2026-12-20 07:11:22 to 07:11:26 | 0 | 4 s | |
+| 1, trial: control, F-R0 and F-R on `train-02969` and `train-03157` (6 jobs, 6 workers) | 07:11:26 to 07:27:45 | 0 | 16.3 min | 0.81 |
+| 2, trial report (`results/p2_fr_trial_4e530ec.json`, sha256 `08eb9957`) | 07:27:45 to 07:27:46 | 0 | 1 s | |
+| 3, F-R on the other 70 houses (70 jobs, 24 workers) | 11:43:02 to 12:26:39 | 0 | 43.6 min | 13.79 |
+| 4, report | 12:26:39 to 12:27:04 | 0 | 25 s | 0.01 |
+
+F-R used 15.2 job-hours over 72 runs (estimate 13 to 23); peak RSS 1.17 GiB per job; container anon peak
+13.0 GiB at 24 workers (stop line 40 GiB); free disk 99 GiB throughout (floor 30 GiB). Output
+`/root/autodl-tmp/p2-sam2-fr` (a few MiB). Export `results/p2_fr_4e530ec.json` (sha256
+`4ada9f0cf2badca6…`).
+
+**Mechanism checks: all seven passed.** `houses` (72 houses, 158 events, as registered); `control_reproduced`
+and `hook_neutral` (the plain replay and the hook at bonus 0.0 end in the released final memory on both trial
+houses, on this CPU model); `bonus_scope` (hook called on every frame; 4,335 rows raised on 3,559 frames, the
+nearest at 3.0008 m); `bonus_acts` (671 binds on raised rows, 173 of them below the birth logit);
+`events_identical` (the event list of every house equals the frozen one); `runs_complete` (72 of 72).
+
+**Events** (158 on 72 houses):
+
+| Outcome | frozen | F-R |
+|---|---|---|
+| kept | 10 | 17 |
+| carrier conflated | 43 | 44 |
+| born new, old record recalled | 27 | 21 |
+| born new, old record not recalled | 36 | 38 |
+| bound to another object | 36 | 32 |
+| no prior carrier | 6 | 6 |
+
+Gained 7, lost 0; exact one-sided sign test p = 0.0078 (reported, deciding nothing). Of the 8 events the
+open-loop count expected, 6 are kept; the other two are `train-02969` Statue (t1044; at t967 the bonus bound a
+HousePlant mask to the Statue's retracted record) and `train-07592` Mug (t1461; frozen gives it a new record,
+F-R binds it to another object). One gain, `train-00504` Box (t601), was not in the open-loop count. The 7
+gains are 2 P2-dev and 5 P2-dev2 events.
+
+**Reading: `holds`** (72 houses; paired house bootstrap, 10,000 draws, seed 20261205, one-sided 95 % lower
+bound; a positive advantage is the metric's better direction):
+
+| Metric (houses) | frozen | F-R | F-R − frozen | Bound |
+|---|---|---|---|---|
+| node F1 (72) | 0.5109 | 0.5097 | −0.0012 | −0.0021 |
+| IDF1 (72) | 0.7218 | 0.7175 | −0.0043 | −0.0082 |
+| B³ precision (72) | 0.7242 | 0.7191 | −0.0050 | −0.0086 |
+| B³ recall (72) | 0.7785 | 0.7800 | +0.0015 | −0.0021 |
+| identity continuity (72) | 0.082 | 0.127 | +0.045 | +0.017 |
+| hc10 (72) | 0.082 | 0.141 | +0.059 | +0.026 |
+| hc_end (72) | 0.100 | 0.126 | +0.027 | +0.008 |
+| retrieval success | 0.155 | 0.180 | +0.025 | −0.006 |
+| false-retract rate | 0.680 | 0.683 | −0.003 | −0.014 |
+| missing-residual rate | 0.053 | 0.045 | +0.008 | −0.010 |
+| records per instance | 2.615 | 2.624 | −0.009 | −0.023 |
+| minority evidence share | 0.210 | 0.215 | −0.005 | −0.008 |
+
+Net gain +7 ≥ +4, node F1 −0.0012 ≥ −0.005, IDF1 −0.0043 ≥ −0.005. Per house IDF1 is lower in 37, higher in 25
+and equal in 10 (lowest −0.070); node F1 lower in 39, higher in 25 and equal in 8.
+
+**Binds on raised rows** (the evaluator's strict-majority identity of the record; all 671 are REACTIVATE):
+
+| Class | All | Made by the bonus (logit below birth) |
+|---|---|---|
+| same object | 63 | 12 |
+| another object | 176 | 90 |
+| record without a majority | 74 | 21 |
+| mask not an object (structure) | 358 | 50 |
+| total | 671 | 173 |
+
+**Reading (hypotheses).**
+
+1. The open-loop count holds in closed loop: +7 against +8 expected, none lost, and every identity-continuity
+   column improves with a bound above zero. Far retracted records are a real, recoverable part of the loss on
+   SAM 2.1, about 7 of the 148 events frozen loses.
+2. The bonus is untargeted. Of the binds it made, 12 of 173 went to the same object and 90 to another object;
+   the 7 kept events rest on a few correct binds among many wrong ones. The open-loop cost count sampled only
+   ordinary object masks one frame at a time; structure masks and a record taken before its object returns
+   (the Statue at `train-02969`) were outside it.
+3. The cost is spread thin: IDF1 −0.0043 and B³ precision −0.0050, lower in 37 of 72 houses. `holds` passes on
+   the estimate, which the registration made decisive, by 0.0007 on IDF1; the bound (−0.0082) is below the
+   −0.005 line, so a cost of that size is not excluded.
+4. For a learned form of this acceptance the task is the separation the bonus lacks: a far retracted record
+   offered for the same object against one offered for another object or a structure mask. This reading does
+   not show that a retrained head can make it.
+
+Limits (Section 9 of the registration): the setting was read on these houses; a hand-set bonus on a learned
+cost is a diagnostic arm, not a method; one memory seed, one arm, SAM 2.1 only, the frozen base and not the
+L-G recipe; 158 events.
+
+**Outcome.** By the registration, `holds` puts to the user a registration of a retrained association head (the
+learned form of this acceptance) with a confirmation on houses this diagnosis has not read. Nothing follows
+without a ruling; the L-G validation protocol, held for this reading, is not drafted.
+
+**Status.** Nothing under T1 `test/*` or T2 `s3-05-run/*` was read. `/root/autodl-tmp/p2-sam2-fr` is kept;
+nothing was deleted on westc or locally.

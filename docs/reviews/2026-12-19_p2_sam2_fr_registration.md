@@ -1,7 +1,7 @@
 # F-R: accepting far retracted records on the frozen SAM 2.1 memory (registration of a diagnostic closed loop)
 
 Date: 2026-12-19. Paper two (D-225), stage P2-S2, branch `claude/idc-reid-diagnosis-57ef49`.
-Status: **trial done, all mechanism checks passed; full run not released.** The user approved the registration on 2026-12-19 ("批准 A 登记",
+Status: **full run done; reading `holds` (LOG-350).** The user approved the registration on 2026-12-19 ("批准 A 登记",
 option A of the long-distance re-identification reading; given in the SAM 2.1 rescue session as "批准 A，验证先等":
 no validation protocol of L-G is registered or drafted before the closed-loop reading of F-R is in). The user
 then ruled the base as registered ("F-R 基座照登记", Section 10, choice 6). The user passed
@@ -10,7 +10,10 @@ confirmed the implementer's values ("确认 F-R 登记值", Section 10, choices 
 2026-12-20 ("继续", with the host of a clone of westc, port 22957, Xeon Platinum 8481C; the coordinating session
 granted 6 workers). Trial 07:11 to 07:28 CST: 6 of 6 jobs done, C1 to C7 passed, the control replay reproduced
 the released final memory on both houses on this CPU model, anon peak 2.27 GiB, no OOM kill. Export
-`results/p2_fr_trial_4e530ec.json` (sha256 `08eb9957`). The full run (step 3) waits for the user's release.
+`results/p2_fr_trial_4e530ec.json` (sha256 `08eb9957`). The user released the full run on 2026-12-20 ("放行
+F-R 全量"; 24 workers granted by the coordinating session). Run 11:43 to 12:27 CST: 70 of 70 jobs done, C1 to C7
+passed, anon peak 13.0 GiB, no OOM kill. Export `results/p2_fr_4e530ec.json` (sha256 `4ada9f0c`). Net gain +7
+kept events (10 to 17, 0 lost), node F1 −0.0012, IDF1 −0.0043 on 72 houses: `holds`.
 Source: the open-loop reading of the identity-continuity diagnosis (exploratory, not a LOG entry; its scripts
 and outputs are kept in the session notes outside the repository). Section 1 states the numbers this
 registration rests on.
