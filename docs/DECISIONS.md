@@ -5867,5 +5867,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     one configuration. It changes no memory, metric or reading rule. On the coordinator's go, the failed job
     directory was renamed to `replay-failed-2c84a21` and kept, and the trial was relaunched at 06:10:11 at
     `3a454f0` with the same command. A further failure stops the trial with no fix-and-relaunch.
+  - **2026-12-21: trial passed** (exit 0 at 06:11:22). Frozen replay 33.9 s, L-G replay 35.6 s, peak RSS under
+    600 MiB each. Both reproduce their released runs: final memory digests `2c37c3a05c2b…` and `7b22e7ac0d38…`,
+    with missing-residual counts 1/1 under each arm. The metric recomputed on the final memory equals the
+    report's last frame. Output 39 MB in total. In this house the same removed object (`Statue|surface|2|5`) is
+    the residual under both arms. Its own record stays active 0.25 m from the old centroid (90 % and 92 % of its
+    keyed evidence), so the object falls in neither one-sided group of the reading. The full run (16 more
+    houses; about 5 CPU-h and 4 to 5 GiB at the trial's rates) needs the user's release and a slot.
 - **Still not decided.** Every removal beyond the three validation caches (including the step-7 seed caches).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
