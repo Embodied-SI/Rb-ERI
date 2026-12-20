@@ -6093,3 +6093,8 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   registered falsifier the benefit of retraction against AssocOnly is not shown on 3RScan with SAM 2.1 (residue and
   identity continuity intervals include zero; node F1 touches zero). Amendment 4 is complete. Paper use of the
   column is the user's ruling.
+- **Paper use of the 3RScan SAM 2.1 column (LOG-351): option A.** The user, 2026-12-20: 「按 A 写入论文」. The
+  column enters the external-validation part of paper one beside the instance column, marked as an amended front
+  end made after the failure was seen; the frozen-front-end result (3 of 110) stays; the text states that the
+  benefit of retraction against AssocOnly is not shown on 3RScan with SAM 2.1 and that HandCost keeps more
+  identities there. The draft edit is coordinated with the session that holds the SCI draft.
