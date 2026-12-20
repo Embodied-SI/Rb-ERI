@@ -5816,5 +5816,17 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   three of: step 0 of the trial house ends in the final memory of its P2-02 frozen job; the three cache jobs pass
   their own checks; no resource stop (container anon 40 GiB, a new OOM kill, free disk below 30 GiB). Any other
   outcome stops for a report. The coordinating session's slot is still needed for the full run.
-- **Still not decided.** Step 8, and every further removal. No validation result was read.
+- **2026-12-21, steps 0 to 6 read: `validated` (LOG-353).** The trial was clean and steps 0 and 2 to 6 ran in
+  the coordinating session's slot. Step 7 did not start: 36 GiB free left no room for one 9 GiB seed cache above
+  the 30 GiB floor. The coordinating session then removed AM-3's two copied input trees on the user's word
+  (free 61 GiB, with paper one's part F writing 5 to 15 GiB).
+- **2026-12-21, step 8 released and removal order ruled ("Yes, as recommended").** The user answered the question
+  "Release step 8, then remove the validation caches before step 7?" with option A as proposed: step 8 (memory
+  seeds 19, 31, 43, 59: observe jobs, then R-G, O-G and L-G runs on the step-3 caches, then `report-validate
+  --memory-seeds`) runs first; once its run receipts verify, the three validation caches
+  `/root/autodl-tmp/p2-sam2-lgval/cache/R-G`, `cache/O-G` and `cache/L-G` (27.6 GiB; job directories kept) are
+  removed; then step 7 runs the four head seeds together and is read with `--seeds`. Each run needs the
+  coordinating session's slot.
+- **Still not decided.** Whether the user accepts the reading of LOG-353 (Section 6: L-G as a method component on
+  SAM 2.1), and every removal beyond the three validation caches (including the step-7 seed caches).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
