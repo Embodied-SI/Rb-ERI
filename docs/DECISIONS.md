@@ -5856,5 +5856,16 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     replay, run with `--episode`, so the report refuses it. Its jobs are reused by the full run. The full run
     still needs its own release after the trial is read. The trial waits for a coordinator slot and a checkout
     at `3303f84` or later other than `/root/Rb-ERI-lg`, which step 8 is using.
+  - **2026-12-21: trial failure, fix and relaunch.** The coordinator granted 2 workers alongside step 8 and the
+    checkout `/root/Rb-ERI-mrr`, which was cloned from `/root/Rb-ERI-lg` and fed by a bundle, since westc cannot
+    reach github.com. Started 06:07:11 CST at `2c84a21`. The frozen replay failed after 2.4 s: the replay spec
+    kept the released `--configs` entry, whose `output_root` names the released job's audit directory, and the
+    frozen node audit refused it as existing. No file under the released directories is newer than 06:00, as
+    checked by this session and by the coordinator. Only the driver was stopped, so the L-G replay never
+    started. The L-G cache rebuild finished and was kept: 100.6 s, 547 MiB. Fix `3a454f0` moves `output_root`
+    to `<job>/audit`, as `p2_gr.run_spec` does for every grouped run, and refuses a released run of more than
+    one configuration. It changes no memory, metric or reading rule. On the coordinator's go, the failed job
+    directory was renamed to `replay-failed-2c84a21` and kept, and the trial was relaunched at 06:10:11 at
+    `3a454f0` with the same command. A further failure stops the trial with no fix-and-relaunch.
 - **Still not decided.** Every removal beyond the three validation caches (including the step-7 seed caches).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
