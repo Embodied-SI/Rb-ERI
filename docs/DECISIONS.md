@@ -6223,3 +6223,7 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   all 43 validation episodes (`Rb-ERI-standin`). C-F3 needs per-frame logits, which the part A audits do not keep,
   and each episode is compared field by field with the S3-03 audit of Rb-ERI, so C-F1 is checked on 43 episodes
   besides the trial. Nothing runs before the user's code review of `04ca439`.
+- **Code review of `04ca439` (branch `iddec-part-f`).** The user, 2026-12-21: 「04ca439 审查通过，existence 头按冻结
+  S3-03 训练器单独训练」, for `ops/vsmt/review_iddec.py`, `configs/vsmt/lean_review_iddec.json` and their 14 tests,
+  with the existence MLP trained by the frozen S3-03 trainer as disclosed above (D-059). The branch is merged into
+  `main`; the steps run in order from plan and trial (C-F1 and the cost prediction), instance front end only.
