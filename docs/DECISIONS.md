@@ -6054,3 +6054,22 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     first exit is in `chain.log` and the stage receipt `s1_03_receipt.json` is kept.
   - AM-2 started at 00:43:38 CST after the episode root held 307,362 files and 15,838,585,035 bytes; 4 workers,
     about 1.65 frames per second in the first five minutes, so about 10 hours for 61,406 frames.
+- **AM-2 of S3-07 amendment 4: all 110 episodes complete; C-A2 holds.** westd 15349, code `83c6d6c`, 2026-12-20
+  00:43:38 to 11:03:20 CST, exit 0, 4 workers, 37,180 s wall clock (1.65 frames per second), 61,406 frames, 10.4 GB
+  written into `/root/autodl-tmp/vsmt_caches/s3-07-am4/sam2`. Stage receipt: 110 succeeded, 0 failed, 0 aborted.
+  - Drop counts: 6,074 fragments dropped, 2.2 % of the 273,433 admitted (267,359 kept); 3,251 frames affected
+    (5.3 % of 61,406); 193 frames left without a fragment (0.31 %); 107 episodes with a dropped fragment. Per
+    episode 1 to 554 fragments dropped (median 30); the share of frames affected has median 4.4 % and maximum
+    37.3 % (one episode).
+  - C-A2. The 107 episodes the original pass stopped are exactly the 107 with a dropped fragment, and in every one
+    the first frame with a dropped fragment equals the number of frames the original pass wrote for it (counted in
+    `vsmt_caches/s3-07-d12707f/sam2` on B1). The 3 episodes it completed drop none and keep their seals. The 10
+    episodes sampled in LOG-344 drop 1, 16, 6, 136, 7, 109, 6, 21, 41 and 37 fragments, as measured there, and
+    match it also in frames affected, frames left empty, first frame and frame count. No episode failed for another
+    reason, so all 110 are usable. C-A2 holds.
+  - The copy back to B1 was not made by the host as planned: from westd 15349 the connection to B1 timed out
+    twice. The copy was then pulled from B1 (11:12 to 11:51 CST): the AM-1 control cache, the AM-2 cache and the
+    logs, 125,627 files and 10,826,400,102 bytes on both sides, now in B1 `/root/autodl-tmp/s3-07-am4-5090`. The
+    host then powered itself off; its data disk is kept. `am1.log` and `am1.exit` in the copied logs are those of
+    the refused relaunch described in the AM-1 entry above.
+  - Next: AM-3 waits for its driver commit, the user's review of it, and a CPU host fixed with the user.
