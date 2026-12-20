@@ -6194,3 +6194,8 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Approved (2026-12-20).** The user approved the protocol as written, with the margins node F1 ±0.02 and IdC
   ±0.05 (button reply 「批准，开始写代码」, on the approval sentence that named these margins). The two commits of
   the implementation list wait for the user's code review; nothing runs before it.
+- **Code review of `b464945` (branch `iddec-part-f`).** The user, 2026-12-20: 「审查通过」, for
+  `src/vsmt/lean_id_decoder.py` and its 12 tests (the decoder, 17,963,185 parameters at a 136-wide observation and
+  K = 64; the evidence-backed trajectory store; the scorer over the sealed rows; the two cells on the frozen runner
+  paths; the training helpers, where each entity's latest token is never dropped so the teacher target stays
+  reachable; D-059). The driver (`ops/vsmt/review_iddec.py` and its configuration) is the next commit for review.
