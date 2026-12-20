@@ -3,7 +3,7 @@
 Date: 2026-12-20. Paper two (D-225), stage P2-S2, branch `claude/idc-reid-diagnosis-57ef49`.
 Status: **registered; approved by the user as recommended ("Approve as recommended", 2026-12-20; ruling entry in
 `docs/DECISIONS.md`). Code of steps 1 to 4 (`9abdc17`, `a3381f3`, `73d01eb`) passed the user's review on
-2026-12-20 ("Code review passed"); nothing runs before a release.** After F-R read `holds` (LOG-350) the user
+2026-12-20 ("Code review passed"). Step 1 ran on 2026-12-20; step 2 failed G2 (cross-fitted AUC 0.772 against 0.80) and the user closed F-RL on that failure ("按 G2 失败关闭 F-RL，追加记录 LOG-352", 2026-12-21; LOG-352). Steps 3 to 5 are not run.** After F-R read `holds` (LOG-350) the user
 chose to draft the learned form of the acceptance ("Draft retrained head", 2026-12-20), then approved all five
 choices of Section 10 as recommended. Each step still needs the user's release and a westc slot.
 

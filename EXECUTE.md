@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-20: F-RL on SAM 2.1, closed at G2 (LOG-352)** — a logistic gate on far retracted rows, trained on 85 other houses, separates the same object from other offers at a cross-fitted AUC of 0.772 against the registered 0.80 (G1 and G3 pass; precision at τ 0.113, base rate 0.022). The chain stopped before any closed-loop run, and the user closed F-RL. Not ruled: limit or R3.
+
 **2026-12-20: F-R on SAM 2.1, `holds` (LOG-350)** — a hand-set +2.0 on the association logit of retracted records farther than 3.0 m keeps 17 of 158 identity-continuity events against 10 for frozen (7 gained, 0 lost; sign test p = 0.008) on 72 development houses, at node F1 −0.0012 (bound −0.0021) and IDF1 −0.0043 (bound −0.0082). The cost line passes on the estimate, which the registration made decisive, and not on the bound. Of the 173 binds the bonus made, 12 went to the same object and 90 to another object. A diagnostic arm on the houses its setting was read on; no claim, validation or test.
 
 **2026-12-18: L-G on P2-dev2, confirmed (LOG-345)** — on 59 SAM 2.1 houses that no grouping decision read, all seven mechanism checks pass and the registered gate holds: L-G − R-G +0.056 IDF1 (bound +0.046), L-G − frozen +0.062 node F1 (+0.054), 82.8 % of the O-G ceiling; node F1 against R-G +0.015 (+0.006), `no node cost`. The cost reproduces (17,873 absorbed object-frames against 1,789; 326 fewer instances in memory) and identity continuity is not helped (−0.023, bound −0.102, 32 houses). One head seed; the seed step, validation and test are not opened.
@@ -7929,3 +7931,71 @@ without a ruling; the L-G validation protocol, held for this reading, is not dra
 
 **Status.** Nothing under T1 `test/*` or T2 `s3-05-run/*` was read. `/root/autodl-tmp/p2-sam2-fr` is kept;
 nothing was deleted on westc or locally.
+
+### LOG-352: F-RL: the learned gate for far retracted records fails G2 and is closed (2026-12-20)
+
+**Why.** F-R (LOG-350) kept 7 more identity-continuity events with an untargeted bonus: of the 173 binds it made,
+12 went to the same object. The user chose the learned form ("Draft retrained head"), approved the registration
+as recommended ("Approve as recommended"), passed the code review of `9abdc17`, `a3381f3` and `73d01eb` (D-059,
+"Code review passed"), released step 1 ("Release step 1") and released steps 2 to 4 on the condition that each
+passes its checks ("放行第 2 步 gate 拟合：第 1 步验收通过后执行，然后后面的如果满足标准都直接一路放行吧", 2026-12-20).
+
+**Registration.** `docs/reviews/2026-12-20_p2_sam2_frl_registration.md` (code `7a6962d`, which adds only the
+`variant` field the P2-02 pool sorts by to the step-1 job specs). A class-balanced L2 logistic gate (C = 1.0) on
+the 14 association features of a row and the 4 birth features of its mask decides where F-R's +2.0 applies, within
+F-R's scope (record retracted, farther than 3.0 m). Label: the record's strict-majority object before the frame
+equals the mask's dominant object. Trained on the 85 ruling 104-1 training houses with a SAM 2.1 cache, without
+P2-dev and P2-dev2; five folds by house (seed 20261205); τ keeps half of the positive rows out of fold. Checks
+fixed before the run: G1 at least 100 positive rows of at least 20 objects; G2 cross-fitted AUC at least 0.80;
+G3 precision at τ at least three times the base rate. A failed check stops before any F-RL run.
+
+**Run** (westc clone, port 22957, 32 cores of a Xeon Platinum 8481C, 80 GiB; worktree `/root/Rb-ERI-frl` at
+`7a6962d`, clean; one thread per job, nice 19; no retry, no OOM kill, no stop by the memory or disk watch):
+
+| Step | Wall (CST) | Exit | Wall time | CPU-h (user) |
+|---|---|---|---|---|
+| 1, rows: frozen replays with the recording hook on the 85 training houses (85 jobs, 3 workers beside AM-3) | 2026-12-20 17:54:03 to 20:54:02 | 0 | 3.0 h | 8.17 |
+| 2, gate: labels, fit, cross-fit, τ, G1 to G3 | 20:56:03 to 20:56:19 | 3 | 16 s | |
+
+A first launch of step 1 at 17:52:47 (code `73d01eb`) stopped at start-up with `KeyError: 'variant'` before any
+job ran; `7a6962d` fixed it. Step 1: 85 of 85 jobs, 88,041 frames, 8.97 job-hours; peak RSS 1.18 GiB per job;
+container anon peak 12.0 GiB (with AM-3); free disk 49 GiB (floor 30 GiB); output
+`/root/autodl-tmp/p2-sam2-frl` (50 MiB). The chain stopped at step 2 as registered; steps 3 and 4 did not start.
+Gate `results/p2_frl_gate_7a6962d.json` (a copy of `gate/gate.json`, sha256 `d0863f2ac34f59e9…`); labels
+`gate/labels.json.gz` on westc (sha256 `d16339e6a0e27cdb…`).
+
+**Gate checks.**
+
+| Check | Result | Limit | Passed |
+|---|---|---|---|
+| G1 `positives` | 124 positive rows of 43 objects (5,593 scope rows, 79 houses) | 100 rows, 20 objects | yes |
+| G2 `separation` | cross-fitted AUC 0.772 (in sample 0.874) | 0.80 | **no** |
+| G3 `selectivity` | precision at τ 0.113 against a base rate of 0.022 (5.1×) | 3× | yes |
+
+τ = 0.716 keeps 548 rows out of fold, 62 of them positive. Mean out-of-fold probability: positives 0.602,
+negatives 0.289. Scope rows by class: same object 124, another object 2,695, record without a majority 496, mask
+not an object 2,278. The largest standardized weights are `pixel_count` (−2.96), `cosine_margin_to_runner_up`
+(+1.99), `aabb_iou` (−1.60), `support_height_difference_m` (−1.01) and `best_cosine_to_any_entity` (+0.91).
+
+**Reading (hypotheses).**
+
+1. On the public row, a far retracted record offered for the mask's own object is separated from the other
+   offers only partly: AUC 0.77 on held-out houses, against 0.87 in sample. At the registered τ, one raised row in
+   nine is correct. This is the separation F-R lacked (LOG-350, reading 4), and these features do not reach the
+   registered level.
+2. A rough projection, not a measurement: τ keeps half of the positive rows, and F-R gained 7 events with all
+   scope rows raised, so the gate would keep about 3 to 4, below the +4 of `selective`. Steps 3 and 4 were not
+   run, so this is not shown.
+3. The weights describe this fit and do not establish a mechanism; that small masks weigh toward the same object
+   is not checked here.
+
+Limits: one fit on 124 positive rows of 43 objects; the 18 inputs of the frozen heads only; one memory seed,
+SAM 2.1 only, the frozen base.
+
+**Outcome.** The user closed F-RL on the G2 failure and asked for this entry ("按 G2 失败关闭 F-RL，追加记录
+LOG-352", in the SAM 2.1 rescue session, 2026-12-21). Not ruled: whether identity continuity on far retracted
+records is recorded as a limit, which lets the L-G validation be drafted, or whether a deferred merge after
+agreeing views (R3) is registered.
+
+**Status.** Nothing under T1 `test/*` or T2 `s3-05-run/*`, nothing of P2-dev or P2-dev2, and no validation house
+was read by these steps. `/root/autodl-tmp/p2-sam2-frl` is kept; nothing was deleted on westc or locally.

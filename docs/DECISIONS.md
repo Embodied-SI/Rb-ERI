@@ -5811,3 +5811,19 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   user rules otherwise.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   F-RL is a diagnostic arm; it is not a main-table arm, and its development reading is not a confirmation.
+
+### Ruling on 2026-12-21: F-RL is closed on the failed gate check G2 (user)
+
+- **Why.** Step 2 of the F-RL registration (entry of 2026-12-20 above) fitted the gate on the 85 training houses:
+  G1 and G3 passed, G2 failed (cross-fitted AUC 0.772 against 0.80), and the chain stopped before any closed-loop
+  run, as registered (LOG-352).
+- **Options presented.** (1) Close F-RL on the G2 failure and record the negative result; (2) run steps 3 and 4
+  as an explicitly exploratory run marked as having failed G2, whose reading could not count as `selective`.
+- **Ruling ("按 G2 失败关闭 F-RL，追加记录 LOG-352", typed in the SAM 2.1 rescue session, 2026-12-21).** Option 1.
+  Steps 3 to 5 of F-RL are not run. The gate `results/p2_frl_gate_7a6962d.json` and the step-1 outputs on westc are
+  kept.
+- **Not decided.** Whether identity continuity on far retracted records is recorded as a limit of paper two,
+  which lets the L-G validation protocol be drafted, or whether a deferred merge after agreeing views (R3) is
+  registered. The L-G validation stays undrafted until that ruling.
+- **Effects.** No frozen code, configuration, split or registered value changes. F-R (LOG-350) stays a diagnostic
+  arm.
