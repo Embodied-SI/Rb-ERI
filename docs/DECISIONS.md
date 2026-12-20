@@ -6073,3 +6073,17 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     host then powered itself off; its data disk is kept. `am1.log` and `am1.exit` in the copied logs are those of
     the refused relaunch described in the AM-1 entry above.
   - Next: AM-3 waits for its driver commit, the user's review of it, and a CPU host fixed with the user.
+- **AM-3 driver of S3-07 amendment 4: commit `13da55e` on branch `s3-07-am3`, review passed.** The branch starts at
+  `aa94373`, the commit of the S3-07 audit phase, so E1 holds (checked on the committed LF bytes: no file outside the
+  S3-07 allow list differs from the freeze receipt); main cannot run E1 any more because of the comment
+  translations and removals since. Only `ops/vsmt/s3_07_manifest.py`, `ops/vsmt/s3_07_external.sh` and the driver
+  tests change.
+  - `amend-handover` writes the AM-3 run root's hand-over from the original one (B1
+    `vsmt_private/s3-07-run-4e7a206/handover.json`, byte-equal to `results/vsmt_lean_s3_07_handover_aa94373.json`):
+    episodes, geometry, E2 rows and the instance lists are kept, the SAM 2.1 cache root, tree digest, usable episodes
+    and data failures come from the amended cache. It fails unless that cache's stage receipt is from `83c6d6c` and
+    built with the drop rule. `s3_07_external.sh audit-am4` then runs check, amend-handover, receive, inputs
+    `--fronts sam2`, e3, run, merge, stats and export unchanged, in run root `vsmt_private/s3-07-am4-run`.
+  - The user, 2026-12-20: 「直接评审通过开跑就行，如果出BUG你再修再试」. AM-3 starts as soon as its host is fixed
+    (requested from the coordinating session; B1 is in no-GPU mode with half a core). Engineering failures are fixed
+    and the step is retried; anything that would change data, metrics or a check rule stops for the user.
