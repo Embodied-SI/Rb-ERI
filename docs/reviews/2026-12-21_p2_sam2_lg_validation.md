@@ -1,7 +1,7 @@
 # L-G on the validation set: the one read of the learned grouping (registration)
 
 Date: 2026-12-21. Paper two (D-225), branch `claude/sam2-rescue-7661b8`.
-Status: **registered on 2026-12-21; the code is not written and nothing has run.** The user released the drafting
+Status: **registered on 2026-12-21; code written (`74c19e2`), awaiting the user's review; nothing has run.** The user released the drafting
 ("身份连续性记为局限，放开 L-G 验证起草") and then registered the protocol with every choice of Section 12 as
 recommended ("登记 L-G 验证协议，八项按推荐"). The code needs the user's review (D-059) before any run; the trial,
 steps 2 to 7 and step 8 each need their own release and a slot from the coordinating session. No validation
@@ -81,14 +81,14 @@ as its reference; an observe job counts only when it ends in the released final 
 the control of every later step, as the P2-03c-2 observe jobs were on P2-dev2. This adds no arm and no choice: it
 puts the control in the job format the grouped runs need and turns the control check from one house into all 43.
 
-## 4. Steps and entry points (planned)
+## 4. Steps and entry points (implemented in `74c19e2`, not reviewed)
 
 One output root of its own (`/root/autodl-tmp/p2-sam2-lgval`). Each step refuses to start until the one before it
 is done.
 
 | Step | Content | Output |
 |---|---|---|
-| 0 observe (amendment) | the frozen memory through the P2-03b observe arm, 43 houses, reference the P2-02 frozen job | `jobs/observe/<episode>/s7/observe`; `final_memory_identical` for each |
+| 0 observe (amendment) | the frozen memory through the P2-03b observe arm, 43 houses, reference the P2-02 frozen job | `jobs/p2_lgval_observe/sam2/validation/<episode>/s7/observe`; `final_memory_identical` for each |
 | 1 trial | step 0 for the largest house; caches of R-G, O-G and L-G for that house; no grouped run | the control result; time, peak memory and bytes |
 | 2 labels | private-level and base-level traces of the released frozen runs | ST classes of the frozen runs; the label check |
 | 3 cache | caches of R-G, O-G and L-G, 43 houses | `cache/<arm>/<episode>` |
@@ -100,9 +100,14 @@ is done.
 
 Step 1 stops for a report. Step 0 for the other 42 houses and steps 2 to 7 are one release; step 7 runs only if
 every mechanism check of step 6 passes. Step 8 runs only on its own release. No result of a grouped arm is exported or inspected before step 6:
-the report refuses to run until `runs_complete` holds, and the trial runs no grouped arm.
+the report refuses, writing nothing, while any job it reads has not ended (done or failed), and the trial runs
+no grouped arm. Each read writes its own export once and refuses an existing file: step 6
+`p2_lg_validation_sam2_<commit>.json`, step 7 the same name with `_head_seeds`, step 8 with `_memory_seeds`.
+Steps 7 and 8 recompute the step-6 gate from the same rows (deterministic) and add their own reading.
 
-Code to write, then to review (D-059): the observe jobs of step 0; a set `validation` in `ops/p2/p2_gr.py` naming
+Code (written in `74c19e2`; it awaits the user's review, D-059): the observe jobs of step 0
+(`p2_gr.py observe --set validation`, with the s1 candidate mode of every earlier SAM 2.1 observe job, which only
+proposes); a set `validation` in `ops/p2/p2_gr.py` naming
 them; the
 memory seed as a parameter of the run step for step 8; the D-225-P guard of `p2_02f_job.py` admits validation paths for this set only; a `report-validate` command
 in `ops/p2/p2_lg.py` that reuses `p2_lg_confirm` (gate, node reading, seed reading) with the checks of Section 5;
