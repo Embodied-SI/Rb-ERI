@@ -6199,3 +6199,27 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   K = 64; the evidence-backed trajectory store; the scorer over the sealed rows; the two cells on the frozen runner
   paths; the training helpers, where each entity's latest token is never dropped so the teacher target stays
   reachable; D-059). The driver (`ops/vsmt/review_iddec.py` and its configuration) is the next commit for review.
+- **Two amendments, approved 2026-12-21.** The driver commit `04ca439` (branch `iddec-part-f`) differs from the
+  registration above in two places. The user, 2026-12-21: 「批准 part F 两处修订：按留出关联损失选 epoch，K 在第 0
+  轮后按召回上界定」.
+  1. Checkpoint. The registration wrote "last checkpoint", which does not match the S3-03 recipe it cites. Each
+     decoder training keeps the epoch of the lowest held-out association loss, ties to the earlier epoch, on the
+     last 60 houses of `lean_s3_03.checkpoint_split` (the first 240 train). This is the association group of
+     Rb-ERI's S3-03 grouped selection. Configuration `training.selection = "held_out_association"`; C-F2 reads the
+     plain training association loss at the selected epoch.
+  2. Vocabulary K. The registration counted K in the plan step from the recall unions of train frames. A union
+     counted on round-0 rollouts does not bound the unions of a cell's own round-1 rollouts, whose memory can hold
+     more entities, so the run could refuse midway. K is now fixed by the vocabulary step after harvest round 0:
+     the smallest power of two not below (5 local + 3 global recalls) times the largest number of fragments of any
+     round-0 frame. This bounds the union of any frame with that many fragments whatever the memory holds. A later
+     frame over K is refused, not truncated. Expected K is 256 to 512, about 18 M parameters; the built count is
+     recorded in the training receipt.
+- **Disclosed with the driver, part of the open code review.** (a) The existence MLP of `IDDec-Lifecycle` is trained
+  by the frozen `ops/vsmt/s3_03_train.py` of `dea8c20` (arm VSMT-lean, the cell's round sources, seed 7; round 0
+  `weights.json`, round 1 `weights_grouped.json`), so it follows Rb-ERI's existence recipe and class weighting; the
+  MLP association and birth heads of that training are discarded. The registration wrote "trained jointly"; since
+  the existence MLP shares no parameter with the decoder, the two differ only in the optimizer coupling and the
+  checkpoint choice. (b) Beside the two cells the driver runs Rb-ERI's S3-04 seed-7 heads behind the `IDDec` path on
+  all 43 validation episodes (`Rb-ERI-standin`). C-F3 needs per-frame logits, which the part A audits do not keep,
+  and each episode is compared field by field with the S3-03 audit of Rb-ERI, so C-F1 is checked on 43 episodes
+  besides the trial. Nothing runs before the user's code review of `04ca439`.
