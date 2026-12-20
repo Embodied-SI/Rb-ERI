@@ -2,7 +2,8 @@
 
 Date: 2026-12-20. Paper two (D-225), stage P2-S2, branch `claude/idc-reid-diagnosis-57ef49`.
 Status: **registered; approved by the user as recommended ("Approve as recommended", 2026-12-20; ruling entry in
-`docs/DECISIONS.md`). Code pending the user's review; nothing runs.** After F-R read `holds` (LOG-350) the user
+`docs/DECISIONS.md`). Code of steps 1 to 4 (`9abdc17`, `a3381f3`, `73d01eb`) passed the user's review on
+2026-12-20 ("Code review passed"); nothing runs before a release.** After F-R read `holds` (LOG-350) the user
 chose to draft the learned form of the acceptance ("Draft retrained head", 2026-12-20), then approved all five
 choices of Section 10 as recommended. Each step still needs the user's release and a westc slot.
 

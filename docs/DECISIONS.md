@@ -5802,8 +5802,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Data.** Gate training on the 85 ruling 104-1 training houses with a SAM 2.1 cache, without P2-dev and
   P2-dev2; development reading on the 72 F-R houses; confirmation on the 47 selection houses. T1 `test/*`, T2
   `s3-05-run/*` and the validation set are not read.
-- **Not decided.** The release of any step. The code goes to the user's review first (D-059); each step then
-  needs the user's release and a westc slot from the coordinating session. No validation or test protocol follows
-  from this entry; the L-G validation stays undrafted unless the user rules otherwise.
+- **Code review (user, 2026-12-20, "Code review passed").** The code of steps 1 to 4, `9abdc17`, `a3381f3` and
+  `73d01eb` (`src/identity_revision/p2_frl_gate.py`, `p2_frl_report.py`, `ops/p2/p2_frl.py`, `ops/p2/p2_frl_job.py`
+  and their 41 tests), passed the user's review under D-059. The review does not release a run. Step 5 has no entry
+  point yet.
+- **Not decided.** The release of any step: each needs the user's release and a westc slot from the coordinating
+  session. No validation or test protocol follows from this entry; the L-G validation stays undrafted unless the
+  user rules otherwise.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   F-RL is a diagnostic arm; it is not a main-table arm, and its development reading is not a confirmation.
