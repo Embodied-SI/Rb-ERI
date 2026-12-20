@@ -5833,5 +5833,23 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   0.063 against 0.12 to 0.14, LOG-353 reading 4) is explained before the paper states it. The explanation reads
   the existing outputs only; it changes no registered value, threshold or arm and makes no new grouped run on
   validation (Section 9).
+- **2026-12-21, missing-residual replay coded ("Code the replay").** After the first reading (LOG-354) the user
+  chose option A: settle the cause on P2-dev2 with a replay that keeps the metric's own residual set. Code
+  `3303f84` (`ops/p2/p2_mrr_replay.py`, `p2_mrr_replay_job.py`), awaiting the user's review (D-059). Fixed before
+  any run (ruling 88):
+  - **Houses.** The P2-dev2 houses whose released frozen or L-G run counts at least one missing residual (17,
+    24,080 frames; frozen 8 residuals, L-G 13). No validation house (Section 9 of the validation registration).
+  - **Steps.** Rebuild the 17 L-G caches from their released cache specs (removed on 2026-12-21; about 3 CPU-h
+    and 5 GiB); replay the released frozen and L-G runs (about 10 CPU-h); one export, written once.
+  - **Checks.** Every replay reproduces its released run's final memory digest and missing-residual counts, and
+    the metric recomputed on the final memory equals the report's last frame; every rebuilt cache passes its own
+    checks. Otherwise no reading is written.
+  - **Reading.** On the objects counted under L-G and not under frozen: `attribution` when more than half have,
+    under frozen, a present entity within `delta_moved` of the old centroid that holds evidence of the object but
+    does not resolve to it (`near_unattributed`); `real` when more than half have none (`near_clean`); else
+    `mixed`. The reverse group is reported without a reading. About a dozen objects: a description, not a test.
+  - **Still needed.** The code review, a trial release (one small house) and a slot. The run cannot use
+    `/root/Rb-ERI-lg` while step 8 runs from it; it waits for step 8 or for a second checkout in a slot. The 17
+    rebuilt caches are removed on the user's word only.
 - **Still not decided.** Every removal beyond the three validation caches (including the step-7 seed caches).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
