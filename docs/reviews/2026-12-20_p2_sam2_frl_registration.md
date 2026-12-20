@@ -1,9 +1,10 @@
-# F-RL: a learned gate for accepting far retracted records on the frozen SAM 2.1 memory (registration draft)
+# F-RL: a learned gate for accepting far retracted records on the frozen SAM 2.1 memory (registration)
 
 Date: 2026-12-20. Paper two (D-225), stage P2-S2, branch `claude/idc-reid-diagnosis-57ef49`.
-Status: **draft for the user's ruling; nothing approved, no code, nothing runs.** After F-R read `holds`
-(LOG-350) the user chose to draft the learned form of the acceptance ("Draft retrained head", 2026-12-20). The
-choices of Section 10 are open; each states the recommendation.
+Status: **registered; approved by the user as recommended ("Approve as recommended", 2026-12-20; ruling entry in
+`docs/DECISIONS.md`). Code pending the user's review; nothing runs.** After F-R read `holds` (LOG-350) the user
+chose to draft the learned form of the acceptance ("Draft retrained head", 2026-12-20), then approved all five
+choices of Section 10 as recommended. Each step still needs the user's release and a westc slot.
 
 ## 1. Question
 

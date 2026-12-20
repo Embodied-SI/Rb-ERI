@@ -5783,3 +5783,27 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   F-R is a diagnostic arm with a hand-set value read on the same development houses; it is not a main-table arm
   and its result is not a confirmation.
+
+### Ruling on 2026-12-20: the learned gate F-RL for far retracted records is registered (approved by the user)
+
+- **Why.** F-R read `holds` (LOG-350): +2.0 on far (> 3.0 m) retracted records kept 17 of 158 events against 10,
+  but of the 173 binds the bonus made only 12 went to the mask's own object. Asked for the next step, the user
+  chose to draft the learned form ("Draft retrained head", 2026-12-20).
+- **Options presented.** R1, retrain the association head with a weight on far retracted targets; R2, keep the
+  frozen heads and let a logistic gate on the public row decide where F-R's +2.0 applies; R3, a deferred merge of
+  a new record into a far retracted one after agreeing views.
+- **Ruling ("Approve as recommended", 2026-12-20).** All five choices of Section 10 of
+  `docs/reviews/2026-12-20_p2_sam2_frl_registration.md` as recommended: (1) R2, the gate; (2) the frozen memory
+  `dea8c20` on the released SAM 2.1 masks, the states of F-R; (3) class-balanced logistic, L2 with C = 1.0, on the
+  14 association features of the row and the 4 birth features of the mask, τ at the cross-fitted probability that
+  keeps half of the positive rows of the training houses (five folds by house, seed 20261205); (4) checks G1 to G3
+  and C1 to C7, and the reading `selective` / `not selective` / `no gain` / `gain with cost` of Section 7, as
+  written; (5) the confirmation on the 47 selection houses is released separately after the development run.
+- **Data.** Gate training on the 85 ruling 104-1 training houses with a SAM 2.1 cache, without P2-dev and
+  P2-dev2; development reading on the 72 F-R houses; confirmation on the 47 selection houses. T1 `test/*`, T2
+  `s3-05-run/*` and the validation set are not read.
+- **Not decided.** The release of any step. The code goes to the user's review first (D-059); each step then
+  needs the user's release and a westc slot from the coordinating session. No validation or test protocol follows
+  from this entry; the L-G validation stays undrafted unless the user rules otherwise.
+- **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
+  F-RL is a diagnostic arm; it is not a main-table arm, and its development reading is not a confirmation.
