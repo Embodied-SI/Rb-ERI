@@ -5805,6 +5805,10 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   registration. The second half of the user's words is read as: write the code now and keep to the recommended
   path. The code review (D-059), the releases of the trial, of steps 2 to 7 and of step 8, and every removal still
   each need the user's own word; this session reads "一路按照推荐" as no release of a run and no deletion.
-- **Still not decided.** The code review, the release of the trial, of steps 2 to 7 and of step 8, and every
-  removal. Nothing ran; no validation result was read.
+- **2026-12-21, code review passed and trial released ("可以，放行试跑").** The user answered the request for the
+  review of `74c19e2` (with `230e7e6`) and the trial release. The trial is step 1: step 0 and the caches of R-G,
+  O-G and L-G for `procthor10k-0.1.2-train-00269`, no grouped run; it stops for a report. Host and workers are the
+  coordinating session's slot.
+- **Still not decided.** The release of step 0 for the other 42 houses with steps 2 to 7, of step 8, and every
+  removal. No validation result was read.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
