@@ -5874,5 +5874,8 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     the residual under both arms. Its own record stays active 0.25 m from the old centroid (90 % and 92 % of its
     keyed evidence), so the object falls in neither one-sided group of the reading. The full run (16 more
     houses; about 5 CPU-h and 4 to 5 GiB at the trial's rates) needs the user's release and a slot.
+  - **2026-12-21: full run released** (the user: "Release full run"). The same command without `--episode`, at
+    `3a454f0` in `/root/Rb-ERI-mrr`, on the coordinator's slot; the trial's three jobs are reused. Then
+    `report` writes one export, once. A failure stops the run and is reported, with no fix-and-relaunch.
 - **Still not decided.** Every removal beyond the three validation caches (including the step-7 seed caches).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
