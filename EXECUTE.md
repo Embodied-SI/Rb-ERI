@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-21: the missing-residual rise under grouping, first reading (LOG-354)** — in counts the rise is about ten moved objects of 280 left at their old place under any grouped arm (frozen 13, L-G 23, R-G 25, O-G 25), on validation and on P2-dev2 alike; the P2-dev2 house mean hid it. Rebuilt from the transaction logs, every object that becomes stale under L-G or O-G had its pre-move evidence in a mixed record under frozen, which fits an attribution account; not shown at the metric's own level (no geometry). A replay keeping the metric's residual and ambiguous lists on 23 P2-dev2 houses would settle it; not registered.
+
 **2026-12-21: L-G on the validation set: `validated` (LOG-353)** — the one registered read on the 43 SAM 2.1 validation houses: all seven mechanism checks pass (the control replays reproduce the P2-02 frozen memory in 43 of 43 houses) and the gate holds: L-G − R-G +0.063 IDF1 (bound +0.054), L-G − frozen +0.065 node F1 (+0.050), 87.8 % of the O-G ceiling; node F1 against R-G +0.010 (−0.002), `no node cost`. The absorbed cost reproduces (7.4 % of object-frames, 190 fewer instances in memory); every grouped arm raises the missing-residual rate (0.06 to 0.13–0.14), unexplained; identity continuity not shown to move. One head and one memory seed; step 7 waits on disk, step 8 is not released; test not opened.
 
 **2026-12-19: L-G on P2-dev2, head seeds: `stable` (LOG-347)** — the registered gate holds for all five heads of the L-G recipe (seeds 7, 19, 31, 43, 59) on the 59 SAM 2.1 houses: L-G − R-G on IDF1 +0.056 to +0.075 (bounds +0.046 to +0.064), L-G − frozen on node F1 +0.058 to +0.072 (+0.049 to +0.064), 83 % to 95 % of the O-G ceiling; node reading `no node cost` for all five. Seed 7, the registered head, is the weakest of the five on IDF1. Identity continuity is not helped by any head consistently (−0.036 to +0.038 against frozen, 32 or 33 houses, no bound). No trace was taken for the seed arms, so their absorbed object-frames are not counted. Validation and test are not opened.
@@ -8068,7 +8070,8 @@ At the private level L-G has 31,749 `absorbed` and 3,229 `pieces` object-frames 
    node F1 bound against R-G is now below zero (−0.002), so the node F1 gain over R-G is not shown on validation.
 4. Every grouped arm raises the missing-residual rate against frozen (L-G 0.131, R-G 0.119, O-G 0.144 against
    0.063; 31 houses, bounds −0.10 to −0.13). The label grouping raises it most, so the cause sits in grouping
-   itself, not in the head. On P2-dev2 the four arms were close (0.081 to 0.098). The validation episodes
+   itself, not in the head. On P2-dev2 the four arms were close (0.081 to 0.098) as house means, though not
+   as counts (LOG-354). The validation episodes
    are shorter and the rate is read on few events per house; this is a reading to explain before a paper claim,
    not a gate result.
 5. The false-retract rate is lower with L-G than with each other arm (bounds +0.018 against frozen, +0.023
@@ -8090,3 +8093,71 @@ floor, and every removal is the user's ruling. Step 8 (four memory seeds) is not
 
 **Status.** Nothing under T1 `test/*` or T2 `s3-05-run/*` was read; the sealed SAM 2.1 validation cache and the
 P2-02 validation jobs were read only. The three validation caches (27.6 GiB) are kept.
+
+### LOG-354: the missing-residual rise under grouping, first reading (2026-12-21)
+
+**Why.** The user accepted the reading of LOG-353 on one condition: the rise of the missing-residual rate under
+every grouped arm (reading 4 of LOG-353) is explained before paper two states it ("接受 L-G 验证读数，
+missing-residual 上升先查清再写"). This reading uses the outputs of finished jobs only (validation, LOG-353;
+P2-dev2, LOG-345); no memory runs and no registered number changes.
+
+**Counts behind the rate.** The rate is a house mean of residual/judged, and the judged objects are the same for
+every arm of a house. Summed over houses:
+
+| Set (houses with judged objects) | judged | frozen | R-G | L-G | O-G |
+|---|---|---|---|---|---|
+| validation (31) | 108 | 5 | 11 | 10 | 14 |
+| P2-dev2 (42) | 172 | 8 | 14 | 13 | 11 |
+| both | 280 | 13 | 25 | 23 | 25 |
+
+The arms differ in 13 of the 31 validation houses and in 23 of the 42 P2-dev2 houses, mostly by one object. As a
+share of judged objects, validation reads 0.046, 0.102, 0.093 and 0.130 and P2-dev2 0.047, 0.081, 0.076 and 0.064
+(frozen, R-G, L-G, O-G); the P2-dev2 house means were 0.083, 0.098, 0.086 and 0.081 (LOG-345). The rise is
+therefore present on P2-dev2 as well: the house mean hid it there, where houses have more judged objects, and
+enlarged it on validation, where houses with one to six judged objects move by 0.17 to 1.0 for one object.
+Reading 4 of LOG-353 ("On P2-dev2 the four arms were close") holds for the house mean only.
+
+**Where the pre-move evidence goes** (`ops/p2/p2_mrr_carriers.py`, exploratory, unreviewed; the final entities
+are rebuilt from each job's transaction log, and their present and retracted counts match
+`final_entities_by_state` in all 292 jobs). For each moved object seen before its move: `resolves_stale`, a
+present entity holds its pre-move evidence and resolves to it (strict majority) with no post-move evidence of it;
+`resolves_moved`, the same with post-move evidence; `hidden`, present entities hold its pre-move evidence but
+none resolves to it; `gone`, no present entity holds it; `absent`, the arm's fragments of the object were not seen
+before the move.
+
+| Set, moved objects | arm | resolves_stale | resolves_moved | hidden | gone | absent |
+|---|---|---|---|---|---|---|
+| validation, 45 | frozen | 8 | 6 | 29 | 2 | 0 |
+| | R-G | 9 | 7 | 20 | 8 | 1 |
+| | L-G | 6 | 5 | 24 | 6 | 4 |
+| | O-G | 9 | 7 | 22 | 7 | 0 |
+| P2-dev2, 79 | frozen | 11 | 10 | 50 | 8 | 0 |
+| | R-G | 12 | 10 | 39 | 17 | 1 |
+| | L-G | 10 | 4 | 37 | 15 | 13 |
+| | O-G | 14 | 9 | 31 | 25 | 0 |
+
+Objects that are `resolves_stale` under a grouped arm but not under frozen were `hidden` under frozen: on
+validation 7 of 7 (R-G), 4 of 4 (L-G) and 6 of 6 (O-G); on P2-dev2 4 of 7, 7 of 7 and 8 of 8.
+
+**Reading (hypotheses).**
+
+1. The rise is small in count and common to grouping: about ten more moved objects of 280 are left at their old
+   place under any grouped arm (L-G +10, R-G +12, O-G +12), on both sets. It is not a property of the learned head:
+   the label grouping O-G shows it as much.
+2. Grouping moves pre-move evidence out of mixed records. Under frozen most moved objects' pre-move evidence sits
+   in present records that resolve to another object or to none (`hidden`, 29 of 45 and 50 of 79); grouping
+   shrinks this class and grows both `gone` (cleaned) and, for a few objects, `resolves_stale`. Every object that
+   turns `resolves_stale` under L-G or O-G was `hidden` under frozen. This fits an attribution account: part of
+   frozen's lower rate comes from stale evidence that the metric cannot attribute because it sits in a mixed
+   record, not from a memory that dropped it.
+3. This is not shown at the level of the metric. Without geometry `resolves_stale` is not the metric's residual
+   set (the metric tests the entity centroid against the old centroid): L-G has 6 such objects on validation
+   against 10 counted residuals, frozen 8 against 5.
+4. The decisive check is a replay that keeps, at the last tick, the metric's own `residual_keys` and
+   `identity_ambiguous_near_old_place`, for frozen and L-G on the P2-dev2 houses whose counts differ (23 houses).
+   P2-dev2 shows the same rise, so validation need not be replayed (Section 9 of the validation registration).
+   It is not registered, not coded and not run.
+
+**Status.** Diagnostic only. The 168 MB copy of the read job files is
+`/root/autodl-tmp/p2-sam2-lgval/diag/mrr_diag.tar` on westc (sha256 prefix `3f1df3295aaa9a77`). Nothing under T1
+`test/*` or T2 `s3-05-run/*` was read.
