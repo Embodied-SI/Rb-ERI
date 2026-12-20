@@ -5827,6 +5827,11 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   `/root/autodl-tmp/p2-sam2-lgval/cache/R-G`, `cache/O-G` and `cache/L-G` (27.6 GiB; job directories kept) are
   removed; then step 7 runs the four head seeds together and is read with `--seeds`. Each run needs the
   coordinating session's slot.
-- **Still not decided.** Whether the user accepts the reading of LOG-353 (Section 6: L-G as a method component on
-  SAM 2.1), and every removal beyond the three validation caches (including the step-7 seed caches).
+- **2026-12-21, reading accepted ("接受 L-G 验证读数，missing-residual 上升先查清再写").** By Section 6 of the
+  registration, paper two may state learned grouping before association as a method component on SAM 2.1, with
+  the numbers of LOG-353. One condition: the rise of the missing-residual rate under every grouped arm (frozen
+  0.063 against 0.12 to 0.14, LOG-353 reading 4) is explained before the paper states it. The explanation reads
+  the existing outputs only; it changes no registered value, threshold or arm and makes no new grouped run on
+  validation (Section 9).
+- **Still not decided.** Every removal beyond the three validation caches (including the step-7 seed caches).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
