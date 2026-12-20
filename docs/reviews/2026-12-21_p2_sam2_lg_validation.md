@@ -1,10 +1,11 @@
-# L-G on the validation set: the one read of the learned grouping (draft protocol)
+# L-G on the validation set: the one read of the learned grouping (registration)
 
 Date: 2026-12-21. Paper two (D-225), branch `claude/sam2-rescue-7661b8`.
-Status: **draft, not registered. Nothing is implemented and nothing has run.** The user released the drafting on
-2026-12-21 ("身份连续性记为局限，放开 L-G 验证起草"). The draft becomes a registration only on the user's approval
-of Section 12; the code then needs the user's review (D-059), and the trial and the run their own releases. This
-draft reads no validation result and opens neither T1 `test/*` nor T2 `s3-05-run/*`.
+Status: **registered on 2026-12-21; the code is not written and nothing has run.** The user released the drafting
+("身份连续性记为局限，放开 L-G 验证起草") and then registered the protocol with every choice of Section 12 as
+recommended ("登记 L-G 验证协议，八项按推荐"). The code needs the user's review (D-059) before any run; the trial,
+steps 2 to 7 and step 8 each need their own release and a slot from the coordinating session. No validation
+result has been read for this registration, and T1 `test/*` and T2 `s3-05-run/*` stay closed.
 
 ## 1. Question
 
@@ -31,7 +32,7 @@ No threshold, head, rule or line of the grouping code is chosen or changed with 
 
 | Arm | Frame given to the memory | Role |
 |---|---|---|
-| `frozen` | the released SAM 2.1 cache | control; the released frozen run (Section 3, open item O1) |
+| `frozen` | the released SAM 2.1 cache | control; the frozen run P2-02 released for each house (Section 3) |
 | `R-G` | GR's rule | rule control |
 | `L-G` | masks grouped by the head of seed 7 at 0.5 | the method |
 | `O-G` | grouping by the private label | ceiling, reported; target of `half_of_ceiling` |
@@ -61,11 +62,14 @@ the pair head (R-G and L-G caches; no private file); the private labels of the r
 the private record and instance image (traces and the evaluator). Every path passes the D-225-P boundary. T1
 `test/*` and T2 `s3-05-run/*` are not read.
 
-**Open item O1, the control.** The cache and run jobs take their frame list and audit arguments from a released
-frozen run of the same house. Candidates: the P2-02 frozen jobs (`p2-02-out/jobs/validation/sam2/<episode>/s7/frozen`,
-LOG-320) or the frozen jobs of the P2-03c validation phase. Which of them is on the host, and whether all 43 are
-there, is settled by a listing of names and counts before registration (no result file is opened). If neither is
-on the host, the frozen arm is run anew and must reproduce the LOG-320 house means before any grouped arm starts.
+**The control.** The cache and run jobs take their frame list and audit arguments from a released frozen run of
+the same house: the P2-02 frozen job `/root/autodl-tmp/p2-02-out/jobs/validation/sam2/<episode>/s7/frozen`
+(LOG-320). A listing of names and counts on westc (port 22957, 2026-12-20 22:25 CST, announced to the coordinating
+session; no result file opened) found all 43 episodes there, each with `job_spec.json`, `p2_job.json`,
+`receipt.json`, `history.json.gz` and its `audit` directory, beside the `O` and `OG` jobs of P2-02; only memory
+seed 7 exists. The sealed cache directory `vsmt_caches/s3-02-sam2-3f6ef1d/validation`, the five pair heads, the
+frozen checkout `/root/p2-frozen-dea8c20` and the L-G P2-dev2 cache are on the same host. The receipts' states are
+verified by `runs_complete` (Section 5), not by this listing.
 
 ## 4. Steps and entry points (planned)
 
@@ -80,14 +84,15 @@ is done.
 | 4 run | the memory on each cache | `jobs/<arm>/<episode>/s7/run` |
 | 5 trace | both truth levels, three arms | ST classes of the grouped runs |
 | 6 report | checks, gate, readings | one export, `results/p2_lg_validation_sam2_<commit>.json` |
-| 7 head seeds | arms `L-G-s19`, `L-G-s31`, `L-G-s43`, `L-G-s59`: cache and run, no trace | the variation read of Section 8 |
+| 7 head seeds | arms `L-G-s19`, `L-G-s31`, `L-G-s43`, `L-G-s59`: cache and run, no trace | the head-seed read of Section 8 |
+| 8 memory seeds (own release) | frozen, R-G, L-G and O-G under the S3-03 memory heads of seeds 19, 31, 43 and 59: run only | the memory-seed read of Section 8 |
 
 Step 1 stops for a report. Steps 2 to 7 are one release; step 7 runs only if every mechanism check of step 6
-passes. No result of a grouped arm is exported or inspected before step 6: the report refuses to run until
-`runs_complete` holds, and the trial runs no grouped arm.
+passes. Step 8 runs only on its own release. No result of a grouped arm is exported or inspected before step 6:
+the report refuses to run until `runs_complete` holds, and the trial runs no grouped arm.
 
-Code to write, then to review (D-059): a set `validation` in `ops/p2/p2_gr.py` naming the released frozen job of
-O1; the D-225-P guard of `p2_02f_job.py` admits validation paths for this set only; a `report-validate` command
+Code to write, then to review (D-059): a set `validation` in `ops/p2/p2_gr.py` naming the P2-02 frozen job; the
+memory seed as a parameter of the run step for step 8; the D-225-P guard of `p2_02f_job.py` admits validation paths for this set only; a `report-validate` command
 in `ops/p2/p2_lg.py` that reuses `p2_lg_confirm` (gate, node reading, seed reading) with the checks of Section 5;
 tests on a fabricated tree of 43 houses. No change to the grouping, the cache job's arithmetic, the memory or the
 evaluator.
@@ -169,9 +174,13 @@ frozen, R-G and O-G rows; `stable` when the gate holds for all five, else `seed-
 `validated`. On P2-dev2 the read was `stable` and seed 7 was the weakest head on IDF1 (LOG-347). The heads are
 pinned by the digests recorded in `results/p2_lg_confirm_seeds_sam2_3e4d8da.json`.
 
-Memory seeds. Every paper-two run on SAM 2.1 uses memory seed 7. A read over the other four memory seeds of S3-03
-(frozen, R-G, L-G and O-G runs per seed; the caches do not depend on the memory seed, to be confirmed in the code)
-is not part of this draft; Section 12, choice 3.
+**Memory seeds (step 8, released separately).** Every paper-two run on SAM 2.1 so far uses memory seed 7. For
+each of the S3-03 memory seeds 19, 31, 43 and 59 the frozen memory runs on the released cache and on the R-G, L-G
+(head seed 7) and O-G caches of step 3; the frozen run of each seed is new, since P2-02 released seed 7 only. Read:
+the gate and the node reading per memory seed; `stable over memory seeds` when the gate holds for all five (seed 7
+from step 6), else `memory-seed-dependent`. It does not change `validated`. Precondition, to be shown at the code
+review: the caches do not depend on the memory seed (they read the ReID projection pinned per mask source, not the
+cost heads). If they do, step 8 is not run as written and the user rules.
 
 ## 9. The one read
 
@@ -194,18 +203,21 @@ per job on P2-dev2 (the largest validation house is 9 % longer than P2-dev2's; s
 |---|---|---|
 | steps 1 to 6 | 75 to 90: about 5 h at 16 workers | three caches about 29 GiB; job outputs below 1 GiB |
 | step 7, four head seeds | 60 to 125 (the upper figure is P2-dev2's on a shared host) | about 9 GiB per seed cache |
+| step 8, four memory seeds | 110 to 160 (16 arm runs of 43 houses) | job outputs only; needs the three caches of step 3 |
 
-Host, worker count and stop lines are the slot of the coordinating session at release. Free disk is measured at
-release; the entry points stop starting jobs below 30 GiB free. Plan, each removal on the user's word only: the
-R-G and O-G validation caches after the report of step 6 is accepted; each seed cache after its 43 run receipts
-verify; the L-G P2-dev2 cache (15 GiB, `p2-sam2-lgconf/cache/L-G`) if the space is needed before step 3.
+Host, worker count and stop lines are the slot of the coordinating session at release. The entry points stop
+starting jobs below 30 GiB free. Measured on westc at the listing: 49 GiB free of 450. Step 3 therefore cannot
+start as things stand: it needs about 59 GiB (29 GiB of caches above the 30 GiB line). Plan, each removal on the
+user's word only: the L-G P2-dev2 cache (15 GiB, `p2-sam2-lgconf/cache/L-G`) before step 3; the R-G and O-G
+validation caches after the report of step 6 is accepted and step 8 has run or is declined; each seed cache after
+its 43 run receipts verify. Free disk is measured again at each release.
 
 ## 11. Limits
 
 1. Validation is paper one's selection set and has been read by the stages of Section 3. The frozen arm was
    selected on it, which favours the control.
 2. Paper two has no test set yet (P2-S4 is not authorized). A `validated` L-G is a validation result.
-3. One memory seed. Step 7 varies the head seed only.
+3. The gate reads one head seed and one memory seed. Steps 7 and 8 vary each of them alone, not jointly.
 4. R-G's thresholds were chosen on P2-dev, so `idf1_above_rule` partly measures the rule's fit to P2-dev. R-G
    minus frozen is reported for this.
 5. The head's open-loop grouped-pair precision on the selection houses is 0.357 and stays on record as a failed
@@ -214,7 +226,10 @@ verify; the L-G P2-dev2 cache (15 GiB, `p2-sam2-lgconf/cache/L-G`) if the space 
    objects without a mask are out of reach. The ST trace code is exploratory and unreviewed.
 7. Identity continuity is not improved by L-G (Section 6).
 
-## 12. Choices for the user's review
+## 12. Choices fixed by the user's ruling of 2026-12-21
+
+The user took the recommended form of each ("登记 L-G 验证协议，八项按推荐"); the other forms are kept for the
+record.
 
 1. **Gate.** Recommended: the three conditions and the node reading of P2-dev2, unchanged, decided on head seed 7.
    Other: decide on the mean over the five head seeds (five caches before any gate value; seed 7 was the weakest
@@ -230,8 +245,8 @@ verify; the L-G P2-dev2 cache (15 GiB, `p2-sam2-lgconf/cache/L-G`) if the space 
    conditions.
 5. **Trial.** Recommended: control replay and three caches of the largest house, no grouped run.
 6. **The one read** as in Section 9.
-7. **Control (O1).** A listing of names and counts on the host, announced to the coordinating session, before
-   registration.
+7. **Control.** A listing of names and counts on the host, announced to the coordinating session; done, with the
+   result in Section 3.
 8. **Disk plan** of Section 10.
 
-No EXECUTE.md entry is written by this draft; the LOG entry is written with the result.
+No EXECUTE.md entry is written by this registration; the LOG entry is written with the result.

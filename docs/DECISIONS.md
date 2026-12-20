@@ -5781,4 +5781,20 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   approval of those choices.
 - **Not decided.** The registration, the code and its review, the trial and the run. Nothing is implemented and
   nothing ran; the draft read no validation result. T1 `test/*` and T2 `s3-05-run/*` stay closed.
+- **2026-12-21, registration ("登记 L-G 验证协议，八项按推荐").** The user registered the protocol with each of the
+  eight choices in its recommended form: (1) the gate and the node reading of the P2-dev2 confirmation, unchanged,
+  decided on head seed 7 and memory seed 7; (2) the four other head seeds inside the same release, read as `stable`
+  or `seed-dependent`; (3) a separately released read over the S3-03 memory seeds 19, 31, 43 and 59; (4) O-G run
+  on validation as the ceiling and the target of `half_of_ceiling`; (5) a trial of the control replay and three
+  caches of the largest house, with no grouped run; (6) the one-read rule of Section 9; (7) a listing of the
+  released frozen runs; (8) the disk plan of Section 10. The other forms offered were: the gate on the mean over
+  five head seeds; head seed 7 only; memory seed 7 only; no O-G and a gate of two conditions.
+- **2026-12-21, the listing of choice 7.** Announced to the coordinating session, names and counts only, westc
+  port 22957 at 2026-12-20 22:25 CST: the 43 P2-02 frozen jobs
+  (`/root/autodl-tmp/p2-02-out/jobs/validation/sam2/<episode>/s7/frozen`) are present with their receipts and are
+  the control; only memory seed 7 exists there. 49 GiB of 450 are free, so step 3 (about 29 GiB of caches above a
+  30 GiB line) cannot start before space is freed; the registration names the L-G P2-dev2 cache (15 GiB) as the
+  first removal, on the user's word only.
+- **Still not decided.** The code review, the release of the trial, of steps 2 to 7 and of step 8, and every
+  removal. The code is not written; nothing ran; no validation result was read.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
