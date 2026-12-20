@@ -1,0 +1,115 @@
+{
+ "schema_version": "lean-review-iddec-v1",
+ "decision": "D-224-REV part F in docs/DECISIONS.md (ruling of 2026-12-20)",
+ "purpose": "Validation-only comparison of Rb-ERI's three small cost heads with a transformer ID decoder after MOTIP (src/vsmt/lean_id_decoder.py) in place of the association and birth heads, with the same front end, recall, teacher, solve, executor and lifecycle. Two cells at seed 7. No configuration of the first paper is selected or changed, and no test path is read.",
+ "base": "configs/vsmt/lean_review_diagnostics.json",
+ "base_note": "the frozen commit and worktree, the front ends, the validation episodes and restore paths, the ReID heads, the reference audits, the read boundary, the thread environment and the worker rule are read from the base file; its check against the S3-04 selection records applies",
+ "seed": 7,
+ "fronts_released": [
+  "instance"
+ ],
+ "fronts_note": "instance first; SAM 2.1 only on the user's ruling after the instance reading (ruling of 2026-12-20)",
+ "cells": {
+  "IDDec-AssocOnly": {
+   "runner_arm": "AssocOnly",
+   "round1_config": {},
+   "placeholder_heads_arm": "AssocOnly",
+   "role": "vocabulary BIND and BIRTH, no existence step; MOTIP's association without its deletion rule"
+  },
+  "IDDec-Lifecycle": {
+   "runner_arm": "VSMT-lean",
+   "round1_config": {
+    "tau_r": 0.5
+   },
+   "placeholder_heads_arm": null,
+   "role": "Rb-ERI's vocabulary with REACTIVATE and an existence MLP of Rb-ERI's recipe trained on the cell's own rollouts, retracting at Rb-ERI's selected tau_r"
+  }
+ },
+ "cells_note": "the audit configuration of each cell is its runner arm's S3-04 selected configuration in the base file (Rb-ERI instance c08 tau_r 0.8, SAM 2.1 c02 tau_r 0.25; AssocOnly c00, none); round1_config is the S3-03 round-1 rollout configuration (s3_03_manifest.round1_config: Rb-ERI's development configuration, none for AssocOnly); the AssocOnly cell has no MLP head, so its runs name the S3-04 AssocOnly seed-7 heads only to satisfy the frozen entry and never score with them",
+ "rollout": {
+  "arm": "ELU-P",
+  "fit_values": {
+   "instance": "results/vsmt_lean_s3_03_fit_values_instance_10f7013.json",
+   "sam2": "results/vsmt_lean_s3_03_fit_values_sam2_10f7013.json"
+  },
+  "note": "round 0 runs ELU-P at the registered rollout configuration (lean_arms.ROLLOUT_CONFIG, no distance gate) with each front end's S3-03 fitted values, as S3-03's round 0 did"
+ },
+ "train_inputs": {
+  "restore": {
+   "raw": "vsmt_outputs/s3-02-3f6ef1d/train",
+   "geometry": "vsmt_private/s3-02-geometry-3f6ef1d/train",
+   "cache": {
+    "instance": "vsmt_caches/s3-02-instance-3f6ef1d/train",
+    "sam2": "vsmt_caches/s3-02-sam2-3f6ef1d/train"
+   }
+  },
+  "fetch": {
+   "T3": {
+    "repo": "Embodied-SI/Rb-ERI-s3-train",
+    "repo_type": "dataset",
+    "revision": "d0396685929460b65496883b6007df5f6f23c0c9",
+    "selects": {
+     "instance": [
+      "train/raw/",
+      "train/geometry/",
+      "train/instance_cache/"
+     ],
+     "sam2": [
+      "train/raw/",
+      "train/geometry/",
+      "train/sam2_cache/"
+     ]
+    }
+   }
+  }
+ },
+ "decoder": {
+  "trajectory_length": 30,
+  "observation_note": "the frozen descriptor reid_projection:vitb14 (128) plus the 8 geometry fields of lean_id_decoder.GEOMETRY_WIDTH",
+  "vocabulary_rule": "K is the smallest power of two not below (local + global recall count, 5 + 3) times the largest number of fragments of any round-0 harvest frame (train houses): the recall union of any such frame fits, whatever the arm's memory holds; fixed by the vocabulary step before round-0 training and used for every later step of the front end; a later frame whose union exceeds K is refused, not truncated"
+ },
+ "training": {
+  "epochs": 20,
+  "learning_rate": 0.0001,
+  "min_learning_rate": 1e-06,
+  "weight_decay": 0.0001,
+  "gradient_clip_norm": 1.0,
+  "batch_frames": 16,
+  "occlusion_probability": 0.5,
+  "switch_probability": 0.5,
+  "split": "lean_s3_03.checkpoint_split of the S3 train manifest: the first 240 houses train, the last 60 give the held-out association loss",
+  "selection": "held_out_association",
+  "selection_note": "the epoch of the lowest held-out association loss, ties to the earlier epoch (the association group of Rb-ERI's S3-03 grouped selection); the registration of 2026-12-20 wrote 'last checkpoint', which differs from the S3-03 recipe it cites; this amendment waits for the user's ruling and 'last' is the alternative value",
+  "existence_entry": "the frozen ops/vsmt/s3_03_train.py of the base commit: arm VSMT-lean, the round's sources, seed 7; round 0 uses weights.json, round 1 weights_grouped.json"
+ },
+ "trial": {
+  "front_end": "instance",
+  "episode": "procthor10k-0.1.2-train-03949",
+  "timing_vocabulary": 512,
+  "note": "the validation episode of median length (part A's trial episode); check C-F1 for both cells with the S3-04 seed-7 heads behind the IDDec path, and one untrained decoder (K = 512, above any recall union the episode can have) for the cost prediction"
+ },
+ "checks": {
+  "c_f1": "with the stand-in scorer (the S3-04 seed-7 heads of Rb-ERI or AssocOnly behind the IDDec path), the full audit of the trial episode equals the S3-03 metrics-only audit of the same arm, configuration and seed under the frozen compare, with no differing field; a failure stops the run",
+  "c_f2": "the decoder's round-1 training association loss (training houses, no augmentation, at the selected epoch) is not above Rb-ERI's seed-7 round-1 last-epoch training association term (results/vsmt_lean_s3_03_trainings_<front>_10f7013.json); otherwise no reading on model size is drawn",
+  "c_f3": "the share of judged fragments whose top-scored column is the teacher target, on the validation runs of the decoder cells and of Rb-ERI at seed 7 (part A audits); reported, not a gate"
+ },
+ "reading": {
+  "bootstrap": {
+   "draws": 10000,
+   "seed": 20261218,
+   "two_sided_level": 0.9
+  },
+  "metrics": [
+   "node_f1",
+   "missing_residual_rate",
+   "identity_continuity"
+  ],
+  "margins": {
+   "node_f1": 0.02,
+   "identity_continuity": 0.05
+  },
+  "motip_miss_tolerance_frames": 30,
+  "model_size": "IDDec-Lifecycle against Rb-ERI at seed 7: against 'the small heads suffice' when the house interval lies wholly above zero for node F1 or identity continuity, or wholly below zero for the missing residual rate; 'comparable' only when both the node F1 and the identity-continuity intervals lie inside the margins",
+  "lifecycle": "IDDec-Lifecycle against IDDec-AssocOnly: the retraction benefit is shown with the decoder when the missing-residual interval lies wholly below zero and the identity-continuity interval wholly above zero"
+ }
+}
