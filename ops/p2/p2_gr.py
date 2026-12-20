@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """GR (grouping before association): the grouped caches, the frozen memory on them, the stage trace and the report,
-on the 58 SAM 2.1 P2-dev houses (memory seed 7), and the first three steps on the 59 P2-dev2 houses (``--set p2_dev2``).
+on the 58 SAM 2.1 P2-dev houses (memory seed 7), and the first three steps on the 59 P2-dev2 houses (``--set p2_dev2``)
+and on the 43 validation houses (``--set validation``).
 
 Registered in ``docs/reviews/2026-12-16_p2_sam2_gr_registration.md`` (user release of 2026-12-16).  Nothing here
-trains, tunes or reads the validation or test sets.  The memory, its heads and its evaluator are the frozen
+trains or tunes; only ``--set validation`` reads the validation set, and nothing reads the test set.  The memory, its heads and its evaluator are the frozen
 ``dea8c20`` code; the control is the released P2-03b ``p2-02i`` observe job of each house.
 
 Steps, in order; each refuses to start until the one before it is done for the houses it reads:
@@ -24,6 +25,20 @@ P2-03c-2 released for each house (``<p2-03b out>/jobs/p2_03c_2/sam2/p2_dev2/<epi
 frozen`` traces those released runs, so the confirmation has the frozen classes without an ST run.  The report of
 that reading is ``p2_lg.py report-confirm``; ``report`` here stays GR's, on P2-dev.
 
+Validation (``--set validation``; docs/reviews/2026-12-21_p2_sam2_lg_validation.md, registered by the user on
+2026-12-21): the 43 SAM 2.1 validation episodes of the S3-03 inputs record, under an output root of their own.
+
+  observe  step 0: one P2-03b observe job per house (``p2_03b.arm_job``: phase ``p2_lgval_observe``, split
+           ``validation``, no reading hook, no edit; the s1 candidate mode of every earlier SAM 2.1 observe job, which only
+           proposes and so does not act on the memory) under ``<out>/jobs/p2_lgval_observe/sam2/
+           validation/<episode>/s<seed>/observe``.  At memory seed 7 each job names the P2-02 frozen job of its house
+           (``--p2-02-out``) as reference and must end in its final memory; these observe jobs are the control of
+           every later step.  ``--memory-seed`` 19, 31, 43 or 59 (step 8) runs the frozen memory under the S3-03 heads
+           of that seed, with no reference (P2-02 released seed 7 only).
+  cache, run, trace as above, reading the observe jobs of step 0.  The caches are built from the seed-7 observe jobs
+           only; ``run --memory-seed S`` replays the observe job of seed S on those caches (step 8).
+  The report is ``p2_lg.py report-validate``.
+
 Output layout under ``--out`` (outside Git)::
 
   cache/<arm>/<episode>/                       0000.cache.json.gz, 0000.masks.npz, ..., episode_seal.json, receipt.json
@@ -32,6 +47,7 @@ Output layout under ``--out`` (outside Git)::
   jobs/<arm>/<episode>/s7/trace/               objects.json.gz, pairs.json.gz, fragments.json.gz, trace.json, receipt.json
   jobs/<arm>/<episode>/s7/trace_base/          the same at the base level (``--level base``)
   jobs/control/<episode>/s7/run/               the control replay
+  jobs/p2_lgval_observe/sam2/validation/<episode>/s<seed>/observe/   step 0 of the validation read
   log_<step>.json                              one per step: code, workers and their basis, job states
 
 Examples (westc; ``--workers`` is the slot granted on the shared host)::
@@ -43,6 +59,15 @@ Examples (westc; ``--workers`` is the slot granted on the shared host)::
   python -X utf8 ops/p2/p2_gr.py trace --arm O-G --arm R-G <same roots> --workers 8
   python -X utf8 ops/p2/p2_gr.py report --p2-03b-out ... --out ... --st-out /root/autodl-tmp/p2-sam2-st \\
       --export /root/autodl-tmp/p2-exports/p2_gr_sam2_<commit>.json
+
+Validation (the trial house is the largest, ``procthor10k-0.1.2-train-00269``)::
+
+  python -X utf8 ops/p2/p2_gr.py observe --set validation --data-root /root/autodl-tmp \\
+      --p2-02-out /root/autodl-tmp/p2-02-out --out /root/autodl-tmp/p2-sam2-lgval --frozen-root /root/p2-frozen-dea8c20 \\
+      --workers 16 [--episode <house>] [--memory-seed 19]
+  python -X utf8 ops/p2/p2_gr.py cache --set validation --arm R-G --arm O-G --arm L-G \\
+      --head /root/autodl-tmp/p2-sam2-lg/heads/s7.json --p2-03b-out /root/autodl-tmp/p2_runs/p2-03b \\
+      --out /root/autodl-tmp/p2-sam2-lgval --frozen-root /root/p2-frozen-dea8c20 --workers 16
 """
 
 from __future__ import annotations
@@ -70,8 +95,13 @@ REPORT_ARMS = ("O-G", "R-G")  # the GR report; L-G has its own (ops/p2/p2_lg.py 
 CONTROL = "control"
 FROZEN = "frozen"  # trace step only: the released observe runs themselves
 #: set -> the phase of its released observe jobs and its usable SAM 2.1 houses
+VALIDATION_SET = "validation"  # docs/reviews/2026-12-21_p2_sam2_lg_validation.md
+VALIDATION_PHASE = "p2_lgval_observe"  # step 0: the observe jobs that are the control of the validation read
 SETS = {"p2_dev": {"phase": p2_02f.DEV_PHASE, "houses": p2_02f.DEV_EPISODES},
-        "p2_dev2": {"phase": "p2_03c_2", "houses": 59}}
+        "p2_dev2": {"phase": "p2_03c_2", "houses": 59},
+        VALIDATION_SET: {"phase": VALIDATION_PHASE, "houses": 43}}
+MEMORY_SEED = 7  # every development read and the validation gate
+MEMORY_SEEDS = (7, 19, 31, 43, 59)  # the S3-03 memory seeds; 19 to 59 are step 8 of the validation read
 PHASE = "p2_gr"
 CACHE_JOB = HERE.parent / "p2_gr_cache_job.py"
 RUN_JOB = HERE.parent / "p2_03b_job.py"
@@ -132,14 +162,70 @@ def set_of(args: argparse.Namespace) -> str:
     return name
 
 
-def base_jobs(args: argparse.Namespace, commit: str | None) -> list[dict[str, Any]]:
+def memory_seed_of(args: argparse.Namespace) -> int:
+    """``--memory-seed`` (default 7): another seed only on the validation set (step 8 of its registration)."""
+
+    seed = int(getattr(args, "memory_seed", None) or MEMORY_SEED)
+    if seed not in MEMORY_SEEDS:
+        raise common.EntryRefusal(f"memory seed {seed} is not an S3-03 seed {list(MEMORY_SEEDS)}")
+    if seed != MEMORY_SEED and set_of(args) != VALIDATION_SET:
+        raise common.EntryRefusal(f"memory seed {seed} is registered for the validation set only")
+    return seed
+
+
+def observe_dir(out: Path, episode: str, seed: int) -> Path:
+    """Step 0's observe job of a validation house: the directory ``p2_03b.arm_job`` writes for phase
+    ``p2_lgval_observe``, front end ``sam2``, split ``validation`` and arm ``observe``."""
+
+    return out / "jobs" / VALIDATION_PHASE / p2_02f.FRONT_END / VALIDATION_SET / episode / f"s{seed}" / "observe"
+
+
+def validation_episodes() -> dict[str, int]:
+    """The 43 SAM 2.1 validation episodes of the S3-03 inputs record, episode -> frames."""
+
+    import p2_03b as stage_b
+
+    episodes = stage_b.episodes({"protocol": stage_b.load_protocol()}, p2_02f.FRONT_END, VALIDATION_SET)
+    if len(episodes) != SETS[VALIDATION_SET]["houses"]:
+        raise common.EntryRefusal(f"the validation set has {len(episodes)} SAM 2.1 episodes, "
+                                  f"not {SETS[VALIDATION_SET]['houses']}")
+    return episodes
+
+
+def validation_base_jobs(args: argparse.Namespace, commit: str | None, seed: int) -> list[dict[str, Any]]:
+    """One job per validation house, naming its observe job of step 0 under ``--out`` at memory seed ``seed``."""
+
+    import p2_03b as stage_b
+
+    frozen = stage_b.load_protocol()["frozen"]
+    out = Path(args.out)
+    jobs = []
+    for episode, frames in sorted(p2_02f.selected(validation_episodes(), args, f"{VALIDATION_SET}/sam2").items()):
+        jobs.append({
+            "job_id": f"{VALIDATION_SET}/{p2_02f.FRONT_END}/{episode}/s{seed}/base", "reading": VALIDATION_SET,
+            "set": VALIDATION_SET, "front_end": p2_02f.FRONT_END, "episode_id": episode, "seed": int(seed),
+            "variant": p2_02f.DEV_VARIANTS[0], "variants": list(p2_02f.DEV_VARIANTS), "frames": int(frames),
+            "released": {p2_02f.DEV_VARIANTS[0]: str(observe_dir(out, episode, seed))},
+            "observe_phase": VALIDATION_PHASE, "observe_split": VALIDATION_SET, "observe_manifest_split": VALIDATION_SET,
+            "out": str(out / "jobs" / VALIDATION_SET / p2_02f.FRONT_END / episode / f"s{seed}" / "base"),
+            "frozen_root": str(Path(args.frozen_root)) if getattr(args, "frozen_root", None) else None,
+            "frozen_commit": frozen["commit"], "mask_source": frozen["front_ends"][p2_02f.FRONT_END]["mask_source"],
+            "dedup_period": int(frozen["dedup_period_ticks"]), "our_commit": commit})
+    return jobs
+
+
+def base_jobs(args: argparse.Namespace, commit: str | None, *, memory_seed: int | None = None) -> list[dict[str, Any]]:
     """One job per usable SAM 2.1 episode of the set (``--set``), naming its released observe job.
 
     P2-dev: ``p2_02f.dev_jobs``, unchanged.  P2-dev2: the houses of ``p2_lg.house_lists()["p2_dev2"]``; each job names
-    the phase and split of its released job for ``p2_02f_job.observe_of``.
+    the phase and split of its released job for ``p2_02f_job.observe_of``.  Validation: ``validation_base_jobs`` at
+    ``memory_seed`` (default: ``--memory-seed``, else 7).
     """
 
     name = set_of(args)
+    seed = memory_seed_of(args) if memory_seed is None else int(memory_seed)
+    if name == VALIDATION_SET:
+        return validation_base_jobs(args, commit, seed)
     if name == "p2_dev":
         return p2_02f.dev_jobs(args, commit)
     import p2_03b as stage_b
@@ -174,7 +260,9 @@ def jobs_of(args: argparse.Namespace, commit: str | None, step: str, arm: str) -
     out = Path(args.out)
     name = set_of(args)
     jobs = []
-    for base in base_jobs(args, commit):
+    # the grouped caches are built from the seed-7 observe jobs; a run at another memory seed reads them as they are
+    bases = base_jobs(args, commit, memory_seed=MEMORY_SEED) if step == "cache" else base_jobs(args, commit)
+    for base in bases:
         episode, seed = base["episode_id"], int(base["seed"])
         target = job_dir(out, arm, episode, seed, step)
         released = Path(base["released"]["frozen"])
@@ -255,6 +343,12 @@ def run_step(args: argparse.Namespace, step: str, script: Path) -> int:
     arms = arms_of(args, control=step == "run", frozen=step == "trace")
     if CONTROL in arms and not args.episode:
         raise common.EntryRefusal("the control replay needs --episode (the trial houses)")
+    memory_seed = memory_seed_of(args)
+    if memory_seed != MEMORY_SEED and step != "run":
+        raise common.EntryRefusal(f"memory seed {memory_seed}: step 8 runs the memory only; caches and traces are seed 7")
+    validation = set_of(args) == VALIDATION_SET
+    if validation and CONTROL in arms:
+        raise common.EntryRefusal("on the validation set the control is step 0 (observe), not a control replay")
     if step == "cache" and any(arm in LEARNED_ARMS for arm in arms):
         lg_head(args)  # refuses without a readable --head
         refuse_other_seed(args, arms)
@@ -264,11 +358,12 @@ def run_step(args: argparse.Namespace, step: str, script: Path) -> int:
     jobs: list[dict[str, Any]] = []
     for arm in arms:
         mine = jobs_of(args, state["commit"], step, arm)
-        if step == "cache" or arm in (CONTROL, FROZEN):
-            pending = p2_02f.released_states(base_jobs(args, state["commit"]))
+        if step == "cache" or arm in (CONTROL, FROZEN) or validation:
+            seed = MEMORY_SEED if step == "cache" else memory_seed
+            pending = p2_02f.released_states(base_jobs(args, state["commit"], memory_seed=seed))
             if pending:
                 raise common.EntryRefusal(f"released observe jobs are not done: { {k: len(v) for k, v in pending.items()} }")
-        else:
+        if step != "cache" and arm not in (CONTROL, FROZEN):
             before = jobs_of(args, state["commit"], STEPS[STEPS.index(step) - 1], arm)
             waiting = not_done(before)
             if waiting:
@@ -308,7 +403,9 @@ def run_step(args: argparse.Namespace, step: str, script: Path) -> int:
                 "check_failures": failed_checks})
     level = f"_{args.level}" if step == "trace" else ""
     other_set = "" if set_of(args) == "p2_dev" else f"_{set_of(args)}"
-    name = f"log_{step}{level}_{'_'.join(arms)}{other_set}" + ("_partial" if args.episode else "") + ".json"
+    other_seed = "" if memory_seed == MEMORY_SEED else f"_s{memory_seed}"
+    name = (f"log_{step}{level}_{'_'.join(arms)}{other_set}{other_seed}" + ("_partial" if args.episode else "")
+            + ".json")
     common.write_json(out / name, log)
     say(f"{step} complete: {log['complete']} {log['states']}; mechanism-check failures {len(failed_checks)}")
     if failed_checks:
@@ -327,6 +424,48 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 def cmd_trace(args: argparse.Namespace) -> int:
     return run_step(args, "trace", TRACE_JOB)
+
+
+def observe_jobs(ctx: dict[str, Any], args: argparse.Namespace) -> list[dict[str, Any]]:
+    """Step 0 of the validation read: one P2-03b observe job per house at ``--memory-seed``; at seed 7 each names
+    the P2-02 frozen job of its house as reference (``p2_03b.p2_02_reference``)."""
+
+    import p2_03b as stage_b
+
+    if set_of(args) != VALIDATION_SET:
+        raise common.EntryRefusal("observe is step 0 of the validation read (--set validation)")
+    seed = memory_seed_of(args)
+    jobs = []
+    for episode, frames in sorted(p2_02f.selected(validation_episodes(), args, f"{VALIDATION_SET}/sam2").items()):
+        reference = None
+        if seed == MEMORY_SEED:
+            reference = stage_b.p2_02_reference(args, ctx["p02"], p2_02f.FRONT_END, VALIDATION_SET, episode, seed)
+            if reference is None:
+                raise common.EntryRefusal("memory seed 7 needs --p2-02-out (the P2-02 frozen jobs are the reference)")
+        job = stage_b.arm_job(ctx, phase=VALIDATION_PHASE, front=p2_02f.FRONT_END, split=VALIDATION_SET,
+                              episode=episode, frames=frames, seed=seed, arm="observe", types=[],
+                              s1_mode=stage_b.s1_mode_of(ctx, p2_02f.FRONT_END),
+                              hc_cell=None, hc_tau=None, initialisation="a", label_rows=False, reading=False,
+                              side_file=None, reference=reference)
+        if Path(job["out"]) != observe_dir(Path(args.out), episode, seed):
+            raise common.EntryRefusal(f"{job['job_id']}: the observe job is not where the later steps read it")
+        jobs.append(job)
+    return jobs
+
+
+def cmd_observe(args: argparse.Namespace) -> int:
+    """Step 0 (amendment of 2026-12-21): the observe jobs of the validation houses, through the P2-03b pool."""
+
+    import p2_03b as stage_b
+
+    ctx = stage_b.context(args)
+    jobs = observe_jobs(ctx, args)
+    missing = [job["reference_job"] for job in jobs if job["reference_job"] and not Path(job["reference_job"]).is_file()]
+    if missing:
+        raise common.EntryRefusal(f"{len(missing)} P2-02 reference jobs are missing, e.g. {missing[:2]}")
+    seed = memory_seed_of(args)
+    receipt = stage_b.run_jobs(ctx, jobs, step=f"observe_{VALIDATION_SET}_s{seed}" + ("_partial" if args.episode else ""))
+    return 0 if receipt["complete"] and not receipt["failed"] else 1
 
 
 # --------------------------------------------------------------------------
@@ -486,7 +625,22 @@ def main(argv: list[str] | None = None) -> int:
         if step == "trace":
             p.add_argument("--level", choices=LEVELS, default="private",
                            help="ST's truth level: private instances, or parts merged into their bases")
+        p.add_argument("--memory-seed", type=int, default=MEMORY_SEED,
+                       help="validation step 8 only: run the memory of another S3-03 seed (19, 31, 43, 59)")
         p.set_defaults(func=func)
+    p = sub.add_parser("observe", help="validation step 0: the observe jobs that are the control")
+    p.add_argument("--set", choices=(VALIDATION_SET,), required=True)
+    p.add_argument("--data-root", required=True, help="root of vsmt_caches/, vsmt_outputs/ and vsmt_private/")
+    p.add_argument("--p2-02-out", default=None, help="the P2-02 output root (its jobs/validation/sam2/); seed 7")
+    p.add_argument("--out", required=True, help="the validation output root (outside Git)")
+    p.add_argument("--frozen-root", required=True, help="the clean dea8c20 worktree")
+    p.add_argument("--workers", type=int, required=True, help="the cap on the pool (the granted slot)")
+    p.add_argument("--memory-seed", type=int, default=MEMORY_SEED, help="7 (the control) or 19, 31, 43, 59 (step 8)")
+    p.add_argument("--episode", action="append", help="only this episode (repeatable; the trial)")
+    p.add_argument("--retry-failed", action="store_true", help="set failed job directories aside and run them again")
+    p.add_argument("--min-free-gib", type=float, default=30.0, help="stop starting jobs below this free disk")
+    p.add_argument("--allow-dirty", action="store_true")
+    p.set_defaults(func=cmd_observe)
     p = sub.add_parser("report", help="mechanism checks, registered reads, export")
     p.add_argument("--p2-03b-out", required=True)
     p.add_argument("--out", required=True)

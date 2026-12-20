@@ -30,6 +30,16 @@ unchanged, read on the 59 P2-dev2 houses with ``p2_gr.py --set p2_dev2`` under a
   report-confirm the mechanism checks and, when they pass, the gate and readings (``p2_lg_confirm``); one export.
                  ``--seeds`` adds the variation read of the arms ``L-G-s19`` to ``L-G-s59``.
 
+Validation (docs/reviews/2026-12-21_p2_sam2_lg_validation.md; registered by the user on 2026-12-21): L-G unchanged,
+read once on the 43 SAM 2.1 validation houses with ``p2_gr.py --set validation`` under an output root of its own.
+
+  (first)         ``p2_gr.py observe --set validation`` (step 0), then ``cache``, ``run`` and ``trace`` (both levels)
+                  for R-G, O-G and L-G, and ``trace --arm frozen``
+  report-validate the mechanism checks and, when they pass, the gate and readings (``p2_lg_validate``); one export,
+                  never overwritten.  ``--seeds`` adds the head-seed read (step 7), ``--memory-seeds`` the memory-seed
+                  read (step 8).  It refuses, writing nothing, while a job it reads has not ended; each read
+                  (step 6, step 7, step 8) has its own export name.
+
 Houses (``house_lists``): the ruling 104-1 1a training houses (S3 train manifest, first 240) and selection houses (last
 60) that have a SAM 2.1 cache, without P2-dev (the first 60 succeeded train episodes, ``boundary.p2_dev_episodes``)
 and P2-dev2 (the next 60).  On the frozen inputs: 85 training houses (88,041 frames), 47 selection houses (49,433).
@@ -54,6 +64,8 @@ Examples (westc)::
       --out /root/autodl-tmp/p2-sam2-lg --export /root/autodl-tmp/p2-exports/p2_lgc_sam2_<commit>.json
   python -X utf8 ops/p2/p2_lg.py report-confirm --p2-03b-out /root/autodl-tmp/p2_runs/p2-03b \\
       --gr-out /root/autodl-tmp/p2-sam2-lgconf --export /root/autodl-tmp/p2-exports/p2_lg_confirm_sam2_<commit>.json
+  python -X utf8 ops/p2/p2_lg.py report-validate --p2-03b-out /root/autodl-tmp/p2_runs/p2-03b \\
+      --gr-out /root/autodl-tmp/p2-sam2-lgval --export /root/autodl-tmp/p2-exports/p2_lg_validation_sam2_<commit>.json
 """
 
 from __future__ import annotations
@@ -504,6 +516,155 @@ def cmd_report_confirm(args: argparse.Namespace) -> int:
     return 0 if checks["passed"] else 3
 
 
+def validation_rows_at(args: argparse.Namespace, commit: str, seed: int) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """The rows of frozen (the observe jobs of step 0 at memory seed ``seed``) and of R-G, O-G and L-G run with that
+    seed's memory; succeeded runs by arm."""
+
+    import p2_gr as gr_driver
+    from identity_revision import p2_gr_report as gr_report
+    from identity_revision import p2_lg_validate as validate
+
+    at = argparse.Namespace(p2_03b_out=args.p2_03b_out, out=args.gr_out, frozen_root=None, episode=None,
+                            min_free_gib=30.0, level="private", head=None, set=validate.SET, memory_seed=seed)
+    rows: list[dict[str, Any]] = []
+    done: dict[str, int] = {}
+    for job in gr_driver.base_jobs(at, commit):
+        path = Path(job["released"]["frozen"])
+        if replay.job_state(path) == "done":
+            done[validate.CONTROL] = done.get(validate.CONTROL, 0) + 1
+            rows.append(gr_report.job_row(common.load_json(path / replay.JOB_FILE), arm=validate.CONTROL))
+    for arm in validate.ARMS:
+        if arm == validate.CONTROL:
+            continue
+        for job in gr_driver.jobs_of(at, commit, "run", arm):
+            path = Path(job["out"])
+            if replay.job_state(path) == "done":
+                done[arm] = done.get(arm, 0) + 1
+                rows.append(gr_report.job_row(common.load_json(path / replay.JOB_FILE), arm=arm))
+    return rows, done
+
+
+ENDED = ("done", "failed", "corrupt")
+
+
+def validation_pending(args: argparse.Namespace, commit: str, arms: tuple[str, ...]) -> dict[str, int]:
+    """Jobs the read needs that have not ended (neither done nor failed), by step and arm: step 0 at seed 7 (and at
+    the other memory seeds with ``--memory-seeds``), the caches and runs of ``arms``, the traces of frozen, R-G, O-G
+    and L-G at both levels."""
+
+    import p2_gr as gr_driver
+    from identity_revision import p2_lg_validate as validate
+
+    def at(**more: Any) -> argparse.Namespace:
+        return argparse.Namespace(**{**dict(p2_03b_out=args.p2_03b_out, out=args.gr_out, frozen_root=None, episode=None,
+                                            min_free_gib=30.0, level="private", head=None, set=validate.SET,
+                                            memory_seed=validate.MEMORY_SEED), **more})
+
+    out = Path(args.gr_out)
+    houses = [j["episode_id"] for j in gr_driver.base_jobs(at(), commit)]
+    paths: dict[str, list[Path]] = {}
+    seeds = validate.MEMORY_SEEDS if args.memory_seeds else (validate.MEMORY_SEED,)
+    for seed in seeds:
+        paths[f"observe/s{seed}"] = [Path(j["released"]["frozen"]) for j in gr_driver.base_jobs(at(memory_seed=seed), commit)]
+    for arm in arms:  # the directories of jobs_of, named without reading the observe specs a run job is built from
+        if arm == validate.CONTROL:
+            continue
+        for step in ("cache", "run"):
+            paths[f"{step}/{arm}"] = [gr_driver.job_dir(out, arm, h, validate.MEMORY_SEED, step) for h in houses]
+    for seed in seeds[1:]:
+        for arm in validate.ARMS:
+            if arm != validate.CONTROL:
+                paths[f"run/{arm}/s{seed}"] = [gr_driver.job_dir(out, arm, h, seed, "run") for h in houses]
+    for arm in validate.ARMS:
+        for level in gr_driver.LEVELS:
+            paths[f"trace_{level}/{arm}"] = [Path(j["out"]) for j in gr_driver.jobs_of(at(level=level), commit, "trace", arm)]
+    pending = {name: sum(1 for path in group if replay.job_state(path) not in ENDED) for name, group in paths.items()}
+    return {name: n for name, n in pending.items() if n}
+
+
+def cmd_report_validate(args: argparse.Namespace) -> int:
+    """The validation read: mechanism checks, then the gate and readings of ``p2_lg_validate``; one export."""
+
+    import p2_gr as gr_driver
+    from identity_revision import p2_lg_confirm as confirm
+    from identity_revision import p2_lg_validate as validate
+
+    export_path = Path(args.export)
+    if export_path.exists():  # the one-read rule (Section 9): the validation export is written once
+        raise common.EntryRefusal(f"{export_path} exists; the validation read is written once")
+    state = common.code_state()
+    arms = (*validate.ARMS, *(validate.SEED_ARMS if args.seeds else ()))
+    pending = validation_pending(args, state["commit"], arms)
+    if pending:  # nothing is written before every job the read needs has ended
+        raise common.EntryRefusal(f"jobs of the validation read have not ended: {pending}")
+    released = argparse.Namespace(p2_03b_out=args.p2_03b_out, out=args.gr_out, frozen_root=None, episode=None,
+                                  set=validate.SET)
+    observe = gr_driver.base_jobs(released, state["commit"])
+    identical: dict[str, bool | None] = {}
+    for job in observe:
+        path = Path(job["released"]["frozen"]) / replay.JOB_FILE
+        identical[job["episode_id"]] = ((common.load_json(path).get("integrity") or {}).get("final_memory_identical")
+                                        if path.is_file() else None)
+    got = collect(args, state, arms=arms, learned=validate.ARMS, set_name=validate.SET,
+                  summarised=tuple(a for a in arms if a != validate.CONTROL))
+    lists = house_lists()
+    checks = validate.mechanism_checks(
+        houses_read=sorted(got["per_house"]), houses_registered=[job["episode_id"] for job in observe],
+        houses_kept_out=[*lists["p2_dev"], *lists["p2_dev2"], *lists["train"], *lists["select"]], identical=identical,
+        rows=got["rows"], frozen_traces_done=int(got["traces"][validate.CONTROL]["private"]["jobs"]),
+        cache_summaries=got["summaries_by_arm"], runs_done=got["runs_done"])
+    cache_counts: dict[str, dict[str, int]] = {}
+    for arm, summaries in got["summaries_by_arm"].items():
+        for summary in summaries:
+            for key, n in summary["counts"].items():
+                cache_counts.setdefault(arm, {})[key] = cache_counts.get(arm, {}).get(key, 0) + int(n)
+    export: dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION, "report_schema": validate.SCHEMA_VERSION, "code": state,
+        "registration": "docs/reviews/2026-12-21_p2_sam2_lg_validation.md", "generated_utc": common.utc_now(),
+        "reading": "validation, SAM 2.1, memory seed 7, head seed 7; read once (Section 9 of the registration)",
+        "set": validate.SET, "houses": [job["episode_id"] for job in observe], "runs_done": got["runs_done"],
+        "observe_identical": identical, "mechanism_checks": checks, "cache_counts": cache_counts,
+        "traces": got["traces"], "per_house": got["per_house"]}
+    if checks["passed"]:
+        export["effects"] = validate.evaluate([row for row in got["rows"] if row["arm"] in validate.ARMS])
+        if args.seeds:
+            seeds_done = {arm: int(got["runs_done"].get(arm, 0)) for arm in validate.SEED_ARMS}
+            complete = all(n == validate.HOUSES for n in seeds_done.values())
+            export["seed_reading"] = confirm.seed_reading(got["rows"]) if complete else None
+            export["seed_runs"] = seeds_done
+        if args.memory_seeds:
+            by_seed = {validate.MEMORY_SEED: [row for row in got["rows"] if row["arm"] in validate.ARMS]}
+            seed_runs = {}
+            for seed in validate.MEMORY_SEEDS[1:]:
+                by_seed[seed], seed_runs[seed] = validation_rows_at(args, state["commit"], seed)
+            complete = all(int(seed_runs[s].get(arm, 0)) == validate.HOUSES
+                           for s in seed_runs for arm in validate.ARMS)
+            export["memory_seed_reading"] = validate.memory_seed_reading(by_seed) if complete else None
+            export["memory_seed_runs"] = seed_runs
+    else:
+        export["effects"] = None
+        export["effects_withheld"] = "a mechanism check failed; the gate is not evaluated (ruling 88)"
+    path = common.write_json(export_path, export)
+    failed = [name for name, item in checks["checks"].items() if not item["passed"]]
+    say(f"mechanism checks passed: {checks['passed']}" + (f" (failed: {failed})" if failed else ""))
+    if export["effects"] is not None:
+        g, n = export["effects"]["gate"], export["effects"]["node_reading"]
+        for name, item in g["conditions"].items():
+            say(f"{name}: mean {item['mean']:+.4f}, lower bound {item['lower_bound']:+.4f}, holds: {item['holds']}")
+        say(f"validated: {g['validated']} {g['failed']}; node F1 against R-G: {n['mean']:+.4f} "
+            f"(bound {n['lower_bound']:+.4f}), reading: {n['reading']}")
+        if args.seeds:
+            s = export["seed_reading"]
+            say("head-seed arms incomplete; no variation read" if s is None
+                else f"head seeds: {s['reading']}; gate holds for {s['confirmed']}")
+        if args.memory_seeds:
+            m = export["memory_seed_reading"]
+            say("memory-seed runs incomplete; no memory-seed read" if m is None
+                else f"memory seeds: {m['reading']}; gate holds for {m['gate_holds']}")
+    say(f"export {path} sha256 {common.file_sha256(path)}")
+    return 0 if checks["passed"] else 3
+
+
 # --------------------------------------------------------------------------
 # command line
 # --------------------------------------------------------------------------
@@ -556,6 +717,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seeds", action="store_true", help="also read the arms L-G-s19 to L-G-s59 (the variation read)")
     p.add_argument("--export", required=True)
     p.set_defaults(func=cmd_report_confirm)
+    p = sub.add_parser("report-validate", help="the validation read: mechanism checks, gate and readings, one export")
+    p.add_argument("--p2-03b-out", required=True, help="the P2-03b output root (the preflight boundary only)")
+    p.add_argument("--gr-out", required=True, help="the validation output root of p2_gr.py --set validation")
+    p.add_argument("--seeds", action="store_true", help="also read the arms L-G-s19 to L-G-s59 (step 7)")
+    p.add_argument("--memory-seeds", action="store_true", help="also read memory seeds 19, 31, 43, 59 (step 8)")
+    p.add_argument("--export", required=True, help="written once; an existing file is refused")
+    p.set_defaults(func=cmd_report_validate)
     args = parser.parse_args(argv)
     try:
         return int(args.func(args))

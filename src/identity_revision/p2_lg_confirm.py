@@ -175,11 +175,11 @@ def _joins(summaries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 def mechanism_checks(*, houses_read: Sequence[str], houses_registered: Sequence[str], houses_kept_out: Sequence[str],
                      control_identical: bool | None, frozen_traces_done: int,
                      cache_summaries: Mapping[str, Sequence[Mapping[str, Any]]],
-                     runs_done: Mapping[str, int]) -> dict[str, Any]:
+                     runs_done: Mapping[str, int], houses: int = HOUSES) -> dict[str, Any]:
     """``houses_read``: the houses with a row; ``houses_registered``: the P2-dev2 list; ``houses_kept_out``: P2-dev and
     the L-G training and selection houses; ``frozen_traces_done``: finished private-level traces of the released
     frozen runs; ``cache_summaries``: arm -> the ``grouping.json`` of its cache jobs; ``runs_done``: arm -> succeeded
-    runs."""
+    runs; ``houses``: the registered house count (59 here; ``p2_lg_validate`` passes 43)."""
 
     overlap = sorted(set(houses_read) & set(houses_kept_out))
     learned = list(cache_summaries.get(ARM, ()))
@@ -191,19 +191,19 @@ def mechanism_checks(*, houses_read: Sequence[str], houses_registered: Sequence[
     joins = {arm: _joins(cache_summaries.get(arm, ())) for arm in (CEILING, ARM)}
     cached = {arm: len(cache_summaries.get(arm, ())) for arm in ARMS if arm != CONTROL}
     checks = {
-        "houses": {"passed": sorted(houses_read) == sorted(houses_registered) and len(houses_registered) == HOUSES
+        "houses": {"passed": sorted(houses_read) == sorted(houses_registered) and len(houses_registered) == houses
                    and not overlap, "read": len(set(houses_read)), "registered": len(houses_registered),
                    "kept_out_read": overlap},
         "control_reproduced": {"passed": control_identical is True, "final_memory_identical": control_identical},
-        "labels_consistent": {"passed": int(frozen_traces_done) == HOUSES, "frozen_private_traces": int(frozen_traces_done)},
+        "labels_consistent": {"passed": int(frozen_traces_done) == houses, "frozen_private_traces": int(frozen_traces_done)},
         "head": {"passed": heads == [HEAD_SHA256] and at_half, "heads_read": heads, "head_registered": HEAD_SHA256,
                  "thresholds": sorted({t for t in thresholds if t is not None})},
-        "cache_checks": {"passed": all(n == HOUSES for n in cached.values()) and all(
+        "cache_checks": {"passed": all(n == houses for n in cached.values()) and all(
             s["checks_passed"] for arm in cached for s in cache_summaries[arm]), "jobs": cached},
         "joins_failed_share": {"passed": all(j["value"] <= CHECK_LIMITS["joins_failed_share"] for j in joins.values()),
                                "arms": joins, "limit": CHECK_LIMITS["joins_failed_share"]},
-        "runs_complete": {"passed": all(int(runs_done.get(arm, 0)) == HOUSES for arm in ARMS), "runs": dict(runs_done),
-                          "houses": HOUSES},
+        "runs_complete": {"passed": all(int(runs_done.get(arm, 0)) == houses for arm in ARMS), "runs": dict(runs_done),
+                          "houses": houses},
     }
     return {"checks": checks, "passed": all(item["passed"] for item in checks.values())}
 
