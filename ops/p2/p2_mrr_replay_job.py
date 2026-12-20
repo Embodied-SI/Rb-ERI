@@ -55,16 +55,23 @@ COUNT_FIELDS = ("residual", "judged", "not_yet_observable")
 
 def replay_spec(spec: Mapping[str, Any], *, out: Path, commit: str, cache_from: str | None,
                 cache_to: str | None) -> dict[str, Any]:
-    """The released spec with ``out``, ``job_id`` and ``our_commit`` changed and, when named, one cache root
-    replaced wherever it is a whole argument or read path."""
+    """The released spec with ``out``, ``job_id`` and ``our_commit`` changed, the audit's ``output_root`` moved to
+    ``<out>/audit`` (as ``p2_gr.run_spec`` does; the frozen audit refuses an existing one) and, when named, one cache
+    root replaced wherever it is a whole argument or read path."""
 
     if (cache_from is None) != (cache_to is None):
         raise ValueError("--cache-from and --cache-to go together")
-    new = {**spec, "out": str(out), "our_commit": commit, "job_id": f"mrr/{spec['job_id']}"}
+    argv = [str(a) for a in spec["audit_argv"]]
+    at = argv.index("--configs") + 1
+    entries = json.loads(argv[at])
+    if len(entries) != 1:
+        raise ValueError(f"the released run audited {len(entries)} configurations, not one")
+    argv[at] = json.dumps([{**entries[0], "output_root": str(out / "audit")}])
+    new = {**spec, "out": str(out), "our_commit": commit, "job_id": f"mrr/{spec['job_id']}", "audit_argv": argv}
     if cache_from is not None:
-        if cache_from not in spec["audit_argv"] or cache_from not in spec["read_paths"]:
+        if cache_from not in argv or cache_from not in spec["read_paths"]:
             raise ValueError(f"{cache_from} is not the cache root of the released run")
-        new["audit_argv"] = [cache_to if a == cache_from else a for a in spec["audit_argv"]]
+        new["audit_argv"] = [cache_to if a == cache_from else a for a in argv]
         new["read_paths"] = [cache_to if p == cache_from else p for p in spec["read_paths"]]
     return new
 

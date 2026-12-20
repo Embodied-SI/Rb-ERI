@@ -3,6 +3,7 @@ house selection, the per-object detail and class, and the reading rule fixed bef
 
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -20,9 +21,18 @@ OLD = "/root/autodl-tmp/p2-sam2-lgconf/cache/L-G"
 NEW = "/root/autodl-tmp/p2-sam2-lgval/diag/mrr/cache/L-G"
 
 
+CONFIG = {"config": {"tau_r": 0.25}, "output_root": "/old/out/audit"}
+
+
 def run_spec() -> dict:
     return {"job_id": "p2_dev2/sam2/ep/s7/run-L-G", "out": "/old/out", "our_commit": "a" * 40, "arm": "observe",
-            "audit_argv": ["--cache-root", OLD, "--episode-id", "ep"], "read_paths": [OLD, "/raw/ep"], "seed": 7}
+            "audit_argv": ["--cache-root", OLD, "--episode-id", "ep", "--configs", json.dumps([CONFIG])],
+            "read_paths": [OLD, "/raw/ep"], "seed": 7}
+
+
+def argv_with(cache: str, output_root: Path) -> list:
+    return ["--cache-root", cache, "--episode-id", "ep", "--configs",
+            json.dumps([{**CONFIG, "output_root": str(output_root)}])]
 
 
 def entity(eid: str, state: str, centroid: list[float], labels: list[str | None]) -> dict:
@@ -46,16 +56,23 @@ def detail(entities: list[dict], *, observable: bool = True, residual: tuple[str
 class Specs(unittest.TestCase):
     def test_the_replay_changes_out_id_commit_and_the_cache_root_only(self):
         new = job.replay_spec(run_spec(), out=Path("/new/out"), commit="b" * 40, cache_from=OLD, cache_to=NEW)
-        self.assertEqual(new["audit_argv"], ["--cache-root", NEW, "--episode-id", "ep"])
+        self.assertEqual(new["audit_argv"], argv_with(NEW, Path("/new/out") / "audit"))
         self.assertEqual(new["read_paths"], [NEW, "/raw/ep"])
         self.assertEqual((new["out"], new["our_commit"], new["job_id"]),
                          (str(Path("/new/out")), "b" * 40, "mrr/p2_dev2/sam2/ep/s7/run-L-G"))
         self.assertEqual({k: v for k, v in new.items() if k not in ("audit_argv", "read_paths", "out", "our_commit", "job_id")},
                          {k: v for k, v in run_spec().items() if k not in ("audit_argv", "read_paths", "out", "our_commit", "job_id")})
 
-    def test_a_frozen_replay_keeps_its_arguments(self):
+    def test_a_frozen_replay_keeps_its_arguments_but_the_audit_output(self):
         new = job.replay_spec(run_spec(), out=Path("/new/out"), commit="b" * 40, cache_from=None, cache_to=None)
-        self.assertEqual((new["audit_argv"], new["read_paths"]), (run_spec()["audit_argv"], run_spec()["read_paths"]))
+        self.assertEqual(new["audit_argv"], argv_with(OLD, Path("/new/out") / "audit"))
+        self.assertEqual(new["read_paths"], run_spec()["read_paths"])
+
+    def test_a_released_run_of_two_configurations_is_refused(self):
+        spec = run_spec()
+        spec["audit_argv"] = [*spec["audit_argv"][:-1], json.dumps([CONFIG, CONFIG])]
+        with self.assertRaises(ValueError):
+            job.replay_spec(spec, out=Path("/o"), commit="b", cache_from=None, cache_to=None)
 
     def test_a_cache_root_the_run_does_not_read_is_refused(self):
         with self.assertRaises(ValueError):
