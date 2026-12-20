@@ -5759,3 +5759,26 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
   `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
   names them; specs of P2-dev jobs are unchanged.
+
+### Rulings on 2026-12-21: identity continuity is a stated limit of paper two; the L-G validation protocol is drafted (user)
+
+- **Why.** After the P2-dev2 confirmation (LOG-345, LOG-347) the user ruled on 2026-12-19 that no L-G validation
+  protocol is registered or drafted before the identity-continuity diagnosis is read ("等身份诊断读数", then
+  "批准 A，验证先等" for the diagnostic closed loop F-R). That diagnosis ran in the session and branch
+  `claude/idc-reid-diagnosis-57ef49`: F-R, a hand-set +2.0 on far retracted records, read `holds` (17 of 158
+  events kept against 10, IDF1 -0.0043 with a lower bound of -0.0082; LOG-350, `e466758`); its learned gate F-RL
+  failed the pre-run check G2 (cross-fitted AUC 0.772 against 0.80) and was closed by the user (LOG-352,
+  `df9fe67`). Those two entries are on that branch, not on this one.
+- **Options presented.** (1) record far re-identification and identity continuity as a limit of paper two and
+  draft the L-G validation protocol; (2) register R3, a deferred merge of a new record into a far retracted one
+  after agreeing views, with the L-G validation waiting for it.
+- **Ruling ("身份连续性记为局限，放开 L-G 验证起草", 2026-12-21, typed in the diagnosis session and checked in its
+  transcript).** Option (1). Identity continuity on SAM 2.1 is reported and stated as a limit; no further design
+  for it is registered. The drafting of the L-G validation protocol is released.
+- **Draft.** `docs/reviews/2026-12-21_p2_sam2_lg_validation.md`: the 43 validation episodes with a SAM 2.1 cache,
+  arms frozen, R-G, L-G and O-G, the gate of the P2-dev2 confirmation unchanged, a one-read rule, and eight
+  choices for the user's review (its Section 12). It is a draft: it becomes a registration only on the user's
+  approval of those choices.
+- **Not decided.** The registration, the code and its review, the trial and the run. Nothing is implemented and
+  nothing ran; the draft read no validation result. T1 `test/*` and T2 `s3-05-run/*` stay closed.
+- **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
