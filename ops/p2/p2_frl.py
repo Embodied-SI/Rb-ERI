@@ -125,6 +125,7 @@ def rows_jobs(args: argparse.Namespace, commit: str | None) -> list[dict[str, An
                                label_rows=False, reading=False, side_file=None)
         if Path(spec["out"]) != rows_dir(Path(args.out), episode):
             raise common.EntryRefusal(f"unexpected job directory {spec['out']}")
+        spec["variant"] = "frozen"  # the P2-02 pool orders jobs by variant; ``p2_03b.arm_job`` names none
         spec["frl"] = {"arm": gate_module.RECORD, "bonus": 0.0, "min_distance_m": gate_module.SCOPE["min_distance_m"],
                        "gate": None, "gate_sha256": None}
         jobs.append(spec)

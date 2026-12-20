@@ -54,6 +54,8 @@ class RowsSpecs(unittest.TestCase):
                           spec["side_file"], spec["label_rows"], spec["heads_payload"], spec["frames"]),
                          ("observe", "train", "sam2", 7, [], False, None, False, None, 808))
         self.assertEqual(Path(spec["out"]), p2_frl.rows_dir(Path("/frl"), TRAIN[0]))
+        self.assertEqual(spec["variant"], "frozen")
+        self.assertEqual([j["episode_id"] for j in p2_frl.replay.ordered(jobs)], TRAIN[:2])  # the pool's start order
         self.assertEqual(spec["frl"], {"arm": "rows", "bonus": 0.0, "min_distance_m": 3.0, "gate": None, "gate_sha256": None})
         self.assertEqual(flag(spec["audit_argv"], "--episode-id"), TRAIN[0])
         self.assertEqual(flag(spec["audit_argv"], "--manifest-split"), "train")
@@ -87,6 +89,7 @@ class RunSpecs(unittest.TestCase):
             self.assertEqual((spec["phase"], spec["frl_arm"], spec["job_id"]), ("p2_frl", arm, f"p2_frl/sam2/p2_dev/{A}/s7/{arm}"))
             self.assertEqual(spec["reference_job"], released if arm in p2_frl.PINNED else None)
         self.assertNotIn("frl", self.spec("control"))
+        self.assertEqual(len(p2_frl.replay.ordered([self.spec(arm) for arm in p2_frl.ARMS])), 3)
         self.assertEqual(self.spec("F-RL")["frl"], {"arm": "F-RL", "bonus": 2.0, "min_distance_m": 3.0,
                                                     "gate": str(Path("/frl/gate/gate.json")), "gate_sha256": "9" * 64})
         self.assertEqual(self.spec("F-RL0")["frl"]["bonus"], 0.0)
