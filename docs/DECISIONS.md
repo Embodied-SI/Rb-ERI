@@ -5795,6 +5795,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   the control; only memory seed 7 exists there. 49 GiB of 450 are free, so step 3 (about 29 GiB of caches above a
   30 GiB line) cannot start before space is freed; the registration names the L-G P2-dev2 cache (15 GiB) as the
   first removal, on the user's word only.
-- **Still not decided.** The code review, the release of the trial, of steps 2 to 7 and of step 8, and every
-  removal. The code is not written; nothing ran; no validation result was read.
+- **2026-12-21, amendment proposed (step 0).** A second listing (key names of job specs only) showed that the
+  P2-02 frozen job is in the P2-02 job format, while the grouped runs replay a P2-03b observe spec; the P2-03c
+  validation phase on the host holds the instance front end only. The registration now carries a step 0: the
+  frozen memory replayed through the P2-03b observe arm on the 43 houses, each checked against the final memory
+  of its P2-02 frozen job, and used as the control as on P2-dev2. It adds no arm or choice and about 10 CPU-h.
+  It changes the text the user registered, so it awaits the user's approval with the code review.
+- **Still not decided.** The amendment, the code review, the release of the trial, of steps 2 to 7 and of step 8,
+  and every removal. The code is not written; nothing ran; no validation result was read.
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.

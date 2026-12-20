@@ -71,6 +71,16 @@ seed 7 exists. The sealed cache directory `vsmt_caches/s3-02-sam2-3f6ef1d/valida
 frozen checkout `/root/p2-frozen-dea8c20` and the L-G P2-dev2 cache are on the same host. The receipts' states are
 verified by `runs_complete` (Section 5), not by this listing.
 
+**Amendment proposed on 2026-12-21 (step 0; awaits the user's approval with the code review).** A second listing
+(key names of one job spec per kind, no result opened) showed that the P2-02 frozen job is in the P2-02 job format
+(arm `VSMT-lean`, no phase or split), while the cache, run and trace jobs of this entry point replay a P2-03b
+observe spec, as on P2-dev (P2-02i) and P2-dev2 (P2-03c-2). The P2-03c validation phase on the host holds the
+instance front end only. Step 0 therefore replays the frozen memory through the P2-03b observe arm
+(`p2_03b.arm_job`, split `validation`, no reading hook, no edit) on each of the 43 houses with the P2-02 frozen job
+as its reference; an observe job counts only when it ends in the released final memory. The observe jobs are then
+the control of every later step, as the P2-03c-2 observe jobs were on P2-dev2. This adds no arm and no choice: it
+puts the control in the job format the grouped runs need and turns the control check from one house into all 43.
+
 ## 4. Steps and entry points (planned)
 
 One output root of its own (`/root/autodl-tmp/p2-sam2-lgval`). Each step refuses to start until the one before it
@@ -78,7 +88,8 @@ is done.
 
 | Step | Content | Output |
 |---|---|---|
-| 1 trial | control replay of the largest house; caches of R-G, O-G and L-G for that house; no grouped run | the control result; time, peak memory and bytes |
+| 0 observe (amendment) | the frozen memory through the P2-03b observe arm, 43 houses, reference the P2-02 frozen job | `jobs/observe/<episode>/s7/observe`; `final_memory_identical` for each |
+| 1 trial | step 0 for the largest house; caches of R-G, O-G and L-G for that house; no grouped run | the control result; time, peak memory and bytes |
 | 2 labels | private-level and base-level traces of the released frozen runs | ST classes of the frozen runs; the label check |
 | 3 cache | caches of R-G, O-G and L-G, 43 houses | `cache/<arm>/<episode>` |
 | 4 run | the memory on each cache | `jobs/<arm>/<episode>/s7/run` |
@@ -87,11 +98,12 @@ is done.
 | 7 head seeds | arms `L-G-s19`, `L-G-s31`, `L-G-s43`, `L-G-s59`: cache and run, no trace | the head-seed read of Section 8 |
 | 8 memory seeds (own release) | frozen, R-G, L-G and O-G under the S3-03 memory heads of seeds 19, 31, 43 and 59: run only | the memory-seed read of Section 8 |
 
-Step 1 stops for a report. Steps 2 to 7 are one release; step 7 runs only if every mechanism check of step 6
-passes. Step 8 runs only on its own release. No result of a grouped arm is exported or inspected before step 6:
+Step 1 stops for a report. Step 0 for the other 42 houses and steps 2 to 7 are one release; step 7 runs only if
+every mechanism check of step 6 passes. Step 8 runs only on its own release. No result of a grouped arm is exported or inspected before step 6:
 the report refuses to run until `runs_complete` holds, and the trial runs no grouped arm.
 
-Code to write, then to review (D-059): a set `validation` in `ops/p2/p2_gr.py` naming the P2-02 frozen job; the
+Code to write, then to review (D-059): the observe jobs of step 0; a set `validation` in `ops/p2/p2_gr.py` naming
+them; the
 memory seed as a parameter of the run step for step 8; the D-225-P guard of `p2_02f_job.py` admits validation paths for this set only; a `report-validate` command
 in `ops/p2/p2_lg.py` that reuses `p2_lg_confirm` (gate, node reading, seed reading) with the checks of Section 5;
 tests on a fabricated tree of 43 houses. No change to the grouping, the cache job's arithmetic, the memory or the
@@ -104,7 +116,7 @@ The gate is not evaluated when one fails; the failure is reported.
 | Check | Pass |
 |---|---|
 | `houses` | the rows cover exactly the 43 validation episodes; none is a P2-dev, P2-dev2, L-G training or selection house |
-| `control_reproduced` | the control replay of the trial house ends in the released final memory, and the frozen rows give the house means of LOG-320 (IDF1 0.724, node F1 0.523, to three decimals) |
+| `control_reproduced` | each of the 43 observe jobs of step 0 ends in the final memory of its P2-02 frozen job, and the frozen rows give the house means of LOG-320 (IDF1 0.724, node F1 0.523, to three decimals) |
 | `labels_consistent` | the private-level trace of the released frozen run is done for all 43 houses |
 | `head` | every L-G cache job read the head of Section 2 and grouped at 0.5 |
 | `cache_checks` | 43 cache jobs in each of R-G, O-G and L-G, each passing GR's C1 checks |
@@ -201,6 +213,7 @@ per job on P2-dev2 (the largest validation house is 9 % longer than P2-dev2's; s
 
 | Step | CPU-h | Disk |
 |---|---|---|
+| step 0, 43 observe replays | about 10 (0.77 CPU-h for 3,557 frames on P2-dev2) | job outputs below 1 GiB |
 | steps 1 to 6 | 75 to 90: about 5 h at 16 workers | three caches about 29 GiB; job outputs below 1 GiB |
 | step 7, four head seeds | 60 to 125 (the upper figure is P2-dev2's on a shared host) | about 9 GiB per seed cache |
 | step 8, four memory seeds | 110 to 160 (16 arm runs of 43 houses) | job outputs only; needs the three caches of step 3 |
