@@ -5846,6 +5846,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     9.0, 9.1 and 9.0 GiB; real directories of 43 houses each, no links, no p2_gr or p2_lg process running) were
     removed by exact path; job directories, logs and `steps/` kept. westc free space 35 to 71 GiB. No L-G
     validation cache remains on westc.
+- **2026-12-22, paper use ruled ("L-G 按推荐写进论文二，P2-04 先不动").** Paper two states learned grouping
+  before association (L-G, pair head seed 7, threshold 0.5) as a method component on the SAM 2.1 front end, with
+  the validation numbers of LOG-353 and the stability reads of LOG-356 (memory seeds) and LOG-357 (head seeds).
+  The missing-residual rise is reported as a real cost with the reading of LOG-355. Identity continuity stays a
+  stated limit (ruling of 2026-12-21). P2-04 (composition layer) stays paused; no P2-04 run or registration on
+  SAM 2.1 follows from this ruling. Merging `claude/sam2-rescue-7661b8` into main still needs the user's word.
 - **2026-12-21, reading accepted ("接受 L-G 验证读数，missing-residual 上升先查清再写").** By Section 6 of the
   registration, paper two may state learned grouping before association as a method component on SAM 2.1, with
   the numbers of LOG-353. One condition: the rise of the missing-residual rate under every grouped arm (frozen
