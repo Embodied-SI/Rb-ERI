@@ -17,6 +17,7 @@ import sys
 import tempfile
 import types
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import numpy as np
@@ -219,6 +220,31 @@ class TrainingTests(unittest.TestCase):
             (out / iddec.DECODER_FILE).write_bytes(b"changed")
             with self.assertRaises(RuntimeError):
                 iddec.load_decoder(out, dec)
+
+    def test_early_stop_truncates_after_the_patience_and_keeps_the_held_out_choice(self) -> None:
+        curve = [{"epoch": e, "held_out_association": v} for e, v in enumerate([0.94, 0.85, 0.85, 0.89, 0.97])]
+        self.assertFalse(iddec.patience_exhausted(curve[:4], 3))
+        self.assertTrue(iddec.patience_exhausted(curve, 3))  # ties go to epoch 1
+        self.assertFalse(iddec.patience_exhausted(curve, None))
+        with tempfile.TemporaryDirectory() as tmp:
+            harvest(Path(tmp) / "records")
+            episode = iddec.load_episode(Path(tmp) / "records")
+            frames = [(0, r) for r, record in enumerate(episode["records"]) if (record["targets"] != -1).any()]
+            split = {"train": frames, "held_out": frames[:2]}
+            settings = {"epochs": 5, "early_stop_patience": 2, "learning_rate": 1e-4, "min_learning_rate": 1e-6,
+                        "weight_decay": 1e-4, "gradient_clip_norm": 1.0, "batch_frames": 2, "occlusion_probability": 0.5,
+                        "switch_probability": 0.5, "selection": "held_out_association"}
+            losses = iter([1.0, 0.5, 0.6, 0.7, 0.9, 0.9])  # held-out per epoch, then the plain training loss
+            width = fixtures.DIM + dec.GEOMETRY_WIDTH
+            with mock.patch.object(iddec, "mean_loss", lambda *a, **k: next(losses)):
+                result = iddec.train_decoder([episode], split, dec=dec, vocabulary=VOCABULARY, observation_width=width,
+                                             seed=7, settings=settings, out_dir=Path(tmp) / "decoder", device="cpu", workers=0)
+            self.assertEqual([row["epoch"] for row in result["curve"]], [0, 1, 2, 3])
+            self.assertEqual((result["chosen_epoch"], result["stopped_early"]), (1, True))
+            with self.assertRaises(iddec._rd().EntryRefusal):
+                iddec.train_decoder([episode], split, dec=dec, vocabulary=VOCABULARY, observation_width=width, seed=7,
+                                    settings={**settings, "selection": "last"}, out_dir=Path(tmp) / "other", device="cpu",
+                                    workers=0)
 
     def test_vocabulary_holds_the_recall_union_of_the_largest_frame(self) -> None:
         self.assertEqual(iddec.vocabulary_size(16, 8), 128)

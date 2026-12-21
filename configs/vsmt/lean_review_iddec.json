@@ -70,6 +70,7 @@
  },
  "training": {
   "epochs": 20,
+  "early_stop_patience": 5,
   "learning_rate": 0.0001,
   "min_learning_rate": 1e-06,
   "weight_decay": 0.0001,
@@ -79,8 +80,9 @@
   "switch_probability": 0.5,
   "split": "lean_s3_03.checkpoint_split of the S3 train manifest: the first 240 houses train, the last 60 give the held-out association loss",
   "selection": "held_out_association",
-  "selection_note": "the epoch of the lowest held-out association loss, ties to the earlier epoch (the association group of Rb-ERI's S3-03 grouped selection); the registration of 2026-12-20 wrote 'last checkpoint', which differs from the S3-03 recipe it cites; this amendment waits for the user's ruling and 'last' is the alternative value",
-  "existence_entry": "the frozen ops/vsmt/s3_03_train.py of the base commit: arm VSMT-lean, the round's sources, seed 7; round 0 uses weights.json, round 1 weights_grouped.json"
+  "selection_note": "the epoch of the lowest held-out association loss, ties to the earlier epoch (the association group of Rb-ERI's S3-03 grouped selection); the registration of 2026-12-20 wrote 'last checkpoint', which differs from the S3-03 recipe it cites; amendment approved by the user on 2026-12-21",
+  "existence_entry": "the frozen ops/vsmt/s3_03_train.py of the base commit: arm VSMT-lean, the round's sources, seed 7; round 0 uses weights.json, round 1 weights_grouped.json",
+  "early_stop_note": "amendment approved by the user on 2026-12-21 after round 0 (held-out loss lowest at epoch 2 of 20, then rising): training stops once 5 epochs pass without a lower held-out association loss; the cosine schedule still spans 'epochs', so the early stop only truncates the full run; round 0 was trained before this amendment and would have stopped after epoch 7 with the same chosen epoch"
  },
  "trial": {
   "front_end": "instance",
