@@ -6227,3 +6227,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   S3-03 训练器单独训练」, for `ops/vsmt/review_iddec.py`, `configs/vsmt/lean_review_iddec.json` and their 14 tests,
   with the existence MLP trained by the frozen S3-03 trainer as disclosed above (D-059). The branch is merged into
   `main`; the steps run in order from plan and trial (C-F1 and the cost prediction), instance front end only.
+- **Early stop, approved and reviewed 2026-12-21.** Round 0 of the decoder (instance, trained on the RTX 5090 host
+  at `df92a03`) reached its lowest held-out association loss at epoch 2 of 20 (0.8502) and rose every epoch after
+  it, to 1.733 at epoch 19, while the augmented training loss fell from 1.30 to 0.16; the selected epoch 2 has
+  plain training association 0.7099. The user, 2026-12-21: 「改为早停」, then for commit `c0daeb0` (branch
+  `iddec-early-stop`): 「审查通过」. Training ends once 5 epochs (`training.early_stop_patience`) pass without a
+  lower held-out association loss; the cosine schedule still spans 20 epochs, so the stop only truncates the full
+  run and the epoch choice is unchanged whenever the minimum lies before the stop. Round 0 is kept as trained;
+  under the rule it would have stopped after epoch 7 with the same chosen epoch. The configuration hash changes,
+  so a checkout at the new commit runs plan again before the run step.
