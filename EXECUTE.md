@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-21: the missing-residual replay reads `real` (LOG-355)**: on the 17 P2-dev2 houses with a residual, every frozen and L-G replay reproduces its released memory and counts. Of the 11 objects counted only under L-G, 9 have under frozen no present record within 0.5 m holding their evidence. The rise is real at the metric's level, not the attribution account of LOG-354. L-G's extra records are small (median 6 keyed fragments) and dormant (10 of 11). The net effect is +5 of 70 judged objects; L-G also clears 6 that frozen keeps.
+
 **2026-12-21: the missing-residual rise under grouping, first reading (LOG-354)** — in counts the rise is about ten moved objects of 280 left at their old place under any grouped arm (frozen 13, L-G 23, R-G 25, O-G 25), on validation and on P2-dev2 alike; the P2-dev2 house mean hid it. Rebuilt from the transaction logs, every object that becomes stale under L-G or O-G had its pre-move evidence in a mixed record under frozen, which fits an attribution account; not shown at the metric's own level (no geometry). A replay keeping the metric's residual and ambiguous lists on 23 P2-dev2 houses would settle it; not registered.
 
 **2026-12-21: L-G on the validation set: `validated` (LOG-353)** — the one registered read on the 43 SAM 2.1 validation houses: all seven mechanism checks pass (the control replays reproduce the P2-02 frozen memory in 43 of 43 houses) and the gate holds: L-G − R-G +0.063 IDF1 (bound +0.054), L-G − frozen +0.065 node F1 (+0.050), 87.8 % of the O-G ceiling; node F1 against R-G +0.010 (−0.002), `no node cost`. The absorbed cost reproduces (7.4 % of object-frames, 190 fewer instances in memory); every grouped arm raises the missing-residual rate (0.06 to 0.13–0.14), unexplained; identity continuity not shown to move. One head and one memory seed; step 7 waits on disk, step 8 is not released; test not opened.
@@ -8161,3 +8163,59 @@ validation 7 of 7 (R-G), 4 of 4 (L-G) and 6 of 6 (O-G); on P2-dev2 4 of 7, 7 of 
 **Status.** Diagnostic only. The 168 MB copy of the read job files is
 `/root/autodl-tmp/p2-sam2-lgval/diag/mrr_diag.tar` on westc (sha256 prefix `3f1df3295aaa9a77`). Nothing under T1
 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-355: the missing-residual replay on P2-dev2: reading `real` (2026-12-21)
+
+**Why.** LOG-354 left the cause of the missing-residual rise open and named a replay that keeps the metric's own
+residual set as the decisive check. The user chose it ("Code the replay"), passed the code review, released the
+trial and then the full run ("Release full run"); rules fixed before the run in `docs/DECISIONS.md` (L-G
+validation entry).
+
+**Run.** `ops/p2/p2_mrr_replay.py` at `3a454f0`, checkout `/root/Rb-ERI-mrr` on westc, 4 workers at nice 19
+beside step 8, 06:30:55 to 09:34:11 CST (3 h 03 min; the trial's three jobs reused). 17 P2-dev2 houses whose
+released frozen or L-G run counts a residual: 17 rebuilt L-G caches, 17 frozen replays, 17 L-G replays, 0
+failed. Both checks pass: every replay reproduces its released final memory digest and missing-residual counts,
+and the metric recomputed on the final memory equals the last frame; every rebuilt cache passes its own checks.
+Write volume 4.8 GiB (rebuilt caches; job files 25 MB). Export `results/p2_mrr_replay_sam2_3a454f0.json`
+(sha256 `f29bb47a129bd68b8d3a8e38a9941438ae0ca28ebcdf39b1530d8b94af200b8c`).
+
+**Classes of the 71 changed objects** (70 judged; `delta_moved` 0.5 m): `residual`, counted by the metric;
+`near_unattributed`, a present entity within 0.5 m of the old centroid holds evidence of the object but does
+not resolve to it; `near_clean`, none does.
+
+| arm | residual | near_unattributed | near_clean | not judged |
+|---|---|---|---|---|
+| frozen | 8 | 13 | 49 | 1 |
+| L-G | 13 | 14 | 43 | 1 |
+
+**Reading (registered rule): `real`.** Of the 11 objects counted under L-G and not under frozen, 9 are
+`near_clean` under frozen and 2 `near_unattributed`. The reverse group has 6 objects (under L-G 3 `near_clean`,
+3 `near_unattributed`); 2 objects are counted under both.
+
+**Description of the 11** (not a test):
+
+- Under frozen, 5 of the 11 old places have no present entity within 0.5 m at all, and 4 have only records of
+  other objects with no evidence of the moved one.
+- Under L-G the counted record is small and mostly dormant: 10 of 11 dormant, 1 active; its evidence of the
+  object is 1 to 12 keyed fragments (median 6); its centroid lies 0.02 to 0.40 m from the old centroid (median
+  0.20 m).
+- The 6 objects that L-G clears are, under frozen, larger and mostly active records (4 of 6 active, 1 to 69
+  keyed fragments).
+- Over all counted residuals, 10 of L-G's 13 records are dormant against 4 of frozen's 8.
+
+**Reading (hypotheses).**
+
+1. The rise is real at the metric's level. It is not the attribution account of LOG-354 reading 2: under frozen,
+   no present record near the old place holds evidence of most of these objects. Where frozen keeps their
+   pre-move evidence (the `hidden` class of LOG-354), the carrying record lies more than 0.5 m away or does not
+   survive; the replay does not say which.
+2. Grouping gives small objects records of their own. When such an object leaves, its record goes dormant
+   rather than retracted, and a dormant record counts as present. A likely cause is that the existence head
+   rarely retracts a record with few fragments; this replay does not test it.
+3. The effect is small: net +5 of 70 judged objects in 17 houses (11 added, 6 cleared). It matches the counts of
+   LOG-354 (+10 of 280 for L-G over both sets). Paper two can state it as a cost of grouping: more stale records
+   of small moved objects, mostly dormant. It cannot claim the rise is an artifact of the metric.
+
+**Status.** Diagnostic, P2-dev2 only; no registered value changes, no validation house replayed. The 17 rebuilt
+caches (`/root/autodl-tmp/p2-sam2-lgval/diag/mrr/cache`, 4.8 GiB) are kept until the user's word. Nothing under
+T1 `test/*` or T2 `s3-05-run/*` was read.

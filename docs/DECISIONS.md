@@ -5877,5 +5877,10 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   - **2026-12-21: full run released** (the user: "Release full run"). The same command without `--episode`, at
     `3a454f0` in `/root/Rb-ERI-mrr`, on the coordinator's slot; the trial's three jobs are reused. Then
     `report` writes one export, once. A failure stops the run and is reported, with no fix-and-relaunch.
+  - **2026-12-21: full run done, reading `real` (LOG-355).** Exit 0, 06:30:55 to 09:34:11 CST, 51 jobs, 0
+    failed; both checks pass. Of the 11 objects counted only under L-G, 9 are `near_clean` under frozen. Export
+    `results/p2_mrr_replay_sam2_3a454f0.json` (sha256 `f29bb47a…`). The 17 rebuilt caches
+    (`/root/autodl-tmp/p2-sam2-lgval/diag/mrr/cache`, 4.8 GiB) stay until the user's word. How paper two words
+    the rise is the user's ruling.
 - **Still not decided.** Every removal beyond the three validation caches (including the step-7 seed caches).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
