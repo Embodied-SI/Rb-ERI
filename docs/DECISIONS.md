@@ -6236,3 +6236,13 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   run and the epoch choice is unchanged whenever the minimum lies before the stop. Round 0 is kept as trained;
   under the rule it would have stopped after epoch 7 with the same chosen epoch. The configuration hash changes,
   so a checkout at the new commit runs plan again before the run step.
+- **Single-seed limitation, registered 2026-12-21 before any round-1 decoder is read.** The user, 2026-12-21:
+  「按推荐」 (to registering the limitation before the reading). A simulated review of the draft estimated
+  that one seed with about 50 identity-continuity events per validation run gives a 90% interval for the IdC
+  difference about ±0.08 to ±0.10 wide (a rough estimate, not computed from these runs). The registered ±0.05 IdC
+  margin of the model-size reading is then unlikely to be met, and the lifecycle reading's IdC condition needs an
+  effect near +0.1. Margins, readings and gates stay as registered. The report adds one statement: at one seed an
+  IdC result of "comparable" or "not shown" says nothing about model size or about the retraction benefit with the
+  decoder; node F1 is the contrast with power. A failed C-F2 still withholds the model-size reading. Round 0
+  already overfits after epoch 2 (held-out loss 0.8502, then rising to 1.733), so a C-F2 failure is a likely
+  outcome and is reported as a fit failure, not as evidence for the small heads.
