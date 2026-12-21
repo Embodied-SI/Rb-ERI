@@ -5882,5 +5882,9 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     `results/p2_mrr_replay_sam2_3a454f0.json` (sha256 `f29bb47a…`). The 17 rebuilt caches
     (`/root/autodl-tmp/p2-sam2-lgval/diag/mrr/cache`, 4.8 GiB) stay until the user's word. How paper two words
     the rise is the user's ruling.
+  - **2026-12-21: replay caches removed** (the user: "删除 17 个 cache"). The 17 house directories under
+    `diag/mrr/cache/L-G` were resolved read-only (no links, no process using them, the same 17 houses as the
+    export), removed by exact path, then the two emptied directories. Job files, pool logs and `selection.json`
+    (25 MB) are kept; westc free space 50 to 55 GiB.
 - **Still not decided.** Every removal beyond the three validation caches (including the step-7 seed caches).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
