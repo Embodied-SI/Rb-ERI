@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-22: D-224-REV part F, the ID decoder after MOTIP on validation (LOG-358)**. Seed 7, instance front end, 129/129 jobs, C-F1 holds on all 43 episodes. `IDDec-AssocOnly` fits (C-F2 0.524 against 0.765) and matches Rb-ERI's node F1 (0.853 against 0.857) with 18.1 M parameters. `IDDec-Lifecycle` does not fit (C-F2 1.462) and its memory collapses (node F1 0.130, 43 of 50 moved objects without a record at re-observation), so the model-size reading is not drawn and the retraction benefit with the decoder is not shown. Cause of the collapse open. No claim, configuration or gate changes.
+
 **2026-12-21: L-G validation step 7: `stable` over head seeds (LOG-357)**: with head seeds 7, 19, 31, 43 and 59 the gate holds every time on the 43 validation houses. IDF1 against R-G is +0.058 to +0.073 (lower bounds +0.047 to +0.063), node F1 against frozen +0.063 to +0.078, and L-G reaches 85 to 95 % of the O-G ceiling, with no node cost. 344 jobs, 0 failed. The L-G validation is complete.
 
 **2026-12-21: L-G validation step 8: `stable over memory seeds` (LOG-356)**: under memory seeds 7, 19, 31, 43 and 59 the gate holds every time on the 43 validation houses. IDF1 against R-G is +0.056 to +0.068 (lower bounds +0.047 to +0.057), node F1 against frozen +0.065 to +0.071, and L-G reaches 88 to 90 % of the O-G ceiling, with no node cost. 688 jobs, 0 failed. One head seed; step 7 follows.
@@ -8828,3 +8830,67 @@ memory seeds.
 **Status.** The four head-seed caches (`/root/autodl-tmp/p2-sam2-lgval/cache/L-G-s19` to `L-G-s59`) are
 removed after this export is committed, on the user's word ("导出提交后删掉"). Test not opened; nothing under T1
 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-358: D-224-REV part F: the attention ID decoder after MOTIP on validation (2026-12-22; seed 7, instance front end)
+
+**Question.** Does a large learned association model (an ID decoder after MOTIP, 18,110,833 parameters, K = 256)
+change paper one's two readings: the model-size reading (`IDDec-Lifecycle` against Rb-ERI's small heads,
+margins node F1 ±0.02, identity continuity ±0.05) and the lifecycle reading (`IDDec-Lifecycle` minus
+`IDDec-AssocOnly`)? Ruling of 2026-12-20, with the amendments of 2026-12-21 (held-out epoch choice, K after round
+0, early stop) and the single-seed limitation registered before any round-1 decoder was read.
+
+**Run.** DAgger rounds 0 and 1. Harvests and the existence heads on westc (`/root/Rb-ERI-iddec` at `df92a03`,
+nice 19); decoders on the RTX 5090 host (westd, `ff1481a`), powered off at 03:31 CST on 2026-12-22 after the
+copies were checked. Round 0: harvest 252/252, K = 256 (largest frame 28 rows, recall union 114), decoder chosen
+epoch 2 (held-out 0.8502), existence head best epoch 4. Round 1:
+
+| | harvest | chosen epoch (stop after) | held-out at choice | plain train association (C-F2) |
+|---|---|---|---|---|
+| `IDDec-AssocOnly` | 252/252 | 2 (7) | 0.613 | 0.5239 |
+| `IDDec-Lifecycle` | 252/252 | 6 (11) | 1.469 | 1.4617 |
+
+The `IDDec-Lifecycle` existence head (frozen S3-03 trainer of `dea8c20`, grouped) has best epoch 5 (association
+group 12), not diverged, 26,726 s; `weights_grouped.json` sha256 `4e4512a5…4ca5`. IDD-7 from the worktree
+`/root/Rb-ERI-iddec-es` at `ff1481a` (plan re-run there; the previous plan kept as `plan_df92a03.json`), 24
+workers, 03:34 to 04:28 CST: 129/129 jobs succeeded, 19.9 CPU-h, watcher stop lines not reached, oom 0. IDD-8
+exit 0. Export `results/vsmt_lean_review_iddec_ff1481a.json` (sha256
+`332b13fd6aee2b45972480714e3bccc69af2a71beb15c849a0e9a4d5d24d519d`).
+
+**Mechanism checks.** C-F1: the `Rb-ERI-standin` run (Rb-ERI's S3-04 seed-7 heads behind the decoder path) equals
+the S3-03 audit of Rb-ERI field by field on all 43 episodes, so the decoder path itself reproduces Rb-ERI. C-F2:
+`IDDec-AssocOnly` passes (0.5239 against Rb-ERI's 0.7653), `IDDec-Lifecycle` fails (1.4617). C-F3 (open loop,
+share of judged fragments whose top column is the teacher target, not a gate): `IDDec-AssocOnly` 0.907 (422,845
+fragments), `IDDec-Lifecycle` 0.113 (143,241), `Rb-ERI-standin` 0.862 (413,429).
+
+**Results** (43 validation houses, one run each; identity continuity over 50 events):
+
+| run | node F1 (house mean) | MRR (house mean) | false-retract rate in scope | identity continuity | active entities (house mean) |
+|---|---|---|---|---|---|
+| `IDDec-AssocOnly` | 0.853 | 0.655 | (no retractions) | 1/50 | 93.0 |
+| `IDDec-Lifecycle` | 0.130 | 0.000 | 0.182 (152 judged) | 0/50 | 28.4 |
+| `Rb-ERI-standin` | 0.857 | 0.160 | 0.366 (128 judged) | 10/50 | 62.1 |
+
+**Readings, as registered.**
+- Model size: not drawn, because the decoder of `IDDec-Lifecycle` is not fitted (C-F2). The node-F1 contrast with
+  Rb-ERI is −0.727 (interval −0.748 to −0.706), identity continuity −0.243 (24 houses). This is reported as a
+  fit failure, not as evidence for the small heads.
+- Lifecycle: `benefit_shown` false. Residue is lower (MRR −0.655), but only because the memory collapses: node F1
+  −0.723, and in 43 of 50 events the object has no record at its first re-observation (`no_prior_carrier`,
+  against 3 for Rb-ERI). Identity continuity −0.021 (bound 0.000).
+- Single-seed statement: at one seed an identity-continuity result of "comparable" or "not shown" says nothing
+  about model size or the retraction benefit with the decoder.
+
+**Descriptive, not a registered contrast.** With association and birth only, the fitted decoder matches
+Rb-ERI's node F1 (0.853 against 0.857); about 330 times the parameters of Rb-ERI's three heads (54,787) do not
+raise node F1 on this front end.
+Identity continuity cannot be compared here: `IDDec-AssocOnly` never retracts.
+
+**Open: implementation or hypothesis.** C-F1 rules out the shared decoder path. The collapse is specific to the
+trained `IDDec-Lifecycle` weights; its own round-1 training loss stays near 1.46, against 0.52 for the other cell
+on the same architecture. Candidates, none tested:
+- (a) DAgger compounding: the round-0 decoder's lifecycle rollouts produced memories the round-1 targets cannot
+  be fitted on;
+- (b) the round-1 existence head, trained on those rollouts, retracts too much;
+- (c) the decoder input cannot tell records that differ only in lifecycle state apart.
+Telling them apart needs a swap run (decoder with Rb-ERI's existence head, and the reverse); none is registered.
+Test not opened; nothing under T1 `test/*` or T2 `s3-05-run/*` was read.

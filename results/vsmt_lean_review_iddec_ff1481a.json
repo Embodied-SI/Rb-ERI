@@ -1,0 +1,296 @@
+{
+ "schema_version": "lean-review-iddec-v1",
+ "step": "IDD-8",
+ "decision": "D-224-REV part F in docs/DECISIONS.md (ruling of 2026-12-20)",
+ "written_utc": "2026-12-21T20:28:25Z",
+ "code": {
+  "commit": "ff1481a1c7fc48792b1eafca6a102a3829035000",
+  "dirty": false
+ },
+ "config_sha256": "5ee318414357b069c5f3a58005b64239b2d113e9cad4d3a562e616dc79a5a9f9",
+ "frozen_commit": "dea8c20f58144882752f2bc3936b87fd6568ef45",
+ "front_end": "instance",
+ "trial": [
+  {
+   "job_id": "instance/trial/check:IDDec-AssocOnly/procthor10k-0.1.2-train-03949",
+   "status": "succeeded",
+   "differing_fields": [],
+   "c_f1_passed": true,
+   "cpu_seconds": 305.25,
+   "peak_rss_mib": 754.9,
+   "cpu_seconds_per_frame": 0.38786531130876745
+  },
+  {
+   "job_id": "instance/trial/check:IDDec-Lifecycle/procthor10k-0.1.2-train-03949",
+   "status": "succeeded",
+   "differing_fields": [],
+   "c_f1_passed": true,
+   "cpu_seconds": 299.66,
+   "peak_rss_mib": 762.2,
+   "cpu_seconds_per_frame": 0.3807623888182974
+  },
+  {
+   "job_id": "instance/trial/IDDec-AssocOnly/procthor10k-0.1.2-train-03949",
+   "status": "succeeded",
+   "differing_fields": [
+    "decomposition_totals",
+    "final_entities_by_state",
+    "final_memory_digest",
+    "report",
+    "report_node_prf1",
+    "report_node_prf1_iou",
+    "trajectory_sha256"
+   ],
+   "c_f1_passed": null,
+   "cpu_seconds": 243.25,
+   "peak_rss_mib": 745.5,
+   "cpu_seconds_per_frame": 0.3090851334180432
+  }
+ ],
+ "c_f1_stand_in_on_every_episode": {
+  "episodes": 43,
+  "differing": []
+ },
+ "c_f2": {
+  "IDDec-AssocOnly": {
+   "decoder": 0.5239403248123856,
+   "rb_eri_seed7_last_epoch": 0.7653412850420231,
+   "passed": true,
+   "parameters": 18110833,
+   "chosen_epoch": 2,
+   "vocabulary": 256
+  },
+  "IDDec-Lifecycle": {
+   "decoder": 1.4616921506028848,
+   "rb_eri_seed7_last_epoch": 0.7653412850420231,
+   "passed": false,
+   "parameters": 18110833,
+   "chosen_epoch": 6,
+   "vocabulary": 256
+  }
+ },
+ "audit_cpu_hours": 19.912033333333337,
+ "reading": {
+  "summaries": {
+   "IDDec-AssocOnly": {
+    "runs": 1,
+    "houses": 43,
+    "node_f1_house_mean": 0.8534550847850702,
+    "node_f1_pooled": 0.8232154272028182,
+    "missing_residual_rate_house_mean": 0.6553763440860215,
+    "missing_residual_rate_pooled": 0.6203703703703703,
+    "false_retract_rate_in_scope_pooled": null,
+    "false_retract_rate_pooled": null,
+    "judged_retracts": 0,
+    "identity_continuity_pooled": 0.02,
+    "identity_continuity_counts": {
+     "kept": 1,
+     "events": 50,
+     "no_prior_carrier": 10
+    },
+    "retrieval_success_pooled": 0.04,
+    "contamination_auc_house_mean": 0.3271104635960707,
+    "active_entity_count_house_mean": 92.99538626661484,
+    "lifecycle_version_count_house_mean": 120.99333959981308,
+    "path_categories": {
+     "carrier_not_recalled": 12,
+     "chose_birth": 16,
+     "chose_other_entity": 11,
+     "kept": 1,
+     "no_prior_carrier": 10
+    }
+   },
+   "IDDec-Lifecycle": {
+    "runs": 1,
+    "houses": 43,
+    "node_f1_house_mean": 0.13031266892018076,
+    "node_f1_pooled": 0.15560529067248255,
+    "missing_residual_rate_house_mean": 0.0,
+    "missing_residual_rate_pooled": 0.0,
+    "false_retract_rate_in_scope_pooled": 0.18181818181818182,
+    "false_retract_rate_pooled": 0.6447368421052632,
+    "judged_retracts": 152,
+    "identity_continuity_pooled": 0.0,
+    "identity_continuity_counts": {
+     "kept": 0,
+     "events": 50,
+     "no_prior_carrier": 43
+    },
+    "retrieval_success_pooled": 0.04,
+    "contamination_auc_house_mean": 0.5495136706520565,
+    "active_entity_count_house_mean": 28.41507767525964,
+    "lifecycle_version_count_house_mean": 389.7010856308887,
+    "path_categories": {
+     "carrier_gone": 2,
+     "carrier_not_recalled": 2,
+     "chose_other_entity": 3,
+     "no_prior_carrier": 43
+    }
+   },
+   "Rb-ERI-standin": {
+    "runs": 1,
+    "houses": 43,
+    "node_f1_house_mean": 0.8570755262935006,
+    "node_f1_pooled": 0.8276167550485708,
+    "missing_residual_rate_house_mean": 0.15967741935483873,
+    "missing_residual_rate_pooled": 0.12962962962962962,
+    "false_retract_rate_in_scope_pooled": 0.36585365853658536,
+    "false_retract_rate_pooled": 0.390625,
+    "judged_retracts": 128,
+    "identity_continuity_pooled": 0.2,
+    "identity_continuity_counts": {
+     "kept": 10,
+     "events": 50,
+     "no_prior_carrier": 3
+    },
+    "retrieval_success_pooled": 0.2,
+    "contamination_auc_house_mean": 0.30247756238240403,
+    "active_entity_count_house_mean": 62.11950716902552,
+    "lifecycle_version_count_house_mean": 454.88327828083544,
+    "path_categories": {
+     "carrier_gone": 1,
+     "carrier_not_recalled": 10,
+     "chose_birth": 17,
+     "chose_other_entity": 9,
+     "kept": 10,
+     "no_prior_carrier": 3
+    }
+   }
+  },
+  "model_size": {
+   "contrast": {
+    "node_f1": {
+     "houses": 43,
+     "mean_difference": -0.7267628573733199,
+     "interval": [
+      -0.7484901530391257,
+      -0.705572279306671
+     ],
+     "mean_difference_by_seed": [
+      -0.7267628573733199
+     ]
+    },
+    "missing_residual_rate": {
+     "houses": 31,
+     "mean_difference": -0.15967741935483873,
+     "interval": [
+      -0.25,
+      -0.07903225806451614
+     ],
+     "mean_difference_by_seed": [
+      -0.15967741935483873
+     ]
+    },
+    "identity_continuity": {
+     "houses": 24,
+     "mean_difference": -0.24305555555555555,
+     "interval": [
+      -0.3680555555555556,
+      -0.125
+     ],
+     "mean_difference_by_seed": [
+      -0.24305555555555555
+     ]
+    }
+   },
+   "against_small_heads": true,
+   "comparable_within_margins": false,
+   "c_f2_passed": false,
+   "statement": "not drawn: the decoder is not fitted (C-F2)",
+   "events": {
+    "both_kept": 0,
+    "mine_only_kept": 0,
+    "other_only_kept": 0,
+    "neither_kept": 7,
+    "judged_in_one_run_only": 40,
+    "judged_in_neither": 3,
+    "events_in_one_run_only": 0
+   }
+  },
+  "lifecycle": {
+   "contrast": {
+    "node_f1": {
+     "houses": 43,
+     "mean_difference": -0.7231424158648895,
+     "interval": [
+      -0.7449157130578576,
+      -0.7014427902637403
+     ],
+     "mean_difference_by_seed": [
+      -0.7231424158648895
+     ]
+    },
+    "missing_residual_rate": {
+     "houses": 31,
+     "mean_difference": -0.6553763440860215,
+     "interval": [
+      -0.7435483870967742,
+      -0.5623655913978495
+     ],
+     "mean_difference_by_seed": [
+      -0.6553763440860215
+     ]
+    },
+    "identity_continuity": {
+     "houses": 24,
+     "mean_difference": -0.020833333333333332,
+     "interval": [
+      -0.0625,
+      0.0
+     ],
+     "mean_difference_by_seed": [
+      -0.020833333333333332
+     ]
+    }
+   },
+   "residue_lower": true,
+   "identity_higher": false,
+   "benefit_shown": false,
+   "events": {
+    "both_kept": 0,
+    "mine_only_kept": 0,
+    "other_only_kept": 1,
+    "neither_kept": 3,
+    "judged_in_one_run_only": 39,
+    "judged_in_neither": 7,
+    "events_in_one_run_only": 0
+   }
+  },
+  "c_f3_open_loop": {
+   "IDDec-AssocOnly": {
+    "judged_fragments": 422845,
+    "top_is_target": 383373
+   },
+   "IDDec-Lifecycle": {
+    "judged_fragments": 143241,
+    "top_is_target": 16169
+   },
+   "Rb-ERI-standin": {
+    "judged_fragments": 413429,
+    "top_is_target": 356289
+   }
+  },
+  "reobservation_gaps": {
+   "IDDec-AssocOnly": {
+    "events": 50,
+    "within_tolerance": 0,
+    "beyond_tolerance": 50,
+    "not_seen_before": 0
+   },
+   "IDDec-Lifecycle": {
+    "events": 50,
+    "within_tolerance": 0,
+    "beyond_tolerance": 50,
+    "not_seen_before": 0
+   },
+   "Rb-ERI-standin": {
+    "events": 50,
+    "within_tolerance": 0,
+    "beyond_tolerance": 50,
+    "not_seen_before": 0
+   }
+  },
+  "motip_miss_tolerance_frames": 30
+ },
+ "note": "validation only, seed 7, post hoc to the test run of S3-05; the decoder sees the frozen descriptor and geometry, not the hand-made pair features; tau_r is Rb-ERI's; an unofficial adaptation of MOTIP"
+}
