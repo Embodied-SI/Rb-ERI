@@ -1,7 +1,7 @@
 # Rb-ERI: Retraction-based Entity Re-Identification for Object-Level Spatial Memory
 
-Code, configurations, result exports and paper source for the manuscript *Versioned Lifecycle Transactions for
-Object-Level Spatial Memory: A Pre-Registered Evaluation Under Unobserved Changes* (under review).
+Code, configurations, result exports and paper source for the manuscript *Rb-ERI: Retraction-based Entity
+Re-Identification with Versioned Lifecycle Transactions for Object Memory* (in preparation).
 Weights and data: [Hugging Face, Embodied-SI](https://huggingface.co/Embodied-SI) ·
 Reproduction guide: [docs/REPRODUCE.md](docs/REPRODUCE.md) · Memory plug-in: [docs/PLUGIN.md](docs/PLUGIN.md) ·
 Paper source: [paper/](paper/)
@@ -15,9 +15,47 @@ Paper source: [paper/](paper/)
 | check what my machine lacks for a reproduction level | `uv run python reproduce/check_env.py --level L0` (`L1`, `L2`, `L3`, `full`, `plugin`) |
 | re-run the evaluation from the released data | `uv run python reproduce/l1_eval.py` · [docs/REPRODUCE.md, section 1](docs/REPRODUCE.md#1-reproduction-levels-and-determinism) |
 | regenerate the data and retrain, stage by stage | [docs/REPRODUCE.md, section 11](docs/REPRODUCE.md#11-full-pipeline-from-procthor-10k) |
-| use the Rb-ERI memory on my own RGB-D stream (robot, dataset) | [Use the Rb-ERI memory in your own system](#use-the-rb-eri-memory-in-your-own-system) below · [docs/PLUGIN.md](docs/PLUGIN.md) |
+| use the Rb-ERI memory on my own RGB-D stream (robot, dataset) | [Pretrained model: quick start](#pretrained-model-quick-start) below · [docs/PLUGIN.md](docs/PLUGIN.md) |
 | understand the method, data and admissible claims | [docs/METHOD.md](docs/METHOD.md) · [docs/DATA.md](docs/DATA.md) |
 | know why code and files say VSMT | [Naming: Rb-ERI and VSMT-lean](#naming-rb-eri-and-vsmt-lean) below |
+
+## Pretrained model: quick start
+
+The trained Rb-ERI memory is available on Hugging Face ([`Embodied-SI/Rb-ERI`](https://huggingface.co/Embodied-SI/Rb-ERI)) and is packaged as [`vsmt_memory/`](vsmt_memory/), a plug-in for any RGB-D stream: per frame it takes
+RGB, metric depth, camera intrinsics, a camera pose and instance masks, and returns the frame's operations (`BIND`,
+`BIRTH`, `RETRACT`, `REACTIVATE`, `NOOP`) and the entity table (identity, state, version). Every decision is made by the
+same frozen code that produced the paper's results, with the released weights.
+
+```bash
+git clone https://github.com/Embodied-SI/Rb-ERI.git && cd Rb-ERI
+pip install -r requirements.txt          # or: uv sync && uv pip install huggingface_hub pillow
+```
+
+```python
+from vsmt_memory import RbERIMemory, CameraIntrinsics, CameraPose
+
+memory = RbERIMemory.from_pretrained()       # weights downloaded on first use (about 450 MB with DINOv2)
+intrinsics = CameraIntrinsics(fx=525.0, fy=525.0, cx=319.5, cy=239.5, width=640, height=480)
+
+for rgb, depth_m, world_from_camera, masks in my_stream():      # your camera, odometry and segmenter
+    pose = CameraPose.from_opencv(world_from_camera, world_up="z")  # e.g. a ROS map frame and optical camera frame
+    result = memory.step(rgb, depth_m, intrinsics, pose, masks)
+    for op in result.program:
+        print(result.tick, op.atom, op.entity_id, op.mask_index)  # which mask went to which entity, what changed
+```
+
+- **Inputs:** `rgb` as uint8 (H, W, 3); `depth_m` as metric z-depth in metres; a causal camera-to-world pose in one fixed
+  world frame; one boolean mask per segment from any segmenter (floors and walls included), or none to run SAM 2.1.
+- **Outputs:** `result.program` (each atom with its entity and input mask), `result.entities` (entity ID, `active` /
+  `dormant` / `retracted`, version, box), `memory.resolve(id)` for identities merged by deduplication, and
+  `to_user_world` to convert positions back to your frame.
+- **Run the examples:** `python -m vsmt_memory.examples.synthetic_scene` (a synthetic room in ROS conventions) and
+  `python -m vsmt_memory.examples.hf_episode` (a released ProcTHOR episode streamed frame by frame).
+- **Scope:** trained and evaluated on ProcTHOR houses only; transfer to other scenes, sensors and segmenters has not
+  been tested, and on synthetic out-of-distribution scenes the memory confused look-alike objects and missed a removal.
+
+The full guide — conventions (ROS frames, depth units, resolution), weights and seeds, behaviour, cost, verification
+against the frozen pipeline, citation — is [docs/PLUGIN.md](docs/PLUGIN.md).
 
 ## Overview
 
@@ -124,48 +162,10 @@ Table III) are in the paper and in `results/`; [docs/REPRODUCE.md](docs/REPRODUC
 every table and figure to its file and fields. The admissible claims are fixed in [docs/METHOD.md](docs/METHOD.md)
 (section 2, ruling 113).
 
-## Use the Rb-ERI memory in your own system
-
-The memory of the paper is packaged as [`vsmt_memory/`](vsmt_memory/), a plug-in for any RGB-D stream: per frame it takes
-RGB, metric depth, camera intrinsics, a camera pose and instance masks, and returns the frame's operations (`BIND`,
-`BIRTH`, `RETRACT`, `REACTIVATE`, `NOOP`) and the entity table (identity, state, version). Every decision is made by the
-same frozen code that produced the results above, with the released weights.
-
-```bash
-git clone https://github.com/Embodied-SI/Rb-ERI.git && cd Rb-ERI
-uv sync
-uv pip install huggingface_hub pillow
-```
-
-```python
-from vsmt_memory import RbERIMemory, CameraIntrinsics, CameraPose
-
-memory = RbERIMemory.from_pretrained()       # weights downloaded on first use (about 450 MB with DINOv2)
-intrinsics = CameraIntrinsics(fx=525.0, fy=525.0, cx=319.5, cy=239.5, width=640, height=480)
-
-for rgb, depth_m, world_from_camera, masks in my_stream():      # your camera, odometry and segmenter
-    pose = CameraPose.from_opencv(world_from_camera, world_up="z")  # e.g. a ROS map frame and optical camera frame
-    result = memory.step(rgb, depth_m, intrinsics, pose, masks)
-    for op in result.program:
-        print(result.tick, op.atom, op.entity_id, op.mask_index)  # which mask went to which entity, what changed
-```
-
-- **Inputs:** `rgb` as uint8 (H, W, 3); `depth_m` as metric z-depth in metres; a causal camera-to-world pose in one fixed
-  world frame; one boolean mask per segment from any segmenter (floors and walls included), or none to run SAM 2.1.
-- **Outputs:** `result.program` (each atom with its entity and input mask), `result.entities` (entity ID, `active` /
-  `dormant` / `retracted`, version, box), `memory.resolve(id)` for identities merged by deduplication, and
-  `to_user_world` to convert positions back to your frame.
-- **Run the examples:** `python -m vsmt_memory.examples.synthetic_scene` (a synthetic room in ROS conventions) and
-  `python -m vsmt_memory.examples.hf_episode` (a released ProcTHOR episode streamed frame by frame).
-- **Scope:** trained and evaluated on ProcTHOR houses only; transfer to other scenes, sensors and segmenters has not
-  been tested, and on synthetic out-of-distribution scenes the memory confused look-alike objects and missed a removal.
-
-The full guide — conventions (ROS frames, depth units, resolution), weights and seeds, behaviour, cost, verification
-against the frozen pipeline, citation — is [docs/PLUGIN.md](docs/PLUGIN.md).
-
 ## Installation
 
-Python 3.11 or 3.12 with [uv](https://docs.astral.sh/uv/):
+Python 3.11 or 3.12, with pip (`pip install -r requirements.txt`, which lists the same versions) or with
+[uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv sync
@@ -328,10 +328,10 @@ When using the data, please also cite ProcTHOR, AI2-THOR, DINOv2 and SAM 2.
 
 ```bibtex
 @misc{sun2026vsmtlean,
-  title  = {Versioned Lifecycle Transactions for Object-Level Spatial Memory: A Pre-Registered Evaluation Under Unobserved Changes},
+  title  = {Rb-ERI: Retraction-based Entity Re-Identification with Versioned Lifecycle Transactions for Object Memory},
   author = {Sun, Jingze},
   year   = {2026},
-  note   = {Manuscript under review},
+  note   = {Manuscript in preparation},
   url    = {https://github.com/Embodied-SI/Rb-ERI}
 }
 ```

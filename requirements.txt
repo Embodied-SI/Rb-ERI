@@ -1,0 +1,16 @@
+# Rb-ERI: Python 3.11 or 3.12.  Install with:  pip install -r requirements.txt
+# The versions are those of uv.lock; `uv sync` installs the same core set.
+
+# Core: memory, cost heads, evaluator and statistics
+numpy==2.4.6
+torch==2.14.0
+
+# Pretrained-model plug-in (vsmt_memory) and downloads from Hugging Face
+huggingface_hub
+pillow
+
+# Paper figures (3.10.8 wrote the committed figures byte for byte)
+matplotlib==3.10.8
+
+# Optional: SAM 2.1 masks inside the plug-in (the paper used commit 2b90b9f5)
+# sam2 @ git+https://github.com/facebookresearch/sam2.git@2b90b9f5
