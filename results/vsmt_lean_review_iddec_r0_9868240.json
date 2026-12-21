@@ -1,0 +1,205 @@
+{
+ "schema_version": "lean-review-iddec-v1",
+ "step": "IDD-8",
+ "decoder_round": 0,
+ "decision": "D-224-REV part F in docs/DECISIONS.md (ruling of 2026-12-20)",
+ "written_utc": "2026-12-21T22:28:32Z",
+ "code": {
+  "commit": "98682400acb7b6c1e7f87ea2ec968ebf604c424a",
+  "dirty": false
+ },
+ "config_sha256": "5ee318414357b069c5f3a58005b64239b2d113e9cad4d3a562e616dc79a5a9f9",
+ "frozen_commit": "dea8c20f58144882752f2bc3936b87fd6568ef45",
+ "front_end": "instance",
+ "trial": [
+  {
+   "job_id": "instance/trial/check:IDDec-AssocOnly/procthor10k-0.1.2-train-03949",
+   "status": "succeeded",
+   "differing_fields": [],
+   "c_f1_passed": true,
+   "cpu_seconds": 305.25,
+   "peak_rss_mib": 754.9,
+   "cpu_seconds_per_frame": 0.38786531130876745
+  },
+  {
+   "job_id": "instance/trial/check:IDDec-Lifecycle/procthor10k-0.1.2-train-03949",
+   "status": "succeeded",
+   "differing_fields": [],
+   "c_f1_passed": true,
+   "cpu_seconds": 299.66,
+   "peak_rss_mib": 762.2,
+   "cpu_seconds_per_frame": 0.3807623888182974
+  },
+  {
+   "job_id": "instance/trial/IDDec-AssocOnly/procthor10k-0.1.2-train-03949",
+   "status": "succeeded",
+   "differing_fields": [
+    "decomposition_totals",
+    "final_entities_by_state",
+    "final_memory_digest",
+    "report",
+    "report_node_prf1",
+    "report_node_prf1_iou",
+    "trajectory_sha256"
+   ],
+   "c_f1_passed": null,
+   "cpu_seconds": 243.25,
+   "peak_rss_mib": 745.5,
+   "cpu_seconds_per_frame": 0.3090851334180432
+  }
+ ],
+ "c_f1_stand_in_on_every_episode": {
+  "episodes": 43,
+  "differing": []
+ },
+ "c_f2": {
+  "IDDec-Lifecycle": {
+   "decoder": 0.709896107485953,
+   "rb_eri_seed7_last_epoch": 0.7653412850420231,
+   "passed": true,
+   "parameters": 18110833,
+   "chosen_epoch": 2,
+   "vocabulary": 256
+  }
+ },
+ "audit_cpu_hours": 6.766180555555556,
+ "reading": {
+  "summaries": {
+   "IDDec-Lifecycle": {
+    "runs": 1,
+    "houses": 43,
+    "node_f1_house_mean": 0.7921946048262503,
+    "node_f1_pooled": 0.7481855506645553,
+    "missing_residual_rate_house_mean": 0.09623655913978495,
+    "missing_residual_rate_pooled": 0.12037037037037036,
+    "false_retract_rate_in_scope_pooled": 0.4074074074074074,
+    "false_retract_rate_pooled": 0.4244604316546763,
+    "judged_retracts": 139,
+    "identity_continuity_pooled": 0.02,
+    "identity_continuity_counts": {
+     "kept": 1,
+     "events": 50,
+     "no_prior_carrier": 8
+    },
+    "retrieval_success_pooled": 0.08,
+    "contamination_auc_house_mean": 0.3658639168765929,
+    "active_entity_count_house_mean": 56.93664764978587,
+    "lifecycle_version_count_house_mean": 463.44909725614684,
+    "path_categories": {
+     "carrier_gone": 4,
+     "carrier_not_recalled": 12,
+     "chose_birth": 11,
+     "chose_other_entity": 14,
+     "kept": 1,
+     "no_prior_carrier": 8
+    }
+   },
+   "Rb-ERI-standin": {
+    "runs": 1,
+    "houses": 43,
+    "node_f1_house_mean": 0.8570755262935006,
+    "node_f1_pooled": 0.8276167550485708,
+    "missing_residual_rate_house_mean": 0.15967741935483873,
+    "missing_residual_rate_pooled": 0.12962962962962962,
+    "false_retract_rate_in_scope_pooled": 0.36585365853658536,
+    "false_retract_rate_pooled": 0.390625,
+    "judged_retracts": 128,
+    "identity_continuity_pooled": 0.2,
+    "identity_continuity_counts": {
+     "kept": 10,
+     "events": 50,
+     "no_prior_carrier": 3
+    },
+    "retrieval_success_pooled": 0.2,
+    "contamination_auc_house_mean": 0.30247756238240403,
+    "active_entity_count_house_mean": 62.11950716902552,
+    "lifecycle_version_count_house_mean": 454.88327828083544,
+    "path_categories": {
+     "carrier_gone": 1,
+     "carrier_not_recalled": 10,
+     "chose_birth": 17,
+     "chose_other_entity": 9,
+     "kept": 10,
+     "no_prior_carrier": 3
+    }
+   }
+  },
+  "model_size": {
+   "contrast": {
+    "node_f1": {
+     "houses": 43,
+     "mean_difference": -0.0648809214672503,
+     "interval": [
+      -0.07886028043275965,
+      -0.05141743319194527
+     ],
+     "mean_difference_by_seed": [
+      -0.0648809214672503
+     ]
+    },
+    "missing_residual_rate": {
+     "houses": 31,
+     "mean_difference": -0.06344086021505377,
+     "interval": [
+      -0.16236559139784945,
+      0.025806451612903222
+     ],
+     "mean_difference_by_seed": [
+      -0.06344086021505377
+     ]
+    },
+    "identity_continuity": {
+     "houses": 24,
+     "mean_difference": -0.2222222222222222,
+     "interval": [
+      -0.34722222222222227,
+      -0.1111111111111111
+     ],
+     "mean_difference_by_seed": [
+      -0.2222222222222222
+     ]
+    }
+   },
+   "against_small_heads": false,
+   "comparable_within_margins": false,
+   "c_f2_passed": true,
+   "statement": "no difference shown",
+   "events": {
+    "both_kept": 1,
+    "mine_only_kept": 0,
+    "other_only_kept": 8,
+    "neither_kept": 32,
+    "judged_in_one_run_only": 7,
+    "judged_in_neither": 2,
+    "events_in_one_run_only": 0
+   }
+  },
+  "c_f3_open_loop": {
+   "IDDec-Lifecycle": {
+    "judged_fragments": 403401,
+    "top_is_target": 344090
+   },
+   "Rb-ERI-standin": {
+    "judged_fragments": 413429,
+    "top_is_target": 356289
+   }
+  },
+  "reobservation_gaps": {
+   "IDDec-Lifecycle": {
+    "events": 50,
+    "within_tolerance": 0,
+    "beyond_tolerance": 50,
+    "not_seen_before": 0
+   },
+   "Rb-ERI-standin": {
+    "events": 50,
+    "within_tolerance": 0,
+    "beyond_tolerance": 50,
+    "not_seen_before": 0
+   }
+  },
+  "motip_miss_tolerance_frames": 30,
+  "round0": "round 0 also fails"
+ },
+ "note": "validation only, seed 7, post hoc to the test run of S3-05; the decoder sees the frozen descriptor and geometry, not the hand-made pair features; tau_r is Rb-ERI's; an unofficial adaptation of MOTIP"
+}

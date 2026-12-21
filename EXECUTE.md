@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-22: part F, the cause of the `IDDec-Lifecycle` collapse (LOG-359)**. The round-1 training run failed: its decoder gives every fragment of a frame the same scores from epoch 0 on. The records are exact (rebuilt equals live, 234,223 fragments) and the round-0 decoder scores them at cross-entropy 0.57 against 1.46. The round-0 decoder on validation reaches node F1 0.792 against 0.857, registered reading `round 0 also fails`, without a collapse. LOG-358's 0.130 says nothing about model size or retraction. No retrain registered.
+
 **2026-12-22: D-224-REV part F, the ID decoder after MOTIP on validation (LOG-358)**. Seed 7, instance front end, 129/129 jobs, C-F1 holds on all 43 episodes. `IDDec-AssocOnly` fits (C-F2 0.524 against 0.765) and matches Rb-ERI's node F1 (0.853 against 0.857) with 18.1 M parameters. `IDDec-Lifecycle` does not fit (C-F2 1.462) and its memory collapses (node F1 0.130, 43 of 50 moved objects without a record at re-observation), so the model-size reading is not drawn and the retraction benefit with the decoder is not shown. Cause of the collapse open. No claim, configuration or gate changes.
 
 **2026-12-21: L-G validation step 7: `stable` over head seeds (LOG-357)**: with head seeds 7, 19, 31, 43 and 59 the gate holds every time on the 43 validation houses. IDF1 against R-G is +0.058 to +0.073 (lower bounds +0.047 to +0.063), node F1 against frozen +0.063 to +0.078, and L-G reaches 85 to 95 % of the O-G ceiling, with no node cost. 344 jobs, 0 failed. The L-G validation is complete.
@@ -8894,3 +8896,59 @@ on the same architecture. Candidates, none tested:
 - (c) the decoder input cannot tell records that differ only in lifecycle state apart.
 Telling them apart needs a swap run (decoder with Rb-ERI's existence head, and the reverse); none is registered.
 Test not opened; nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-359: part F, why `IDDec-Lifecycle` collapsed: the round-1 training run, not its data (2026-12-22; seed 7, instance front end)
+
+**Question.** LOG-358 left the cause open. Three steps were released by the user on 2026-12-22: read-only counts
+(「先做只读排查，交给协调会话去跑」), the round-0 decoder on validation (「先跑第 0 轮验证」, registered at `d0d66c2`, code
+`44965ab` reviewed 「审查通过，跑」) and the record rebuild check (「两个都做」).
+
+**1. Read-only counts.** The round-1 `IDDec-Lifecycle` harvest looks like Rb-ERI's own S3-03 round 1 on the same
+252 houses: labelled fragments 2.37 M against 2.34 M, births 101 k against 91 k, RETRACT 1,969 against 3,536, mean
+final active entities 67 against 74. In IDD-7 few records end retracted (45 against 57 for Rb-ERI), node precision
+is 0.149 and 1,269 retractions are identity-ambiguous (3 for Rb-ERI): entities absorb fragments of other objects.
+This speaks against broken rollouts and against an over-retracting existence head.
+
+**2. Round-0 decoder on validation.** Worktree `/root/Rb-ERI-iddec-r0` at `9868240`, 43/43 jobs, 05:30 to 06:28 CST,
+6.8 CPU-h, run and report exit 0, oom 0. Export `results/vsmt_lean_review_iddec_r0_9868240.json` (sha256
+`240f0fa923740ba23979eecb0bc3a5a3aaa8cae2a391231b176667768d11abb6`).
+
+| run | node F1 | MRR | false-retract rate in scope | identity continuity | open-loop top-1 |
+|---|---|---|---|---|---|
+| `IDDec-Lifecycle`, round 0 | 0.792 | 0.096 | 0.407 (139 judged in all) | 1/50 | 0.853 |
+| `IDDec-Lifecycle`, round 1 (LOG-358) | 0.130 | 0.000 | 0.182 | 0/50 | 0.113 |
+| `Rb-ERI-standin` | 0.857 | 0.160 | 0.366 (128 judged in all) | 10/50 | 0.862 |
+
+Registered reading: `round 0 also fails` (node F1 −0.065, interval −0.079 to −0.051, wholly below −0.02; C-F2 holds
+at 0.7099). The registration tied this label to "the decoder's handling of the lifecycle vocabulary". The size of
+the gap does not support that for the collapse: round 0 is short of Rb-ERI by 0.065 but runs a working memory. The
+shortfall is confounded with one DAgger round against two, and its cause is not tested.
+
+**3. Rebuild check.** Sample and cut fixed before the run (first 20 train episodes, all records; a defect needs a
+gap above 10 points). Round-0 decoder on the rebuilt round-1 records: Lifecycle 197,955 of 234,223 top-1, equal to
+the live count (gap 0.0 points, cross-entropy 0.569); AssocOnly control 206,894 of 245,959, also equal (0.590).
+Reading: `no defect shown`. The record defect I had put forward as the lead after step 1 is refuted. Export
+`results/vsmt_lean_review_iddec_rebuild_check_9868240.json` (sha256
+`4dbfff22f7f067b0ba2ce4d7c91eba49de2e9a01f28e84002bf00eb4ef7e9b76`).
+
+**4. Output probe** (post hoc, not registered; local, forward only; 120 frames of 3 train episodes of the round-1
+Lifecycle harvest, 1,104 judged fragments; uniform choice over the allowed columns has cross-entropy 1.872):
+
+| decoder | cross-entropy | top-1 | logit s.d. across the fragments of a frame |
+|---|---|---|---|
+| round 0 | 0.524 | 0.851 | 1.140 |
+| round-1 `IDDec-AssocOnly`, chosen epoch | 0.390 | 0.886 | 1.225 |
+| round-1 `IDDec-AssocOnly`, epoch 0 | 0.446 | 0.868 | 1.044 |
+| round-1 `IDDec-Lifecycle`, chosen epoch | 1.394 | 0.428 | 0.0000 |
+| round-1 `IDDec-Lifecycle`, epoch 0 | 1.516 | 0.406 | 0.0000 |
+
+**Reading.** The round-1 `IDDec-Lifecycle` decoder gives every fragment of a frame the same scores: it ignores the
+fragment, and did so from the end of its first epoch. The same architecture fits the same records from round-0
+weights that never saw them (0.52 to 0.57), so neither the records nor the capacity explains 1.46. The run is a
+failed optimization. The trigger is a hypothesis: the recipe starts AdamW at 1e-4 without warmup, a setting in
+which transformers can lose their dependence on the query; one run per cell cannot show it.
+
+**Consequence for LOG-358.** Its registered readings stand (C-F2 failed, model size not drawn, benefit not shown),
+but node F1 0.130 measures a failed training run. It says nothing about the lifecycle vocabulary, model size or
+retraction with a large decoder. No retrain is registered or run; the next step is the user's ruling. Test not
+opened; nothing under T1 `test/*` or T2 `s3-05-run/*` was read.
