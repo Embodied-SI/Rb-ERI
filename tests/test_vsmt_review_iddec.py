@@ -304,6 +304,24 @@ class JobListTests(unittest.TestCase):
         self.assertIn("VSMT-lean-c08-s7", by_run[iddec.STAND_IN]["reference"])
         self.assertEqual(self.argv_value(by_run["IDDec-Lifecycle"]["entry_argv"], "--manifest-split"), "validation")
 
+    def test_round_zero_audits_take_the_shared_decoder_and_the_round_zero_existence_head(self) -> None:
+        jobs = iddec.audit_jobs(self.mine, self.base, front="instance", runs=["IDDec-Lifecycle"], episodes={"ep": 10},
+                                t2_dest=Path("/t2"), step=iddec.RUN_STEP[0], existence_round=0,
+                                decoders={"IDDec-Lifecycle": str(iddec.decoder_dir(Path("/out"), "instance", 0, "IDDec-Lifecycle"))},
+                                **self.roots)
+        (job,) = jobs
+        self.assertTrue(Path(self.argv_value(job["entry_argv"], "--heads")).as_posix()
+                        .endswith("/out/instance/training/round0/existence/weights.json"))
+        self.assertEqual(Path(job["decoder"]).as_posix(), "/out/instance/training/round0/decoder")
+        self.assertIn("/instance/run_r0/IDDec-Lifecycle/ep", Path(job["out"]).as_posix())
+
+    def test_a_named_cell_is_refused_outside_the_round_zero_run(self) -> None:
+        args = iddec.parse_args(["run", "--front", "instance", "--frozen-root", "/f", "--out", "/o", "--cell", "IDDec-Lifecycle"])
+        with self.assertRaises(iddec._rd().EntryRefusal):
+            iddec._run_cells(args, self.mine)
+        args.decoder_round = 0
+        self.assertEqual(iddec._run_cells(args, self.mine), ["IDDec-Lifecycle"])
+
 
 class ReadingTests(unittest.TestCase):
     @staticmethod
@@ -323,6 +341,13 @@ class ReadingTests(unittest.TestCase):
     def test_lifecycle_benefit_needs_both_intervals_on_the_side(self) -> None:
         self.assertTrue(iddec.lifecycle_reading(self.contrast(None, [0.01, 0.2], [-0.2, -0.01]))["benefit_shown"])
         self.assertFalse(iddec.lifecycle_reading(self.contrast(None, [-0.01, 0.2], [-0.2, -0.01]))["benefit_shown"])
+
+    def test_round_zero_reading(self) -> None:
+        read = iddec.round0_reading
+        self.assertEqual(read(True, [-0.015, 0.01], 0.02), "fits")
+        self.assertEqual(read(True, [-0.05, -0.03], 0.02), "round 0 also fails")
+        self.assertEqual(read(False, [-0.01, 0.01], 0.02), "round 0 also fails")
+        self.assertEqual(read(True, [-0.03, 0.01], 0.02), "inconclusive")
 
 
 if __name__ == "__main__":

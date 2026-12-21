@@ -35,6 +35,9 @@ No file of the frozen worktree changes.  Step IDs and subcommands (``--front`` n
                      C-F1 on every episode) on the 43 validation episodes, full audits
   IDD-8  report      the reading into --export (results/vsmt_lean_review_iddec_<commit>.json); refused unless every job
                      of the run succeeded
+  IDD-7 and IDD-8 with --decoder-round 0 (ruling of 2026-12-22): the cells with the shared round-0 decoder and, for
+                     the Lifecycle cell, the round-0 existence head, into <out>/<front>/run_r0 (--cell names one cell);
+                     the report reuses the IDD-7 stand-in and adds the registered round-0 reading
 
 Resume, the read boundary, the thread environment and the worker rule are those of ``review_diagnostics.py``: a
 succeeded job is kept, a failed one is skipped unless --retry-failed, an interrupted one is set aside and run again;
@@ -73,6 +76,8 @@ SIDE_FILE = "side.json"
 DECODER_FILE = "decoder.pt"
 DECODER_META = "decoder.json"
 STAND_IN = "Rb-ERI-standin"
+RUN_STEP = {1: "run", 0: "run_r0"}
+EXISTENCE_FILE = {1: "weights_grouped.json", 0: "weights.json"}
 
 
 def _rd():
@@ -489,9 +494,9 @@ def harvest_jobs(mine: Mapping[str, Any], base: Mapping[str, Any], *, front: str
 
 def audit_jobs(mine: Mapping[str, Any], base: Mapping[str, Any], *, front: str, runs: Sequence[str], episodes: Mapping[str, int],
                data_root: Path, t2_dest: Path, frozen_root: Path, out: Path, step: str, decoders: Mapping[str, str | None],
-               python: str = sys.executable) -> list[dict[str, Any]]:
+               existence_round: int = 1, python: str = sys.executable) -> list[dict[str, Any]]:
     """Full node audits of the validation episodes for the named runs: a cell (decoder), the C-F1 stand-in of a cell
-    (``check:<cell>``) or the Rb-ERI stand-in."""
+    (``check:<cell>``) or the Rb-ERI stand-in.  The Lifecycle cell's existence head is that of ``existence_round``."""
 
     rd = _rd()
     restore = base["inputs"]["restore"]
@@ -507,7 +512,8 @@ def audit_jobs(mine: Mapping[str, Any], base: Mapping[str, Any], *, front: str, 
         else:
             cell, arm, mode, decoder = run, mine["cells"][run]["runner_arm"], "decoder", decoders[run]
             spec = mine["cells"][run]
-            heads = (str(existence_dir(out, front, 1) / "weights_grouped.json") if spec["placeholder_heads_arm"] is None
+            heads = (str(existence_dir(out, front, existence_round) / EXISTENCE_FILE[existence_round])
+                     if spec["placeholder_heads_arm"] is None
                      else str(s3_heads(base, data_root=data_root, front=front, arm=spec["placeholder_heads_arm"])[1]))
         chosen = base["paths"]["arms"][arm]["configs"][front]
         config, index = dict(chosen["config"]), int(chosen["index"])
@@ -835,17 +841,31 @@ def reading(rows: Sequence[Mapping[str, Any]], mine: Mapping[str, Any], *, c_f2:
         return out
 
     size = contrast("IDDec-Lifecycle", STAND_IN)
-    lifecycle = contrast("IDDec-Lifecycle", "IDDec-AssocOnly")
-    return {
+    out = {
         "summaries": {arm: hy.arm_summary(items) for arm, items in sorted(by_arm.items())},
         "model_size": {"contrast": size, **model_size_reading(size, spec["margins"], c_f2),
                        "events": hy.paired_events(by_arm["IDDec-Lifecycle"], by_arm[STAND_IN])},
-        "lifecycle": {"contrast": lifecycle, **lifecycle_reading(lifecycle),
-                      "events": hy.paired_events(by_arm["IDDec-Lifecycle"], by_arm["IDDec-AssocOnly"])},
         "c_f3_open_loop": {arm: side_total(arm, "open_loop") for arm in sorted(by_arm)},
         "reobservation_gaps": {arm: side_total(arm, "reobservation_gaps") for arm in sorted(by_arm)},
         "motip_miss_tolerance_frames": spec["motip_miss_tolerance_frames"],
     }
+    if "IDDec-AssocOnly" in by_arm:  # the round-0 run may name the Lifecycle cell only
+        lifecycle = contrast("IDDec-Lifecycle", "IDDec-AssocOnly")
+        out["lifecycle"] = {"contrast": lifecycle, **lifecycle_reading(lifecycle),
+                            "events": hy.paired_events(by_arm["IDDec-Lifecycle"], by_arm["IDDec-AssocOnly"])}
+    return out
+
+
+def round0_reading(c_f2_passed: bool, node_f1_interval: Sequence[float] | None, margin: float) -> str:
+    """Ruling of 2026-12-22: the round-0 decoder ``fits`` when its C-F2 holds and the house interval of its node-F1
+    difference from the Rb-ERI stand-in lies within the node-F1 margin; ``round 0 also fails`` when C-F2 fails or
+    the whole interval lies below minus the margin; otherwise ``inconclusive``."""
+
+    if c_f2_passed and within(node_f1_interval, margin):
+        return "fits"
+    if not c_f2_passed or (node_f1_interval is not None and node_f1_interval[1] < -margin):
+        return "round 0 also fails"
+    return "inconclusive"
 
 
 # --------------------------------------------------------------------------
@@ -1105,27 +1125,44 @@ def cmd_run(args: argparse.Namespace, mine: Mapping[str, Any], base: Mapping[str
     front, roots = _front(args, mine), _roots(args)
     _require_plan(args, mine, front)
     out = front_dir(roots["out"], front)
-    decoders = {cell: str(decoder_dir(roots["out"], front, 1, cell)) for cell in mine["cells"]}
+    r = args.decoder_round
+    cells = _run_cells(args, mine)
+    decoders = {cell: str(decoder_dir(roots["out"], front, r, cell)) for cell in cells}
     for cell, path in decoders.items():
-        _require(Path(path) / DECODER_META, f"round-1 decoder of {cell}")
-    _require(existence_dir(roots["out"], front, 1) / "weights_grouped.json", "round-1 existence head")
-    jobs = audit_jobs(mine, base, front=front, runs=[*mine["cells"], STAND_IN], episodes=rd.episodes(base, front),
-                      t2_dest=Path(args.t2_dest), step="run", decoders=decoders, **roots)
+        _require(Path(path) / DECODER_META, f"round-{r} decoder of {cell}")
+    _require(existence_dir(roots["out"], front, r) / EXISTENCE_FILE[r], f"round-{r} existence head")
+    jobs = audit_jobs(mine, base, front=front, runs=[*cells, STAND_IN] if r == 1 else cells, episodes=rd.episodes(base, front),
+                      t2_dest=Path(args.t2_dest), step=RUN_STEP[r], decoders=decoders, existence_round=r, **roots)
     pool = _pool(args, base, jobs, out)
-    rd.write_json(out / "run.json", {"schema_version": SCHEMA, "step": "IDD-7", "written_utc": rd.utc_now(), "code": rd.code_state(),
-                                     "pool": pool})
+    rd.write_json(out / f"{RUN_STEP[r]}.json", {"schema_version": SCHEMA, "step": "IDD-7", "decoder_round": r,
+                                                "written_utc": rd.utc_now(), "code": rd.code_state(), "pool": pool})
     failed = [r for r in pool["results"] if r["status"] != "succeeded"] + pool["blocked"]
     rd.say(f"run: {len(pool['results'])} run, {len(failed)} not succeeded")
     return 0 if not failed else 3
+
+
+def _run_cells(args: argparse.Namespace, mine: Mapping[str, Any]) -> list[str]:
+    """Every cell, or with --decoder-round 0 the one --cell names."""
+
+    rd = _rd()
+    if args.cell is None:
+        return list(mine["cells"])
+    if args.decoder_round != 0 or args.cell not in mine["cells"]:
+        raise rd.EntryRefusal("--cell names one cell of a --decoder-round 0 run")
+    return [args.cell]
 
 
 def cmd_report(args: argparse.Namespace, mine: Mapping[str, Any], base: Mapping[str, Any]) -> int:
     rd = _rd()
     front, roots = _front(args, mine), _roots(args)
     out = front_dir(roots["out"], front)
-    decoders = {cell: str(decoder_dir(roots["out"], front, 1, cell)) for cell in mine["cells"]}
-    jobs = audit_jobs(mine, base, front=front, runs=[*mine["cells"], STAND_IN], episodes=rd.episodes(base, front),
-                      t2_dest=Path(args.t2_dest), step="run", decoders=decoders, **roots)
+    r = args.decoder_round
+    cells = _run_cells(args, mine)
+    decoders = {cell: str(decoder_dir(roots["out"], front, r, cell)) for cell in cells}
+    jobs = audit_jobs(mine, base, front=front, runs=cells, episodes=rd.episodes(base, front), t2_dest=Path(args.t2_dest),
+                      step=RUN_STEP[r], decoders=decoders, existence_round=r, **roots)
+    jobs += audit_jobs(mine, base, front=front, runs=[STAND_IN], episodes=rd.episodes(base, front),
+                       t2_dest=Path(args.t2_dest), step="run", decoders={}, **roots)
     states = [rd.job_state(Path(j["out"])) for j in jobs]
     if any(s != "succeeded" for s in states):
         raise rd.EntryRefusal(f"{sum(1 for s in states if s != 'succeeded')} run jobs have not succeeded")
@@ -1138,19 +1175,23 @@ def cmd_report(args: argparse.Namespace, mine: Mapping[str, Any], base: Mapping[
     trainings = rd.load_json(ROOT / f"results/vsmt_lean_s3_03_trainings_{front}_10f7013.json")
     rb_eri = trainings["training/round1/VSMT-lean/s7/training_receipt.json"]["train_curve_terms"][-1]["association"]
     c_f2 = {}
-    for cell in mine["cells"]:
+    for cell in cells:
         receipt = rd.load_json(Path(decoders[cell]) / "training_receipt.json")
         c_f2[cell] = {"decoder": receipt["train_association_at_chosen_epoch"], "rb_eri_seed7_last_epoch": rb_eri,
                       "passed": receipt["train_association_at_chosen_epoch"] <= rb_eri, "parameters": receipt["parameters"],
                       "chosen_epoch": receipt["chosen_epoch"], "vocabulary": receipt["vocabulary"]}
-    export = {"schema_version": SCHEMA, "step": "IDD-8", "decision": mine["decision"], "written_utc": rd.utc_now(),
+    read = reading(rows, mine, c_f2=c_f2["IDDec-Lifecycle"]["passed"])
+    if r == 0:
+        read["round0"] = round0_reading(c_f2["IDDec-Lifecycle"]["passed"], read["model_size"]["contrast"]["node_f1"]["interval"],
+                                        mine["reading"]["margins"]["node_f1"])
+    export = {"schema_version": SCHEMA, "step": "IDD-8", "decoder_round": r, "decision": mine["decision"], "written_utc": rd.utc_now(),
               "code": rd.code_state(), "config_sha256": rd.file_sha256(CONFIG_PATH), "frozen_commit": base["frozen"]["commit"],
               "front_end": front, "trial": rd.load_json(out / "trial.json")["jobs"],
               "c_f1_stand_in_on_every_episode": {"episodes": len(rd.episodes(base, front)), "differing": stand_in_differs},
               "c_f2": c_f2,
               "audit_cpu_hours": sum(float((rd.load_json(Path(j["out"]) / rd.RECEIPT_FILE).get("child") or {}).get("cpu_seconds") or 0.0)
-                                     for j in jobs) / 3600,
-              "reading": reading(rows, mine, c_f2=c_f2["IDDec-Lifecycle"]["passed"]),
+                                     for j in jobs if r == 1 or j["arm"] != STAND_IN) / 3600,
+              "reading": read,
               "note": "validation only, seed 7, post hoc to the test run of S3-05; the decoder sees the frozen descriptor and "
                       "geometry, not the hand-made pair features; tau_r is Rb-ERI's; an unofficial adaptation of MOTIP"}
     path = rd.write_json(args.export, export)
@@ -1185,6 +1226,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         p.add_argument("--loader-workers", type=int, default=8)
         p.add_argument("--threads", type=int, default=4)
         p.add_argument("--export")
+        p.add_argument("--decoder-round", type=int, choices=(0, 1), default=1)
     args = parser.parse_args(argv)
     if args.command == "child" and args.entry_argv and args.entry_argv[0] == "--":
         args.entry_argv = args.entry_argv[1:]
