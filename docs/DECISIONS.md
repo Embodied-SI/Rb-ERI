@@ -5842,6 +5842,10 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     `results/p2_lg_validation_sam2_head_seeds_f3ec01b.json` (sha256 `c3484b3e…`). The L-G validation is complete.
     The user approved removing the four head-seed caches `/root/autodl-tmp/p2-sam2-lgval/cache/L-G-s19`, `L-G-s31`,
     `L-G-s43` and `L-G-s59` once this export is committed ("导出提交后删掉").
+  - **2026-12-21: head-seed caches removed.** After the export was committed (`8fa5722`), the four caches (9.1,
+    9.0, 9.1 and 9.0 GiB; real directories of 43 houses each, no links, no p2_gr or p2_lg process running) were
+    removed by exact path; job directories, logs and `steps/` kept. westc free space 35 to 71 GiB. No L-G
+    validation cache remains on westc.
 - **2026-12-21, reading accepted ("接受 L-G 验证读数，missing-residual 上升先查清再写").** By Section 6 of the
   registration, paper two may state learned grouping before association as a method component on SAM 2.1, with
   the numbers of LOG-353. One condition: the rise of the missing-residual rate under every grouped arm (frozen
