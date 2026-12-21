@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-21: L-G validation step 7: `stable` over head seeds (LOG-357)**: with head seeds 7, 19, 31, 43 and 59 the gate holds every time on the 43 validation houses. IDF1 against R-G is +0.058 to +0.073 (lower bounds +0.047 to +0.063), node F1 against frozen +0.063 to +0.078, and L-G reaches 85 to 95 % of the O-G ceiling, with no node cost. 344 jobs, 0 failed. The L-G validation is complete.
+
 **2026-12-21: L-G validation step 8: `stable over memory seeds` (LOG-356)**: under memory seeds 7, 19, 31, 43 and 59 the gate holds every time on the 43 validation houses. IDF1 against R-G is +0.056 to +0.068 (lower bounds +0.047 to +0.057), node F1 against frozen +0.065 to +0.071, and L-G reaches 88 to 90 % of the O-G ceiling, with no node cost. 688 jobs, 0 failed. One head seed; step 7 follows.
 
 **2026-12-21: the missing-residual replay reads `real` (LOG-355)**: on the 17 P2-dev2 houses with a residual, every frozen and L-G replay reproduces its released memory and counts. Of the 11 objects counted only under L-G, 9 have under frozen no present record within 0.5 m holding their evidence. The rise is real at the metric's level, not the attribution account of LOG-354. L-G's extra records are small (median 6 keyed fragments) and dormant (10 of 11). The net effect is +5 of 70 judged objects; L-G also clears 6 that frozen keeps.
@@ -8260,3 +8262,49 @@ The node read is `no node cost` under every seed (registered floor −0.01).
 **Status.** One head seed. Step 7 (head seeds 19 to 59) follows once the three validation caches are removed
 on the coordinating session's check (removal order A). Test not opened; nothing under T1 `test/*` or T2
 `s3-05-run/*` was read.
+
+### LOG-357: L-G validation step 7, head seeds: `stable` (2026-12-21)
+
+**Why.** Step 7 of the L-G validation registration (`docs/reviews/2026-12-21_p2_sam2_lg_validation.md`): the
+four other pair heads of LOG-347 (seeds 19, 31, 43, 59, threshold 0.5; sha256 checked against LOG-347 before
+the run) run as arms `L-G-s19` to `L-G-s59` on the 43 validation houses under memory seed 7, against the same
+frozen, R-G and O-G runs as the step-6 read (LOG-353). Released under removal order A, after step 8 (LOG-356)
+and the removal of the three validation caches; westc slot from the coordinating session.
+
+**Run.** Checkout `/root/Rb-ERI-lg` at `f3ec01b` on westc, nice 19, one thread per worker. A cache pool and a
+run pool per seed, 43 jobs each:
+
+| seed | cache | run | workers | free disk after the cache |
+|---|---|---|---|---|
+| 19 | 13:07 to 13:54 | 13:54 to 14:45 | 24 | 73 GiB |
+| 31 | 14:45 to 15:57 | 15:57 to 16:49 | 8 | 59 GiB |
+| 43 | 16:49 to 18:00 | 18:00 to 18:47 | 8 | 45 GiB |
+| 59 | 18:47 to 19:46 | 19:46 to 20:30 | 8 | 35 GiB |
+
+344 jobs, 0 failed; all eight pool calls exit 0 with mechanism-check failures 0. The worker count dropped to 8
+from cache_s31 on, when paper one's part F harvest started. At 18:15 the user lowered the free-disk stop line
+from 30 to 15 GiB ("后面把30GB的停止线改成15GB吧"): the driver and the watcher were replaced by copies with the
+15 GiB floor (`--min-free-gib 15` on the remaining pool calls) while run_s43 kept running; its completion was
+read from its output ("run complete: True {'done': 43}; mechanism-check failures 0"). Container anon peak
+17 GiB, oom 0. `report-validate --seeds` exit 0 (20:35:15 to 20:35:39); all mechanism checks pass and the
+seed-7 read reproduces LOG-353. Export `results/p2_lg_validation_sam2_head_seeds_f3ec01b.json` (sha256
+`c3484b3ef513573ade716c769d328bbcf846f82b8b0cb07aeff51a97fefdfeef`).
+
+**Reading: `stable`.** The gate holds for all five head seeds (43 houses each; mean, with the one-sided lower
+bound):
+
+| head seed | IDF1 L-G − R-G | node F1 L-G − frozen | share of O-G ceiling | node F1 L-G − R-G |
+|---|---|---|---|---|
+| 7 | +0.063 (+0.054) | +0.065 (+0.050) | 87.8 % | +0.010 (−0.002) |
+| 19 | +0.058 (+0.047) | +0.067 (+0.052) | 84.8 % | +0.013 (−0.001) |
+| 31 | +0.067 (+0.057) | +0.078 (+0.063) | 91.0 % | +0.024 (+0.010) |
+| 43 | +0.073 (+0.063) | +0.063 (+0.048) | 94.7 % | +0.009 (−0.004) |
+| 59 | +0.070 (+0.060) | +0.069 (+0.053) | 93.0 % | +0.015 (+0.000) |
+
+The node read is `no node cost` for every head seed (registered floor −0.01). With LOG-353 (steps 0 to 6) and
+LOG-356 (step 8), the L-G validation is complete: `validated`, `no node cost`, stable over head seeds and over
+memory seeds.
+
+**Status.** The four head-seed caches (`/root/autodl-tmp/p2-sam2-lgval/cache/L-G-s19` to `L-G-s59`) are
+removed after this export is committed, on the user's word ("导出提交后删掉"). Test not opened; nothing under T1
+`test/*` or T2 `s3-05-run/*` was read.

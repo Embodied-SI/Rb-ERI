@@ -5836,6 +5836,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     directories, no links, no process using them) were removed by exact path; job directories, logs and `steps/`
     kept. westc free space 55 to 82 GiB. The four step-7 heads on westc match the digests of LOG-347. Step 7 waits
     on its slot.
+  - **2026-12-21: step 7 done, `stable` over head seeds (LOG-357).** 344 jobs, 0 failed, 13:07 to 20:30 CST; the
+    gate holds for head seeds 7, 19, 31, 43 and 59 with no node cost. The user lowered the run's free-disk stop
+    line from 30 to 15 GiB during the run ("后面把30GB的停止线改成15GB吧"). Export
+    `results/p2_lg_validation_sam2_head_seeds_f3ec01b.json` (sha256 `c3484b3e…`). The L-G validation is complete.
+    The user approved removing the four head-seed caches `/root/autodl-tmp/p2-sam2-lgval/cache/L-G-s19`, `L-G-s31`,
+    `L-G-s43` and `L-G-s59` once this export is committed ("导出提交后删掉").
 - **2026-12-21, reading accepted ("接受 L-G 验证读数，missing-residual 上升先查清再写").** By Section 6 of the
   registration, paper two may state learned grouping before association as a method component on SAM 2.1, with
   the numbers of LOG-353. One condition: the rise of the missing-residual rate under every grouped arm (frozen
