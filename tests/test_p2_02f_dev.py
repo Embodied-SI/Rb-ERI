@@ -162,6 +162,16 @@ class Job(Tree):
                 mock.patch.object(p2_02f_job, "prepare_frozen", return_value=common):
             p2_02f_job.run_dev({**job, "variants": ["frozen", "O"]})
 
+    def test_a_spec_may_name_the_phase_and_split_of_its_observe_job(self) -> None:
+        job = self.job()
+        self.assertEqual(p2_02f_job.observe_of(job), p2_02f_job.DEV_OBSERVE)
+        self.assertEqual(p2_02f_job.released_dev_inputs(common, job)["frame_digests"][0], frames()[0][1]["frame_digest"])
+        for named in ({"observe_phase": "p2_03c_2"}, {"observe_split": "p2_dev2"}):  # the job on disk is P2-02i on P2-dev
+            with self.assertRaisesRegex(common.EntryRefusal, "not \\{"):
+                p2_02f_job.released_dev_inputs(common, {**job, **named})
+        self.assertEqual(p2_02f_job.observe_of({"observe_phase": "p2_03c_2", "observe_split": "p2_dev2"}),
+                         {"phase": "p2_03c_2", "arm": "observe", "split": "p2_dev2", "manifest_split": "train"})
+
     def test_projection_must_name_the_frame_fragments(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "does not name"):
             list(p2_02f_job.with_descriptors(frames(), lambda frame: {"m0": [1.0]}, {}))

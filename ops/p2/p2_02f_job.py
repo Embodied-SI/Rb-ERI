@@ -175,35 +175,61 @@ def released_inputs(common: Any, spec: Mapping[str, Any]) -> dict[str, Any]:
     return {"runs": runs, "cache_dir": cache_dir, "episode_root": episode_root, "frame_digests": digests}
 
 
-def dev_boundary(common: Any, paths: Iterable[Any]) -> None:
-    """The D-225-P boundary, and no path of the P2-dev reading may name the validation set."""
+def dev_boundary(common: Any, paths: Iterable[Any], *, validation: bool = False) -> None:
+    """The D-225-P boundary, and no path of the P2-dev reading may name the validation set.
+
+    ``validation``: the job belongs to the registered L-G validation read (``spec["set"] == "validation"``,
+    docs/reviews/2026-12-21_p2_sam2_lg_validation.md); its paths name the validation set by design, and only the
+    D-225-P boundary applies.
+    """
 
     items = [Path(p) for p in paths if p is not None]
     common.refuse_paths(items, reader="p2_02f_job")
+    if validation:
+        return
     named = [str(p) for p in items if "validation" in p.parts]
     if named:
         raise common.EntryRefusal(f"the P2-dev reading refuses paths of the validation set: {named}")
 
 
+def reads_validation(spec: Mapping[str, Any]) -> bool:
+    """The job reads the validation set: only the set ``validation`` of ``p2_gr.py`` does."""
+
+    return spec.get("set") == "validation"
+
+
+def observe_of(spec: Mapping[str, Any]) -> dict[str, str]:
+    """The observe job a P2-dev-mode spec reads: the P2-02i job of P2-dev, unless the spec names another phase
+    (``observe_phase``: ``p2_gr`` for a grouped run, ``p2_03c_2`` for the released jobs of P2-dev2,
+    ``p2_lgval_observe`` for step 0 of the validation read), another split (``observe_split``: ``p2_dev2``,
+    ``validation``) or another manifest split (``observe_manifest_split``: ``validation``)."""
+
+    named = {name: str(spec[f"observe_{name}"]) for name in ("phase", "split", "manifest_split")
+             if spec.get(f"observe_{name}")}
+    return {**DEV_OBSERVE, **named}
+
+
 def released_dev_inputs(common: Any, spec: Mapping[str, Any]) -> dict[str, Any]:
-    """Step 2 of the P2-dev mode: the P2-03b observe job of the episode, checked."""
+    """Step 2 of the P2-dev mode: the observe job of the episode (``observe_of``), checked."""
 
     path = Path(spec["released"]["frozen"])
-    dev_boundary(common, [path])
+    validation = reads_validation(spec)
+    dev_boundary(common, [path], validation=validation)
     receipt_path = path / RECEIPT_FILE
     receipt = common.load_json(receipt_path)
     if not common.receipt_succeeded(receipt_path, list((receipt.get("outputs") or {}).keys())):
         raise common.EntryRefusal(f"the observe job {path} has no succeeded receipt with matching digests")
     observe = common.load_json(path / "job_spec.json")
-    expected = {"phase": DEV_OBSERVE["phase"], "arm": DEV_OBSERVE["arm"], "front_end": spec["front_end"],
-                "split": DEV_OBSERVE["split"], "episode_id": spec["episode_id"], "seed": int(spec["seed"]),
+    named = observe_of(spec)
+    expected = {"phase": named["phase"], "arm": named["arm"], "front_end": spec["front_end"],
+                "split": named["split"], "episode_id": spec["episode_id"], "seed": int(spec["seed"]),
                 "dedup_period": int(spec["dedup_period"])}
     found = {name: observe.get(name) for name in expected}
     if found != expected:
         raise common.EntryRefusal(f"{path} holds {found}, not {expected}")
     flags = {flag: audit_flag(observe["audit_argv"], flag) for flag in DEV_AUDIT_FLAGS}
     if (flags["--episode-id"], flags["--mask-source"], flags["--manifest-split"]) \
-            != (spec["episode_id"], spec["mask_source"], DEV_OBSERVE["manifest_split"]):
+            != (spec["episode_id"], spec["mask_source"], named["manifest_split"]):
         raise common.EntryRefusal(f"the observe audit read {flags['--episode-id']} ({flags['--mask-source']}, "
                                   f"manifest split {flags['--manifest-split']})")
     job = common.load_json(path / p2_02_job.JOB_FILE)
@@ -217,7 +243,7 @@ def released_dev_inputs(common: Any, spec: Mapping[str, Any]) -> dict[str, Any]:
     digests = log_digests(common, "frozen", run)
     cache_dir = Path(flags["--cache-root"]) / spec["episode_id"]
     episode_root, weights = Path(flags["--episode-root"]), Path(flags["--weights"])
-    dev_boundary(common, [cache_dir, episode_root, weights])
+    dev_boundary(common, [cache_dir, episode_root, weights], validation=validation)
     return {"runs": {"frozen": run}, "cache_dir": cache_dir, "episode_root": episode_root, "frame_digests": digests,
             "descriptor": flags["--descriptor"], "weights": weights}
 

@@ -6246,3 +6246,273 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   decoder; node F1 is the contrast with power. A failed C-F2 still withholds the model-size reading. Round 0
   already overfits after epoch 2 (held-out loss 0.8502, then rising to 1.733), so a C-F2 failure is a likely
   outcome and is reported as a fit failure, not as evidence for the small heads.
+
+### Rulings on 2026-12-16: SAM 2.1 rescue for paper two (approved by the user)
+
+- **Direction.** The user: SAM 2.1 is the primary front end of paper two and the instance front end a ceiling only.
+  Diagnose from the mask stage, with failure cases and matched correct cases, and report each rule's trade-off.
+  Proposal `docs/reviews/2026-12-16_p2_sam2_rescue_proposal.md`; the SAM 2.1 work of P2-03 and P2-04 moved to the
+  branch `claude/sam2-rescue-7661b8`.
+- **ST** ("放行 ST"): the stage trace runs in the exploratory form; its counts are diagnostics, since the code was
+  not reviewed before the run (LOG-340).
+- **Truth level** ("真值口径按 (c)，两口径并报"): SAM 2.1 results are reported at the private level (drawers and doors
+  separate) and at the base level (parts merged into their furniture). The metric is decided together with R3-b
+  (`part_of`).
+- **SF-L** ("SF-L 接受阴性（A）"): the negative result of the learned same-frame head stands; no revision.
+- **GR** ("登记 GR", "放行 GR 试跑", "放行 GR 全量"): registered in
+  `docs/reviews/2026-12-16_p2_sam2_gr_registration.md`, run in full (LOG-340).
+- **L-G** ("登记学习式分组", "放行 L-G 试跑", "放行配对表训练检查"): registered in
+  `docs/reviews/2026-12-16_p2_sam2_lg_registration.md`; pairs, training and the pre-run check ran (LOG-341).
+- **L-G after the failed pre-run check** ("闭环当诊断跑"). The imitation check failed (seed 7 precision 0.357
+  against 0.90). The options were: (A) accept the failure and close L-G; (B) keep the failure on record and run the
+  closed loop as a labelled diagnostic; (C) register a revised limit first. The user chose (B). The registered
+  reads stay withheld, and `p2_lg.py report --diagnostic` (`5ce056b`) exports the comparisons apart and labelled.
+  A favourable diagnostic is not evidence of a pass; a claim needs confirmation on houses outside P2-dev under
+  limits fixed before that run.
+- **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes. LOG
+  numbers 340 (GR, ST) and 341 (L-G) were assigned by the coordinating session.
+
+### Rulings on 2026-12-17: L-G-c, the calibrated-threshold learned grouping (approved by the user)
+
+- **Why.** L-G's closed loop (LOG-341) absorbed 14,765 object-frames into other objects' groups. The user asked for
+  an analysis of them ("看一下被吞物品吧"). It found that the positive weight 40.7 of the head's loss makes a score
+  of 0.5 mean a true probability of 2.4 %, a correction the L-G registration had missed.
+- **Options presented.** (A) register L-G at the calibrated threshold w / (1 + w) = 0.976, same head, and run the
+  closed loop on P2-dev beside the 0.5 version; (B) keep 0.5 and register the P2-dev2 confirmation directly.
+  Filters by relation were measured on the selection houses and not proposed: raising the threshold dominated them.
+- **Rulings.** "登记校准门槛 L-G": (A), registered as L-G-c in Section 13 of
+  `docs/reviews/2026-12-16_p2_sam2_lg_registration.md` (`caa7fec`). "放行 L-G-c": the pre-run check and the closed
+  loop on P2-dev are released; the coordinating session granted the westc slot (8 workers, pause below 30 GiB free
+  or above 40 GiB anon, no retry after a non-zero exit).
+- **Result (LOG-343).** L-G-c − L-G is −0.027 node F1 and −0.061 IDF1. By the registered rule L-G stays the arm
+  for the P2-dev2 confirmation and the over-grouping hypothesis closes. L-G-c is a negative result.
+- **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
+  P2-dev2 stays unread; its confirmation is not registered. LOG number 343 was assigned by the coordinating
+  session.
+
+### Rulings on 2026-12-17: the P2-dev2 confirmation of L-G is registered; the L-G-c cache is deleted (user)
+
+- **Why.** LOG-343 left L-G at threshold 0.5 as the arm for a confirmation outside P2-dev. Its P2-dev result is a
+  diagnostic read on the houses where R-G's thresholds, GR and the choice between L-G and L-G-c were made.
+- **Options presented.** (A) register the confirmation of L-G on P2-dev2, with limits fixed before the run and the
+  absorbed objects reported as a cost column; (B) not now, L-G stays a diagnostic on P2-dev. Separately: delete or
+  keep the L-G-c frame cache on westc (14 GiB; its runs, traces, plans and export stay).
+- **Rulings.** "登记 P2-dev2 确认": (A), registered in `docs/reviews/2026-12-17_p2_sam2_lg_confirmation.md`. L-G is
+  unchanged (head of seed 7 pinned by digest, threshold 0.5). Gate: the one-sided 95 % lower bounds of L-G minus
+  R-G on IDF1, of L-G minus frozen on node F1, and of L-G's IDF1 gain minus half of O-G's must all be above 0. Node
+  F1 against R-G is a reading with a margin of -0.01, outside the gate. A variation read over the four other head
+  seeds is registered as a step with its own release. "删除 L-G-c 缓存": `/root/autodl-tmp/p2-sam2-gr/cache/L-G-c`
+  (58 houses, 14,261 MiB of frame caches) was resolved read-only, then removed; `jobs/L-G-c` and the export are
+  intact; free disk 33 to 47 GiB.
+- **Correction.** LOG-343 and the entry above say P2-dev2 "stays unread". That holds for the grouping track only:
+  P2-03c-2 ran the frozen memory and its teachers on P2-dev2 for the C-CR gate (2026-12-09 and 12-10). The
+  registration states this and uses those released frozen runs as its control.
+- **Not decided.** The release of any step; the deletions the disk plan needs (the three P2-dev arm caches, 40 GiB,
+  before the caches of P2-dev2 can be written); whether the seed step runs. The code is not reviewed (D-059).
+- **Later the same day.** "删除三个 P2-dev 缓存": `/root/autodl-tmp/p2-sam2-gr/cache/R-G`, `O-G` and `L-G` (58
+  houses each, 41,004 MiB of frame caches) were resolved read-only, then removed. The runs, traces, grouping plans
+  and exports of the four P2-dev arms are intact; free disk 47 to 87 GiB. The deletions before the seed step stay
+  undecided.
+- **2026-12-18.** "P2-dev2 代码评审通过": the user's review of `8e7b4b8` under D-059 is passed. "放行 P2-dev2 试跑":
+  step 1 of the registration is released (the control replay and the three caches of
+  `procthor10k-0.1.2-train-08490`); it stops for a report. Steps 2 to 7 are not released. westc serves paper one
+  first (user, 2026-12-17), so the trial starts only in a slot granted by the coordinating session.
+  Trial run the same day (07:27 to 08:45 CST, both commands exit 0): the control replay reproduces the released
+  final memory, the three caches pass their checks, and cost and disk match the registered estimates (Section 12
+  of the registration). Steps 2 to 7 wait for the user's release.
+- **2026-12-18, after the trial report.** "放行 P2-dev2 全量": steps 2 to 6 of the registration are released (frozen
+  traces, the three caches, the three runs, their traces, the report). They run in order in a slot granted by the
+  coordinating session, stop at the first non-zero exit, and stop for a report after step 6. Step 7 (head seeds)
+  and its cache deletions stay unreleased.
+- **2026-12-18, after the report of step 6 (LOG-345: `confirmed`, `no node cost`).** "放行第 7 步": step 7 of the
+  registration is released (the head-seed arms `L-G-s19`, `L-G-s31`, `L-G-s43`, `L-G-s59`: cache and run, then
+  `report-confirm --seeds`). It runs one seed after another in a slot granted by the coordinating session, behind
+  paper one's jobs on westc, and stops for a report. The sentence names no deletion, so no cache is removed
+  without the user's explicit word: with 69 GiB free and the 30 GiB floor, two seed caches fit beside the three
+  kept caches, and the third seed waits for a ruling on which cache may go.
+- **2026-12-18, the disk ruling for the second batch.** Options presented: (A) remove the frame caches of the first
+  two seed arms once their 59 run receipts verify; (B) remove the P2-dev2 caches of R-G and O-G; (C) remove
+  nothing and read three heads only, which leaves the registered `stable` reading undefined. Ruling: "删第一批两个
+  种子的缓存", (A). Targets: `/root/autodl-tmp/p2-sam2-lgconf/cache/L-G-s19` and `cache/L-G-s31` on westc, each
+  resolved read-only first and removed only after the 59 run receipts of its arm verify. The job directories
+  (receipts, grouping summaries, runs) and the caches of R-G, O-G and L-G are kept. The first batch (seeds 19
+  and 31) started at 20:47:42 CST in a slot granted by the coordinating session (16 workers, stop above 40 GiB
+  anon or below 30 GiB free).
+- **2026-12-19, step 7 done (LOG-347).** The first batch ended at 02:50:54 CST with every step exit 0. For each
+  of `L-G-s19` and `L-G-s31` the 59 run receipts, 59 cache receipts and 59 grouping summaries verified, the two
+  targets resolved to real directories of 59 episodes, and they were removed under ruling (A); free disk went
+  from 40 to 69 GiB. The second batch (seeds 43 and 59, 20 workers) ran 02:56:26 to 08:58:15 CST, every step
+  exit 0. Read: the gate holds for all five head seeds, `stable`. The caches of R-G, O-G, L-G, `L-G-s43` and
+  `L-G-s59` are kept; no further deletion is ruled. Validation and test stay closed.
+- **2026-12-19, after the report of step 7.** "删第二批两个种子的缓存": the frame caches of the second two seed
+  arms are removed. Targets `/root/autodl-tmp/p2-sam2-lgconf/cache/L-G-s43` and `cache/L-G-s59` on westc. Before
+  the removal the 59 run receipts, 59 cache receipts and 59 grouping summaries of each arm verified again, both
+  targets resolved to real directories of 59 episodes, and no process named them. Removed at 10:03 CST; free
+  disk went from 40 to 69 GiB. The job directories of all four seed arms (118 run receipts for these two) and
+  the caches of R-G, O-G and L-G are kept. A seed cache is rebuilt from its head in about one hour at 20
+  workers if needed.
+- **2026-12-19, the same day.** "删 R-G 和 O-G 的 P2-dev2 缓存": the frame caches of the two control arms are
+  removed (item 2 of Section 9 of the registration). Targets `/root/autodl-tmp/p2-sam2-lgconf/cache/R-G` and
+  `cache/O-G` on westc. Before the removal each arm had 59 `succeeded` receipts for its cache, run and both
+  trace levels and 59 grouping summaries with `checks_passed`; both targets resolved to real directories of 59
+  episodes; no process named them and none held a file under them. Removed at 10:11 CST; free disk went from
+  69 to 99 GiB. The job directories of both arms (472 receipts, runs, traces, grouping summaries), the two
+  exports and the cache of L-G (15 GiB) are kept. Each cache is rebuilt in about one hour at 16 workers if
+  needed.
+- **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
+  `p2_02f_job.released_dev_inputs` now reads the phase and split of the observe job from the job spec when the spec
+  names them; specs of P2-dev jobs are unchanged.
+
+### Rulings on 2026-12-21: identity continuity is a stated limit of paper two; the L-G validation protocol is drafted (user)
+
+- **Why.** After the P2-dev2 confirmation (LOG-345, LOG-347) the user ruled on 2026-12-19 that no L-G validation
+  protocol is registered or drafted before the identity-continuity diagnosis is read ("等身份诊断读数", then
+  "批准 A，验证先等" for the diagnostic closed loop F-R). That diagnosis ran in the session and branch
+  `claude/idc-reid-diagnosis-57ef49`: F-R, a hand-set +2.0 on far retracted records, read `holds` (17 of 158
+  events kept against 10, IDF1 -0.0043 with a lower bound of -0.0082; LOG-350, `e466758`); its learned gate F-RL
+  failed the pre-run check G2 (cross-fitted AUC 0.772 against 0.80) and was closed by the user (LOG-352,
+  `df9fe67`). Those two entries are on that branch, not on this one.
+- **Options presented.** (1) record far re-identification and identity continuity as a limit of paper two and
+  draft the L-G validation protocol; (2) register R3, a deferred merge of a new record into a far retracted one
+  after agreeing views, with the L-G validation waiting for it.
+- **Ruling ("身份连续性记为局限，放开 L-G 验证起草", 2026-12-21, typed in the diagnosis session and checked in its
+  transcript).** Option (1). Identity continuity on SAM 2.1 is reported and stated as a limit; no further design
+  for it is registered. The drafting of the L-G validation protocol is released.
+- **Draft.** `docs/reviews/2026-12-21_p2_sam2_lg_validation.md`: the 43 validation episodes with a SAM 2.1 cache,
+  arms frozen, R-G, L-G and O-G, the gate of the P2-dev2 confirmation unchanged, a one-read rule, and eight
+  choices for the user's review (its Section 12). It is a draft: it becomes a registration only on the user's
+  approval of those choices.
+- **Not decided.** The registration, the code and its review, the trial and the run. Nothing is implemented and
+  nothing ran; the draft read no validation result. T1 `test/*` and T2 `s3-05-run/*` stay closed.
+- **2026-12-21, registration ("登记 L-G 验证协议，八项按推荐").** The user registered the protocol with each of the
+  eight choices in its recommended form: (1) the gate and the node reading of the P2-dev2 confirmation, unchanged,
+  decided on head seed 7 and memory seed 7; (2) the four other head seeds inside the same release, read as `stable`
+  or `seed-dependent`; (3) a separately released read over the S3-03 memory seeds 19, 31, 43 and 59; (4) O-G run
+  on validation as the ceiling and the target of `half_of_ceiling`; (5) a trial of the control replay and three
+  caches of the largest house, with no grouped run; (6) the one-read rule of Section 9; (7) a listing of the
+  released frozen runs; (8) the disk plan of Section 10. The other forms offered were: the gate on the mean over
+  five head seeds; head seed 7 only; memory seed 7 only; no O-G and a gate of two conditions.
+- **2026-12-21, the listing of choice 7.** Announced to the coordinating session, names and counts only, westc
+  port 22957 at 2026-12-20 22:25 CST: the 43 P2-02 frozen jobs
+  (`/root/autodl-tmp/p2-02-out/jobs/validation/sam2/<episode>/s7/frozen`) are present with their receipts and are
+  the control; only memory seed 7 exists there. 49 GiB of 450 are free, so step 3 (about 29 GiB of caches above a
+  30 GiB line) cannot start before space is freed; the registration names the L-G P2-dev2 cache (15 GiB) as the
+  first removal, on the user's word only.
+- **2026-12-21, amendment proposed (step 0).** A second listing (key names of job specs only) showed that the
+  P2-02 frozen job is in the P2-02 job format, while the grouped runs replay a P2-03b observe spec; the P2-03c
+  validation phase on the host holds the instance front end only. The registration now carries a step 0: the
+  frozen memory replayed through the P2-03b observe arm on the 43 houses, each checked against the final memory
+  of its P2-02 frozen job, and used as the control as on P2-dev2. It adds no arm or choice and about 10 CPU-h.
+  It changes the text the user registered, so it awaits the user's approval with the code review.
+- **2026-12-21, amendment approved ("批准第 0 步修订，然后最好一路按照推荐做下去").** Step 0 is part of the
+  registration. The second half of the user's words is read as: write the code now and keep to the recommended
+  path. The code review (D-059), the releases of the trial, of steps 2 to 7 and of step 8, and every removal still
+  each need the user's own word; this session reads "一路按照推荐" as no release of a run and no deletion.
+- **2026-12-21, code review passed and trial released ("可以，放行试跑").** The user answered the request for the
+  review of `74c19e2` (with `230e7e6`) and the trial release. The trial is step 1: step 0 and the caches of R-G,
+  O-G and L-G for `procthor10k-0.1.2-train-00269`, no grouped run; it stops for a report. Host and workers are the
+  coordinating session's slot.
+- **2026-12-21, removal and conditional full-run release (user).** "删除 L-G 的 P2-dev2 缓存": exactly
+  `/root/autodl-tmp/p2-sam2-lgconf/cache/L-G` (59 houses, 15 GiB) was removed on westc; its reading is exported
+  (LOG-345, LOG-347); `jobs/`, the logs and `shell_logs` are kept; free space 49 to 63 GiB. Then "然后试跑跑完没
+  啥问题就接着跑全量": step 0 for the other 42 houses and steps 2 to 7 are released on a clean trial, read as all
+  three of: step 0 of the trial house ends in the final memory of its P2-02 frozen job; the three cache jobs pass
+  their own checks; no resource stop (container anon 40 GiB, a new OOM kill, free disk below 30 GiB). Any other
+  outcome stops for a report. The coordinating session's slot is still needed for the full run.
+- **2026-12-21, steps 0 to 6 read: `validated` (LOG-353).** The trial was clean and steps 0 and 2 to 6 ran in
+  the coordinating session's slot. Step 7 did not start: 36 GiB free left no room for one 9 GiB seed cache above
+  the 30 GiB floor. The coordinating session then removed AM-3's two copied input trees on the user's word
+  (free 61 GiB, with paper one's part F writing 5 to 15 GiB).
+- **2026-12-21, step 8 released and removal order ruled ("Yes, as recommended").** The user answered the question
+  "Release step 8, then remove the validation caches before step 7?" with option A as proposed: step 8 (memory
+  seeds 19, 31, 43, 59: observe jobs, then R-G, O-G and L-G runs on the step-3 caches, then `report-validate
+  --memory-seeds`) runs first; once its run receipts verify, the three validation caches
+  `/root/autodl-tmp/p2-sam2-lgval/cache/R-G`, `cache/O-G` and `cache/L-G` (27.6 GiB; job directories kept) are
+  removed; then step 7 runs the four head seeds together and is read with `--seeds`. Each run needs the
+  coordinating session's slot.
+  - **2026-12-21: step 8 done, `stable over memory seeds` (LOG-356).** 688 jobs, 0 failed, 05:21 to 12:58 CST;
+    the gate holds for memory seeds 7, 19, 31, 43 and 59. Export
+    `results/p2_lg_validation_sam2_memory_seeds_f3ec01b.json` (sha256 `b648314f…`). The three validation caches
+    are removed next, after the coordinating session has checked the paths.
+  - **2026-12-21: validation caches removed.** After the coordinating session checked the receipts and the paths,
+    `/root/autodl-tmp/p2-sam2-lgval/cache/R-G`, `cache/O-G` and `cache/L-G` (9.0, 9.6 and 9.0 GiB; real
+    directories, no links, no process using them) were removed by exact path; job directories, logs and `steps/`
+    kept. westc free space 55 to 82 GiB. The four step-7 heads on westc match the digests of LOG-347. Step 7 waits
+    on its slot.
+  - **2026-12-21: step 7 done, `stable` over head seeds (LOG-357).** 344 jobs, 0 failed, 13:07 to 20:30 CST; the
+    gate holds for head seeds 7, 19, 31, 43 and 59 with no node cost. The user lowered the run's free-disk stop
+    line from 30 to 15 GiB during the run ("后面把30GB的停止线改成15GB吧"). Export
+    `results/p2_lg_validation_sam2_head_seeds_f3ec01b.json` (sha256 `c3484b3e…`). The L-G validation is complete.
+    The user approved removing the four head-seed caches `/root/autodl-tmp/p2-sam2-lgval/cache/L-G-s19`, `L-G-s31`,
+    `L-G-s43` and `L-G-s59` once this export is committed ("导出提交后删掉").
+  - **2026-12-21: head-seed caches removed.** After the export was committed (`8fa5722`), the four caches (9.1,
+    9.0, 9.1 and 9.0 GiB; real directories of 43 houses each, no links, no p2_gr or p2_lg process running) were
+    removed by exact path; job directories, logs and `steps/` kept. westc free space 35 to 71 GiB. No L-G
+    validation cache remains on westc.
+- **2026-12-22, paper use ruled ("L-G 按推荐写进论文二，P2-04 先不动").** Paper two states learned grouping
+  before association (L-G, pair head seed 7, threshold 0.5) as a method component on the SAM 2.1 front end, with
+  the validation numbers of LOG-353 and the stability reads of LOG-356 (memory seeds) and LOG-357 (head seeds).
+  The missing-residual rise is reported as a real cost with the reading of LOG-355. Identity continuity stays a
+  stated limit (ruling of 2026-12-21). P2-04 (composition layer) stays paused; no P2-04 run or registration on
+  SAM 2.1 follows from this ruling. Merging `claude/sam2-rescue-7661b8` into main still needs the user's word.
+- **2026-12-21, reading accepted ("接受 L-G 验证读数，missing-residual 上升先查清再写").** By Section 6 of the
+  registration, paper two may state learned grouping before association as a method component on SAM 2.1, with
+  the numbers of LOG-353. One condition: the rise of the missing-residual rate under every grouped arm (frozen
+  0.063 against 0.12 to 0.14, LOG-353 reading 4) is explained before the paper states it. The explanation reads
+  the existing outputs only; it changes no registered value, threshold or arm and makes no new grouped run on
+  validation (Section 9).
+- **2026-12-21, missing-residual replay coded ("Code the replay").** After the first reading (LOG-354) the user
+  chose option A: settle the cause on P2-dev2 with a replay that keeps the metric's own residual set. Code
+  `3303f84` (`ops/p2/p2_mrr_replay.py`, `p2_mrr_replay_job.py`), awaiting the user's review (D-059). Fixed before
+  any run (ruling 88):
+  - **Houses.** The P2-dev2 houses whose released frozen or L-G run counts at least one missing residual (17,
+    24,080 frames; frozen 8 residuals, L-G 13). No validation house (Section 9 of the validation registration).
+  - **Steps.** Rebuild the 17 L-G caches from their released cache specs (removed on 2026-12-21; about 3 CPU-h
+    and 5 GiB); replay the released frozen and L-G runs (about 10 CPU-h); one export, written once.
+  - **Checks.** Every replay reproduces its released run's final memory digest and missing-residual counts, and
+    the metric recomputed on the final memory equals the report's last frame; every rebuilt cache passes its own
+    checks. Otherwise no reading is written.
+  - **Reading.** On the objects counted under L-G and not under frozen: `attribution` when more than half have,
+    under frozen, a present entity within `delta_moved` of the old centroid that holds evidence of the object but
+    does not resolve to it (`near_unattributed`); `real` when more than half have none (`near_clean`); else
+    `mixed`. The reverse group is reported without a reading. About a dozen objects: a description, not a test.
+  - **Still needed.** The code review, a trial release (one small house) and a slot. The run cannot use
+    `/root/Rb-ERI-lg` while step 8 runs from it; it waits for step 8 or for a second checkout in a slot. The 17
+    rebuilt caches are removed on the user's word only.
+  - **2026-12-21: code review passed, trial released** (the user: "Review passed, trial"). The trial is
+    `procthor10k-0.1.2-train-08256` (213 frames; one residual under each arm): its cache, frozen replay and L-G
+    replay, run with `--episode`, so the report refuses it. Its jobs are reused by the full run. The full run
+    still needs its own release after the trial is read. The trial waits for a coordinator slot and a checkout
+    at `3303f84` or later other than `/root/Rb-ERI-lg`, which step 8 is using.
+  - **2026-12-21: trial failure, fix and relaunch.** The coordinator granted 2 workers alongside step 8 and the
+    checkout `/root/Rb-ERI-mrr`, which was cloned from `/root/Rb-ERI-lg` and fed by a bundle, since westc cannot
+    reach github.com. Started 06:07:11 CST at `2c84a21`. The frozen replay failed after 2.4 s: the replay spec
+    kept the released `--configs` entry, whose `output_root` names the released job's audit directory, and the
+    frozen node audit refused it as existing. No file under the released directories is newer than 06:00, as
+    checked by this session and by the coordinator. Only the driver was stopped, so the L-G replay never
+    started. The L-G cache rebuild finished and was kept: 100.6 s, 547 MiB. Fix `3a454f0` moves `output_root`
+    to `<job>/audit`, as `p2_gr.run_spec` does for every grouped run, and refuses a released run of more than
+    one configuration. It changes no memory, metric or reading rule. On the coordinator's go, the failed job
+    directory was renamed to `replay-failed-2c84a21` and kept, and the trial was relaunched at 06:10:11 at
+    `3a454f0` with the same command. A further failure stops the trial with no fix-and-relaunch.
+  - **2026-12-21: trial passed** (exit 0 at 06:11:22). Frozen replay 33.9 s, L-G replay 35.6 s, peak RSS under
+    600 MiB each. Both reproduce their released runs: final memory digests `2c37c3a05c2b…` and `7b22e7ac0d38…`,
+    with missing-residual counts 1/1 under each arm. The metric recomputed on the final memory equals the
+    report's last frame. Output 39 MB in total. In this house the same removed object (`Statue|surface|2|5`) is
+    the residual under both arms. Its own record stays active 0.25 m from the old centroid (90 % and 92 % of its
+    keyed evidence), so the object falls in neither one-sided group of the reading. The full run (16 more
+    houses; about 5 CPU-h and 4 to 5 GiB at the trial's rates) needs the user's release and a slot.
+  - **2026-12-21: full run released** (the user: "Release full run"). The same command without `--episode`, at
+    `3a454f0` in `/root/Rb-ERI-mrr`, on the coordinator's slot; the trial's three jobs are reused. Then
+    `report` writes one export, once. A failure stops the run and is reported, with no fix-and-relaunch.
+  - **2026-12-21: full run done, reading `real` (LOG-355).** Exit 0, 06:30:55 to 09:34:11 CST, 51 jobs, 0
+    failed; both checks pass. Of the 11 objects counted only under L-G, 9 are `near_clean` under frozen. Export
+    `results/p2_mrr_replay_sam2_3a454f0.json` (sha256 `f29bb47a…`). The 17 rebuilt caches
+    (`/root/autodl-tmp/p2-sam2-lgval/diag/mrr/cache`, 4.8 GiB) stay until the user's word. How paper two words
+    the rise is the user's ruling.
+  - **2026-12-21: replay caches removed** (the user: "删除 17 个 cache"). The 17 house directories under
+    `diag/mrr/cache/L-G` were resolved read-only (no links, no process using them, the same 17 houses as the
+    export), removed by exact path, then the two emptied directories. Job files, pool logs and `selection.json`
+    (25 MB) are kept; westc free space 50 to 55 GiB.
+- **Still not decided.** Every removal beyond the three validation caches (including the step-7 seed caches).
+- **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
