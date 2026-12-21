@@ -6268,6 +6268,12 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   two. If the paper uses it, it says so. One seed, validation only; nothing under T1 `test/*` or T2 `s3-05-run/*`
   is read. The read-only counts of the same day (target mix, rollout receipts, IDD-7 end states) were released
   before this run and were not read when this reading was fixed.
+- **No retrain of part F, ruled by the user on 2026-12-22 after LOG-359** (「不重训，改稿」, typed in the paper-one draft
+  session). The failed round-1 `IDDec-Lifecycle` training run stays as it is, and no fix, retrain or swap run is
+  released. The option set aside was one retrain of both round-1 cells with a learning-rate warmup. The paper
+  reports the failed run (node F1 0.130) as a training failure next to the round-0 result (0.792, one DAgger round
+  against Rb-ERI's two), states that both are single-seed, and draws no conclusion on model size or retraction
+  from them. The `IDDec-AssocOnly` result (0.853) stays. The cause of the failure remains untested. Part F is closed.
 
 ### Rulings on 2026-12-16: SAM 2.1 rescue for paper two (approved by the user)
 
