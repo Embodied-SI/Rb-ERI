@@ -10,6 +10,8 @@
 
 ## 当前看板
 
+**2026-12-21: L-G validation step 8: `stable over memory seeds` (LOG-356)**: under memory seeds 7, 19, 31, 43 and 59 the gate holds every time on the 43 validation houses. IDF1 against R-G is +0.056 to +0.068 (lower bounds +0.047 to +0.057), node F1 against frozen +0.065 to +0.071, and L-G reaches 88 to 90 % of the O-G ceiling, with no node cost. 688 jobs, 0 failed. One head seed; step 7 follows.
+
 **2026-12-21: the missing-residual replay reads `real` (LOG-355)**: on the 17 P2-dev2 houses with a residual, every frozen and L-G replay reproduces its released memory and counts. Of the 11 objects counted only under L-G, 9 have under frozen no present record within 0.5 m holding their evidence. The rise is real at the metric's level, not the attribution account of LOG-354. L-G's extra records are small (median 6 keyed fragments) and dormant (10 of 11). The net effect is +5 of 70 judged objects; L-G also clears 6 that frozen keeps.
 
 **2026-12-21: the missing-residual rise under grouping, first reading (LOG-354)** — in counts the rise is about ten moved objects of 280 left at their old place under any grouped arm (frozen 13, L-G 23, R-G 25, O-G 25), on validation and on P2-dev2 alike; the P2-dev2 house mean hid it. Rebuilt from the transaction logs, every object that becomes stale under L-G or O-G had its pre-move evidence in a mixed record under frozen, which fits an attribution account; not shown at the metric's own level (no geometry). A replay keeping the metric's residual and ambiguous lists on 23 P2-dev2 houses would settle it; not registered.
@@ -8219,3 +8221,42 @@ not resolve to it; `near_clean`, none does.
 **Status.** Diagnostic, P2-dev2 only; no registered value changes, no validation house replayed. The 17 rebuilt
 caches (`/root/autodl-tmp/p2-sam2-lgval/diag/mrr/cache`, 4.8 GiB) are kept until the user's word. Nothing under
 T1 `test/*` or T2 `s3-05-run/*` was read.
+
+### LOG-356: L-G validation step 8, memory seeds: `stable over memory seeds` (2026-12-21)
+
+**Why.** Step 8 of the L-G validation registration (`docs/reviews/2026-12-21_p2_sam2_lg_validation.md`), released
+by the user with removal order A ("Yes, as recommended"): the same head (seed 7, threshold 0.5) and the same
+step-3 caches, read again under memory seeds 19, 31, 43 and 59. Memory seed 7 is the step-6 read of LOG-353.
+
+**Run.** Checkout `/root/Rb-ERI-lg` at `f3ec01b` on westc, coordinator's slot, nice 19, one thread per worker.
+One pool call per seed, observe and then the R-G, O-G and L-G runs:
+
+| seed | observe (43 jobs) | runs (129 jobs) | workers |
+|---|---|---|---|
+| 19 | 05:21 to 06:05 | 06:05 to 07:58 | 8 |
+| 31 | 07:58 to 08:47 | 08:47 to 09:37 | 24 |
+| 43 | 09:37 to 10:15 | 10:15 to 11:09 | 24 |
+| 59 | 11:09 to 12:02 | 12:02 to 12:58 | 24 |
+
+688 jobs, 0 failed, 0 blocked, mechanism-check failures 0 in every run pool. Container anon peak 19 GiB (with
+paper one's part F and the LOG-355 replay), oom 0, free disk 50 to 55 GiB. `report-validate --memory-seeds`
+exit 0 (13:01:36 to 13:02:07). All mechanism checks pass; the seed-7 read reproduces LOG-353. Export
+`results/p2_lg_validation_sam2_memory_seeds_f3ec01b.json` (sha256
+`b648314f0e11f710b73b3000789b8703504d84c09f2e5634b2e53315227b6edb`).
+
+**Reading: `stable over memory seeds`.** The gate holds under all five memory seeds (43 houses each; mean, with
+the one-sided lower bound):
+
+| memory seed | IDF1 L-G − R-G | node F1 L-G − frozen | share of O-G ceiling | node F1 L-G − R-G |
+|---|---|---|---|---|
+| 7 | +0.063 (+0.054) | +0.065 (+0.050) | 87.8 % | +0.010 (−0.002) |
+| 19 | +0.056 (+0.048) | +0.067 (+0.054) | 87.8 % | +0.015 (+0.003) |
+| 31 | +0.058 (+0.047) | +0.071 (+0.057) | 88.4 % | +0.012 (−0.001) |
+| 43 | +0.060 (+0.049) | +0.067 (+0.054) | 90.3 % | +0.013 (+0.002) |
+| 59 | +0.068 (+0.057) | +0.068 (+0.055) | 89.6 % | +0.012 (+0.001) |
+
+The node read is `no node cost` under every seed (registered floor −0.01).
+
+**Status.** One head seed. Step 7 (head seeds 19 to 59) follows once the three validation caches are removed
+on the coordinating session's check (removal order A). Test not opened; nothing under T1 `test/*` or T2
+`s3-05-run/*` was read.
