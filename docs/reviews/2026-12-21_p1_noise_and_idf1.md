@@ -137,3 +137,37 @@ Plotted as degradation curves over D1 to D3 and P1 to P3, with R marked.
 - **Paper use.** Section 4.2 (or an appendix) gets one robustness figure for N and two IDF1 and ID-switch columns for I, marked as validation.
 
 Each code change is a single-responsibility commit reviewed by the user before any run (D-059), and each step keeps the usual plan, trial, run and report receipts.
+
+## Gap 9: real sequential RGB-D data with object changes (survey of 2026-12-21, sources read that day; no compute)
+
+No released dataset has all five things the reviewers ask for:
+
+- real sensor depth;
+- one continuous capture across the change;
+- estimated poses;
+- objects removed or moved while out of view;
+- per-object identity ground truth across the change.
+
+The closest candidates, each with what it lacks:
+
+- **Aria Digital Twin** (ICCV 2023).
+  - Has: real continuous capture; dense per-pixel instance IDs and 6DoF object trajectories through moves; estimated MPS trajectories, or our own SLAM on the VRS files.
+  - Lacks: real sensor depth, since its depth is rendered from the digital twin. Removals are not stated.
+  - Unverified: whether moves ever happen out of the wearer's view.
+  - Access: non-commercial research licence; a few GB per sequence.
+- **RIO10 / 3RScan raw sequences.**
+  - Has: real Tango RGB-D; full identity ground truth with removed and moved lists; 5 to 12 visits per scene; loaders already in this project.
+  - Lacks: continuity, because the visits are separate captures.
+- **IT3DEgo** (CVPR 2024).
+  - Has: real HoloLens 2 depth; estimated on-device poses; continuous capture; identity across moves.
+  - Lacks: removals, and the moves happen in view. Suitable for IdC-type metrics only.
+- **Bogenberger et al.** (RA-L 2026).
+  - Has the exact design: a robot with RGB-D and VIO, with moved, added and removed objects.
+  - Lacks: a release. None was found.
+- **Khronos.** One real bag with removals and additions out of view, but too small and with no moved objects.
+
+Ways to close the gap, for the user's ruling:
+
+- ask Bogenberger et al. for their data;
+- screen a few ADT dual-person sequences for out-of-view moves, and declare the rendered depth an idealised upper bound or estimate the depth;
+- record a small sequence ourselves (RGB-D plus VIO, with changes labelled before and after).
