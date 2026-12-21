@@ -6516,3 +6516,26 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     (25 MB) are kept; westc free space 50 to 55 GiB.
 - **Still not decided.** Every removal beyond the three validation caches (including the step-7 seed caches).
 - **Effects.** No frozen code, configuration, split or registered value of paper one or of P2-03/P2-04 changes.
+
+### Ruling on 2026-12-22: what paper one takes from paper two (approved by the user)
+
+- **Question.** Which paper-two results enter paper one (Rb-ERI, the SCI draft). The paper-two session listed three
+  candidates without new runs (the O-G ceiling, L-G as a front-end improvement, the identity-continuity
+  decomposition over 158 events) and a new validation arm AssocOnly + L-G. The user asked for a review by an agent
+  outside that session.
+- **Review findings** (numbers from `results/p2_lg_validation_sam2_f3ec01b.json`, `effects.comparisons`, file sha256
+  `68c6316c…7da`, identical to the reviewed branch copy; 43 SAM 2.1 validation houses, seed 7). L-G raises node
+  F1 0.523 to 0.588 and IDF1 0.724 to 0.856 but raises MRR 0.063 to 0.131 (LOG-355, `real`); MRR is in paper one's
+  primary gate and IDF1 is not among its frozen metrics. O-G (label grouping) gives node F1 +0.113 (bound +0.102),
+  identity continuity +0.024 (bound 0.000, 21 houses) and false-retract rate 0.728 to 0.705 (bound −0.012). So
+  grouping closes about a third of the node-F1 gap between SAM 2.1 and simulator masks and leaves identity
+  continuity where it was; it does not support "the SAM 2.1 gap comes mostly from upstream segmentation". The
+  158-event decomposition is on train-split houses and its 49/68/39 split is in no committed file; Fig. 6 of the
+  draft already decomposes the validation events of paper one. AssocOnly never retracts, so an MRR contrast with
+  AssocOnly + L-G is uninformative, and one seed gives identity continuity no power.
+- **Ruling.** The user, 2026-12-22: 「按推荐」. Paper one takes from paper two only (a) one Discussion sentence on the
+  O-G ceiling (node F1 and identity continuity, labelled validation, seed 7, diagnostic) and (b) a weaker wording of
+  the clause in the test-results paragraph that attributes false retractions to over-segmented objects (the O-G
+  false-retract rate is a validation, all-scope figure and is not set against the test in-scope rates). L-G, R-G,
+  IDF1/B³, the MRR rise, the AssocOnly + L-G arm, the 158-event decomposition, F-R, F-RL, B1 and P2-04 stay with
+  paper two. No run follows from this ruling.
