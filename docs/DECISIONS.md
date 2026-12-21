@@ -5831,6 +5831,11 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
     the gate holds for memory seeds 7, 19, 31, 43 and 59. Export
     `results/p2_lg_validation_sam2_memory_seeds_f3ec01b.json` (sha256 `b648314f…`). The three validation caches
     are removed next, after the coordinating session has checked the paths.
+  - **2026-12-21: validation caches removed.** After the coordinating session checked the receipts and the paths,
+    `/root/autodl-tmp/p2-sam2-lgval/cache/R-G`, `cache/O-G` and `cache/L-G` (9.0, 9.6 and 9.0 GiB; real
+    directories, no links, no process using them) were removed by exact path; job directories, logs and `steps/`
+    kept. westc free space 55 to 82 GiB. The four step-7 heads on westc match the digests of LOG-347. Step 7 waits
+    on its slot.
 - **2026-12-21, reading accepted ("接受 L-G 验证读数，missing-residual 上升先查清再写").** By Section 6 of the
   registration, paper two may state learned grouping before association as a method component on SAM 2.1, with
   the numbers of LOG-353. One condition: the rise of the missing-residual rate under every grouped arm (frozen
