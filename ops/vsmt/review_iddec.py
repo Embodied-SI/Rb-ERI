@@ -700,16 +700,32 @@ def mean_loss(decoder: Any, data: FrameData, keys: Sequence[tuple[int, int]], *,
     return total / count
 
 
+def patience_exhausted(curve: Sequence[Mapping[str, Any]], patience: int | None) -> bool:
+    """True once ``patience`` epochs have passed since the lowest held-out association loss (ties to the earlier epoch)."""
+
+    if not patience or not curve:
+        return False
+    best = min(curve, key=lambda row: (row["held_out_association"], row["epoch"]))["epoch"]
+    return curve[-1]["epoch"] - best >= int(patience)
+
+
 def train_decoder(episodes: Sequence[Mapping[str, Any]], split: Mapping[str, Sequence[tuple[int, int]]], *, dec: Any,
                   vocabulary: int, observation_width: int, seed: int, settings: Mapping[str, Any], out_dir: Path,
                   device: str, workers: int) -> dict[str, Any]:
-    """The registered recipe; one checkpoint per epoch (``checkpoint.pt``) so the same command continues after a stop."""
+    """The registered recipe; one checkpoint per epoch (``checkpoint.pt``) so the same command continues after a stop.
+
+    With ``early_stop_patience`` the loop ends once that many epochs pass without a new lowest held-out association
+    loss. The cosine schedule still spans ``epochs``, so the epochs that run equal those of the full run and the
+    early stop only truncates it."""
 
     import torch
 
     rd = _rd()
     out_dir.mkdir(parents=True, exist_ok=True)
     batch, epochs = int(settings["batch_frames"]), int(settings["epochs"])
+    patience = settings.get("early_stop_patience")
+    if patience and settings["selection"] != "held_out_association":
+        raise rd.EntryRefusal("early stopping needs the held-out selection")
     train = FrameData(episodes, split["train"], dec=dec, vocabulary=vocabulary, seed=seed, settings=settings, augment=True)
     held = FrameData(episodes, split["held_out"], dec=dec, vocabulary=vocabulary, seed=seed, settings=settings, augment=False)
     decoder = dec.make_decoder(observation_width=observation_width, vocabulary=vocabulary, seed=seed).to(device)
@@ -725,6 +741,8 @@ def train_decoder(episodes: Sequence[Mapping[str, Any]], split: Mapping[str, Seq
         curve, start, step = state["curve"], state["epoch"] + 1, state["step"]
     started = time.time()
     for epoch in range(start, epochs):
+        if patience_exhausted(curve, patience):
+            break
         decoder.train()
         order = torch.randperm(len(train), generator=torch.Generator().manual_seed(seed * 1000 + epoch)).tolist()
         total, count = 0.0, 0
@@ -748,6 +766,9 @@ def train_decoder(episodes: Sequence[Mapping[str, Any]], split: Mapping[str, Seq
         torch.save({"decoder": decoder.state_dict(), "optimizer": optimizer.state_dict(), "curve": curve, "epoch": epoch,
                     "step": step}, checkpoint)
         rd.say(f"epoch {epoch}: train {total / count:.4f} (augmented), held-out {held_out:.4f}")
+    stopped_early = curve[-1]["epoch"] < epochs - 1
+    if stopped_early:
+        rd.say(f"early stop after epoch {curve[-1]['epoch']}: {patience} epochs without a lower held-out loss")
     if settings["selection"] == "held_out_association":
         chosen = min(curve, key=lambda row: (row["held_out_association"], row["epoch"]))["epoch"]
     elif settings["selection"] == "last":
@@ -757,7 +778,7 @@ def train_decoder(episodes: Sequence[Mapping[str, Any]], split: Mapping[str, Seq
     decoder.load_state_dict(torch.load(out_dir / f"epoch_{chosen:02d}.pt", map_location=device, weights_only=True))
     plain = FrameData(episodes, split["train"], dec=dec, vocabulary=vocabulary, seed=seed, settings=settings, augment=False)
     train_plain = mean_loss(decoder, plain, _keys(range(len(plain)), 0), dec=dec, batch=batch, workers=workers, device=device)
-    training = {"seed": seed, "settings": dict(settings), "curve": curve, "chosen_epoch": chosen,
+    training = {"seed": seed, "settings": dict(settings), "curve": curve, "chosen_epoch": chosen, "stopped_early": stopped_early,
                 "train_association_at_chosen_epoch": train_plain, "steps": step, "frames": {k: len(v) for k, v in split.items()},
                 "device": device, "loader_workers": workers}
     meta = save_decoder(decoder.cpu(), out_dir, training=training, dec=dec)
