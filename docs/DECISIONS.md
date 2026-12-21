@@ -6246,6 +6246,28 @@ symptom constant, partition rule, teacher rule, feature, head or threshold chang
   decoder; node F1 is the contrast with power. A failed C-F2 still withholds the model-size reading. Round 0
   already overfits after epoch 2 (held-out loss 0.8502, then rising to 1.733), so a C-F2 failure is a likely
   outcome and is reported as a fit failure, not as evidence for the small heads.
+- **Round-0 decoder on validation, released and registered 2026-12-22, before the run.** LOG-358 left open whether
+  the `IDDec-Lifecycle` collapse comes from the round-1 data (DAgger on the cell's own rollouts, or the round-1
+  existence head trained on them) or from a decoder that cannot learn the lifecycle vocabulary. The round-0
+  decoder (one decoder, shared by both cells, trained on the ELU-P rollouts; chosen epoch 2, held-out 0.8502) has
+  no round-1 data in it. The user, 2026-12-22: 「先跑第 0 轮验证」. What runs: the `IDDec-Lifecycle` cell on the 43
+  instance validation episodes at seed 7 through the IDD-7 path, with the round-0 decoder and the round-0
+  existence head (`training/round0/existence/weights.json`, best epoch 4), its natural pair; no training, no GPU,
+  about 7 CPU-h. The `IDDec-AssocOnly` cell is not run at round 0: it never retracts, so its contrast with the
+  Lifecycle cell would add an MRR comparison that is uninformative and an identity-continuity comparison without
+  power at one seed. Code: `--decoder-round 0` on `run` and `report` (commit `44965ab`, branch `iddec-round0-val`,
+  D-059 review before the run); outputs go to `<out>/instance/run_r0`, and the IDD-7 runs stay as they are.
+  **Reading, fixed now.** Against the IDD-7 `Rb-ERI-standin` (reused, not re-run): `fits` when C-F2 holds for
+  the round-0 decoder (plain training association at its chosen epoch at most Rb-ERI's 0.7653) and the house
+  interval of the node-F1 difference lies within ±0.02; `round 0 also fails` when C-F2 fails or the whole interval
+  lies below −0.02; `inconclusive` otherwise. C-F2 is known before the run (0.7099 on the round-0 records), so the
+  reading turns on node F1. The model-size and lifecycle statements of the part F registration are not drawn
+  again from this run. A `fits` reading favours a round-1 cause (DAgger data or the round-1 existence head) and
+  does not say which; `round 0 also fails` favours the decoder's handling of the lifecycle vocabulary.
+  **Disclosure.** This run departs from the equal-recipe design: one DAgger round for the decoder against Rb-ERI's
+  two. If the paper uses it, it says so. One seed, validation only; nothing under T1 `test/*` or T2 `s3-05-run/*`
+  is read. The read-only counts of the same day (target mix, rollout receipts, IDD-7 end states) were released
+  before this run and were not read when this reading was fixed.
 
 ### Rulings on 2026-12-16: SAM 2.1 rescue for paper two (approved by the user)
 
