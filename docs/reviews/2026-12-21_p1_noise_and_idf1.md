@@ -1,6 +1,6 @@
 # Paper one, two validation analyses for a CAS Q2 submission: pose and depth noise (N), identity F1 and ID switches (I)
 
-Status: **draft for the user's ruling, 2026-12-21. Nothing is registered, implemented or run.**
+Status: **not pursued.** The user, 2026-12-21, gave up the CAS Q2 target for paper one: 「算了我觉得那就放弃二区吧，保证三区」. Neither analysis is registered, implemented or run. The draft is kept as a record in case the target changes.
 
 Origin:
 - The simulated review of the SCI draft (`paper/build/sci/模拟审稿_12-21.md`, gaps 8 and 10) marks both as required for CAS Q2.
